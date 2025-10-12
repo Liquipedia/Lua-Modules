@@ -79,22 +79,10 @@ function QualificationTimelineEvent:_buildHeader()
 		Td{
 			classes = {'team-left'},
 			css = matchWinner == 1 and {['font-weight'] = 'bold'} or nil,
-			children = {
-				Span{
-					classes = {'mobile-hide'},
-					children = OpponentDisplay.InlineOpponent{
-						flip = true,
-						opponent = opponents[1]
-					}
-				},
-				Span{
-					classes = {'mobile-only'},
-					children = OpponentDisplay.InlineOpponent{
-						flip = true,
-						opponent = opponents[1],
-						teamStyle = 'short'
-					}
-				}
+			children = OpponentDisplay.InlineOpponent{
+				flip = true,
+				opponent = opponents[1],
+				teamStyle = 'hybrid'
 			}
 		},
 		Td{
@@ -112,20 +100,9 @@ function QualificationTimelineEvent:_buildHeader()
 		Td{
 			classes = {'team-right'},
 			css = matchWinner == 2 and {['font-weight'] = 'bold'} or nil,
-			children = {
-				Span{
-					classes = {'mobile-hide'},
-					children = OpponentDisplay.InlineOpponent{
-						opponent = opponents[2]
-					}
-				},
-				Span{
-					classes = {'mobile-only'},
-					children = OpponentDisplay.InlineOpponent{
-						opponent = opponents[2],
-						teamStyle = 'short'
-					}
-				}
+			children = OpponentDisplay.InlineOpponent{
+				opponent = opponents[2],
+				teamStyle = 'hybrid'
 			}
 		},
 	}}
@@ -254,11 +231,6 @@ end
 function QualificationTimelineEvent:render()
 	return HtmlWidgets.Table{
 		classes = {'wikitable', 'infobox_matches_content', 'wikitable-striped'},
-		css = {
-			['max-width'] = '1050px',
-			['margin-left'] = 0,
-			border = '1px'
-		},
 		children = WidgetUtil.collect(
 			self:_buildHeader(),
 			self:_buildMatchOverview(),
