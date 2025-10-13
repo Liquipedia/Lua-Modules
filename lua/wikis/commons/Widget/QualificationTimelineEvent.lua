@@ -47,14 +47,14 @@ local QualificationTimelineEvent = Class.new(Widget,
 
 		local fullMatchId = bracketId .. '_' .. MatchGroupUtil.matchIdFromKey(matchId)
 
-		local matchData = MatchGroupUtil.matchFromRecord(mw.ext.LiquipediaDB.lpdb('match2', {
+		local matchData = mw.ext.LiquipediaDB.lpdb('match2', {
 			conditions = tostring(ConditionNode(ColumnName('match2id'), Comparator.eq, fullMatchId)),
 			limit = 1
-		})[1])
+		})[1]
 
 		assert(matchData, 'Match bracketId= ' .. bracketId .. ' matchId=' .. matchId .. ' not found')
 
-		self.matchData = matchData
+		self.matchData = MatchGroupUtil.matchFromRecord(matchData)
 	end
 )
 
@@ -129,7 +129,7 @@ function QualificationTimelineEvent:_buildMatchOverview()
 					},
 					children = Countdown.create(Table.merge(
 						{
-							date = DateExt.toCountdownArg(matchData.timestamp, matchData.timezoneId),
+							date = DateExt.toCountdownArg(matchData.timestamp, matchData.timezoneId, matchData.dateIsExact),
 							timestamp = matchData.timestamp,
 							finished = matchData.finished,
 							rawdatetime = true,
