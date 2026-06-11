@@ -323,8 +323,11 @@ function TournamentStructure.fetchGroupTableEntries(group)
 	end
 
 	local records = mw.ext.LiquipediaDB.lpdb('standingsentry', {
-		conditions = '[[standingsindex::' .. group.standingsindex .. ']] AND '
-			.. '[[pagename::' .. group.pagename .. ']] AND [[roundindex::' .. roundIndex .. ']]',
+		conditions = tostring(ConditionTree(BooleanOperator.all):add{
+			ConditionNode('standingsindex', Comparator.eq, group.standingsindex),
+			ConditionNode('pagename', Comparator.eq, group.pagename),
+			ConditionNode('roundindex', Comparator.eq, roundIndex),
+		}),
 		limit = 1000,
 		query = 'scoreboard, currentstatus, extradata, opponenttype, '
 			.. 'opponentname, opponenttemplate, opponentplayers, placement'
