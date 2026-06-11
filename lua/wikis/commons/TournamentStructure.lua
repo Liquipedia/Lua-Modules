@@ -281,8 +281,8 @@ function TournamentStructure.fetchBracketsFromFilter(filter)
 end
 
 --- Fetches groups (standings tables) for a given filter (condition node).
----@param filter AbstractConditionNode
----@return table
+---@param filter string|AbstractConditionNode
+---@return standingstable[]
 function TournamentStructure.fetchGroupsFromFilter(filter)
 	return mw.ext.LiquipediaDB.lpdb('standingstable', {
 		query = 'namespace, pagename, standingsindex, title, extradata, matches, type, config',
@@ -313,7 +313,7 @@ function TournamentStructure.fetchGroupTables(spec)
 end
 
 --- Fetches standings entries belonging to a given group (standings table)
----@param group table
+---@param group standingstable
 ---@return table
 function TournamentStructure.fetchGroupTableEntries(group)
 	local groupExtradata = group.extradata or {}
