@@ -9,7 +9,7 @@ local Lua = require('Module:Lua')
 
 local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
 
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker/List')
+local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
 
 local Html = Lua.import('Module:Widget/Html')
 local Div = Html.Div

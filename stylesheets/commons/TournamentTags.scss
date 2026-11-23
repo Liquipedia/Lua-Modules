@@ -383,3 +383,69 @@ $tournament-tag-showmatch-badge-border-color--dark: var( --clr-sapphire-20 );
 		}
 	}
 }
+
+.tournament-tier-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0.125rem 0.25rem 0.125rem 0.125rem;
+	border-radius: 0.25rem;
+	background-color: var( --clr-on-surface-light-primary-4 );
+	font-size: 0.6875rem;
+	line-height: 1rem;
+	white-space: nowrap;
+
+	.theme--dark & {
+		background-color: var( --clr-on-surface-dark-primary-4 );
+	}
+
+	&__chip {
+		box-sizing: border-box;
+		min-width: 1rem;
+		height: 1rem;
+		padding: 0 0.1875rem;
+		border-radius: 0.25rem;
+		font-weight: bold;
+		text-align: center;
+		color: #ffffff;
+
+		&--tier1 {
+			background-color: var( --tournament-tier-1-color );
+		}
+
+		&--tier2 {
+			background-color: var( --tournament-tier-2-color );
+		}
+
+		&--tier3 {
+			background-color: var( --tournament-tier-3-color );
+		}
+
+		&--tier4 {
+			background-color: var( --tournament-tier-4-color );
+		}
+
+		&--tier5 {
+			background-color: var( --tournament-tier-5-color );
+		}
+
+		&--misc {
+			border: 1px solid var( --tournament-tier-misc-border-color );
+			line-height: 0.875rem;
+			color: var( --tournament-tier-misc-color );
+		}
+	}
+
+	&__text {
+		font-weight: bold;
+		color: var( --clr-secondary-25 );
+
+		.theme--dark & {
+			color: var( --clr-secondary-100 );
+		}
+
+		&--type {
+			font-weight: normal;
+		}
+	}
+}

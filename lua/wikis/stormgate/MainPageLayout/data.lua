@@ -11,7 +11,7 @@ local DateExt = Lua.import('Module:Date/Ext')
 local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
 
 local MainPageMatchTicker = Lua.import('Module:Widget/MainPage/MatchTicker')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker/List')
+local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
 
 local Html = Lua.import('Module:Widget/Html')
 local Div = Html.Div
@@ -73,7 +73,6 @@ local CONTENT = {
 		body = TournamentsTicker{
 			upcomingDays = 60,
 			completedDays = 60,
-			variant = 'collapsible',
 		},
 		padding = false,
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,

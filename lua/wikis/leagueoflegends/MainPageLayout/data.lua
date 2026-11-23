@@ -17,7 +17,7 @@ local Comparator = Condition.Comparator
 local ColumnName = Condition.ColumnName
 
 local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker/List')
+local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
 
 local Html = Lua.import('Module:Widget/Html')
 local Div = Html.Div
@@ -107,7 +107,6 @@ local CONTENT = {
 			modifierTier1 = 55,
 			modifierTier2 = 55,
 			modifierTier3 = 10,
-			tierColorScheme = 'top3',
 		},
 		padding = false,
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,

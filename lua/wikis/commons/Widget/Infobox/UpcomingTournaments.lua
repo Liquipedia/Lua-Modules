@@ -22,6 +22,7 @@ local ColumnName = Condition.ColumnName
 local Component = Lua.import('Module:Widget/Component')
 local Html = Lua.import('Module:Widget/Html')
 local Div = Html.Div
+local TournamentsTickerContainer = Lua.import('Module:Widget/Tournaments/Ticker/Container')
 local TournamentsTickerListItem = Lua.import('Module:Widget/Tournaments/Ticker/ListItem')
 
 local UpcomingTournamentsWidget = {}
@@ -74,9 +75,7 @@ function UpcomingTournamentsWidget._getTournaments(opponentConditions)
 			children = 'No Upcoming Tournaments'
 		}
 	end
-	return Div{
-		classes = {'tournaments-list-type-list'},
-		css = {['margin-bottom'] = 'unset !important'},
+	return TournamentsTickerContainer{
 		children = Array.map(tournaments, function (tournament)
 			return TournamentsTickerListItem{tournament = tournament}
 		end)
