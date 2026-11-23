@@ -10,7 +10,7 @@ local Lua = require('Module:Lua')
 local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
 
 local MainPageMatchTicker = Lua.import('Module:Widget/MainPage/MatchTicker')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker/Legacy')
+local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
 
 local Html = Lua.import('Module:Widget/Html')
 local Div = Html.Div
@@ -75,7 +75,7 @@ local CONTENT = {
 			upcomingDays = 7,
 			completedDays = 7,
 		},
-		padding = true,
+		padding = false,
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
 }

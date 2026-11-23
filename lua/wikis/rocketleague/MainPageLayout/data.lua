@@ -10,7 +10,7 @@ local Lua = require('Module:Lua')
 local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
 local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
 local RatingsDisplay = Lua.import('Module:Ratings/Display')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker/Legacy')
+local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
 
 local Html = Lua.import('Module:Widget/Html')
 local Div = Html.Div
@@ -87,7 +87,7 @@ local CONTENT = {
 			modifierTier2 = 7,
 			modifierTier3 = 3
 		},
-		padding = true,
+		padding = false,
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
 }
