@@ -91,41 +91,32 @@ function TournamentsTickerData.get(props)
 		return isWithinDateRange(tournament)
 	end)
 
-	---@param a StandardTournament
-	---@param b StandardTournament
 	---@param dateProperty 'endDate'|'startDate'
 	---@param operator fun(a: integer, b: integer): boolean
-	---@return boolean?
-	local function sortByDateProperty(a, b, dateProperty, operator)
-		if not a[dateProperty] and not b[dateProperty] then return nil end
-		if not a[dateProperty] then return true end
-		if not b[dateProperty] then return false end
-		if a[dateProperty].timestamp ~= b[dateProperty].timestamp then
-			return operator(a[dateProperty].timestamp, b[dateProperty].timestamp)
+	---@return fun(a: StandardTournament, b: StandardTournament): boolean?
+	local function compareBy(dateProperty, operator)
+		return function(a, b)
+			if not a[dateProperty] and not b[dateProperty] then return nil end
+			if not a[dateProperty] then return true end
+			if not b[dateProperty] then return false end
+			if a[dateProperty].timestamp ~= b[dateProperty].timestamp then
+				return operator(a[dateProperty].timestamp, b[dateProperty].timestamp)
+			end
+			return nil
 		end
-		return nil
 	end
 
-	---@param a StandardTournament
-	---@param b StandardTournament
-	---@return boolean
-	local function sortByDate(a, b)
-		local endDateSort = sortByDateProperty(a, b, 'endDate', Operator.gt)
-		if endDateSort ~= nil then return endDateSort end
-		local startDateSort = sortByDateProperty(a, b, 'startDate', Operator.gt)
-		if startDateSort ~= nil then return startDateSort end
-		return a.pageName < b.pageName
-	end
-
-	---@param a StandardTournament
-	---@param b StandardTournament
-	---@return boolean
-	local function sortByDateUpcoming(a, b)
-		local startDateSort = sortByDateProperty(a, b, 'startDate', Operator.gt)
-		if startDateSort ~= nil then return startDateSort end
-		local endDateSort = sortByDateProperty(a, b, 'endDate', Operator.gt)
-		if endDateSort ~= nil then return endDateSort end
-		return a.pageName < b.pageName
+	---@param ... fun(a: StandardTournament, b: StandardTournament): boolean?
+	---@return fun(a: StandardTournament, b: StandardTournament): boolean
+	local function sortBy(...)
+		local comparators = {...}
+		return function(a, b)
+			for _, comparator in ipairs(comparators) do
+				local result = comparator(a, b)
+				if result ~= nil then return result end
+			end
+			return a.pageName < b.pageName
+		end
 	end
 
 	---@param phase TournamentPhase
@@ -139,9 +130,10 @@ function TournamentsTickerData.get(props)
 	local upcomingTournaments = Array.filter(allTournaments, filterByPhase('UPCOMING'))
 	local ongoingTournaments = Array.filter(allTournaments, filterByPhase('ONGOING'))
 	local completedTournaments = Array.filter(allTournaments, filterByPhase('FINISHED'))
-	table.sort(upcomingTournaments, sortByDateUpcoming)
-	table.sort(ongoingTournaments, sortByDate)
-	table.sort(completedTournaments, sortByDate)
+	local startDateAscending = sortBy(compareBy('startDate', Operator.lt), compareBy('endDate', Operator.lt))
+	table.sort(upcomingTournaments, startDateAscending)
+	table.sort(ongoingTournaments, startDateAscending)
+	table.sort(completedTournaments, sortBy(compareBy('endDate', Operator.gt), compareBy('startDate', Operator.gt)))
 
 	return {
 		upcoming = upcomingTournaments,
