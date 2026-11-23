@@ -11,7 +11,7 @@ local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
 
 local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
 local MatchTicker = Lua.import('Module:Widget/MainPage/MatchTicker')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
+local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker/Legacy')
 
 local Html = Lua.import('Module:Widget/Html')
 local LiquipediaApp = Lua.import('Module:Widget/MainPage/LiquipediaApp')
