@@ -41,7 +41,8 @@ local buildFooter = function(config)
 	}
 end
 
----@param props {tournaments: StandardTournament[], config: TournamentAppearancesConfig, participants: (standardPlayer|standardOpponent)[]}
+---@param props {tournaments: StandardTournament[], config: TournamentAppearancesConfig,
+---participants: (standardPlayer|standardOpponent)[]}
 ---@return VNode
 local TournamentAppearancesTable = function(props)
 	local numberOfParticipants = #props.participants
