@@ -21,7 +21,6 @@
 ---@field pages string[]
 ---@field series string[]
 ---@field tableMode 'player'|'opponent'
----todo: add stuff for opponent case
 
 return {
 	DEFAULT_TIERTYPES = {'General', 'School', ''},
