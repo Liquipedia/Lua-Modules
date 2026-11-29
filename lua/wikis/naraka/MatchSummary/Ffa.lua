@@ -34,6 +34,10 @@ local STATUS_ICONS = {
 	matchpoint = 'matchpoint',
 }
 
+---@class NarakaMatchOverviewRow
+---@field value fun(opponent: table, index: integer): Renderable?
+---@field class? fun(opponent: table): string?
+
 ---@class NarakaMatchOverviewColumn
 ---@field id string
 ---@field class string?
@@ -41,7 +45,7 @@ local STATUS_ICONS = {
 ---@field sortable boolean?
 ---@field sortType string?
 ---@field header {value: string, mobileValue: string?}
----@field row {value: fun(opponent: table, index: integer): Renderable?, class: (fun(opponent: table): string?)?}
+---@field row NarakaMatchOverviewRow
 ---@field sortVal {value: fun(opponent: table, index: integer): any}?
 ---@field show (fun(match: table): boolean)?
 
