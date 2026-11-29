@@ -32,6 +32,7 @@ local HERO_COLUMN_MIN_WIDTH = 64
 local MARTIAL_ARTS_MAP = 'martial arts showdown'
 
 ---@class NarakaSummaryOpponent
+---@field players table[]
 ---@field score number?
 ---@field status string?
 ---@field placement number?
@@ -40,6 +41,7 @@ local MARTIAL_ARTS_MAP = 'martial arts showdown'
 ---@field extradata {heroes: table<string|integer, string>?, tiebreaker: number?}?
 
 ---@class NarakaSummaryGame: FFAMatchGroupUtilGame
+---@field opponents NarakaSummaryOpponent[]
 ---@field narakaScoreRanking boolean?
 
 ---@class NarakaHeroLayout
