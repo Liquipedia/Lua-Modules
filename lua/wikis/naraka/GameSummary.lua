@@ -28,6 +28,7 @@ local HERO_SLOT_COUNT = 3
 local HERO_IMAGE_SIZE = '60px'
 local HERO_SLOT_SIZE = 24
 local HERO_SLOT_GAP = 2
+local HERO_COLUMN_MIN_WIDTH = 64
 local MARTIAL_ARTS_MAP = 'martial arts showdown'
 
 ---@class NarakaSummaryOpponent
@@ -128,6 +129,27 @@ local function renderEmptyHeroSlot()
 end
 
 ---@param layout NarakaHeroLayout
+---@return table<string, string>
+local function getHeroCellCss(layout)
+	local width = math.max(HERO_COLUMN_MIN_WIDTH,
+		layout.slotCount * HERO_SLOT_SIZE + (layout.slotCount - 1) * HERO_SLOT_GAP) .. 'px'
+
+	return {
+		display = 'flex',
+		['align-items'] = 'center',
+		['justify-content'] = 'center',
+		['box-sizing'] = 'border-box',
+		width = width,
+		['min-width'] = width,
+		['max-width'] = width,
+		['min-height'] = HERO_SLOT_SIZE .. 'px',
+		flex = '0 0 ' .. width,
+		gap = HERO_SLOT_GAP .. 'px',
+		['white-space'] = 'nowrap',
+	}
+end
+
+---@param layout NarakaHeroLayout
 ---@param opponent NarakaSummaryOpponent
 ---@return VNode
 local function renderHeroes(layout, opponent)
@@ -149,6 +171,7 @@ local function renderHeroes(layout, opponent)
 
 	return Html.Div{
 		classes = {'brkts-champion-icon', 'justify-content-center'},
+		css = getHeroCellCss(layout),
 		children = icons,
 	}
 end
@@ -156,17 +179,8 @@ end
 ---@param layout NarakaHeroLayout
 ---@return VNode
 local function renderHeroHeader(layout)
-	local width = layout.slotCount * HERO_SLOT_SIZE
-		+ (layout.slotCount - 1) * HERO_SLOT_GAP
-
 	return Html.Div{
-		css = {
-			display = 'flex',
-			['align-items'] = 'center',
-			['justify-content'] = 'center',
-			['min-width'] = width .. 'px',
-			['min-height'] = HERO_SLOT_SIZE .. 'px',
-		},
+		css = getHeroCellCss(layout),
 		children = 'Hero Pick',
 	}
 end
