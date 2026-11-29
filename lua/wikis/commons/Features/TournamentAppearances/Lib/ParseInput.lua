@@ -24,7 +24,7 @@ function ParseInput.readConfig(args)
 		'Either "series", "pages" or "conditions" input has to be specified'
 	)
 
-	local tableMode = args.mode
+	local tableMode = args.tableMode
 	assert(Table.includes(Types.TABLE_MODES, tableMode), 'Invalid Mode')
 
 	local config = {
