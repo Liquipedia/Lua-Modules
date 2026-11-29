@@ -53,7 +53,7 @@ local function getHeroNames()
 	end)
 
 	-- Resolve aliases to existing CharacterIcon/Data keys.
-	for alias, character in pairs(CharacterNames) do
+	Table.iter.forEachPair(CharacterNames, function(alias, character)
 		local aliasId = normalize(alias)
 		local characterId = normalize(character)
 		local name = characterId and names[characterId]
@@ -61,7 +61,7 @@ local function getHeroNames()
 		if aliasId and name and not names[aliasId] then
 			names[aliasId] = name
 		end
-	end
+	end)
 
 	heroNames = names
 	return names
