@@ -122,6 +122,29 @@ end
 --- FFA Match
 
 ---@param match table
+---@param opponent MGIParsedOpponent
+function FfaMatchFunctions.extendOpponentIfFinished(match, opponent)
+	local winners = tonumber(match.winners) or 1
+	local placement = tonumber(opponent.placement)
+	if placement and placement > 0 and placement <= winners then
+		opponent.extradata.advances = true
+	end
+end
+
+---@param match table
+---@param games table[]
+---@param opponents MGIParsedOpponent[]
+---@param settings {placementInfo: table[], settings: table}
+---@return table
+function FfaMatchFunctions.getExtraData(match, games, opponents, settings)
+	return {
+		placementinfo = settings.placementInfo,
+		settings = settings.settings,
+		winners = tonumber(match.winners) or 1,
+	}
+end
+
+---@param match table
 ---@param opponents MGIParsedOpponent[]
 ---@param scoreSettings table
 ---@return table[]
