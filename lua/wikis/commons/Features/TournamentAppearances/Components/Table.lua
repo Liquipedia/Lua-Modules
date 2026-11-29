@@ -21,7 +21,7 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 ---@param config TournamentAppearancesConfig
 ---@return VNode?
 local buildFooter = function(config)
-	if not config.restrictToPlayersParticipatingIn or config.isFormQuery then
+	if (config.tableMode ~= 'player') or (not config.restrictToPlayersParticipatingIn) or config.isFormQuery then
 		return
 	elseif not Page.exists('Form:' .. Types.FORM_NAME) then
 		return
@@ -41,11 +41,11 @@ local buildFooter = function(config)
 	}
 end
 
----@param props {tournaments: StandardTournament[], config: TournamentAppearancesConfig, players: standardPlayer[]}
+---@param props {tournaments: StandardTournament[], config: TournamentAppearancesConfig, participants: (standardPlayer|standardOpponent)[]}
 ---@return VNode
 local TournamentAppearancesTable = function(props)
-	local numberOfPlayers = #props.players
-	local limit = math.min(props.config.limit or numberOfPlayers, numberOfPlayers)
+	local numberOfParticipants = #props.participants
+	local limit = math.min(props.config.limit or numberOfParticipants, numberOfParticipants)
 	return TableWidgets.Table{
 		sortable = true,
 		children = WidgetUtil.collect(
@@ -54,10 +54,10 @@ local TournamentAppearancesTable = function(props)
 				config = props.config,
 			},
 			TableWidgets.TableBody{
-				children = Array.mapRange(1, limit, function(playerIndex)
+				children = Array.mapRange(1, limit, function(participantIndex)
 					return TournamentAppearancesRow{
 						tournaments = props.tournaments,
-						player = props.players[playerIndex],
+						participant = props.participants[participantIndex],
 						config = props.config
 					}
 				end)
