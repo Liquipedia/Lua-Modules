@@ -76,7 +76,7 @@ end
 -- map related functions
 --
 
--- Parse extradata information, particularly info about halfs
+-- Parse extradata information, particularly info about halfs and overtimes
 ---@param match table
 ---@param map table
 ---@param opponents MGIParsedOpponent[]
@@ -87,9 +87,9 @@ function MapFunctions.getExtraData(match, map, opponents)
 	end
 	assert(Table.includes(VALID_SIDES, map.t1firstside), 'Invalid side input "|t1firstside=' .. map.t1firstside .. '"')
 	local extradata = {
-		t1firstside = map.t1firstside,
-		t1halfs = {t = map.t1t, ct = map.t1ct},
-		t2halfs = {t = map.t2t, ct = map.t2ct},
+		t1firstside = {rt = map.t1firstside, ot = map.t1firstsideot},
+		t1halfs = {t = map.t1t, ct = map.t1ct, ott = map.t1ott, otct = map.t1otct},
+		t2halfs = {t = map.t2t, ct = map.t2ct, ott = map.t2ott, otct = map.t2otct},
 	}
 
 	return extradata
@@ -104,6 +104,8 @@ function MapFunctions.calculateMapScore(map)
 		end
 		return (tonumber(map['t'.. opponentIndex ..'t']) or 0)
 			+ (tonumber(map['t'.. opponentIndex ..'ct']) or 0)
+			+ (tonumber(map['t'.. opponentIndex ..'ott']) or 0)
+			+ (tonumber(map['t'.. opponentIndex ..'otct']) or 0)
 	end
 end
 

@@ -9,6 +9,7 @@ local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
 local Logic = Lua.import('Module:Logic')
+local Table = Lua.import('Module:Table')
 
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
@@ -54,17 +55,29 @@ end
 ---@return table[]
 function GameRowComponentProps._makePartialScores(game, opponentIndex)
 	local extradata = game.extradata or {}
-	local firstSide = extradata.t1firstside or ''
+	local halves = extradata['t' .. opponentIndex .. 'halfs']
+
+	---@type table
+	local firstSides = Table.mapValues(
+		extradata.t1firstside or {},
+		function (side)
+			if opponentIndex == 1 then
+				return side
+			end
+			return GameRowComponentProps._getOppositeSide(side:lower())
+		end
+	)
+
+	local firstSide = (firstSides.rt or '')
+	local firstSideOt = (firstSides.ot or '')
 	local oppositeSide = GameRowComponentProps._getOppositeSide(firstSide)
-	local halves = extradata['t' .. opponentIndex .. 'halfs'] or {}
-	if opponentIndex == 2 then
-		firstSide, oppositeSide = oppositeSide, firstSide
-	end
+	local oppositeSideOt = GameRowComponentProps._getOppositeSide(firstSideOt)
+
 	return {
 		{style = 'brkts-cs-score-color-' .. firstSide, score = halves[firstSide]},
 		{style = 'brkts-cs-score-color-' .. oppositeSide, score = halves[oppositeSide]},
-		{style = 'brkts-cs-score-color-' .. firstSide, score = halves['ot' .. firstSide]},
-		{style = 'brkts-cs-score-color-' .. oppositeSide, score = halves['ot' .. oppositeSide]},
+		{style = 'brkts-cs-score-color-' .. firstSide, score = halves['ot' .. firstSideOt]},
+		{style = 'brkts-cs-score-color-' .. oppositeSide, score = halves['ot' .. oppositeSideOt]},
 	}
 end
 
