@@ -9,7 +9,6 @@ local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
 local Logic = Lua.import('Module:Logic')
-local Operator = Lua.import('Module:Operator')
 
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
@@ -74,7 +73,6 @@ end
 ---@return VNode[]
 function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
 	local game = props.game
-	local flipped = opponentIndex == 2
 	return {
 		MatchSummaryWidgets.DetailedScore{
 			score = MatchSummaryWidgets.GameRow.scoreDisplay(game, opponentIndex),
