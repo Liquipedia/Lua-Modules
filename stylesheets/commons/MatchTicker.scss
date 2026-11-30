@@ -130,7 +130,7 @@ Template(s): MatchTicker
 		display: grid;
 		min-height: 3.25rem;
 		// Names in the first column, scores in a shared second column
-		grid-template-columns: 1fr auto;
+		grid-template-columns: [opponent-start] 1fr [opponent-end score-start] auto [score-end];
 		// Keep rows at their content height when the card grows the opponents area
 		align-content: start;
 		gap: 0.25rem;
@@ -158,10 +158,20 @@ Template(s): MatchTicker
 		grid-template-columns: subgrid;
 		align-items: center;
 
-		// Pinned so the score stays in the score column even when the name renders nothing
-		> :last-child {
-			grid-column: 2;
+		> .block-team,
+		> .block-players-wrapper:has( > :only-child ) > :only-child,
+		> .block-players-wrapper:not( :has( > :only-child ) ),
+		> .brkts-opponent-block-literal {
+			grid-column: opponent;
+		}
+
+		&-score {
+			grid-column: score;
 			justify-self: end;
+
+			&:empty {
+				display: none;
+			}
 		}
 
 		.block-players-wrapper {
