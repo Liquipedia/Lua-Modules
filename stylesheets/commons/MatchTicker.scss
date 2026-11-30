@@ -163,7 +163,10 @@ Template(s): MatchTicker
 
 			&:not( :has( > :only-child ) ) {
 				display: flex;
-				flex-direction: column;
+
+				&:not( .starcraft-block-archon ) {
+					flex-direction: column;
+				}
 			}
 		}
 
