@@ -244,32 +244,32 @@
 		color: var( --clr-secondary-100 );
 		background-color: var( --tier-label-color );
 
-		--tier-label-color: #757575;
+		--tier-label-color: var( --tournament-tier-5-color );
 
 		&[ data-tier="1" ] {
-			--tier-label-color: #ef6532;
+			--tier-label-color: var( --tournament-tier-1-color );
 		}
 
 		&[ data-tier="2" ] {
-			--tier-label-color: #2563eb;
+			--tier-label-color: var( --tournament-tier-2-color );
 		}
 
 		&[ data-tier="3" ] {
-			--tier-label-color: #3a3a3a;
+			--tier-label-color: var( --tournament-tier-3-color );
 		}
 
 		&[ data-tier="4" ] {
-			--tier-label-color: #525252;
+			--tier-label-color: var( --tournament-tier-4-color );
 		}
 
 		&[ data-tier="5" ] {
-			--tier-label-color: #757575;
+			--tier-label-color: var( --tournament-tier-5-color );
 		}
 
 		&[ data-tier="misc" ] {
-			color: var( --tier-label-color );
+			color: var( --tournament-tier-misc-color );
 			background-color: transparent;
-			box-shadow: 0 0 0 calc( var( --label-scale ) * 0.0625rem ) var( --tier-label-color ) inset;
+			box-shadow: 0 0 0 calc( var( --label-scale ) * 0.0625rem ) var( --tournament-tier-misc-border-color ) inset;
 		}
 	}
 
