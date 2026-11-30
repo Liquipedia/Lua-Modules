@@ -102,7 +102,7 @@ return {
 	title = 'Rocket League',
 	navigation = {
 		{
-			file = 'RLCS Worlds 2024 LAN Michal Konkol zen.jpg',
+			file = 'RLCS 2026 World Championship Aleksander Jachimiak Zach.jpg',
 			title = 'Players',
 			link = 'Portal:Players',
 			count = {
@@ -111,7 +111,7 @@ return {
 			},
 		},
 		{
-			file = 'RLCS Worlds 2024 Media Day Rachel Mathews Team BDS.jpg',
+			file = 'RLCS World Championship 2026 Aleks Jachimiak Team Falcons Prize Giving.jpg',
 			title = 'Teams',
 			link = 'Portal:Teams',
 			count = {
@@ -120,7 +120,7 @@ return {
 			},
 		},
 		{
-			file = 'RLCS Season 8 Trophy.jpg',
+			file = 'RLCS World Championship 2026 Aleks Jachimiak Grand Final Introduction.jpg',
 			title = 'Tournaments',
 			link = 'Portal:Tournaments',
 			count = {
@@ -129,12 +129,12 @@ return {
 			},
 		},
 		{
-			file = 'RLCS Worlds 2024 LAN Michal Konkol Bachi.jpg',
+			file = 'RLCS World Championship 2026 Aleks Jachimiak Analyst Desk Top View.jpg',
 			title = 'Statistics',
 			link = 'Portal:Statistics',
 		},
 		{
-			file = 'RLCS Copenhagen Major 2024 LAN Adela Sznajder itachi.jpg',
+			file = 'Vatira Esports World Cup 2026 Rocket League.jpg',
 			title = 'Transfers',
 			link = 'Portal:Transfers',
 			count = {
