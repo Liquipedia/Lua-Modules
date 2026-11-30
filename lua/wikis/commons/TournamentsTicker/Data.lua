@@ -10,7 +10,6 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local Condition = Lua.import('Module:Condition')
 local DateExt = Lua.import('Module:Date/Ext')
-local Operator = Lua.import('Module:Operator')
 local Tier = Lua.import('Module:Tier/Custom')
 local Tournament = Lua.import('Module:Tournament')
 
@@ -91,32 +90,22 @@ function TournamentsTickerData.get(props)
 		return isWithinDateRange(tournament)
 	end)
 
-	---@param dateProperty 'endDate'|'startDate'
-	---@param operator fun(a: integer, b: integer): boolean
-	---@return fun(a: StandardTournament, b: StandardTournament): boolean?
-	local function compareBy(dateProperty, operator)
-		return function(a, b)
-			if not a[dateProperty] and not b[dateProperty] then return nil end
-			if not a[dateProperty] then return true end
-			if not b[dateProperty] then return false end
-			if a[dateProperty].timestamp ~= b[dateProperty].timestamp then
-				return operator(a[dateProperty].timestamp, b[dateProperty].timestamp)
-			end
-			return nil
-		end
+	---@param date {timestamp: integer?}?
+	---@return number
+	local function timestampOf(date)
+		return date and date.timestamp or -math.huge
 	end
 
-	---@param ... fun(a: StandardTournament, b: StandardTournament): boolean?
-	---@return fun(a: StandardTournament, b: StandardTournament): boolean
-	local function sortBy(...)
-		local comparators = {...}
-		return function(a, b)
-			for _, comparator in ipairs(comparators) do
-				local result = comparator(a, b)
-				if result ~= nil then return result end
-			end
-			return a.pageName < b.pageName
-		end
+	---@param tournament StandardTournament
+	---@return (number|string)[]
+	local function startDateAscending(tournament)
+		return {timestampOf(tournament.startDate), timestampOf(tournament.endDate), tournament.pageName}
+	end
+
+	---@param tournament StandardTournament
+	---@return (number|string)[]
+	local function endDateDescending(tournament)
+		return {-timestampOf(tournament.endDate), -timestampOf(tournament.startDate), tournament.pageName}
 	end
 
 	---@param phase TournamentPhase
@@ -130,10 +119,9 @@ function TournamentsTickerData.get(props)
 	local upcomingTournaments = Array.filter(allTournaments, filterByPhase('UPCOMING'))
 	local ongoingTournaments = Array.filter(allTournaments, filterByPhase('ONGOING'))
 	local completedTournaments = Array.filter(allTournaments, filterByPhase('FINISHED'))
-	local startDateAscending = sortBy(compareBy('startDate', Operator.lt), compareBy('endDate', Operator.lt))
-	table.sort(upcomingTournaments, startDateAscending)
-	table.sort(ongoingTournaments, startDateAscending)
-	table.sort(completedTournaments, sortBy(compareBy('endDate', Operator.gt), compareBy('startDate', Operator.gt)))
+	Array.sortInPlaceBy(upcomingTournaments, startDateAscending)
+	Array.sortInPlaceBy(ongoingTournaments, startDateAscending)
+	Array.sortInPlaceBy(completedTournaments, endDateDescending)
 
 	return {
 		upcoming = upcomingTournaments,
