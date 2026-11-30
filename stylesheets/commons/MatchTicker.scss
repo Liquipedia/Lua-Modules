@@ -347,7 +347,6 @@ Template(s): MatchTicker
 		}
 	}
 
-	// Covers the result while scores are hidden, see below
 	&__reveal {
 		display: none;
 		position: absolute;
@@ -436,7 +435,6 @@ Template(s): MatchTicker
 			// The score column makes room for the reveal button, which spans all rows
 			grid-template-columns: [opponent-start] 1fr [opponent-end score-start] 2rem [score-end];
 			grid-template-rows: repeat( 2, auto );
-			// Every name is bold, as in a match without a winner
 			font-weight: bold;
 
 			&:has( > .match-ticker-card__divider ) {
