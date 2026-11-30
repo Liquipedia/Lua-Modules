@@ -131,6 +131,7 @@ local contentLanguage = mw.getContentLanguage()
 ---@field games string[]
 ---@field reason string?
 ---@field references table[]?
+---@field hideComment boolean
 
 ---@param dateString string?
 ---@param dateFallbacks string[]?
@@ -412,6 +413,7 @@ function MatchGroupInputUtil.extractManualPlayersInput(match, opponentIndex, opp
 			games = Logic.nilIfEmpty(Array.parseCommaSeparatedString(substitution.games, ';')),
 			reason = substitution.reason,
 			references = substitution.references,
+			hideComment = Logic.readBoolOrNil(substitution.hideComment),
 		}
 	end)
 
