@@ -107,7 +107,23 @@ class LiquipediaMatchTicker {
 		return 'live';
 	}
 
+	static get HIDE_SCORES_SWITCH_GROUP() {
+		return 'match-ticker-hide-scores';
+	}
+
+	static get REVEALED_CARD_CLASS() {
+		return 'match-ticker-card--revealed';
+	}
+
+	/**
+	 * Whether the listeners revealing hidden results are bound, as init runs again whenever the ticker is reloaded
+	 *
+	 * @type {boolean}
+	 */
+	static #isRevealingBound = false;
+
 	static async init() {
+		LiquipediaMatchTicker.bindRevealing();
 		await mw.loader.using( 'user.options' );
 		const now = new Date();
 		// With timezone adjustment disabled, countdowns keep showing the date in the timezone of the match
@@ -161,6 +177,79 @@ class LiquipediaMatchTicker {
 			);
 			tickerCarousel.replaceChildren( ...groupElements, ...otherItems );
 		} );
+	}
+
+	/**
+	 * While scores are hidden (see MatchTicker.scss), the reveal button of a card shows its result. Turning the
+	 * "Hide scores" switch back on hides the revealed results again.
+	 * Listeners are bound to the document, so they also cover cards added when the ticker is reloaded.
+	 */
+	static bindRevealing() {
+		if ( LiquipediaMatchTicker.#isRevealingBound ) {
+			return;
+		}
+		LiquipediaMatchTicker.#isRevealingBound = true;
+
+		document.addEventListener( 'click', ( event ) => {
+			const button = event.target.closest( '.match-ticker-card__reveal' );
+			if ( button ) {
+				LiquipediaMatchTicker.revealCard( button );
+				return;
+			}
+			// The VODs of a series give away its length, so opening them reveals the result as well
+			const vodsButton = event.target.closest( '.match-ticker-card .general-collapsible-expand-button' );
+			const hiddenResultButton = vodsButton?.closest( '.match-ticker-card' )
+				.querySelector( '.match-ticker-card__reveal' );
+			if ( hiddenResultButton?.checkVisibility() ) {
+				LiquipediaMatchTicker.revealCard( hiddenResultButton );
+			}
+		} );
+		// The button is a <div>, so it is activated with the keyboard like a native <button>:
+		// Enter on keydown, Space on keyup
+		document.addEventListener( 'keydown', ( event ) => {
+			const button = event.target.closest( '.match-ticker-card__reveal' );
+			if ( !button ) {
+				return;
+			}
+			if ( event.key === 'Enter' ) {
+				event.preventDefault();
+				LiquipediaMatchTicker.revealCard( button );
+			} else if ( event.key === ' ' ) {
+				// Keeps the page from scrolling
+				event.preventDefault();
+			}
+		} );
+		document.addEventListener( 'keyup', ( event ) => {
+			const button = event.target.closest( '.match-ticker-card__reveal' );
+			if ( button && event.key === ' ' ) {
+				LiquipediaMatchTicker.revealCard( button );
+			}
+		} );
+		document.addEventListener( liquipedia.switchButtons.triggerEventName, ( event ) => {
+			const switchGroup = event.detail.data;
+			if ( switchGroup.name !== LiquipediaMatchTicker.HIDE_SCORES_SWITCH_GROUP || !switchGroup.value ) {
+				return;
+			}
+			document.querySelectorAll( `.${ LiquipediaMatchTicker.REVEALED_CARD_CLASS }` ).forEach(
+				( card ) => card.classList.remove( LiquipediaMatchTicker.REVEALED_CARD_CLASS )
+			);
+		} );
+	}
+
+	/**
+	 * @param {HTMLElement} button
+	 */
+	static revealCard( button ) {
+		const card = button.closest( '.match-ticker-card' );
+		if ( !card ) {
+			return;
+		}
+		const hadFocus = button === document.activeElement;
+		card.classList.add( LiquipediaMatchTicker.REVEALED_CARD_CLASS );
+		// The button disappears with the hidden result, so keyboard users continue from the revealed result
+		if ( hadFocus ) {
+			button.parentElement.querySelector( 'a[href]' )?.focus();
+		}
 	}
 
 	/**

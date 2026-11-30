@@ -142,6 +142,16 @@ local function MatchTickerContainer(props)
 			defaultActive = true,
 		},
 	}
+	-- Results of completed matches stay hidden until revealed, see MatchTicker.scss and MatchTicker.js
+	local hideScoresSwitch = Html.Div{
+		attributes = {['data-toggle-area-content'] = 2},
+		children = Switch{
+			label = 'Hide scores',
+			switchGroup = 'match-ticker-hide-scores',
+			storeValue = true,
+			defaultActive = true,
+		},
+	}
 
 	return Panel{
 		classes = {
@@ -168,6 +178,7 @@ local function MatchTickerContainer(props)
 						children = {
 							switchPill,
 							countdownSwitch,
+							hideScoresSwitch,
 						}
 					},
 				},
@@ -188,7 +199,7 @@ local function MatchTickerContainer(props)
 			},
 		},
 		children = {
-			-- On small screens the tab pill and countdown switch move out of the header into their own strip
+			-- On small screens the tab pill and switches move out of the header into their own strip
 			Html.Div{
 				classes = {
 					'match-ticker-filterable-container__navigation',
@@ -198,6 +209,7 @@ local function MatchTickerContainer(props)
 				children = {
 					switchPill,
 					countdownSwitch,
+					hideScoresSwitch,
 				}
 			},
 			-- Only the upcoming matches are affected by the countdown switch

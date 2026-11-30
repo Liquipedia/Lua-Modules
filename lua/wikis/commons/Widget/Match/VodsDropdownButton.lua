@@ -30,31 +30,35 @@ local function VodsDropdownButton(props)
 		return
 	end
 
-	local showButton = Button{
-		classes = {'general-collapsible-expand-button'},
-		children = Span{
+	---@param iconName string
+	---@return VNode
+	local function buildContent(iconName)
+		return Span{
 			children = {
 				ImageIcon{imageLight = VodLink.getIcon()},
-				' ',
-				'(' .. vodCount .. ')',
-				' ',
-				Icon{iconName = 'expand'},
+				-- Can be hidden on its own, e.g. by match tickers hiding the length of a series
+				Span{
+					classes = {'vods-dropdown-button-count'},
+					children = {
+						' ',
+						'(' .. vodCount .. ')',
+						' ',
+						Icon{iconName = iconName},
+					},
+				},
 			},
-		},
+		}
+	end
+
+	local showButton = Button{
+		classes = {'general-collapsible-expand-button'},
+		children = buildContent('expand'),
 		size = props.buttonSize,
 		variant = 'secondary',
 	}
 	local hideButton = Button{
 		classes = {'general-collapsible-collapse-button', 'button--active'},
-		children = Span{
-			children = {
-				ImageIcon{imageLight = VodLink.getIcon()},
-				' ',
-				'(' .. vodCount .. ')',
-				' ',
-				Icon{iconName = 'collapse'},
-			},
-		},
+		children = buildContent('collapse'),
 		size = props.buttonSize,
 		variant = 'secondary',
 	}
