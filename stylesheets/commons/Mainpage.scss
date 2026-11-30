@@ -398,60 +398,6 @@ div.main-page-banner .main-page-banner-bottom-row {
 	min-width: 21px;
 }
 
-.tournaments-list-tag-tier-1 {
-	background-color: var( --clr-primary-container, #31519c ); // sapphire-theme-dark-bg
-	color: rgba( 255, 255, 255, 0.8 );
-}
-
-.theme--light .tournaments-list-tag-tier-1 {
-	color: rgba( 0, 0, 0, 0.8 );
-}
-
-.theme--dark .tournaments-list-tag-tier-1 {
-	color: rgba( 255, 255, 255, 0.8 );
-}
-
-.tournaments-list-tag-tier-2 {
-	background-color: var( --clr-atlantis-background-color, #e5f4c6 ); // bg-stayup
-	color: rgba( 0, 0, 0, 0.8 );
-}
-
-.tournaments-list-tag-tier-3 {
-	background-color: var( --clr-sun-background-color, #f9f0c7 ); // bg-stay
-	color: rgba( 0, 0, 0, 0.8 );
-}
-
-.tournaments-list-tag-tier-4 {
-	background-color: var( --clr-california-background-color, #f9dec7 ); // bg-staydown
-	color: rgba( 0, 0, 0, 0.8 );
-}
-
-.tournaments-list-tag-tier-5 {
-	background-color: var( --clr-elm-background-color, #dbeded ); //elm-bg
-	color: rgba( 0, 0, 0, 0.8 );
-}
-
-.tournaments-list-tag-qualifier {
-	background-color: var( --clr-redviolet-background-color, #f4ddea ); //red-violet-bg
-	color: rgba( 0, 0, 0, 0.8 );
-}
-
-.tournaments-list-tag-monthly {
-	background-color: var( --clr-gigas-background-color, #e2def0 ); // gigas-bg
-	color: rgba( 0, 0, 0, 0.8 );
-}
-
-.tournaments-list-tag-weekly {
-	background-color: var( --clr-cinnabar-background-color, #fbdfdf ); // bg-down
-	color: rgba( 0, 0, 0, 0.8 );
-}
-
-.tournaments-list-tag-show-match,
-.tournaments-list-tag-misc {
-	background-color: var( --clr-atlantis-background-color, #e5f4c6 ); // atlantis-bg
-	color: rgba( 0, 0, 0, 0.8 );
-}
-
 /* transfer box */
 .divTable.mainpage-transfer.Ref .divCell.Empty,
 .mainpage-transfer .divCell.Empty {
