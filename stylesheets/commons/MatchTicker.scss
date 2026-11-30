@@ -126,15 +126,22 @@ Template(s): MatchTicker
 		width: 100%;
 	}
 
-	&__opponents {
-		display: flex;
-		min-height: 3.25rem;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.25rem;
+	&__opponents,
+	&__opponents-ffa-container,
+	&__results-ffa {
+		// Keep rows at their content height when the card grows the opponents area
+		align-content: start;
+		flex: 1;
 		align-self: stretch;
+	}
+
+	&__opponents {
+		display: grid;
+		min-height: 3.25rem;
+		// Names in the first column, scores in a shared second column
+		grid-template-columns: [opponent-start] 1fr [opponent-end score-start] auto [score-end];
+		gap: 0.25rem;
 		font-size: 0.8125rem;
-		flex-grow: 1;
 
 		&:not( :has( > .winner ) ),
 		&:has( > .winner ) > .winner {
@@ -143,7 +150,7 @@ Template(s): MatchTicker
 	}
 
 	&__divider {
-		align-self: stretch;
+		grid-column: 1 / -1;
 		height: 0;
 		margin: 0;
 		border: 0;
@@ -151,10 +158,26 @@ Template(s): MatchTicker
 	}
 
 	&__opponent {
-		display: flex;
-		justify-content: space-between;
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
 		align-items: center;
-		align-self: stretch;
+
+		> .block-team,
+		> .block-players-wrapper:has( > :only-child ) > :only-child,
+		> .block-players-wrapper:not( :has( > :only-child ) ),
+		> .brkts-opponent-block-literal {
+			grid-column: opponent;
+		}
+
+		&-score {
+			grid-column: score;
+			justify-self: end;
+
+			&:empty {
+				display: none;
+			}
+		}
 
 		.block-players-wrapper {
 			&:has( > :only-child ) {
@@ -214,8 +237,6 @@ Template(s): MatchTicker
 
 		&-container {
 			display: flex;
-			align-self: stretch;
-			flex-grow: 1;
 			align-items: flex-start;
 		}
 
@@ -280,39 +301,35 @@ Template(s): MatchTicker
 
 	// FFA / Battle Royale: completed
 	&__results-ffa {
-		display: flex;
-		align-items: center;
-		flex-direction: column;
-		gap: 0;
+		display: grid;
+		// Placements in the first column, opponents in a shared second column
+		grid-template-columns: [placement-start] 1rem 1.5rem [placement-end opponent-start] minmax( 0, 1fr ) [opponent-end];
+		gap: 0 0.25rem;
 		font-size: 0.75rem;
 		line-height: 1.125rem;
-		flex: 1;
-		align-self: stretch;
 
 		&-positionrow {
-			display: flex;
+			display: grid;
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
 			align-items: center;
-			align-self: stretch;
-			gap: 0.25rem;
 		}
 
 		&-positionholder {
-			display: flex;
-			gap: 0.25rem;
+			display: grid;
+			grid-column: placement;
+			grid-template-columns: subgrid;
 			align-items: center;
-			width: 2.75rem;
 			color: var( --match-ticker-card-primary-text-color );
 
 			i {
-				width: 1rem;
 				text-align: center;
 			}
 		}
 
 		&-opponent {
 			display: flex;
-			flex: 1;
-			min-width: 0;
+			grid-column: opponent;
 		}
 	}
 
