@@ -126,17 +126,22 @@ Template(s): MatchTicker
 		width: 100%;
 	}
 
+	&__opponents,
+	&__opponents-ffa-container,
+	&__results-ffa {
+		// Keep rows at their content height when the card grows the opponents area
+		align-content: start;
+		flex: 1;
+		align-self: stretch;
+	}
+
 	&__opponents {
 		display: grid;
 		min-height: 3.25rem;
 		// Names in the first column, scores in a shared second column
 		grid-template-columns: [opponent-start] 1fr [opponent-end score-start] auto [score-end];
-		// Keep rows at their content height when the card grows the opponents area
-		align-content: start;
 		gap: 0.25rem;
-		align-self: stretch;
 		font-size: 0.8125rem;
-		flex-grow: 1;
 
 		&:not( :has( > .winner ) ),
 		&:has( > .winner ) > .winner {
@@ -229,8 +234,6 @@ Template(s): MatchTicker
 
 		&-container {
 			display: flex;
-			align-self: stretch;
-			flex-grow: 1;
 			align-items: flex-start;
 		}
 
@@ -298,13 +301,9 @@ Template(s): MatchTicker
 		display: grid;
 		// Placements in the first column, opponents in a shared second column
 		grid-template-columns: [placement-start] 1rem 1.5rem [placement-end opponent-start] minmax( 0, 1fr ) [opponent-end];
-		// Keep rows at their content height when the card grows the results area
-		align-content: start;
 		gap: 0 0.25rem;
 		font-size: 0.75rem;
 		line-height: 1.125rem;
-		flex: 1;
-		align-self: stretch;
 
 		&-positionrow {
 			display: grid;
