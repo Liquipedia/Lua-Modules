@@ -11,7 +11,7 @@ local DateExt = Lua.import('Module:Date/Ext')
 local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
 
 local MainPageMatchTicker = Lua.import('Module:Widget/MainPage/MatchTicker')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
+local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker/Legacy')
 
 local Html = Lua.import('Module:Widget/Html')
 local Div = Html.Div
