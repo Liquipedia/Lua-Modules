@@ -127,10 +127,12 @@ Template(s): MatchTicker
 	}
 
 	&__opponents {
-		display: flex;
+		display: grid;
 		min-height: 3.25rem;
-		flex-direction: column;
-		align-items: flex-start;
+		// Names in the first column, scores in a shared second column
+		grid-template-columns: 1fr auto;
+		// Keep rows at their content height when the card grows the opponents area
+		align-content: start;
 		gap: 0.25rem;
 		align-self: stretch;
 		font-size: 0.8125rem;
@@ -143,7 +145,7 @@ Template(s): MatchTicker
 	}
 
 	&__divider {
-		align-self: stretch;
+		grid-column: 1 / -1;
 		height: 0;
 		margin: 0;
 		border: 0;
@@ -151,10 +153,16 @@ Template(s): MatchTicker
 	}
 
 	&__opponent {
-		display: flex;
-		justify-content: space-between;
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
 		align-items: center;
-		align-self: stretch;
+
+		// Pinned so the score stays in the score column even when the name renders nothing
+		> :last-child {
+			grid-column: 2;
+			justify-self: end;
+		}
 
 		.block-players-wrapper {
 			&:has( > :only-child ) {
