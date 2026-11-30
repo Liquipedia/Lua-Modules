@@ -36,9 +36,6 @@ function CustomMatchSummary.createBody(match)
 	return {
 		MatchSummaryWidgets.GamesContainer{
 			children = Array.map(match.games, function (game, gameIndex)
-				if Logic.isEmpty(game.map) then
-					return
-				end
 				return Standoff2MatchSummaryGameRow{game = game, gameIndex = gameIndex}
 			end)
 		},
@@ -55,7 +52,7 @@ end
 ---@return table[]
 function GameRowComponentProps._makePartialScores(game, opponentIndex)
 	local extradata = game.extradata or {}
-	local halves = extradata['t' .. opponentIndex .. 'halfs']
+	local halves = extradata['t' .. opponentIndex .. 'halfs'] or {}
 
 	---@type table
 	local firstSides = Table.mapValues(
