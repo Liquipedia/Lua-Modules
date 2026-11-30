@@ -9,6 +9,7 @@ local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
 local Logic = Lua.import('Module:Logic')
+local Opponent = Lua.import('Module:Opponent')
 local Page = Lua.import('Module:Page')
 local Table = Lua.import('Module:Table')
 
@@ -27,6 +28,9 @@ function ParseInput.readConfig(args)
 	local tableMode = args.tableMode
 	assert(Table.includes(Types.TABLE_MODES, tableMode), 'Invalid Mode')
 
+	local opponentType = args.opponentType
+	assert((not opponentType) or Opponent.isType(opponentType), 'Invalid opponentType')
+
 	local config = {
 		showPlacementInsteadOfTeam = Logic.readBool(args.showPlacementInsteadOfTeam) or tableMode == 'opponent',
 		limit = tonumber(args.limit),
@@ -43,6 +47,7 @@ function ParseInput.readConfig(args)
 		pages = Array.parseCommaSeparatedString(args.pages),
 		series = Array.map(Array.parseCommaSeparatedString(args.series), Page.pageifyLink),
 		tableMode = tableMode,
+		opponentType = opponentType,
 	}
 
 	if config.tableMode == 'player' then
