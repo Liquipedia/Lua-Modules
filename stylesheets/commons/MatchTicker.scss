@@ -295,39 +295,39 @@ Template(s): MatchTicker
 
 	// FFA / Battle Royale: completed
 	&__results-ffa {
-		display: flex;
-		align-items: center;
-		flex-direction: column;
-		gap: 0;
+		display: grid;
+		// Placements in the first column, opponents in a shared second column
+		grid-template-columns: [placement-start] 1rem 1.5rem [placement-end opponent-start] minmax( 0, 1fr ) [opponent-end];
+		// Keep rows at their content height when the card grows the results area
+		align-content: start;
+		gap: 0 0.25rem;
 		font-size: 0.75rem;
 		line-height: 1.125rem;
 		flex: 1;
 		align-self: stretch;
 
 		&-positionrow {
-			display: flex;
+			display: grid;
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
 			align-items: center;
-			align-self: stretch;
-			gap: 0.25rem;
 		}
 
 		&-positionholder {
-			display: flex;
-			gap: 0.25rem;
+			display: grid;
+			grid-column: placement;
+			grid-template-columns: subgrid;
 			align-items: center;
-			width: 2.75rem;
 			color: var( --match-ticker-card-primary-text-color );
 
 			i {
-				width: 1rem;
 				text-align: center;
 			}
 		}
 
 		&-opponent {
 			display: flex;
-			flex: 1;
-			min-width: 0;
+			grid-column: opponent;
 		}
 	}
 
