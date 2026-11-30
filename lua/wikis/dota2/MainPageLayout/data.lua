@@ -12,7 +12,7 @@ local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
 local Template = Lua.import('Module:Template')
 
 local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
+local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker/Legacy')
 local Rankings = Lua.import('Module:Widget/Ratings')
 
 local Button = Lua.import('Module:Widget/Basic/Button')
@@ -138,16 +138,9 @@ local CONTENT = {
 		body = '{{Liquipedia:Special Event}}',
 		boxid = MainPageLayoutUtil.BoxId.SPECIAL_EVENTS,
 	},
-	filterButtons = {
-		noPanel = true,
-		body = Div{
-			css = { width = '100%', ['margin-bottom'] = '8px' },
-			children = { FilterButtonsWidget() }
-		}
-	},
 	matches = {
 		noPanel = true,
-		body = MatchTicker{},
+		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
 		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
 	},
 	partnerWikis = {
@@ -155,6 +148,13 @@ local CONTENT = {
 		body = PartnerWikis{},
 		padding = true,
 		boxid = 1518,
+	},
+	tournamentsFilter = {
+		noPanel = true,
+		body = Div{
+			css = {['margin-bottom'] = '0.5rem'},
+			children = FilterButtonsWidget()
+		},
 	},
 	tournaments = {
 		heading = 'Tournaments',
@@ -185,11 +185,6 @@ local LAYOUT_MAIN = {
 			{
 				mobileOrder = 2,
 				noPanel = true,
-				content = CONTENT.filterButtons,
-			},
-			{
-				mobileOrder = 3,
-				noPanel = true,
 				content = CONTENT.matches,
 			},
 		},
@@ -214,6 +209,10 @@ local LAYOUT_MAIN = {
 	{ -- Top Right
 		sizes = {xxl = 6, xxxl = 6},
 		children = {
+			{
+				mobileOrder = 3,
+				content = CONTENT.tournamentsFilter,
+			},
 			{
 				mobileOrder = 4,
 				content = CONTENT.tournaments,
@@ -274,11 +273,6 @@ local LAYOUT_ESPORTS = {
 			{
 				mobileOrder = 3,
 				noPanel = true,
-				content = CONTENT.filterButtons,
-			},
-			{
-				mobileOrder = 4,
-				noPanel = true,
 				content = CONTENT.matches,
 			},
 		},
@@ -315,6 +309,10 @@ local LAYOUT_ESPORTS = {
 	{ -- Right
 		sizes = {xxl = 6, xxxl = 6},
 		children = {
+			{
+				mobileOrder = 4,
+				content = CONTENT.tournamentsFilter,
+			},
 			{
 				mobileOrder = 5,
 				content = CONTENT.tournaments,

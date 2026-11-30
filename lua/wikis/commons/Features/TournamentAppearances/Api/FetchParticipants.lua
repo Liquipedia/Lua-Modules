@@ -1,6 +1,6 @@
 ---
 -- @Liquipedia
--- page=Module:Features/TournamentAppearances/Api/FetchPlayers
+-- page=Module:Features/TournamentAppearances/Api/FetchParticipants
 --
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
@@ -17,13 +17,13 @@ local BooleanOperator = Condition.BooleanOperator
 local ColumnName = Condition.ColumnName
 local ConditionUtil = Condition.Util
 
-local FetchPlayers = {}
+local FetchParticipants = {}
 
 ---@param props {pageNames: string[], config: TournamentAppearancesConfig,
 ---parseFromPlacement: fun(placement: placement)}
-function FetchPlayers.run(props)
+function FetchParticipants.run(props)
 	Lpdb.executeMassQuery('placement', {
-		conditions = FetchPlayers._buildConditions(props.pageNames, props.config),
+		conditions = FetchParticipants._buildConditions(props.pageNames, props.config),
 		limit = 1000,
 		order = 'date asc',
 		query = 'opponentplayers, opponenttype, opponentname, parent, date, placement, opponenttemplate',
@@ -33,7 +33,7 @@ end
 ---@param pageNames string[]
 ---@param config TournamentAppearancesConfig
 ---@return string
-function FetchPlayers._buildConditions(pageNames, config)
+function FetchParticipants._buildConditions(pageNames, config)
 	local conditions = ConditionTree(BooleanOperator.all):add{
 		ConditionUtil.noneOf(ColumnName('opponentplayers'), {'', '[]'}),
 		ConditionUtil.noneOf(ColumnName('opponentname'), {'TBD', 'Definitions', ''}),
@@ -48,4 +48,4 @@ function FetchPlayers._buildConditions(pageNames, config)
 	return tostring(conditions)
 end
 
-return FetchPlayers
+return FetchParticipants
