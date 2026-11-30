@@ -405,7 +405,7 @@ function StandingTableLegacyNext.parseBgs(args, opponentCount)
 	end
 
 	local bg = 'up'
-	local slotBgs = Array.map(Array.range(1, MAX_SLOT_COUNT), function(slotIndex)
+	local slotBgs = Array.mapRange(1, MAX_SLOT_COUNT, function(slotIndex)
 		bg = pbgs[slotIndex] or bg
 		return bg
 	end)
