@@ -119,6 +119,17 @@ div.main-page-banner .main-page-banner-bottom-row {
 	list-style-type: none;
 }
 
+.tournaments-ticker-panel > .panel-box-heading {
+	gap: 0.5rem;
+
+	// Filter toggle, light on the themed header like the match ticker's
+	.filter-popover {
+		margin-left: auto;
+		--filter-popover-toggle-background-color: var( --clr-on-surface-light-primary-16 );
+		--filter-popover-toggle-color: var( --clr-secondary-100 );
+	}
+}
+
 .tournaments-ticker {
 	--tournaments-ticker-text-color: var( --clr-secondary-25 );
 	container: tournaments-ticker / inline-size;
