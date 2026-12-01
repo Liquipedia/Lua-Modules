@@ -419,6 +419,10 @@ Template(s): MatchTicker
 	.match-info-links-wrapper {
 		margin-top: 0.25rem;
 		font-size: 0.6875rem;
+
+		.general-collapsible-default-toggle {
+			min-width: auto;
+		}
 	}
 }
 
