@@ -68,11 +68,16 @@ end
 function ParseQueried.opponentFromPlacement(config, opponentsTable, placement)
 	local opponent = Opponent.fromLpdbStruct(placement)
 
+	if config.opponentType and opponent.type ~= config.opponentType then
+		return
+	end
+
 	if Opponent.isTbd(opponent) then
 		return
 	end
 
-	local pageName = opponent.name
+	local pageName = opponent.name or Opponent.toName(opponent)
+	opponent.name = pageName
 	---@cast pageName -nil
 	if not opponentsTable[pageName] then
 		opponentsTable[pageName] = opponent
