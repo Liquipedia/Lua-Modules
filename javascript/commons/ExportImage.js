@@ -653,6 +653,8 @@ class ExportLayoutFrame {
 				dpr: 1,
 				embedFonts: true
 			} );
+			// Rasterising can add warnings too, so check after it.
+			const canvas = await capture.toCanvas();
 
 			// A degraded capture still resolves.
 			if ( capture.warnings.length ) {
@@ -660,7 +662,7 @@ class ExportLayoutFrame {
 				console.warn( 'Export capture degraded:', capture.warnings );
 			}
 
-			return { canvas: await capture.toCanvas(), scale: scale };
+			return { canvas: canvas, scale: scale };
 		} finally {
 			this.recycle();
 		}
