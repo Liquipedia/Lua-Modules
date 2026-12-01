@@ -14,12 +14,19 @@ local Placement = Lua.import('Module:Placement')
 
 local ParseQueried = {}
 
+---@param obj standardPlayer|standardOpponent
+local function addEmptyData(obj)
+	obj.extradata = obj.extradata or {}
+	obj.extradata.appearances = 0
+	obj.extradata.placementSum = 0
+	obj.extradata.results = {}
+end
+
 ---@param config TournamentAppearancesConfig
 ---@param players table<string, standardPlayer>
 ---@param placement placement
-function ParseQueried.fromPlacement(config, players, placement)
+function ParseQueried.playersFromPlacement(config, players, placement)
 	local opponent = Opponent.fromLpdbStruct(placement)
-	-- todo: support opponent case
 
 	---@param player standardPlayer
 	local function processPlayer(player)
@@ -30,10 +37,7 @@ function ParseQueried.fromPlacement(config, players, placement)
 		---@cast pageName -nil
 		if not players[pageName] then
 			players[pageName] = player
-			player.extradata = player.extradata or {}
-			player.extradata.appearances = 0
-			player.extradata.placementSum = 0
-			player.extradata.results = {}
+			addEmptyData(player)
 		end
 
 		local extradata = players[pageName].extradata --[[ @as table ]]
@@ -58,8 +62,42 @@ function ParseQueried.fromPlacement(config, players, placement)
 	end
 end
 
----@param a standardPlayer
----@param b standardPlayer
+---@param config TournamentAppearancesConfig
+---@param opponentsTable table<string, standardOpponent>
+---@param placement placement
+function ParseQueried.opponentFromPlacement(config, opponentsTable, placement)
+	local opponent = Opponent.fromLpdbStruct(placement)
+
+	if config.opponentType and opponent.type ~= config.opponentType then
+		return
+	end
+
+	if Opponent.isTbd(opponent) then
+		return
+	end
+
+	local pageName = opponent.name or Opponent.toName(opponent)
+	opponent.name = pageName
+	---@cast pageName -nil
+	if not opponentsTable[pageName] then
+		opponentsTable[pageName] = opponent
+		addEmptyData(opponent)
+	end
+
+	local extradata = opponentsTable[pageName].extradata --[[ @as table ]]
+
+	extradata.appearances = extradata.appearances + 1
+	extradata.results[placement.parent] = {
+		placement = placement.placement,
+		date = placement.date,
+	}
+	local rawPlacement = Placement.raw(placement.placement)
+	extradata.placementSum = extradata.placementSum + (tonumber(rawPlacement.placement[1]) or 1000)
+end
+
+
+---@param a standardPlayer|standardOpponent
+---@param b standardPlayer|standardOpponent
 ---@return boolean
 function ParseQueried.sort(a, b)
 	local aData = a.extradata or {}
@@ -69,8 +107,9 @@ function ParseQueried.sort(a, b)
 	elseif aData.placementSum ~= bData.placementSum then
 		return aData.placementSum < bData.placementSum
 	end
-	--todo: account for opponent case
-	return a.pageName < b.pageName
+	local nameA = (a.pageName or a.name):lower()
+	local nameB = (b.pageName or b.name):lower()
+	return nameA < nameB
 end
 
 return ParseQueried

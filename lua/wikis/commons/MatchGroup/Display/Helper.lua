@@ -123,7 +123,7 @@ function DisplayHelper.createSubstitutesComment(match)
 		---@cast substitutions MatchGroupInputSubstituteInformation[]
 
 		Array.forEach(substitutions, function(substitution)
-			if Logic.isEmpty(substitution.substitute) then
+			if substitution.hideComment or Logic.isEmpty(substitution.substitute) then
 				return
 			end
 
