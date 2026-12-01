@@ -428,7 +428,7 @@ Template(s): MatchTicker
 
 // Hidden scores: while the "Hide scores" switch is on, completed matches keep their results hidden until revealed
 // one by one, see MatchTicker.js. Without JS nothing could reveal them, so they are only hidden with JS.
-.match-ticker-filterable-container:has( .switch-toggle[ data-switch-group="match-ticker-hide-scores" ].switch-toggle-active ) {
+.client-js .match-ticker-filterable-container:has( .switch-toggle[ data-switch-group="match-ticker-hide-scores" ].switch-toggle-active ) {
 	[ data-match-ticker-type="recent" ] .match-ticker-card:has( .match-ticker-card__reveal ):not( .match-ticker-card--revealed ) {
 		.match-ticker-card__reveal {
 			display: flex;
