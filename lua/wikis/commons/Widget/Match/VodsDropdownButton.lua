@@ -36,7 +36,7 @@ local function VodsDropdownButton(props)
 		return Span{
 			children = {
 				ImageIcon{imageLight = VodLink.getIcon()},
-				-- Can be hidden on its own, e.g. by match tickers hiding the length of a series
+				-- Hidden on its own by match tickers hiding the series length
 				Span{
 					classes = {'vods-dropdown-button-count'},
 					children = {

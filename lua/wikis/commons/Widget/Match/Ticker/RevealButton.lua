@@ -16,8 +16,7 @@ local DEFAULT_TITLE = 'Show result'
 ---@class MatchTickerRevealButtonProps
 ---@field label string? text shown next to the icon; without it, the button only shows the icon
 
----Covers the result of a match ticker card while scores are hidden, and reveals it when clicked.
----See the "Hide scores" switch of the filterable ticker container and MatchTicker.js.
+---Covers a match ticker result while scores are hidden, see MatchTicker.js.
 ---@param props MatchTickerRevealButtonProps
 ---@return VNode
 local function MatchTickerRevealButton(props)

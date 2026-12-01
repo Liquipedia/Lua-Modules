@@ -116,7 +116,7 @@ class LiquipediaMatchTicker {
 	}
 
 	/**
-	 * Whether the listeners revealing hidden results are bound, as init runs again whenever the ticker is reloaded
+	 * init runs again whenever the ticker is reloaded, so listeners are bound once
 	 *
 	 * @type {boolean}
 	 */
@@ -180,9 +180,8 @@ class LiquipediaMatchTicker {
 	}
 
 	/**
-	 * While scores are hidden (see MatchTicker.scss), the reveal button of a card shows its result. Turning the
-	 * "Hide scores" switch back on hides the revealed results again.
-	 * Listeners are bound to the document, so they also cover cards added when the ticker is reloaded.
+	 * Reveals results hidden by the "Hide scores" switch, see MatchTicker.scss.
+	 * Bound to the document to also cover cards added by a reload.
 	 */
 	static bindRevealing() {
 		if ( LiquipediaMatchTicker.#isRevealingBound ) {
@@ -196,7 +195,7 @@ class LiquipediaMatchTicker {
 				LiquipediaMatchTicker.revealCard( button );
 				return;
 			}
-			// The VODs of a series give away its length, so opening them reveals the result as well
+			// The VOD list gives away the series length
 			const vodsButton = event.target.closest( '.match-ticker-card .general-collapsible-expand-button' );
 			const hiddenResultButton = vodsButton?.closest( '.match-ticker-card' )
 				.querySelector( '.match-ticker-card__reveal' );
@@ -204,8 +203,7 @@ class LiquipediaMatchTicker {
 				LiquipediaMatchTicker.revealCard( hiddenResultButton );
 			}
 		} );
-		// The button is a <div>, so it is activated with the keyboard like a native <button>:
-		// Enter on keydown, Space on keyup
+		// Like a native <button>: Enter on keydown, Space on keyup
 		document.addEventListener( 'keydown', ( event ) => {
 			const button = event.target.closest( '.match-ticker-card__reveal' );
 			if ( !button ) {
@@ -246,7 +244,7 @@ class LiquipediaMatchTicker {
 		}
 		const hadFocus = button === document.activeElement;
 		card.classList.add( LiquipediaMatchTicker.REVEALED_CARD_CLASS );
-		// The button disappears with the hidden result, so keyboard users continue from the revealed result
+		// The button disappears, so keep focus within the card
 		if ( hadFocus ) {
 			button.parentElement.querySelector( 'a[href]' )?.focus();
 		}

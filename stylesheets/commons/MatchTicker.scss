@@ -426,8 +426,7 @@ Template(s): MatchTicker
 	}
 }
 
-// Hidden scores: while the "Hide scores" switch is on, completed matches keep their results hidden until revealed
-// one by one, see MatchTicker.js. Without JS nothing could reveal them, so they are only hidden with JS.
+// "Hide scores" switch, see MatchTicker.js. Only with JS, as nothing could reveal the results otherwise.
 .client-js .match-ticker-filterable-container:has( .switch-toggle[ data-switch-group="match-ticker-hide-scores" ].switch-toggle-active ) {
 	[ data-match-ticker-type="recent" ] .match-ticker-card:has( .match-ticker-card__reveal ):not( .match-ticker-card--revealed ) {
 		.match-ticker-card__reveal {
@@ -436,7 +435,7 @@ Template(s): MatchTicker
 
 		.match-ticker-card__opponents {
 			position: relative;
-			// The score column makes room for the reveal button, which spans all rows
+			// Room for the reveal button, which spans all rows
 			grid-template-columns: [opponent-start] 1fr [opponent-end score-start] 2rem [score-end];
 			grid-template-rows: repeat( 2, auto );
 			font-weight: bold;
@@ -446,7 +445,7 @@ Template(s): MatchTicker
 			}
 		}
 
-		// The divider stops at the reveal button instead of running under it
+		// Stop the divider at the reveal button
 		.match-ticker-card__divider {
 			grid-column: opponent;
 		}
@@ -463,7 +462,7 @@ Template(s): MatchTicker
 
 		.match-ticker-card__results-ffa {
 			position: relative;
-			// Up to three placements; rows without one take no space, as there is no row gap
+			// Up to three placements; missing ones take no space
 			grid-template-rows: repeat( 3, auto );
 
 			&-opponent {
@@ -471,7 +470,7 @@ Template(s): MatchTicker
 			}
 		}
 
-		// The number of VODs gives away the length of the series
+		// Gives away the series length
 		.vods-dropdown-button-count {
 			display: none;
 		}

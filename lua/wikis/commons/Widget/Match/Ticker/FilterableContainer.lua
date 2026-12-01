@@ -142,7 +142,7 @@ local function MatchTickerContainer(props)
 			defaultActive = true,
 		},
 	}
-	-- Results of completed matches stay hidden until revealed, see MatchTicker.scss and MatchTicker.js
+	-- See MatchTicker.scss and MatchTicker.js
 	local hideScoresSwitch = Html.Div{
 		attributes = {['data-toggle-area-content'] = 2},
 		children = Switch{
