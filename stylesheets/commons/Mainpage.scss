@@ -126,7 +126,6 @@ div.main-page-banner .main-page-banner-bottom-row {
 
 .tournaments-ticker {
 	--tournaments-ticker-text-color: var( --clr-secondary-25 );
-	container: tournaments-ticker / inline-size;
 	padding-bottom: 0.5rem;
 
 	.theme--dark & {
@@ -139,7 +138,7 @@ div.main-page-banner .main-page-banner-bottom-row {
 		display: grid;
 		grid-template-columns: [icon] auto [game] auto [tier] auto minmax( 0, 1fr ) [date] auto;
 
-		@container tournaments-ticker ( min-width: 576px ) {
+		@media ( min-width: 576px ) {
 			grid-template-columns: [tier] auto [icon] auto [game] auto [name] minmax( 0, 1fr ) [prizepool] auto [date] auto;
 		}
 	}
@@ -284,7 +283,7 @@ div.main-page-banner .main-page-banner-bottom-row {
 
 	&__prizepool {
 		display: none;
-		margin-left: 0.75rem;
+		margin-right: 0.75rem;
 		font-size: 0.8125rem;
 		line-height: 1.25rem;
 		text-align: right;
@@ -296,7 +295,6 @@ div.main-page-banner .main-page-banner-bottom-row {
 		grid-column: date;
 		grid-row: 2;
 		justify-self: end;
-		margin-left: 0.75rem;
 		padding: 0.125rem 0.5rem;
 		border-radius: 0.25rem;
 		font-size: 0.6875rem;
@@ -321,7 +319,7 @@ div.main-page-banner .main-page-banner-bottom-row {
 		}
 	}
 
-	@container tournaments-ticker ( min-width: 576px ) {
+	@media ( min-width: 576px ) {
 		--tournaments-list-item-icon-size: 1.75rem;
 		row-gap: 0;
 		min-height: 2.5rem;
@@ -351,11 +349,6 @@ div.main-page-banner .main-page-banner-bottom-row {
 			grid-column: prizepool;
 			grid-row: 1;
 			display: block;
-		}
-
-		&__date {
-			justify-self: stretch;
-			text-align: center;
 		}
 	}
 }
