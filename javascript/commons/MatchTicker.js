@@ -231,7 +231,26 @@ class LiquipediaMatchTicker {
 			document.querySelectorAll( `.${ LiquipediaMatchTicker.REVEALED_CARD_CLASS }` ).forEach(
 				( card ) => card.classList.remove( LiquipediaMatchTicker.REVEALED_CARD_CLASS )
 			);
+			LiquipediaMatchTicker.closeVodLists();
 		} );
+	}
+
+	/**
+	 * Closes VOD lists to avoid giving away the series length.
+	 */
+	static closeVodLists() {
+		document.querySelectorAll( '.match-ticker-card .general-collapsible:not( .collapsed )' ).forEach(
+			( collapsible ) => {
+				const area = collapsible.querySelector( ':scope > .should-collapse' );
+				// matches( ':popover-open' ) throws without popover support
+				if ( area?.hasAttribute( 'popover' ) && area.matches( ':popover-open' ) ) {
+					// Collapse.js syncs the collapsed class on beforetoggle
+					area.hidePopover();
+				} else {
+					collapsible.classList.add( 'collapsed' );
+				}
+			}
+		);
 	}
 
 	/**
