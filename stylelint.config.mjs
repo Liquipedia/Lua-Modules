@@ -26,6 +26,14 @@ export default {
 		"declaration-no-important": null,
 		"function-no-unknown": null,
 		"scss/function-no-unknown": true,
+		"at-rule-prelude-no-invalid": null,
+		"declaration-property-value-no-unknown": null,
+		"nesting-selector-no-missing-scoping-root": [
+			true,
+			{
+				"ignoreAtRules": ["mixin"]
+			}
+		],
 		"@stylistic/string-quotes": "double"
 	}
 };
