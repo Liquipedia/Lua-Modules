@@ -12,13 +12,12 @@ local FilterButtonsUtil = Lua.import('Module:FilterButtons/Util')
 local FnUtil = Lua.import('Module:FnUtil')
 local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
-local Tier = Lua.import('Module:Tier/Utils')
 
 local Button = Lua.import('Module:Widget/Basic/Button')
 local Component = Lua.import('Module:Widget/Component')
 local Html = Lua.import('Module:Widget/Html')
 local IconFa = Lua.import('Module:Widget/Image/Icon/Fontawesome')
-local Label = Lua.import('Module:Widget/Basic/Label')
+local TierLabel = Lua.import('Module:Widget/Tournament/TierLabel')
 
 local CLASS_NAME = 'filter-popover'
 -- Items are laid out in columns of at most this many rows
@@ -44,25 +43,6 @@ local FilterButtonsPopover = {
 		label = 'Filter',
 	}
 }
-
----@param tier string
----@return VNode?
-function FilterButtonsPopover.createTierBadge(tier)
-	local identifier = Tier.toIdentifier(tier)
-	local tierShort = Tier.toShortName(tier)
-	if String.isEmpty(tierShort) then
-		return
-	end
-	local isNumberedTier = type(identifier) == 'number' and identifier >= 1 and identifier <= 5
-	return Label{
-		labelScheme = 'tier',
-		attributes = {
-			['data-tier'] = isNumberedTier and tostring(identifier) or 'misc',
-			['aria-hidden'] = 'true',
-		},
-		children = tierShort,
-	}
-end
 
 ---@param filterGroupPrefix string
 ---@param category FilterButtonCategory
@@ -103,7 +83,7 @@ function FilterButtonsPopover.filterCategory(filterGroupPrefix, category)
 					classes = {CLASS_NAME .. '__item-label'},
 					children = transformValueToText(item),
 				},
-				isTierCategory and FilterButtonsPopover.createTierBadge(item) or nil,
+				isTierCategory and TierLabel{tier = item, attributes = {['aria-hidden'] = 'true'}} or nil,
 			},
 		}
 	end)
