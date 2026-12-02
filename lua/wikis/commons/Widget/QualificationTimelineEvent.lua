@@ -8,6 +8,7 @@
 local Lua = require('Module:Lua')
 
 local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
+local Logic = Lua.import('Module:Logic')
 local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
 
@@ -17,6 +18,7 @@ local Comparator = Condition.Comparator
 local ColumnName = Condition.ColumnName
 
 local Component = Lua.import('Module:Widget/Component')
+local GeneralCollapsible = Lua.import('Module:Widget/GeneralCollapsible/Default')
 local Html = Lua.import('Module:Widget/Html')
 local MatchButtonBar = Lua.import('Module:Widget/Match/ButtonBar')
 local MatchCountdown = Lua.import('Module:Widget/Match/Countdown')
@@ -51,11 +53,15 @@ end
 ---@private
 ---@param matchData MatchGroupUtilMatch
 ---@return VNode
-function QualificationTimelineEvent._buildMatchOverview(matchData)
+function QualificationTimelineEvent._buildHeader(matchData)
 	return Html.Div{
+		classes = {'qualification-timeline-event__header'},
 		children = {
 			MatchCountdown{match = matchData},
-			MatchTournamentBar{match = matchData},
+			MatchHeader{
+				match = matchData,
+				teamStyle = 'dynamic'
+			},
 		}
 	}
 end
@@ -76,14 +82,33 @@ function QualificationTimelineEvent._buildResults(props)
 			break
 		end
 		table.insert(results, Html.Div{
-			classes = {'bg-' .. backgroundClass},
+			classes = {'qualification-timeline-event__result'},
+			attributes = {['data-result-type'] = backgroundClass},
 			children = String.convertWikiListToHtmlList(resultText)
 		})
 	end
 	if Table.isEmpty(results) then
 		return
 	end
-	return Html.Div{children = results}
+	return Html.Div{
+		classes = {'qualification-timeline-event__results'},
+		children = results,
+	}
+end
+
+---@private
+---@param explanation Renderable|Renderable[]?
+---@return VNode?
+function QualificationTimelineEvent._buildExplanation(explanation)
+	if Logic.isEmpty(explanation) then
+		return
+	end
+	return GeneralCollapsible{
+		classes = {'qualification-timeline-event__explanation'},
+		title = 'Show explanation',
+		shouldCollapse = true,
+		children = explanation,
+	}
 end
 
 ---@param props table
@@ -94,14 +119,15 @@ function QualificationTimelineEvent.render(props)
 	)
 
 	return Html.Div{
-		classes = {'wikitable', 'infobox_matches_content', 'wikitable-striped'},
+		classes = {'qualification-timeline-event'},
 		children = WidgetUtil.collect(
-			MatchHeader{
-				match = match,
-				teamStyle = 'dynamic'
+			QualificationTimelineEvent._buildHeader(match),
+			Html.Div{
+				classes = {'qualification-timeline-event__tournament'},
+				children = MatchTournamentBar{match = match},
 			},
-			QualificationTimelineEvent._buildMatchOverview(match),
 			QualificationTimelineEvent._buildResults(props),
+			QualificationTimelineEvent._buildExplanation(props.explanation),
 			MatchButtonBar{
 				match = match,
 				variant = 'primary',
