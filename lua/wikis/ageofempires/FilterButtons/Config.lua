@@ -37,13 +37,8 @@ Config.categories = {
 			return Html.Fragment{
 				children = {
 					Game.icon{game = game, noSpan = true, noLink = true, size = '20x20px'},
-					Html.Span{
-						classes = {'mobile-hide'},
-						children = {
-							'&nbsp;',
-							Game.text{game = game, noLink = true, useAbbreviation = true},
-						}
-					}
+					'&nbsp;',
+					Game.text{game = game, noLink = true, useAbbreviation = true},
 				}
 			}
 		end
