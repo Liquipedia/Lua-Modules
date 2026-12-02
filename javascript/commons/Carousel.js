@@ -178,8 +178,7 @@ class LiquipediaCarousel {
 				// Touch and pen scroll natively
 				this.stopGlide();
 				return;
-			}
-			if ( event.button !== 0 ) {
+			} else if ( event.button !== 0 ) {
 				return;
 			}
 			// Popovers (e.g. dropdowns) are rendered on top but still live inside the items
