@@ -193,7 +193,7 @@ class LiquipediaCountdown {
 			};
 		}
 
-		if ( differenceInSeconds <= -43200 || this.finished() ) {
+		if ( this.finished() ) {
 			return {
 				text: '',
 				className: ''

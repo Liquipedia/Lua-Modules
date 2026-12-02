@@ -158,10 +158,9 @@ describe( 'Countdown module', () => {
 				.toEqual( { text: '', className: '' } );
 		} );
 
-		test( 'shows nothing 12 hours after the timestamp', () => {
-			expect( getResult( { 'data-timestamp': NOW_SECONDS - 43200 } ) )
-				.toEqual( { text: '', className: '' } );
-			expect( getResult( { 'data-timestamp': NOW_SECONDS - 43199 } ).text ).toBe( 'LIVE' );
+		test( 'keeps showing LIVE long after the timestamp until finished', () => {
+			expect( getResult( { 'data-timestamp': NOW_SECONDS - ( 7 * 86400 ) } ) )
+				.toEqual( { text: 'LIVE', className: 'timer-object-countdown-live' } );
 		} );
 	} );
 
