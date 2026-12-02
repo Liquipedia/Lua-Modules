@@ -39,15 +39,7 @@ end
 ---@param match MatchGroupUtilMatch
 ---@return boolean
 function MatchUtil.shouldShowStreams(match)
-	if match.phase == 'ongoing' then
-		return true
-	elseif match.phase == 'finished' then
-		return false
-	elseif not match.timestamp then
-		return false
-	end
-
-	return isWithinDisplayThreshold(match.timestamp)
+	return match.phase ~= 'finished'
 end
 
 return MatchUtil
