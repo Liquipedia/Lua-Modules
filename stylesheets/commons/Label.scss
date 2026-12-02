@@ -237,9 +237,9 @@
 	&.label--tier {
 		box-sizing: border-box;
 		flex-shrink: 0;
-		width: calc( var( --label-scale ) * 1.25rem );
+		min-width: calc( var( --label-scale ) * 1.25rem );
 		height: calc( var( --label-scale ) * 1.25rem );
-		padding: unset;
+		padding: 0 calc( var( --label-scale ) * 0.1875rem );
 		font-weight: bold;
 		color: var( --clr-secondary-100 );
 		background-color: var( --tier-label-color );
