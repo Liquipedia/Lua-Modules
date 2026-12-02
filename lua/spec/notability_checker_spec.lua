@@ -186,3 +186,42 @@ insulate('NotabilityChecker with a prize factor', function()
 		assert.are_equal(2.5 * 8 * 0.75, weight{individualprizemoney = 50, liquipediatier = '2', placement = '2'})
 	end)
 end)
+
+insulate('NotabilityChecker with a maximum age', function()
+	local NotabilityChecker
+
+	setup(function()
+		SetActiveWiki('starcraft2')
+		NotabilityChecker = require('Module:NotabilityChecker')
+	end)
+
+	teardown(function()
+		SetActiveWiki()
+	end)
+
+	it('only queries placements from the last years', function()
+		local placementConditions
+		local LpdbStub = stub(mw.ext.LiquipediaDB, 'lpdb', function(_, parameters)
+			placementConditions = placementConditions or parameters.conditions
+			return {}
+		end)
+
+		NotabilityChecker.run{player1 = 'Player A'}
+
+		local cutOffDate = os.date('!%Y-%m-%d', os.time() - math.floor(3 * 365.2425 * 86400))
+		assert.is_truthy(placementConditions:find('[[date::>' .. cutOffDate .. ']]', 1, true))
+
+		LpdbStub:revert()
+	end)
+
+	it('multiplies the prize by the placement and tier factors', function()
+		assert.are_equal(4 * 5 * 1000, NotabilityChecker.calculatePlacementWeight{
+			liquipediatier = '1', liquipediatiertype = '', placement = '1', individualprizemoney = 1000,
+			date = '2025-01-01', extradata = {}, mode = '',
+		})
+		assert.are_equal(0, NotabilityChecker.calculatePlacementWeight{
+			liquipediatier = '1', liquipediatiertype = 'Qualifier', placement = '1', individualprizemoney = 1000,
+			date = '2025-01-01', extradata = {}, mode = '',
+		})
+	end)
+end)

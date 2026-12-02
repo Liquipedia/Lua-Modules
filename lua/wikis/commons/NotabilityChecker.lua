@@ -51,6 +51,7 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 ---@class NotabilityCheckerConfig
 ---@field thresholds {discussion: number, notable: number}
 ---@field maxCoaches integer
+---@field maxAgeInYears number? ignores older placements
 ---@field modeMultipliers table<string, number>?
 ---@field prizeFactor NotabilityCheckerPrizeFactor? multiplies by `base + individual prize / dollarsPerPoint`
 ---@field placementDropOff table<string, number>? exponent by tier type identifier, with a `default` fallback
@@ -184,6 +185,13 @@ end
 ---@param conditions ConditionTree
 ---@return placement[]
 function NotabilityChecker._queryPlacements(conditions)
+	if Config.maxAgeInYears then
+		local cutOffDate = os.date('!%Y-%m-%d', NOW - Config.maxAgeInYears * SECONDS_IN_YEAR) --[[@as string]]
+		conditions = ConditionTree(BooleanOperator.all):add{
+			conditions,
+			ConditionNode(ColumnName('date'), Comparator.gt, cutOffDate),
+		}
+	end
 	local placements = {}
 	Lpdb.executeMassQuery('placement', {
 		conditions = conditions:toString(),
