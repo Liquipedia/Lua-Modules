@@ -244,8 +244,9 @@ class LiquipediaCarousel {
 				if ( Math.abs( event.clientX - startX ) < LiquipediaCarousel.DRAG_THRESHOLD ) {
 					return;
 				}
-				// Follow the pointer from here on, so the content does not jump by the threshold
+				// Rebase, so the content jumps neither by the threshold nor back from a running smooth scroll
 				startX = event.clientX;
+				startScrollLeft = content.scrollLeft;
 				beginDrag();
 			}
 			const selection = window.getSelection();
