@@ -108,7 +108,7 @@ div.main-page-banner .main-page-banner-bottom-row {
 	border: 0;
 
 	.theme--dark & {
-		background-color: rgba( 255, 255, 255, 0.12 );
+		background-color: var( --clr-on-surface-dark-primary-12 );
 		color: #ffffff;
 	}
 }
