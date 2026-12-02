@@ -44,10 +44,15 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 ---@field ignoreDateLoss boolean?
 ---@field points table<string, NotabilityCheckerTierTypePoints> keyed by tier type identifier, `general` if none
 
+---@class NotabilityCheckerPrizeFactor
+---@field base number
+---@field dollarsPerPoint number
+
 ---@class NotabilityCheckerConfig
 ---@field thresholds {discussion: number, notable: number}
 ---@field maxCoaches integer
 ---@field modeMultipliers table<string, number>?
+---@field prizeFactor NotabilityCheckerPrizeFactor? multiplies by `base + individual prize / dollarsPerPoint`
 ---@field placementDropOff table<string, number>? exponent by tier type identifier, with a `default` fallback
 ---@field tiers table<integer, NotabilityCheckerTierConfig>
 ---@field modeTiers table<string, table<integer, NotabilityCheckerTierConfig>>? replaces `tiers` for that mode
@@ -205,8 +210,20 @@ function NotabilityChecker.calculatePlacementWeight(placement)
 	local dateLoss = tierConfig.ignoreDateLoss and 1 or NotabilityChecker._dateLoss(placement.date)
 	local notabilityMod = tonumber((placement.extradata or {}).notabilitymod) or 1
 	local modeMultiplier = (Config.modeMultipliers or {})[mode] or 1
+	local prizeFactor = NotabilityChecker._prizeFactor(placement)
 
-	return points * notabilityMod * modeMultiplier / dateLoss
+	return points * notabilityMod * modeMultiplier * prizeFactor / dateLoss
+end
+
+---@private
+---@param placement placement
+---@return number
+function NotabilityChecker._prizeFactor(placement)
+	local prizeFactor = Config.prizeFactor
+	if not prizeFactor then
+		return 1
+	end
+	return prizeFactor.base + (tonumber(placement.individualprizemoney) or 0) / prizeFactor.dollarsPerPoint
 end
 
 ---@private
