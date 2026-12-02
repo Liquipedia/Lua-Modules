@@ -7,12 +7,9 @@
 
 local Lua = require('Module:Lua')
 
-local DateExt = Lua.import('Module:Date/Ext')
 local Table = Lua.import('Module:Table')
 
 local MatchUtil = {}
-
-MatchUtil.STREAM_DISPLAY_THRESHOLD_SECONDS = 2 * 60 * 60
 
 ---@param matchOpponent table
 ---@param gameOpponent table
@@ -27,13 +24,6 @@ function MatchUtil.enrichGameOpponentFromMatchOpponent(matchOpponent, gameOppone
 	-- TODO: match2players vs players duplication. Which one to keep? How to merge?
 
 	return newGameOpponent
-end
-
----@param matchTimestamp number
----@return boolean
-local function isWithinDisplayThreshold(matchTimestamp)
-	local currentTimestamp = DateExt.getCurrentTimestamp()
-	return os.difftime(matchTimestamp, currentTimestamp) < MatchUtil.STREAM_DISPLAY_THRESHOLD_SECONDS
 end
 
 ---@param match MatchGroupUtilMatch
