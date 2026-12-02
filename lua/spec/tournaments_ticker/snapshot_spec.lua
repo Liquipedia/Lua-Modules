@@ -39,16 +39,14 @@ insulate('Tournaments ticker', function()
 					liquipediatiertype = record[3],
 					startdate = date(record[4]),
 					enddate = date(record[5]),
-					sortdate = date(record[5]),
 					prizepool = record[6],
 					status = record[7],
 					icon = 'Tournament icon.png',
-					extradata = {},
 				}
 			end)
 		end)
 
-		local collapsed = tostring(Ticker{upcomingDays = 30, completedDays = 30})
+		local collapsed = tostring(Ticker{})
 		-- Completed starts collapsed; the wide panel shows it expanded
 		local expanded = collapsed:gsub('general%-collapsible collapsed', 'general-collapsible')
 

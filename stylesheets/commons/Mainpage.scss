@@ -120,14 +120,19 @@ div.main-page-banner .main-page-banner-bottom-row {
 }
 
 .tournaments-ticker {
+	--tournaments-ticker-text-color: var( --clr-secondary-25 );
 	container: tournaments-ticker / inline-size;
 	padding-bottom: 0.5rem;
+
+	.theme--dark & {
+		--tournaments-ticker-text-color: var( --clr-secondary-100 );
+	}
 
 	// One grid for the whole ticker so columns line up across rows and sections;
 	// every wrapper down to the list item passes it on via subgrid.
 	&__grid {
 		display: grid;
-		grid-template-columns: [icon] auto [game] auto [tier] auto [fill] minmax( 0, 1fr ) [date] auto;
+		grid-template-columns: [icon] auto [game] auto [tier] auto minmax( 0, 1fr ) [date] auto;
 
 		@container tournaments-ticker ( min-width: 576px ) {
 			grid-template-columns: [tier] auto [icon] auto [game] auto [name] minmax( 0, 1fr ) [prizepool] auto [date] auto;
@@ -139,7 +144,8 @@ div.main-page-banner .main-page-banner-bottom-row {
 	:where( .tournaments-ticker__group ),
 	:where( .tournaments-ticker__list ),
 	:where( .tournaments-ticker__list > li ),
-	:where( .tournaments-ticker__list [ data-filter-group ] ) {
+	:where( .tournaments-ticker__list [ data-filter-group ] ),
+	:where( .tournaments-list-item ) {
 		display: grid;
 		grid-column: 1 / -1;
 		grid-template-columns: subgrid;
@@ -155,7 +161,6 @@ div.main-page-banner .main-page-banner-bottom-row {
 
 	&__list {
 		margin: 0 !important;
-		list-style-type: none;
 	}
 
 	&__empty {
@@ -196,29 +201,18 @@ div.main-page-banner .main-page-banner-bottom-row {
 		font-size: 0.875rem;
 		font-weight: bold;
 		line-height: 1.25rem;
-		color: var( --clr-secondary-25 );
-
-		.theme--dark & {
-			color: var( --clr-secondary-100 );
-		}
+		color: var( --tournaments-ticker-text-color );
 	}
 
 	.general-collapsible-expand-button,
 	.general-collapsible-collapse-button {
 		outline: unset;
-		color: var( --clr-secondary-25 );
-
-		.theme--dark & {
-			color: var( --clr-secondary-100 );
-		}
+		color: var( --tournaments-ticker-text-color );
 	}
 }
 
 .tournaments-list-item {
 	--tournaments-list-item-icon-size: 2.25rem;
-	display: grid;
-	grid-column: 1 / -1;
-	grid-template-columns: subgrid;
 	align-items: center;
 	row-gap: 0.25rem;
 	padding: 0.5rem 0.5rem 0.5rem 0.25rem;
@@ -290,11 +284,7 @@ div.main-page-banner .main-page-banner-bottom-row {
 		line-height: 1.25rem;
 		text-align: right;
 		white-space: nowrap;
-		color: var( --clr-secondary-25 );
-
-		.theme--dark & {
-			color: var( --clr-secondary-100 );
-		}
+		color: var( --tournaments-ticker-text-color );
 	}
 
 	&__date {
@@ -309,11 +299,10 @@ div.main-page-banner .main-page-banner-bottom-row {
 		line-height: 1rem;
 		white-space: nowrap;
 		background-color: var( --clr-on-surface-light-primary-8 );
-		color: var( --clr-secondary-25 );
+		color: var( --tournaments-ticker-text-color );
 
 		.theme--dark & {
 			background-color: var( --clr-on-surface-dark-primary-8 );
-			color: var( --clr-secondary-100 );
 		}
 	}
 

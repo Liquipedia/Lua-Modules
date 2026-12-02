@@ -8,6 +8,7 @@
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
+local FnUtil = Lua.import('Module:FnUtil')
 local I18n = Lua.import('Module:I18n')
 
 local Component = Lua.import('Module:Widget/Component')
@@ -30,10 +31,10 @@ local defaultProps = {
 ---@return Renderable
 local function createFilterWrapper(tournament, filterGroupPrefix, child)
 	return Array.reduce(FilterConfig.categories, function(prev, filterCategory)
-		local itemIsValid = filterCategory.itemIsValid or function(item) return true end
-		local itemToPropertyValues = filterCategory.itemToPropertyValues or function(item) return item end
+		local itemToPropertyValues = filterCategory.itemToPropertyValues or FnUtil.identity
 		local value = tournament[filterCategory.property]
-		local filterValue = itemIsValid(value) and value or filterCategory.defaultItem
+		local isValid = not filterCategory.itemIsValid or filterCategory.itemIsValid(value)
+		local filterValue = isValid and value or filterCategory.defaultItem
 		return Html.Div{
 			attributes = {
 				['data-filter-group'] = filterGroupPrefix .. '-' .. filterCategory.name,

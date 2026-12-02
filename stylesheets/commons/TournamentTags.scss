@@ -385,7 +385,7 @@ $tournament-tag-showmatch-badge-border-color--dark: var( --clr-sapphire-20 );
 }
 
 .tournament-tier-badge {
-	display: inline-flex;
+	display: flex;
 	align-items: center;
 	gap: 0.25rem;
 	padding: 0.125rem 0.25rem 0.125rem 0.125rem;
@@ -406,11 +406,7 @@ $tournament-tag-showmatch-badge-border-color--dark: var( --clr-sapphire-20 );
 
 	&__text {
 		font-weight: bold;
-		color: var( --clr-secondary-25 );
-
-		.theme--dark & {
-			color: var( --clr-secondary-100 );
-		}
+		color: var( --tournaments-ticker-text-color );
 
 		&--type {
 			font-weight: normal;

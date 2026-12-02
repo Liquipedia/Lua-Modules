@@ -262,10 +262,6 @@
 			--tier-label-color: var( --tournament-tier-4-color );
 		}
 
-		&[ data-tier="5" ] {
-			--tier-label-color: var( --tournament-tier-5-color );
-		}
-
 		&[ data-tier="misc" ] {
 			color: var( --tournament-tier-misc-color );
 			background-color: transparent;
