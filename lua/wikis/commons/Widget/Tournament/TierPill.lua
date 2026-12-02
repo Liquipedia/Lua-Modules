@@ -11,33 +11,22 @@ local Tier = Lua.import('Module:Tier/Utils')
 
 local Component = Lua.import('Module:Widget/Component')
 local Html = Lua.import('Module:Widget/Html')
-local Label = Lua.import('Module:Widget/Basic/Label')
+local TierLabel = Lua.import('Module:Widget/Tournament/TierLabel')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 ---@class TournamentTierPillProps
 ---@field tournament StandardTournament
 
 ---@param props TournamentTierPillProps
----@return VNode?
+---@return VNode
 local function TournamentTierPill(props)
 	local tournament = props.tournament
-	if not tournament then
-		return
-	end
-
-	local tierShort, tierTypeShort = Tier.toShortName(tournament.liquipediaTier, tournament.liquipediaTierType)
-	local tierIdentifier = Tier.toIdentifier(tournament.liquipediaTier)
-	local isNumberedTier = type(tierIdentifier) == 'number' and tierIdentifier >= 1 and tierIdentifier <= 5
+	local _, tierTypeShort = Tier.toShortName(tournament.liquipediaTier, tournament.liquipediaTierType)
 
 	return Html.Span{
 		classes = {'tournament-tier-badge'},
 		children = WidgetUtil.collect(
-			tierShort and Label{
-				labelScheme = 'tier',
-				labelScale = 0.8,
-				attributes = {['data-tier'] = isNumberedTier and tostring(tierIdentifier) or 'misc'},
-				children = tierShort,
-			} or nil,
+			TierLabel{tier = tournament.liquipediaTier, labelScale = 0.8},
 			Html.Span{
 				classes = WidgetUtil.collect(
 					'tournament-tier-badge__text',
