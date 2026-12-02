@@ -24,13 +24,13 @@ local Comparator = Condition.Comparator
 local ColumnName = Condition.ColumnName
 
 local Widget = Lua.import('Module:Widget')
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
-local Div = HtmlWidgets.Div
+local Html = Lua.import('Module:Widget/Html')
+local Div = Html.Div
 local Link = Lua.import('Module:Widget/Basic/Link')
 local MatchPageButton = Lua.import('Module:Widget/Match/PageButton')
-local Span = HtmlWidgets.Span
-local Td = HtmlWidgets.Td
-local Tr = HtmlWidgets.Tr
+local Span = Html.Span
+local Td = Html.Td
+local Tr = Html.Tr
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 ---@class QualificationTimelineEvent: Widget
@@ -65,7 +65,7 @@ local QualificationTimelineEvent = Class.new(Widget,
 function QualificationTimelineEvent._buildInlineScore(opponent, isWinner)
 	local inlineScore = OpponentDisplay.InlineScore(opponent)
 	if isWinner then
-		return HtmlWidgets.B{children = inlineScore}
+		return Html.B{children = inlineScore}
 	end
 	return inlineScore
 end
@@ -169,7 +169,7 @@ function QualificationTimelineEvent:_buildMatchOverview()
 							},
 							children = Link{
 								link = tournamentLink,
-								children = HtmlWidgets.Span{
+								children = Html.Span{
 									children = (matchData.section ~= 'Results' and #matchData.opponents <= 2 and {
 										tournament.displayName,
 										' - ',
@@ -229,7 +229,7 @@ end
 
 ---@return Widget
 function QualificationTimelineEvent:render()
-	return HtmlWidgets.Table{
+	return Html.Table{
 		classes = {'wikitable', 'infobox_matches_content', 'wikitable-striped'},
 		children = WidgetUtil.collect(
 			self:_buildHeader(),
