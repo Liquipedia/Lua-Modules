@@ -28,6 +28,7 @@ export default {
 		"scss/function-no-unknown": true,
 		"at-rule-prelude-no-invalid": null,
 		"declaration-property-value-no-unknown": null,
+		"scss/declaration-property-value-no-unknown": true,
 		"nesting-selector-no-missing-scoping-root": [
 			true,
 			{
