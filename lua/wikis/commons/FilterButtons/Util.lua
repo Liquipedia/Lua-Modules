@@ -19,6 +19,25 @@ local FilterButtonsUtil = {}
 -- Tier type filter value for tournaments and matches without a tier type, named after Module:Tier/Utils' default
 FilterButtonsUtil.GENERAL_TIER_TYPE = 'General'
 
+---A filter category on tiers
+---@param overrides table? fields replacing the defaults, such as `defaultItems`
+---@return FilterButtonCategory
+function FilterButtonsUtil.tierCategory(overrides)
+	return Table.mergeInto({
+		name = 'liquipediatier',
+		property = 'liquipediaTier',
+		load = function(category)
+			category.items = {}
+			for _, tier in Tier.iterate('tiers') do
+				table.insert(category.items, tier.value)
+			end
+		end,
+		transform = function(tier)
+			return Tier.toName(tier)
+		end,
+	}, overrides)
+end
+
 ---A filter category on tier types, led by `General` for tournaments and matches without a tier type
 ---@param overrides table? fields replacing the defaults, such as a `load` with a fixed list of tier types
 ---@return FilterButtonCategory
