@@ -123,7 +123,9 @@ liquipedia.creepspot = {
 						content: $this.find( '.creep-spot-popup-body' ).html(),
 						html: true,
 						placement: 'bottom',
-						template: '<div class="popover" role="tooltip" style="max-width:400px;"><div class="arrow"></div><h3 class="popover-header"></h3><div class="popover-body"></div></div>',
+						template: '<div class="popover" role="tooltip" style="max-width:400px;">' +
+							'<div class="arrow"></div><h3 class="popover-header"></h3>' +
+							'<div class="popover-body"></div></div>',
 						title: $this.find( '.creep-spot-popup-header' ).html(),
 						trigger: 'focus',
 						sanitize: false
@@ -171,7 +173,10 @@ liquipedia.console = {
 	},
 	selfXSSWarning: function() {
 		const heading = 'Self-XSS';
-		const message = '\nDo not paste any code into this window unless you know what you are doing!\nPasting code into this window can lead to other people gaining access to your account and other private data!\nSee https://en.wikipedia.org/wiki/Self-XSS for more information.';
+		const message = '\nDo not paste any code into this window unless you know what you are doing!' +
+			'\nPasting code into this window can lead to other people gaining access to your account' +
+			' and other private data!' +
+			'\nSee https://en.wikipedia.org/wiki/Self-XSS for more information.';
 		liquipedia.console.info( message, heading );
 	},
 	getStyles: function( main, sub ) {
@@ -195,25 +200,41 @@ liquipedia.console = {
 		const styles = liquipedia.console.getStyles( '#ff0000', '#ffcccc' );
 		const style = liquipedia.console.getParsedStyleString( styles );
 		// eslint-disable-next-line no-console
-		console.error( '%c' + heading + ':%c' + text, style + 'font-weight:bold;font-size:200%;', style + 'padding-top:0;font-size:150%;' );
+		console.error(
+			'%c' + heading + ':%c' + text,
+			style + 'font-weight:bold;font-size:200%;',
+			style + 'padding-top:0;font-size:150%;'
+		);
 	},
 	info: function( text, heading = 'Liquipedia Info' ) {
 		const styles = liquipedia.console.getStyles( '#0000ff', '#ccccff' );
 		const style = liquipedia.console.getParsedStyleString( styles );
 		// eslint-disable-next-line no-console
-		console.info( '%c' + heading + ':%c' + text, style + 'font-weight:bold;font-size:200%;', style + 'padding-top:0;font-size:150%;' );
+		console.info(
+			'%c' + heading + ':%c' + text,
+			style + 'font-weight:bold;font-size:200%;',
+			style + 'padding-top:0;font-size:150%;'
+		);
 	},
 	log: function( text, heading = 'Liquipedia Log' ) {
 		const styles = liquipedia.console.getStyles( '#042b4c', '#ffffff' );
 		const style = liquipedia.console.getParsedStyleString( styles );
 		// eslint-disable-next-line no-console
-		console.log( '%c' + heading + ':%c' + text, style + 'font-weight:bold;font-size:200%;', style + 'padding-top:0;font-size:150%;' );
+		console.log(
+			'%c' + heading + ':%c' + text,
+			style + 'font-weight:bold;font-size:200%;',
+			style + 'padding-top:0;font-size:150%;'
+		);
 	},
 	warn: function( text, heading = 'Liquipedia Warning' ) {
 		const styles = liquipedia.console.getStyles( '#666600', '#ffffcc' );
 		const style = liquipedia.console.getParsedStyleString( styles );
 		// eslint-disable-next-line no-console
-		console.warn( '%c' + heading + ':%c' + text, style + 'font-weight:bold;font-size:200%;', style + 'padding-top:0;font-size:150%;' );
+		console.warn(
+			'%c' + heading + ':%c' + text,
+			style + 'font-weight:bold;font-size:200%;',
+			style + 'padding-top:0;font-size:150%;'
+		);
 	}
 };
 liquipedia.core.modules.push( 'console' );
@@ -460,7 +481,10 @@ liquipedia.tracker = {
 				liquipedia.tracker.track( 'Contribute menu link clicked (feedback thread)' );
 			} );
 		} );
-		if ( mw.config.get( 'wgNamespaceNumber' ) === -1 && mw.config.get( 'wgCanonicalSpecialPageName' ) === 'StreamPage' ) {
+		if (
+			mw.config.get( 'wgNamespaceNumber' ) === -1 &&
+			mw.config.get( 'wgCanonicalSpecialPageName' ) === 'StreamPage'
+		) {
 			document.querySelectorAll( '#refresh' ).forEach( ( node ) => {
 				node.addEventListener( 'click', () => {
 					liquipedia.tracker.track( 'Refresh button clicked (Special:StreamPage)' );
@@ -493,23 +517,27 @@ liquipedia.customLuaErrors = {
 			} );
 			$( '.scribunto-error' ).each( function() {
 				try {
-					const parsedError = JSON.parse( this.innerHTML.toString().replace( /Lua error(: | in )/, '' ).slice( 0, -1 ) );
+					const errorJson = this.innerHTML.toString().replace( /Lua error(: | in )/, '' ).slice( 0, -1 );
+					const parsedError = JSON.parse( errorJson );
 					const $backtraceList = $( '<ol>' ).addClass( 'scribunto-trace' );
 					parsedError.stackTrace.forEach( ( stackItem ) => {
 						const $backtraceItem = $( '<li>' );
 						const $prefix = $( '<b>' );
 						const prefixText = $( '<div>' ).html( stackItem.prefix ).text();
 						if ( stackItem.link instanceof Object ) {
+							const href = '/' + stackItem.link.wiki + '/index.php?title=' + stackItem.link.title +
+								'&action=edit#mw-ce-l' + stackItem.link.ln;
 							$( '<a>' )
 								.text( prefixText )
-								.attr( 'href', '/' + stackItem.link.wiki + '/index.php?title=' + stackItem.link.title + '&action=edit#mw-ce-l' + stackItem.link.ln )
+								.attr( 'href', href )
 								.attr( 'target', '_blank' )
 								.appendTo( $prefix );
 						} else {
 							$prefix.text( prefixText );
 						}
 						$backtraceItem.append( $prefix );
-						$backtraceItem.append( document.createTextNode( ': ' + $( '<div>' ).html( stackItem.content ).text() ) );
+						const contentText = $( '<div>' ).html( stackItem.content ).text();
+						$backtraceItem.append( document.createTextNode( ': ' + contentText ) );
 						$backtraceItem.appendTo( $backtraceList );
 					} );
 					const $errorDiv = $( '<div>' ).append(
@@ -522,7 +550,10 @@ liquipedia.customLuaErrors = {
 					const $newError = $( '<span>' ).text( parsedError.errorShort ).addClass( 'scribunto-error' );
 					$( this ).replaceWith( $newError );
 					$newError.on( 'click', ( e ) => {
-						$dialog.dialog( 'close' ).html( $errorDiv ).dialog( 'option', 'position', [ e.clientX + 5, e.clientY + 5 ] ).dialog( 'open' );
+						$dialog.dialog( 'close' )
+							.html( $errorDiv )
+							.dialog( 'option', 'position', [ e.clientX + 5, e.clientY + 5 ] )
+							.dialog( 'open' );
 					} );
 				} catch {}
 			} );
