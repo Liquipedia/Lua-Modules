@@ -878,6 +878,28 @@ ul.nav-tabs li.game-wiiu,
 	color: #cc7800;
 }
 
+/* Tournament tier colors */
+
+:root {
+	--tournament-tier-1-color: #ef6532;
+	--tournament-tier-2-color: #2563eb;
+	--tournament-tier-4-color: #525252;
+}
+
+.theme--light {
+	--tournament-tier-3-color: #3a3a3a;
+	--tournament-tier-5-color: #757575;
+	--tournament-tier-misc-color: #757575;
+	--tournament-tier-misc-border-color: #757575;
+}
+
+.theme--dark {
+	--tournament-tier-3-color: #757575;
+	--tournament-tier-5-color: #3a3a3a;
+	--tournament-tier-misc-color: #ffffff;
+	--tournament-tier-misc-border-color: transparent;
+}
+
 /* Standings position / placement colors */
 
 :root {

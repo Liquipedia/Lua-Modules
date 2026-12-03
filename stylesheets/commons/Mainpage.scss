@@ -108,7 +108,7 @@ div.main-page-banner .main-page-banner-bottom-row {
 	border: 0;
 
 	.theme--dark & {
-		background-color: rgba( from #ffffff r g b / 0.12 );
+		background-color: var( --clr-on-surface-dark-primary-12 );
 		color: #ffffff;
 	}
 }
@@ -119,150 +119,73 @@ div.main-page-banner .main-page-banner-bottom-row {
 	list-style-type: none;
 }
 
-.tournaments-list-item {
-	display: flex;
-	align-items: center;
-	gap: 0.25rem;
-	padding: 0.5rem;
-	border-bottom: 1px solid;
-	border-color: var( --clr-on-surface-light-primary-8 );
+.tournaments-ticker-panel > .panel-box-heading .filter-popover {
+	margin-left: auto;
+	padding-left: 0.5rem;
+}
+
+.tournaments-ticker {
+	--tournaments-ticker-text-color: var( --clr-secondary-25 );
+	padding-bottom: 0.5rem;
 
 	.theme--dark & {
-		border-color: var( --clr-on-surface-dark-primary-8 );
+		--tournaments-ticker-text-color: var( --clr-secondary-100 );
 	}
 
-	> .tournament-icon {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		padding: 0.25rem;
-		width: 2.25rem;
-		height: 2.25rem;
+	// One grid for the whole ticker so columns line up across rows and sections;
+	// every wrapper down to the list item passes it on via subgrid.
+	&__grid {
+		display: grid;
+		grid-template-columns: [icon] auto [game] auto [tier] auto minmax( 0, 1fr ) [date] auto;
 
-		@media ( max-width: 359px ) {
-			display: none;
+		@media ( min-width: 576px ) {
+			grid-template-columns: [tier] auto [icon] auto [game] auto [name] minmax( 0, 1fr ) [prizepool] auto [date] auto;
 		}
 	}
 
-	&__content {
-		flex: 1;
-		min-width: 0;
-		display: flex;
-		flex-direction: column;
-		font-weight: bold;
-		gap: 0.125rem;
+	:where( .tournaments-phase-collapsible ),
+	:where( .tournaments-phase-collapsible > .should-collapse ),
+	:where( .tournaments-ticker__group ),
+	:where( .tournaments-ticker__list ),
+	:where( .tournaments-ticker__list > li ),
+	:where( .tournaments-ticker__list [ data-filter-group ] ),
+	:where( .tournaments-list-item ) {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
 	}
 
-	&__name {
-		font-size: 0.875rem;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
+	// Collapsed sections stay in the grid at zero height so they still size the columns.
+	.tournaments-phase-collapsible.collapsed > .should-collapse {
+		display: grid;
+		height: 0;
+		overflow: clip;
+		visibility: hidden;
 	}
 
-	&__meta {
-		display: flex;
-		justify-content: space-between;
+	&__list {
+		margin: 0 !important;
 	}
 
-	&__badges {
-		display: flex;
-		gap: 0.25rem;
-
-		.tournaments-list-item__badge-icon {
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			width: 1.25rem;
-			height: 1.25rem;
-			padding: 0.125rem;
-			background-color: var( --clr-on-surface-light-primary-4 );
-			border-radius: 0.25rem;
-			flex-shrink: 0;
-			overflow: hidden;
-
-			@media ( min-width: 360px ) {
-				display: none;
-			}
-
-			img {
-				max-width: 1rem;
-				max-height: 1rem;
-			}
-
-			.theme--dark & {
-				background-color: var( --clr-on-surface-dark-primary-4 );
-			}
-		}
-	}
-
-	&__game-icon {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 1.25rem;
-		height: 1.25rem;
-		background-color: var( --clr-on-surface-light-primary-4 );
-		border-radius: 0.25rem;
-		padding: 0.125rem;
-
-		.theme--dark & {
-			background-color: var( --clr-on-surface-dark-primary-4 );
-		}
-
-		img {
-			max-width: 100%;
-			max-height: 100%;
-		}
-	}
-
-	&__date {
-		font-size: 0.6875rem;
-		line-height: 1rem;
-		background-color: var( --clr-on-surface-light-primary-8 );
-		color: var( --clr-secondary-25 );
-		border-radius: 0.25rem;
-		padding: 0.125rem 0.5rem;
-
-		.theme--dark & {
-			background-color: var( --clr-on-surface-dark-primary-8 );
-			color: var( --clr-secondary-100 );
-		}
-	}
-}
-
-.tournaments-list--collapsible {
-	display: none;
-
-	@media ( min-width: 1024px ) {
-		display: block;
-	}
-}
-
-@media ( min-width: 1024px ) {
-	.tournaments-list--tabs {
-		display: none;
+	&__empty {
+		grid-column: 1 / -1;
+		margin: 1.5rem 0;
+		font-style: italic;
+		text-align: center;
 	}
 }
 
 .tournaments-phase-collapsible {
-	&:last-child.collapsed {
-		padding-bottom: 0.75rem;
-	}
-
 	&__header {
-		background-color: var( --clr-on-surface-light-primary-4 );
-		border-radius: 0.625rem;
-		padding: 0.625rem 0.75rem;
+		grid-column: 1 / -1;
 		display: flex;
 		align-items: center;
+		margin: 0.5rem 0.5rem 0;
+		padding: 0.25rem 0.5rem;
+		border-radius: 0.25rem;
+		background-color: var( --clr-on-surface-light-primary-4 );
 		cursor: pointer;
 		user-select: none;
-		margin: 0 0.75rem 0.25rem;
-
-		& + & {
-			margin-top: 0;
-		}
 
 		&:hover {
 			background-color: var( --clr-on-surface-light-primary-12 );
@@ -281,21 +204,151 @@ div.main-page-banner .main-page-banner-bottom-row {
 		flex: 1;
 		font-size: 0.875rem;
 		font-weight: bold;
-		color: var( --clr-secondary-25 );
-
-		.theme--dark & {
-			color: var( --clr-secondary-100 );
-		}
+		line-height: 1.25rem;
+		color: var( --tournaments-ticker-text-color );
 	}
 
 	.general-collapsible-expand-button,
 	.general-collapsible-collapse-button {
 		outline: unset;
-		color: var( --clr-secondary-25 );
+		color: var( --tournaments-ticker-text-color );
+	}
+}
+
+.tournaments-list-item {
+	--tournaments-list-item-icon-size: 2.25rem;
+	align-items: center;
+	row-gap: 0.25rem;
+	padding: 0.5rem 0.5rem 0.5rem 0.25rem;
+	border-bottom: 1px solid var( --clr-on-surface-light-primary-8 );
+
+	.theme--dark & {
+		border-color: var( --clr-on-surface-dark-primary-8 );
+	}
+
+	&__icon {
+		grid-column: icon;
+		grid-row: 1 / span 2;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: var( --tournaments-list-item-icon-size );
+		height: var( --tournaments-list-item-icon-size );
+		margin-right: 0.125rem;
+
+		img {
+			width: auto;
+			height: auto;
+			max-width: calc( var( --tournaments-list-item-icon-size ) * 7 / 9 );
+			max-height: calc( var( --tournaments-list-item-icon-size ) * 7 / 9 );
+		}
+	}
+
+	&__game {
+		grid-column: game;
+		grid-row: 2;
+		display: flex;
+		margin-right: 0.25rem;
+		padding: 0.125rem;
+		border-radius: 0.25rem;
+		background-color: var( --clr-on-surface-light-primary-4 );
 
 		.theme--dark & {
-			color: var( --clr-secondary-100 );
-			opacity: 0.7;
+			background-color: var( --clr-on-surface-dark-primary-4 );
+		}
+
+		img {
+			width: auto;
+			height: auto;
+			max-width: 1rem;
+			max-height: 1rem;
+		}
+	}
+
+	&__tier {
+		grid-column: tier;
+		grid-row: 2;
+		display: flex;
+	}
+
+	&__name {
+		grid-column: game / -1;
+		grid-row: 1;
+		overflow: hidden;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	&__prizepool {
+		display: none;
+		margin-right: 0.75rem;
+		font-size: 0.8125rem;
+		line-height: 1.25rem;
+		text-align: right;
+		white-space: nowrap;
+		color: var( --tournaments-ticker-text-color );
+	}
+
+	&__date {
+		grid-column: date;
+		grid-row: 2;
+		justify-self: end;
+		padding: 0.125rem 0.5rem;
+		border-radius: 0.25rem;
+		font-size: 0.6875rem;
+		font-weight: bold;
+		line-height: 1rem;
+		white-space: nowrap;
+		background-color: var( --clr-on-surface-light-primary-8 );
+		color: var( --tournaments-ticker-text-color );
+
+		.theme--dark & {
+			background-color: var( --clr-on-surface-dark-primary-8 );
+		}
+	}
+
+	@media ( max-width: 359px ) {
+		--tournaments-list-item-icon-size: 2rem;
+		padding-block: 0.375rem;
+
+		&__name {
+			font-size: 0.75rem;
+			line-height: 1.125rem;
+		}
+	}
+
+	@media ( min-width: 576px ) {
+		--tournaments-list-item-icon-size: 1.75rem;
+		row-gap: 0;
+		min-height: 2.5rem;
+		padding: 0 0.5rem 0 0;
+
+		&__tier,
+		&__icon,
+		&__game,
+		&__name,
+		&__date {
+			grid-row: 1;
+		}
+
+		&__tier {
+			padding: 0 0.25rem 0 0.5rem;
+		}
+
+		&__icon {
+			margin-right: 0.25rem;
+		}
+
+		&__name {
+			grid-column: name;
+		}
+
+		&__prizepool {
+			grid-column: prizepool;
+			grid-row: 1;
+			display: block;
 		}
 	}
 }
@@ -828,12 +881,6 @@ label[ for="tournaments-list-filter-ultimate" ]::before {
 #tournaments-list-filter-ultimate:checked ~ label[ for="tournaments-list-filter-ultimate" ] {
 	opacity: 1;
 	transition: 0.5s;
-}
-
-.match-section-header {
-	.match-info {
-		padding: 0.5rem;
-	}
 }
 
 /* icon list */
