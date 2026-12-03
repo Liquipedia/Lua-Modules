@@ -745,7 +745,8 @@ liquipedia.filterButtons = {
 			/** @param {HTMLElement} element */
 			( element ) => {
 				const filterGroup = this.filterGroups[ element.dataset.filterGroup ?? this.fallbackFilterGroup ];
-				filterGroup.filterableItems.push( new FilterableItem( element ) );
+				// Items of a group without buttons on the page stay unfiltered
+				filterGroup?.filterableItems.push( new FilterableItem( element ) );
 			}
 		);
 
@@ -854,7 +855,9 @@ liquipedia.filterButtons = {
 		this.popovers.forEach( ( popover ) => popover.renderCount() );
 
 		Promise.all( this.templateExpansions.map( async ( templateExpansion ) => {
-			const filterGroups = templateExpansion.groups.map( ( group ) => this.filterGroups[ group ] );
+			const filterGroups = templateExpansion.groups
+				.map( ( group ) => this.filterGroups[ group ] )
+				.filter( ( filterGroup ) => filterGroup !== undefined );
 			if ( filterGroups.every( ( filterGroup ) => filterGroup.isDefault() ) ) {
 				templateExpansion.element.innerHTML = templateExpansion.cache.default;
 				this.refreshScriptsAfterContentUpdate();
