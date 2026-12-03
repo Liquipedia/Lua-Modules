@@ -473,7 +473,7 @@ end
 ---@param input string
 ---@return table?
 function StandingTableLegacyNext._tryToParseWikiTemplateOpponent(input)
-	local typeInput = string.match(input, '%{%{(%a+)Opponent%s*%|')
+	local typeInput = string.match(input, '%{%{%s*(%w+)Opponent%s*%|')
 	local opponentType = OPPONENT_TYPE_INPUT_MAPPING[(typeInput or ''):lower()]
 	local isArchon
 	if not opponentType and String.startsWith(input:lower(), '{{archon') then
