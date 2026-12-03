@@ -730,26 +730,6 @@ kbd {
 }
 
 /*******************************************************************************
-Template(s): Mobile LeagueCards
-Author(s): iMarbot
-*******************************************************************************/
-@media ( max-width: 600px ) {
-	.leaguecard .template-box {
-		display: inline-block;
-		vertical-align: top;
-		margin: 0 0 0 0;
-		box-sizing: content-box;
-		max-width: 100%;
-		padding-right: 0.5em !important;
-		padding-bottom: 0.25em !important;
-
-		> * {
-			box-sizing: border-box;
-		}
-	}
-}
-
-/*******************************************************************************
 Template(s): Match Page CSS
 Author(s): iMarbot
 *******************************************************************************/
