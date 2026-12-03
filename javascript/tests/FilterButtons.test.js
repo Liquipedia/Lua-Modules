@@ -146,17 +146,26 @@ describe( 'FilterButtons popover', () => {
 		expect( checkedState( 'mt-tier', '1' ) ).toBe( 'true' );
 	} );
 
-	test( 'applies a group with nothing checked as selecting nothing', () => {
+	test( 'disables applying while a category has nothing checked', () => {
 		render();
 		open();
-		click( '[data-filter-popover-toggle-all="mt-region"]' );
-		click( '[data-filter-popover-action="apply"]' );
-		expect( regionStates() ).toEqual( { KR: false, CN: false } );
-		expect( toggleCountText() ).toBe( ' (2)' );
+		const apply = query( '[data-filter-popover-action="apply"]' );
+		expect( apply.getAttribute( 'aria-disabled' ) ).toBe( 'false' );
 
-		open();
-		expect( [ 'KR', 'CN' ].map( ( value ) => checkedState( 'mt-region', value ) ) )
-			.toEqual( [ 'false', 'false' ] );
+		click( '[data-filter-popover-toggle-all="mt-region"]' );
+		expect( apply.getAttribute( 'aria-disabled' ) ).toBe( 'true' );
+		click( '[data-filter-popover-action="apply"]' );
+		apply.dispatchEvent( new KeyboardEvent( 'keydown', { key: 'Enter', bubbles: true } ) );
+		expect( query( '[data-filter-popover]' ).classList.contains( 'filter-popover--open' ) ).toBe( true );
+		expect( regionStates() ).toEqual( { KR: true, CN: true } );
+
+		click( '[data-filter-group="mt-region"] > [data-filter-on="CN"]' );
+		expect( apply.getAttribute( 'aria-disabled' ) ).toBe( 'false' );
+		click( '[data-filter-popover-toggle-all="mt-tier"]' );
+		click( '[data-filter-popover-toggle-all="mt-tier"]' );
+		expect( apply.getAttribute( 'aria-disabled' ) ).toBe( 'true' );
+		click( '[data-filter-popover-action="reset"]' );
+		expect( apply.getAttribute( 'aria-disabled' ) ).toBe( 'false' );
 	} );
 
 	test( 'keeps every filter checked after applying all of them', () => {
@@ -307,14 +316,19 @@ describe( 'FilterButtons popover', () => {
 		expect( apiGet.mock.calls[ 0 ][ 0 ].text ).toBe( '{{Ticker|mt-tier=1,2|mt-region=KR}}' );
 	} );
 
-	test( 'passes a group with nothing checked to the template expansion as none', async () => {
+	test( 'passes a stored group with nothing checked to the template expansion as none', async () => {
+		globalThis.liquipedia.storage.setJson( filterButtons.buildLocalStorageKey(), {
+			'mt-region': { filterStates: { KR: false, CN: false }, curated: false }
+		} );
 		render();
-		open();
-		click( '[data-filter-popover-toggle-all="mt-region"]' );
-		click( '[data-filter-popover-action="apply"]' );
 		await waitForApi();
 
 		expect( apiGet.mock.calls[ 0 ][ 0 ].text ).toBe( '{{Ticker|mt-tier=1,2|mt-region=none}}' );
+		expect( toggleCountText() ).toBe( ' (2)' );
+		open();
+		expect( [ 'KR', 'CN' ].map( ( value ) => checkedState( 'mt-region', value ) ) )
+			.toEqual( [ 'false', 'false' ] );
+		expect( query( '[data-filter-popover-action="apply"]' ).getAttribute( 'aria-disabled' ) ).toBe( 'true' );
 	} );
 
 	describe( 'with a curated option', () => {
@@ -346,6 +360,7 @@ describe( 'FilterButtons popover', () => {
 		};
 		const tierGroup = () => filterButtons.filterGroups[ 'cs-tier' ];
 		const tierCheckedStates = () => [ 'curated', '1', '2' ].map( ( value ) => checkedState( 'cs-tier', value ) );
+		const apply = () => query( '[data-filter-popover-action="apply"]' );
 
 		test( 'checks curated by default, and counts it as one option', () => {
 			renderCurated();
@@ -354,6 +369,7 @@ describe( 'FilterButtons popover', () => {
 			expect( tierCheckedStates() ).toEqual( [ 'true', 'false', 'false' ] );
 			expect( query( '[data-filter-popover-category-count="cs-tier"]' ).textContent ).toBe( '1' );
 			expect( query( '[data-filter-popover-toggle-all="cs-tier"]' ).textContent ).toBe( 'Select all' );
+			expect( apply().getAttribute( 'aria-disabled' ) ).toBe( 'false' );
 			expect( toggleCountText() ).toBe( ' (2)' );
 			expect( tierGroup().curated ).toBe( true );
 		} );
@@ -373,6 +389,7 @@ describe( 'FilterButtons popover', () => {
 
 			click( '[data-filter-popover-toggle-all="cs-tier"]' );
 			expect( tierCheckedStates() ).toEqual( [ 'false', 'false', 'false' ] );
+			expect( apply().getAttribute( 'aria-disabled' ) ).toBe( 'true' );
 
 			click( '[data-filter-popover-action="reset"]' );
 			expect( tierCheckedStates() ).toEqual( [ 'true', 'false', 'false' ] );
