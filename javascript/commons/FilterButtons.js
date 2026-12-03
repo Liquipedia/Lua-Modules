@@ -126,18 +126,29 @@ class FilterButton {
 	}
 
 	/**
+	 * @return {boolean?} the default declared with `data-filter-default`, if any
+	 */
+	get filterDefault() {
+		switch ( this.element.dataset.filterDefault ) {
+			case 'true':
+				return true;
+			case 'false':
+				return false;
+			default:
+				return null;
+		}
+	}
+
+	/**
 	 * @param {boolean} staged whether the button belongs to a staged group
 	 * @return {boolean}
 	 */
 	isActiveByDefault( staged ) {
 		// Buttons of staged groups are not styled as active, so they declare their default explicitly
 		if ( staged ) {
-			return this.element.dataset.filterDefault === 'true';
+			return this.filterDefault === true;
 		}
-		return !(
-			this.element.dataset.filterDefault === 'false' ||
-				!this.element.classList.contains( 'filter-button--active' )
-		);
+		return this.filterDefault !== false && this.element.classList.contains( 'filter-button--active' );
 	}
 
 	/**
