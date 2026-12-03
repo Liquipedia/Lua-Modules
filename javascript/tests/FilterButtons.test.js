@@ -99,12 +99,11 @@ describe( 'FilterButtons popover', () => {
 
 		expect( checkedState( 'mt-tier', '1' ) ).toBe( 'true' );
 		expect( checkedState( 'mt-tier', '3' ) ).toBe( 'false' );
-		// Every region is active by default, i.e. unrestricted, which is shown as nothing checked
-		expect( checkedState( 'mt-region', 'KR' ) ).toBe( 'false' );
+		expect( checkedState( 'mt-region', 'KR' ) ).toBe( 'true' );
 		expect( query( '[data-filter-popover-category-count="mt-tier"]' ).textContent ).toBe( '2' );
 		expect( query( '[data-filter-popover-toggle-all="mt-tier"]' ).textContent ).toBe( 'Clear' );
-		expect( query( '[data-filter-popover-toggle-all="mt-region"]' ).textContent ).toBe( 'Select all' );
-		expect( toggleCountText() ).toBe( ' (2)' );
+		expect( query( '[data-filter-popover-toggle-all="mt-region"]' ).textContent ).toBe( 'Clear' );
+		expect( toggleCountText() ).toBe( ' (4)' );
 	} );
 
 	test( 'only applies checked filters once confirmed', () => {
@@ -115,13 +114,12 @@ describe( 'FilterButtons popover', () => {
 		click( '[data-filter-group="mt-tier"] > [data-filter-on="3"]' );
 		expect( checkedState( 'mt-tier', '3' ) ).toBe( 'true' );
 		expect( tierStates()[ '3' ] ).toBe( false );
-		expect( toggleCountText() ).toBe( ' (2)' );
+		expect( toggleCountText() ).toBe( ' (4)' );
 
 		click( '[data-filter-popover-action="apply"]' );
 		expect( tierStates() ).toEqual( { 1: true, 2: true, 3: true } );
 		expect( query( '[data-filter-popover]' ).classList.contains( 'filter-popover--open' ) ).toBe( false );
-		// All tiers are active now, so there is no restriction left
-		expect( toggleCountText() ).toBe( '' );
+		expect( toggleCountText() ).toBe( ' (5)' );
 		expect( globalThis.liquipedia.storage.getJson( filterButtons.localStorageKey )[ 'mt-tier' ].filterStates )
 			.toEqual( { 1: true, 2: true, 3: true } );
 	} );
@@ -147,18 +145,30 @@ describe( 'FilterButtons popover', () => {
 		expect( checkedState( 'mt-tier', '1' ) ).toBe( 'true' );
 	} );
 
-	test( 'applies a group with nothing checked as unrestricted', () => {
+	test( 'applies a group with nothing checked as selecting nothing', () => {
 		render();
 		open();
-		click( '[data-filter-group="mt-region"] > [data-filter-on="CN"]' );
+		click( '[data-filter-popover-toggle-all="mt-region"]' );
 		click( '[data-filter-popover-action="apply"]' );
-		expect( regionStates() ).toEqual( { KR: false, CN: true } );
-		expect( toggleCountText() ).toBe( ' (3)' );
+		expect( regionStates() ).toEqual( { KR: false, CN: false } );
+		expect( toggleCountText() ).toBe( ' (2)' );
 
 		open();
-		click( '[data-filter-group="mt-region"] > [data-filter-on="CN"]' );
+		expect( [ 'KR', 'CN' ].map( ( value ) => checkedState( 'mt-region', value ) ) )
+			.toEqual( [ 'false', 'false' ] );
+	} );
+
+	test( 'keeps every filter checked after applying all of them', () => {
+		render();
+		open();
+		click( '[data-filter-popover-toggle-all="mt-tier"]' );
+		click( '[data-filter-popover-toggle-all="mt-tier"]' );
 		click( '[data-filter-popover-action="apply"]' );
-		expect( regionStates() ).toEqual( { KR: true, CN: true } );
+
+		open();
+		expect( [ '1', '2', '3' ].map( ( value ) => checkedState( 'mt-tier', value ) ) )
+			.toEqual( [ 'true', 'true', 'true' ] );
+		expect( query( '[data-filter-popover-toggle-all="mt-tier"]' ).textContent ).toBe( 'Clear' );
 	} );
 
 	test( 'clears or checks a whole group', () => {
@@ -184,7 +194,7 @@ describe( 'FilterButtons popover', () => {
 		click( '[data-filter-popover-action="reset"]' );
 
 		expect( checkedState( 'mt-tier', '1' ) ).toBe( 'true' );
-		expect( checkedState( 'mt-region', 'KR' ) ).toBe( 'false' );
+		expect( checkedState( 'mt-region', 'KR' ) ).toBe( 'true' );
 	} );
 
 	test( 'keeps regular filter buttons applying immediately next to a popover', () => {
@@ -260,18 +270,30 @@ describe( 'FilterButtons popover', () => {
 		expect( document.activeElement ).toBe( toggle );
 	} );
 
+	// The API is only requested after the MediaWiki modules have loaded
+	const waitForApi = () => new Promise( ( resolve ) => {
+		setTimeout( resolve, 0 );
+	} );
+
 	test( 'passes the applied filters to the template expansion', async () => {
 		render();
 		open();
 		click( '[data-filter-group="mt-region"] > [data-filter-on="CN"]' );
 		click( '[data-filter-popover-action="apply"]' );
-		// The API is only requested after the MediaWiki modules have loaded
-		await new Promise( ( resolve ) => {
-			setTimeout( resolve, 0 );
-		} );
+		await waitForApi();
 
 		expect( apiGet ).toHaveBeenCalledTimes( 1 );
-		expect( apiGet.mock.calls[ 0 ][ 0 ].text ).toBe( '{{Ticker|mt-tier=1,2|mt-region=CN}}' );
+		expect( apiGet.mock.calls[ 0 ][ 0 ].text ).toBe( '{{Ticker|mt-tier=1,2|mt-region=KR}}' );
+	} );
+
+	test( 'passes a group with nothing checked to the template expansion as none', async () => {
+		render();
+		open();
+		click( '[data-filter-popover-toggle-all="mt-region"]' );
+		click( '[data-filter-popover-action="apply"]' );
+		await waitForApi();
+
+		expect( apiGet.mock.calls[ 0 ][ 0 ].text ).toBe( '{{Ticker|mt-tier=1,2|mt-region=none}}' );
 	} );
 
 	describe( 'with native popover support', () => {
