@@ -58,7 +58,6 @@ local CONTENT = {
 			upcomingDays = 30,
 			modifierTier1 = 50,
 			completedDays = 20,
-			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},

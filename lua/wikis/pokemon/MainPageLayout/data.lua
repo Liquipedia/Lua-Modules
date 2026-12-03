@@ -61,7 +61,6 @@ local CONTENT = {
 			upcomingDays = 45,
 			completedDays = 45,
 			displayGameIcons = true,
-			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
