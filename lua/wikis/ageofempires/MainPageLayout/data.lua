@@ -52,7 +52,6 @@ local CONTENT = {
 	matches = {
 		noPanel = true,
 		body = MatchTicker{
-			filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX,
 			displayGameIcons = true,
 			matchesPortal = 'Liquipedia:Upcoming_and_ongoing_matches'
 		},

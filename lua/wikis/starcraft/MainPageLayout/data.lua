@@ -54,7 +54,6 @@ local CONTENT = {
 	matches = {
 		noPanel = true,
 		body = MainPageMatchTicker{
-			filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX,
 			showMatchesPortal = false,
 		},
 		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
