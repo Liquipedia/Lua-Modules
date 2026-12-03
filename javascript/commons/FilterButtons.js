@@ -112,6 +112,187 @@
  */
 
 /**
+ * @typedef {Object} FilterButton
+ * @property {HTMLElement} element
+ * @property {string} filter
+ * @property {boolean} active
+ */
+
+/**
+ * @typedef {Object} FilterableItem
+ * @property {HTMLElement} element
+ * @property {string[]} categories
+ * @property {boolean} curated
+ * @property {string|undefined} counter
+ * @property {boolean} hidden
+ */
+
+/**
+ * A group of filter buttons and the filterable items they control.
+ */
+class FilterGroup {
+	/**
+	 * @param {HTMLElement} buttonsDiv
+	 * @param {string} name
+	 * @param {Object|undefined} storedState the group's entry in local storage
+	 * @param {string} fallbackFilterEffect
+	 */
+	constructor( buttonsDiv, name, storedState, fallbackFilterEffect ) {
+		this.name = name;
+		this.staged = buttonsDiv.dataset.filterStaged !== undefined;
+		/** @type {Object<string, FilterButton>} */
+		this.buttons = {};
+		/** @type {FilterButton|undefined} */
+		this.allButton = undefined;
+		/** @type {FilterButton|undefined} */
+		this.curatedButton = undefined;
+		/** @type {string[]} */
+		this.alwaysActive = buttonsDiv.dataset.filterAlwaysActive?.split( ',' ) ?? [];
+		this.effectClass = 'filter-effect-' + ( buttonsDiv.dataset.filterEffect ?? fallbackFilterEffect );
+		/** @type {Object<string, boolean>} */
+		this.filterStates = {};
+		/** @type {Object<string, boolean>} */
+		this.defaultStates = {};
+		this.defaultCurated = buttonsDiv.dataset.filterDefaultCurated === 'true';
+		this.curated = storedState?.curated ?? this.defaultCurated;
+		/** @type {FilterableItem[]} */
+		this.filterableItems = [];
+
+		const buttonSelector = this.staged ? ':scope > [data-filter-on]' : ':scope > .filter-button';
+		buttonsDiv.querySelectorAll( buttonSelector ).forEach( ( buttonElement ) => {
+			this.addButton( buttonElement, storedState );
+		} );
+	}
+
+	/**
+	 * @param {HTMLElement} buttonElement
+	 * @param {Object|undefined} storedState
+	 */
+	addButton( buttonElement, storedState ) {
+		const filterOn = buttonElement.dataset.filterOn ?? '';
+		// Buttons of staged groups are not styled as active, so they declare their default explicitly
+		const defaultState = this.staged ?
+			buttonElement.dataset.filterDefault === 'true' :
+			!(
+				buttonElement.dataset.filterDefault === 'false' ||
+					!buttonElement.classList.contains( 'filter-button--active' )
+			);
+		const button = {
+			element: buttonElement,
+			filter: filterOn,
+			active: true
+		};
+		switch ( filterOn ) {
+			case 'curated':
+			case 'all':
+				this[ filterOn + 'Button' ] = button;
+				break;
+			default:
+				this.buttons[ filterOn ] = button;
+				this.filterStates[ filterOn ] = storedState?.filterStates[ filterOn ] ?? defaultState;
+				this.defaultStates[ filterOn ] = defaultState;
+		}
+		buttonElement.setAttribute( 'tabindex', '0' );
+	}
+
+	/**
+	 * @return {FilterButton[]}
+	 */
+	getButtons() {
+		return [ ...Object.values( this.buttons ), this.allButton, this.curatedButton ]
+			.filter( ( button ) => button !== undefined );
+	}
+
+	/**
+	 * Applies a click on one of the group's buttons to the filter states.
+	 *
+	 * @param {FilterButton} button
+	 */
+	toggle( button ) {
+		switch ( button.filter ) {
+			case 'all':
+				Object.keys( this.filterStates ).forEach( ( filter ) => {
+					if ( !this.alwaysActive.includes( filter ) ) {
+						this.filterStates[ filter ] = !button.active;
+					}
+				} );
+				this.curated = false;
+				break;
+			case 'curated':
+				this.curated = !button.active;
+				break;
+			default:
+				this.filterStates[ button.filter ] = !button.active;
+				this.curated = false;
+		}
+	}
+
+	/**
+	 * Derives the state of the buttons and filterable items from the filter states.
+	 */
+	update() {
+		let allState = true;
+
+		Object.values( this.buttons ).forEach( ( button ) => {
+			if ( this.curated ) {
+				button.active = false;
+				allState = false;
+			} else {
+				button.active = this.filterStates[ button.filter ];
+				allState = allState && button.active;
+			}
+		} );
+
+		if ( this.allButton ) {
+			this.allButton.active = allState;
+		}
+		if ( this.curatedButton ) {
+			this.curatedButton.active = this.curated;
+		}
+
+		this.filterableItems.forEach( ( filterableItem ) => {
+			if ( this.curated ) {
+				filterableItem.hidden = !filterableItem.curated;
+			} else {
+				filterableItem.hidden = !filterableItem.categories.every(
+					( category ) => this.filterStates[ category ]
+				);
+			}
+		} );
+	}
+
+	/**
+	 * @return {boolean}
+	 */
+	isDefault() {
+		if ( this.curated || this.defaultCurated ) {
+			return this.curated === this.defaultCurated;
+		}
+		return Object.keys( this.filterStates ).every(
+			( filter ) => this.filterStates[ filter ] === this.defaultStates[ filter ]
+		);
+	}
+
+	/**
+	 * @return {string} the group's current settings as a template parameter
+	 */
+	toTemplateParameter() {
+		if ( this.curated ) {
+			return this.name + '=curated';
+		}
+		const activeFilters = Object.keys( this.filterStates ).filter( ( filter ) => this.filterStates[ filter ] );
+		return this.name + '=' + activeFilters.toString();
+	}
+
+	/**
+	 * @return {Object} the group's entry in local storage
+	 */
+	toStoredState() {
+		return { filterStates: this.filterStates, curated: this.curated };
+	}
+}
+
+/**
  * Filter groups shown as checkboxes in a popover.
  * See "Filter popover with staged changes" above.
  */
@@ -172,7 +353,7 @@ class FilterButtonsPopover {
 	 * @param {HTMLElement} element
 	 * @param {HTMLElement} panel
 	 * @param {HTMLElement} toggleDiv
-	 * @param {Object[]} groups
+	 * @param {FilterGroup[]} groups
 	 * @param {Object} filterButtons
 	 */
 	constructor( element, panel, toggleDiv, groups, filterButtons ) {
@@ -418,6 +599,7 @@ liquipedia.filterButtons = {
 	hiddenGroupClass: 'filter-category--hidden-group',
 	fallbackFilterGroup: 'filter-group-fallback-common',
 
+	/** @type {Object<string, FilterGroup>} */
 	filterGroups: {},
 	templateExpansions: [],
 	hideableGroups: [],
@@ -448,54 +630,10 @@ liquipedia.filterButtons = {
 		const localStorage = this.getLocalStorage();
 
 		filterButtonGroups.forEach( ( buttonsDiv ) => {
-			const filterGroup = buttonsDiv.dataset.filterGroup ?? this.fallbackFilterGroup;
-			const staged = buttonsDiv.dataset.filterStaged !== undefined;
-			const filterGroupEntry = {
-				name: filterGroup,
-				staged: staged,
-				buttons: [],
-				alwaysActive: buttonsDiv.dataset.filterAlwaysActive?.split( ',' ) ?? [],
-				effectClass: 'filter-effect-' + ( buttonsDiv.dataset.filterEffect ?? this.fallbackFilterEffect ),
-				filterStates: {},
-				curated: localStorage[ filterGroup ]?.curated ?? buttonsDiv.dataset.filterDefaultCurated === 'true',
-				filterableItems: [],
-				defaultStates: {},
-				defaultCurated: buttonsDiv.dataset.filterDefaultCurated === 'true'
-			};
-
-			const buttonSelector = staged ? ':scope > [data-filter-on]' : ':scope > .filter-button';
-			Array.from( buttonsDiv.querySelectorAll( buttonSelector ) ).forEach(
-				/** @param {HTMLElement} buttonElement */
-				( buttonElement ) => {
-					const filterOn = buttonElement.dataset.filterOn ?? '';
-					// Buttons of staged groups are not styled as active, so they declare their default explicitly
-					const defaultState = staged ?
-						buttonElement.dataset.filterDefault === 'true' :
-						!(
-							buttonElement.dataset.filterDefault === 'false' ||
-								!buttonElement.classList.contains( 'filter-button--active' )
-						);
-					const button = {
-						element: buttonElement,
-						filter: filterOn,
-						active: true
-					};
-					switch ( filterOn ) {
-						case 'curated':
-						case 'all':
-							filterGroupEntry[ filterOn + 'Button' ] = button;
-							break;
-						default:
-							filterGroupEntry.buttons[ filterOn ] = button;
-							filterGroupEntry.filterStates[ filterOn ] =
-								localStorage[ filterGroup ]?.filterStates[ filterOn ] ?? defaultState;
-							filterGroupEntry.defaultStates[ filterOn ] = defaultState;
-					}
-					buttonElement.setAttribute( 'tabindex', '0' );
-				}
+			const name = buttonsDiv.dataset.filterGroup ?? this.fallbackFilterGroup;
+			this.filterGroups[ name ] = new FilterGroup(
+				buttonsDiv, name, localStorage[ name ], this.fallbackFilterEffect
 			);
-
-			this.filterGroups[ filterGroup ] = filterGroupEntry;
 		} );
 	},
 
@@ -561,22 +699,7 @@ liquipedia.filterButtons = {
 		const handleClick = function( button, filterGroup, event ) {
 			if ( ( event.type === 'click' ) || ( event.type === 'keypress' && event.key === 'Enter' ) ) {
 				liquipedia.tracker.track( 'Filter button clicked: ' + button.element.textContent, true );
-				switch ( button.filter ) {
-					case 'all':
-						Object.entries( filterGroup.filterStates ).forEach( ( [ filterState ] ) => {
-							if ( !filterGroup.alwaysActive.includes( filterState ) ) {
-								filterGroup.filterStates[ filterState ] = !button.active;
-							}
-						} );
-						filterGroup.curated = false;
-						break;
-					case 'curated':
-						filterGroup.curated = !button.active;
-						break;
-					default:
-						filterGroup.filterStates[ button.filter ] = !button.active;
-						filterGroup.curated = false;
-				}
+				filterGroup.toggle( button );
 				this.performUpdate();
 			}
 		};
@@ -587,7 +710,7 @@ liquipedia.filterButtons = {
 				return;
 			}
 
-			this.getGroupButtons( filterGroup ).forEach( ( button ) => {
+			filterGroup.getButtons().forEach( ( button ) => {
 				const buttonEventHandler = handleClick.bind( this, button, filterGroup );
 				button.element.addEventListener( 'click', buttonEventHandler );
 				button.element.addEventListener( 'keypress', buttonEventHandler );
@@ -607,33 +730,8 @@ liquipedia.filterButtons = {
 		} );
 
 		Object.values( this.filterGroups ).forEach( ( filterGroup ) => {
-			let allState = true;
-
-			Object.values( filterGroup.buttons ).forEach( ( button ) => {
-				if ( filterGroup.curated ) {
-					button.active = false;
-					allState = false;
-				} else {
-					button.active = filterGroup.filterStates[ button.filter ];
-					allState = allState && button.active;
-				}
-			} );
-
-			if ( filterGroup.allButton ) {
-				filterGroup.allButton.active = allState;
-			}
-			if ( filterGroup.curatedButton ) {
-				filterGroup.curatedButton.active = filterGroup.curated;
-			}
-
+			filterGroup.update();
 			filterGroup.filterableItems.forEach( ( filterableItem ) => {
-				if ( filterGroup.curated ) {
-					filterableItem.hidden = !filterableItem.curated;
-				} else {
-					filterableItem.hidden = !filterableItem.categories.every(
-						( category ) => filterGroup.filterStates[ category ]
-					);
-				}
 				if ( filterableItem.counter && !filterableItem.hidden ) {
 					this.filterCounters[ filterableItem.counter ].count += 1;
 				}
@@ -645,7 +743,7 @@ liquipedia.filterButtons = {
 		Object.values( this.filterGroups ).forEach( ( filterGroup ) => {
 			// Staged groups show their pending state instead, see FilterButtonsPopover
 			if ( !filterGroup.staged ) {
-				this.getGroupButtons( filterGroup ).forEach( ( button ) => {
+				filterGroup.getButtons().forEach( ( button ) => {
 					if ( button.active ) {
 						button.element.classList.add( this.activeButtonClass );
 					} else {
@@ -687,30 +785,13 @@ liquipedia.filterButtons = {
 		this.popovers.forEach( ( popover ) => popover.renderCount() );
 
 		Promise.all( this.templateExpansions.map( async ( templateExpansion ) => {
-			const isDefault = templateExpansion.groups.every( ( group ) => {
-				const filterGroup = this.filterGroups[ group ];
-				if ( filterGroup.curated || filterGroup.defaultCurated ) {
-					return filterGroup.curated === filterGroup.defaultCurated;
-				}
-				return Object.keys( filterGroup.filterStates ).every(
-					( filter ) => filterGroup.filterStates[ filter ] === filterGroup.defaultStates[ filter ]
-				);
-			} );
-			if ( isDefault ) {
+			const filterGroups = templateExpansion.groups.map( ( group ) => this.filterGroups[ group ] );
+			if ( filterGroups.every( ( filterGroup ) => filterGroup.isDefault() ) ) {
 				templateExpansion.element.innerHTML = templateExpansion.cache.default;
 				this.refreshScriptsAfterContentUpdate();
 				return;
 			}
-			const parameters = templateExpansion.groups.map( ( group ) => {
-				if ( this.filterGroups[ group ].curated ) {
-					return group + '=curated';
-				}
-
-				const filterStates = this.filterGroups[ group ].filterStates;
-				const activeFilters = Object.keys( filterStates ).filter( ( k ) => filterStates[ k ] );
-
-				return group + '=' + activeFilters.toString();
-			} );
+			const parameters = filterGroups.map( ( filterGroup ) => filterGroup.toTemplateParameter() );
 			const wikitext = '{{' + templateExpansion.template + '|' + parameters.join( '|' ) + '}}';
 
 			if ( wikitext in templateExpansion.cache ) {
@@ -739,15 +820,6 @@ liquipedia.filterButtons = {
 				this.refreshScriptsAfterContentUpdate();
 			}
 		} ) );
-	},
-
-	/**
-	 * @param {Object} filterGroup
-	 * @return {Object[]}
-	 */
-	getGroupButtons: function( filterGroup ) {
-		return [ ...Object.values( filterGroup.buttons ), filterGroup.allButton, filterGroup.curatedButton ]
-			.filter( ( button ) => button !== undefined );
 	},
 
 	initializePopovers: function() {
@@ -780,7 +852,7 @@ liquipedia.filterButtons = {
 	setLocalStorage: function() {
 		const filterGroups = {};
 		Object.values( this.filterGroups ).forEach( ( filterGroup ) => {
-			filterGroups[ filterGroup.name ] = { filterStates: filterGroup.filterStates, curated: filterGroup.curated };
+			filterGroups[ filterGroup.name ] = filterGroup.toStoredState();
 		} );
 		liquipedia.storage.setJson( this.localStorageKey, filterGroups );
 	},
