@@ -620,12 +620,6 @@ Author(s): iMarbot
 Template(s): Misc Mobile Improvements
 Author(s): iMarbot
 *******************************************************************************/
-@media ( min-width: 650px ) {
-	.roster-notes-squash div {
-		max-width: calc( 100% - 350px );
-	}
-}
-
 @media ( width < $breakpoint-large-phone ) {
 	.mobile-hide {
 		display: none !important;
@@ -1387,34 +1381,6 @@ Author(s): iMarbot via ???
 	border: #000000 1px solid;
 	padding: 2px;
 	background-color: #fffbe1;
-}
-
-/*******************************************************************************
-Template(s): App notices
-Author(s): FO-nTTaX
-*******************************************************************************/
-.appnotice-sm,
-.appnotice-md,
-.appnotice-lg {
-	display: none;
-}
-
-@media ( max-width: 320px ) {
-	.appnotice-sm {
-		display: inline;
-	}
-}
-
-@media ( min-width: 321px ) and ( max-width: 390px ) {
-	.appnotice-md {
-		display: inline;
-	}
-}
-
-@media ( min-width: 391px ) {
-	.appnotice-lg {
-		display: inline;
-	}
 }
 
 /*******************************************************************************
