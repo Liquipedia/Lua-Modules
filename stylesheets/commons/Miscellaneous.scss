@@ -620,19 +620,9 @@ Author(s): iMarbot
 Template(s): Misc Mobile Improvements
 Author(s): iMarbot
 *******************************************************************************/
-@media ( min-width: 650px ) {
-	.roster-notes-squash div {
-		max-width: calc( 100% - 350px );
-	}
-}
-
 @media ( max-width: 600px ) {
 	.mobile-hide {
 		display: none !important;
-	}
-
-	.mobile-unset-max-width {
-		max-width: unset !important;
 	}
 
 	.wikitable.collapsible {
@@ -649,37 +639,13 @@ Author(s): iMarbot
 }
 
 @media ( max-width: 800px ) {
-	.mobile-wide-hide {
-		display: none !important;
-	}
-
-	.mobile-wide-unset-max-width {
-		max-width: unset !important;
-	}
-
 	.mobile-wide-max-width {
-		width: 100% !important;
-	}
-
-	.mobile-wide-min-width {
-		width: 1px;
-	}
-}
-
-@media ( max-width: 435px ) {
-	.wikitable.showmatch {
 		width: 100% !important;
 	}
 }
 
 @media ( min-width: 601px ) {
 	.mobile-only {
-		display: none !important;
-	}
-}
-
-@media ( min-width: 801px ) {
-	.mobile-wide-only {
 		display: none !important;
 	}
 }
@@ -846,10 +812,6 @@ Author(s): iMarbot
 	}
 }
 
-.grouptable td.prizepooltabletoggle {
-	text-align: center;
-}
-
 .prizepooltable hr {
 	background-color: #bbbbbb;
 }
@@ -867,13 +829,6 @@ Author(s): iMarbot
 
 .stats-value {
 	float: right;
-	text-align: right;
-}
-
-.stats-pcnt {
-	display: inline-block;
-	float: right;
-	width: 64px;
 	text-align: right;
 }
 
