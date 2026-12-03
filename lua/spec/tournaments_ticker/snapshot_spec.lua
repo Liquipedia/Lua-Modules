@@ -13,13 +13,13 @@ insulate('Tournaments ticker', function()
 	}
 
 	---@param wiki string
-	---@return string
-	local function renderPanels(wiki)
+	---@return string collapsed
+	---@return string expanded
+	local function renderTicker(wiki)
 		SetActiveWiki(wiki)
 		local Array = require('Module:Array')
 		local DateExt = require('Module:Date/Ext')
 		local Tournament = require('Module:Tournament')
-		local Html = require('Module:Widget/Html')
 		local Ticker = require('Module:Widget/Tournaments/Ticker')
 
 		local now = DateExt.readTimestamp('2026-06-15')
@@ -47,31 +47,25 @@ insulate('Tournaments ticker', function()
 		end)
 
 		local collapsed = tostring(Ticker{})
-		-- Completed starts collapsed; the wide panel shows it expanded
+		-- Completed starts collapsed; the desktop snapshot shows it expanded
 		local expanded = collapsed:gsub('general%-collapsible collapsed', 'general-collapsible')
 
 		nowStub:revert()
 		tournamentsStub:revert()
 
-		---@param width integer
-		---@param content string
-		---@return Widget
-		local function panel(width, content)
-			return Html.Div{css = {width = width .. 'px', ['flex-shrink'] = 0}, children = content}
-		end
-
-		-- Wide enough for the prize pool column, and the narrow two-line layout
-		return tostring(Html.Div{
-			css = {display = 'flex', gap = '1rem', ['align-items'] = 'flex-start'},
-			children = {panel(720, expanded), panel(360, collapsed)},
-		})
+		return collapsed, expanded
 	end
 
 	-- One wiki with letter tiers, one with numbered tiers; each in its own insulate so modules reload per wiki
 	for _, wiki in ipairs{'counterstrike', 'dota2'} do
 		insulate(wiki, function()
 			it('snapshot', function()
-				GoldenTest('tournaments_ticker_' .. wiki, renderPanels(wiki))
+				local collapsed, expanded = renderTicker(wiki)
+				local Html = require('Module:Widget/Html')
+				GoldenTest('tournaments_ticker_' .. wiki, tostring(Html.Div{css = {width = '720px'}, children = expanded}))
+				-- Two-line layout below 576px, compact below 360px
+				GoldenTest('tournaments_ticker_' .. wiki .. '_mobile', collapsed, nil, 375)
+				GoldenTest('tournaments_ticker_' .. wiki .. '_compact', collapsed, nil, 359)
 			end)
 		end)
 	end
