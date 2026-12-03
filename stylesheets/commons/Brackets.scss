@@ -65,7 +65,7 @@
 	padding: 2px;
 	position: relative;
 
-	@media only screen and ( max-width: 768px ) {
+	@media only screen and ( width < $breakpoint-tablet ) {
 		--match-width: var( --match-width-mobile ) !important;
 	}
 }
@@ -278,7 +278,7 @@
 		color: var( --clr-on-background, #373737 );
 	}
 
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		.block-player > .flag {
 			display: none;
 		}
@@ -367,11 +367,11 @@
 	font-size: 13px;
 	line-height: 1.48;
 
-	@media ( max-width: 435px ) {
+	@media ( width < $breakpoint-phone ) {
 		width: 100% !important;
 	}
 
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		max-width: 100%;
 	}
 
@@ -505,7 +505,7 @@
 	position: absolute;
 	z-index: 19;
 
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		position: fixed;
 		bottom: unset;
 		left: 1rem !important;
@@ -546,7 +546,7 @@
 			max-height: calc( 100dvh - ( 2.75rem + 4.1875rem + 3.5rem ) ); // 3.5rem for the switcher (compared to .brkts-popup.brkts-match-info-popup)
 		}
 
-		@media ( width > 768px ) {
+		@media ( width >= $breakpoint-tablet ) {
 			max-height: 65vh;
 
 			.toggle-area & {
@@ -571,7 +571,7 @@
 	.brkts-popup-close-button {
 		display: none;
 
-		@media ( max-width: 768px ) {
+		@media ( width < $breakpoint-tablet ) {
 			display: inline-flex;
 			justify-content: center;
 			align-items: center;
@@ -588,7 +588,7 @@
 
 	&:has( > .toggle-area ) {
 		.brkts-popup-close-button {
-			@media ( max-width: 768px ) {
+			@media ( width < $breakpoint-tablet ) {
 				top: 3.5rem;
 			}
 		}
@@ -597,7 +597,7 @@
 
 // Adds backdrop for mobile popup
 .main-container:has( ~ .brkts-match-info-popup ) {
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		&::before {
 			content: "";
 			position: fixed;
@@ -611,7 +611,7 @@
 
 /* Can remove after purge */
 .brkts-popup:not( .brkts-match-info-popup ) {
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		width: 100% !important;
 	}
 }
@@ -652,7 +652,7 @@ div.brkts-popup-body-element-thumbs {
 .brkts-popup-body-element-cr-placeholder {
 	height: 58px;
 
-	@media only screen and ( max-width: 768px ) {
+	@media only screen and ( width < $breakpoint-tablet ) {
 		height: 50px;
 	}
 }
@@ -852,7 +852,7 @@ div.brkts-popup-body-element-thumbs {
 		border-radius: 0.25rem;
 		object-fit: cover;
 
-		@media ( max-width: 768px ) {
+		@media ( width < $breakpoint-tablet ) {
 			width: 1.25rem;
 			height: 1.25rem;
 		}
@@ -1327,7 +1327,7 @@ div.brkts-popup-body-element-thumbs {
 	gap: 4px;
 	width: 100%;
 
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		gap: 2px;
 	}
 
@@ -1386,7 +1386,7 @@ div.brkts-popup-body-element-thumbs {
 		pointer-events: none;
 	}
 
-	@media ( max-width: 767px ) {
+	@media ( width < $breakpoint-tablet ) {
 		&.visible-xs {
 			display: flex !important;
 		}
@@ -1676,7 +1676,7 @@ div.brkts-opponent-hover {
 * Adjusted team display styling
 */
 
-@media ( max-width: 768px ) {
+@media ( width < $breakpoint-tablet ) {
 	.brkts-bracket {
 		--brkts-team-icon-width: 30px;
 	}

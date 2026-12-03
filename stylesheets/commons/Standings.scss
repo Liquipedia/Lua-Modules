@@ -152,7 +152,7 @@
 }
 
 .standings-group {
-	@media ( max-width: 435px ) {
+	@media ( width < $breakpoint-phone ) {
 		width: 100% !important;
 		max-width: 100% !important;
 	}
@@ -161,7 +161,7 @@
 .standings-round-history {
 	display: contents;
 
-	@media ( max-width: 435px ) {
+	@media ( width < $breakpoint-phone ) {
 		width: fit-content;
 		max-width: 100%;
 		display: flex;
@@ -172,7 +172,7 @@
 	.standings-round-history-controls {
 		display: contents;
 
-		@media ( width > 435px ) {
+		@media ( width >= $breakpoint-phone ) {
 			display: flex;
 			gap: 0.5rem;
 			padding-bottom: 0.5rem;

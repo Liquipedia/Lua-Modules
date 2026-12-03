@@ -36,7 +36,7 @@ div.general-dialog-container {
 		margin: unset;
 	}
 
-	@media ( max-width: 435px ) {
+	@media ( width < $breakpoint-phone ) {
 		max-height: 80vh;
 	}
 

@@ -11,7 +11,7 @@ Author(s): FO-nTTaX, Rapture
 		height: 0.125rem;
 	}
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		display: block;
 	}
 }
@@ -25,7 +25,7 @@ Author(s): FO-nTTaX, Rapture
 	background-color: var( --clr-surface-2, #eeeeee );
 	margin-right: 1em;
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		margin-right: 0;
 		max-width: none;
 	}
@@ -45,7 +45,7 @@ Author(s): FO-nTTaX, Rapture
 	padding: 5px 0;
 	margin: 0 5px;
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		width: auto;
 	}
 }
@@ -91,7 +91,7 @@ Author(s): FO-nTTaX, Rapture
 	flex: 1 0 400px;
 	padding-top: 5px;
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		flex: none;
 	}
 }

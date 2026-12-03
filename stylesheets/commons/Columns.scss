@@ -34,7 +34,7 @@ Author(s): FO-nTTaX
 	}
 }
 
-@media ( min-width: 1890px ) {
+@media ( width >= $breakpoint-xl-desktop ) {
 	.cols-3 {
 		max-width: 1890px;
 	}
