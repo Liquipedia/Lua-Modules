@@ -235,6 +235,8 @@ class FilterGroup {
 		this.curated = storedState?.curated ?? this.defaultCurated;
 		/** @type {FilterableItem[]} */
 		this.filterableItems = [];
+		/** @type {Object<string, boolean>} checked states of a staged group while it is being edited */
+		this.pendingStates = {};
 
 		const buttonSelector = this.staged ? ':scope > [data-filter-on]' : ':scope > .filter-button';
 		buttonsDiv.querySelectorAll( buttonSelector ).forEach( ( buttonElement ) => {
@@ -352,6 +354,77 @@ class FilterGroup {
 	toStoredState() {
 		return { filterStates: this.filterStates, curated: this.curated };
 	}
+
+	/**
+	 * A staged group with every filter active is unrestricted, which is shown as nothing checked.
+	 *
+	 * @param {Object<string, boolean>} filterStates
+	 * @return {Object<string, boolean>}
+	 */
+	static toCheckedStates( filterStates ) {
+		const isUnrestricted = Object.values( filterStates ).every( Boolean );
+		return Object.fromEntries(
+			Object.entries( filterStates ).map( ( [ filter, active ] ) => [ filter, !isUnrestricted && active ] )
+		);
+	}
+
+	/**
+	 * @param {Object<string, boolean>} checkedStates
+	 * @return {number}
+	 */
+	static countChecked( checkedStates ) {
+		return Object.values( checkedStates ).filter( Boolean ).length;
+	}
+
+	/**
+	 * Starts editing a staged group from its applied filters.
+	 */
+	loadPendingStates() {
+		this.pendingStates = FilterGroup.toCheckedStates( this.filterStates );
+	}
+
+	resetPendingStates() {
+		this.pendingStates = FilterGroup.toCheckedStates( this.defaultStates );
+	}
+
+	/**
+	 * @param {string} filter
+	 */
+	togglePending( filter ) {
+		this.pendingStates[ filter ] = !this.pendingStates[ filter ];
+	}
+
+	/**
+	 * Checks every filter if none is checked, and clears them otherwise.
+	 */
+	togglePendingAll() {
+		const newState = this.countPending() === 0;
+		Object.keys( this.pendingStates ).forEach( ( filter ) => {
+			this.pendingStates[ filter ] = newState;
+		} );
+	}
+
+	/**
+	 * @return {number}
+	 */
+	countPending() {
+		return FilterGroup.countChecked( this.pendingStates );
+	}
+
+	/**
+	 * @return {number} the number of applied filters, counted the way they are shown
+	 */
+	countApplied() {
+		return FilterGroup.countChecked( FilterGroup.toCheckedStates( this.filterStates ) );
+	}
+
+	applyPendingStates() {
+		const isUnrestricted = this.countPending() === 0;
+		Object.keys( this.filterStates ).forEach( ( filter ) => {
+			this.filterStates[ filter ] = isUnrestricted || this.pendingStates[ filter ];
+		} );
+		this.curated = false;
+	}
 }
 
 /**
@@ -391,27 +464,6 @@ class FilterButtonsPopover {
 	}
 
 	/**
-	 * A group with every filter active is unrestricted, which the popover shows as nothing checked.
-	 *
-	 * @param {Object<string, boolean>} filterStates
-	 * @return {Object<string, boolean>}
-	 */
-	static toCheckedStates( filterStates ) {
-		const isUnrestricted = Object.values( filterStates ).every( Boolean );
-		return Object.fromEntries(
-			Object.entries( filterStates ).map( ( [ filter, active ] ) => [ filter, !isUnrestricted && active ] )
-		);
-	}
-
-	/**
-	 * @param {Object<string, boolean>} checkedStates
-	 * @return {number}
-	 */
-	static countChecked( checkedStates ) {
-		return Object.values( checkedStates ).filter( Boolean ).length;
-	}
-
-	/**
 	 * @param {HTMLElement} element
 	 * @param {HTMLElement} panel
 	 * @param {HTMLElement} toggleDiv
@@ -424,8 +476,6 @@ class FilterButtonsPopover {
 		this.toggleDiv = toggleDiv;
 		this.groups = groups;
 		this.filterButtons = filterButtons;
-		/** @type {Object<string, Object<string, boolean>>} */
-		this.pendingStates = {};
 		this.isOpen = false;
 		this.usesPopoverApi = FilterButtonsPopover.supportsPopover();
 		this.name = 'filter-popover-' + ( ++FilterButtonsPopover.count );
@@ -499,8 +549,7 @@ class FilterButtonsPopover {
 		this.groups.forEach( ( group ) => {
 			Object.values( group.buttons ).forEach( ( button ) => {
 				this.addActivationListener( button.element, () => {
-					const pending = this.pendingStates[ group.name ];
-					pending[ button.filter ] = !pending[ button.filter ];
+					group.togglePending( button.filter );
 					this.render();
 				} );
 			} );
@@ -512,11 +561,7 @@ class FilterButtonsPopover {
 				return;
 			}
 			this.addActivationListener( toggleAll, () => {
-				const pending = this.pendingStates[ group.name ];
-				const newState = FilterButtonsPopover.countChecked( pending ) === 0;
-				Object.keys( pending ).forEach( ( filter ) => {
-					pending[ filter ] = newState;
-				} );
+				group.togglePendingAll();
 				this.render();
 			} );
 		} );
@@ -551,27 +596,16 @@ class FilterButtonsPopover {
 	}
 
 	loadPendingStates() {
-		this.groups.forEach( ( group ) => {
-			this.pendingStates[ group.name ] = FilterButtonsPopover.toCheckedStates( group.filterStates );
-		} );
+		this.groups.forEach( ( group ) => group.loadPendingStates() );
 	}
 
 	reset() {
-		this.groups.forEach( ( group ) => {
-			this.pendingStates[ group.name ] = FilterButtonsPopover.toCheckedStates( group.defaultStates );
-		} );
+		this.groups.forEach( ( group ) => group.resetPendingStates() );
 		this.render();
 	}
 
 	apply() {
-		this.groups.forEach( ( group ) => {
-			const pending = this.pendingStates[ group.name ];
-			const isUnrestricted = FilterButtonsPopover.countChecked( pending ) === 0;
-			Object.keys( group.filterStates ).forEach( ( filter ) => {
-				group.filterStates[ filter ] = isUnrestricted || pending[ filter ];
-			} );
-			group.curated = false;
-		} );
+		this.groups.forEach( ( group ) => group.applyPendingStates() );
 		liquipedia.tracker.track( 'Filter popover applied', true );
 		this.filterButtons.performUpdate();
 		this.setOpen( false );
@@ -615,12 +649,11 @@ class FilterButtonsPopover {
 
 	render() {
 		this.groups.forEach( ( group ) => {
-			const pending = this.pendingStates[ group.name ];
 			Object.values( group.buttons ).forEach( ( button ) => {
-				button.element.setAttribute( 'aria-checked', String( pending[ button.filter ] ) );
+				button.element.setAttribute( 'aria-checked', String( group.pendingStates[ button.filter ] ) );
 			} );
 
-			const checkedCount = FilterButtonsPopover.countChecked( pending );
+			const checkedCount = group.countPending();
 			this.element.querySelectorAll(
 				'[data-filter-popover-category-count="' + group.name + '"]'
 			).forEach( ( counter ) => {
@@ -642,12 +675,7 @@ class FilterButtonsPopover {
 	 * Shows the number of applied (not pending) filters on the toggle.
 	 */
 	renderCount() {
-		const count = this.groups.reduce(
-			( sum, group ) => sum + FilterButtonsPopover.countChecked(
-				FilterButtonsPopover.toCheckedStates( group.filterStates )
-			),
-			0
-		);
+		const count = this.groups.reduce( ( sum, group ) => sum + group.countApplied(), 0 );
 		this.element.querySelectorAll( '[data-filter-popover-count]' ).forEach( ( counter ) => {
 			counter.textContent = count > 0 ? ' (' + count + ')' : '';
 		} );
