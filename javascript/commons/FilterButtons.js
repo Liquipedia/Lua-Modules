@@ -83,8 +83,9 @@
  * </div>
  * ```
  * - `data-filter-staged` (required): marks a filter group as part of a popover. Its buttons are the direct children
- *     with `data-filter-on`; there are no 'all' or 'curated' buttons. A button is only active by default if it has
- *     `data-filter-default="true"`.
+ *     with `data-filter-on`; there is no 'all' button. A button is only active by default if it has
+ *     `data-filter-default="true"`. A 'curated' button shows only curated items instead of the other filters of
+ *     the group, and is checked by default with `data-filter-default-curated="true"` on the group.
  * - `data-filter-popover-toggle` (required): replaced by a button opening the popover.
  * - `data-filter-popover-count` (optional): shows the number of applied filters.
  * - `data-filter-popover-category-count` / `data-filter-popover-toggle-all` (optional): the number of checked
@@ -237,6 +238,7 @@ class FilterGroup {
 		this.filterableItems = [];
 		/** @type {Object<string, boolean>} checked states of a staged group while it is being edited */
 		this.pendingStates = {};
+		this.pendingCurated = false;
 
 		const buttonSelector = this.staged ? ':scope > [data-filter-on]' : ':scope > .filter-button';
 		buttonsDiv.querySelectorAll( buttonSelector ).forEach( ( buttonElement ) => {
@@ -377,14 +379,27 @@ class FilterGroup {
 	}
 
 	/**
+	 * Only curated items are shown instead of the other filters, so they are unchecked while curated is checked.
+	 *
+	 * @param {Object<string, boolean>} checkedStates
+	 * @param {boolean} curated
+	 */
+	setPendingStates( checkedStates, curated ) {
+		this.pendingCurated = curated;
+		this.pendingStates = Object.fromEntries(
+			Object.entries( checkedStates ).map( ( [ filter, checked ] ) => [ filter, !curated && checked ] )
+		);
+	}
+
+	/**
 	 * Starts editing a staged group from its applied filters.
 	 */
 	loadPendingStates() {
-		this.pendingStates = FilterGroup.toCheckedStates( this.filterStates );
+		this.setPendingStates( FilterGroup.toCheckedStates( this.filterStates ), this.curated );
 	}
 
 	resetPendingStates() {
-		this.pendingStates = FilterGroup.toCheckedStates( this.defaultStates );
+		this.setPendingStates( FilterGroup.toCheckedStates( this.defaultStates ), this.defaultCurated );
 	}
 
 	/**
@@ -392,30 +407,38 @@ class FilterGroup {
 	 */
 	togglePending( filter ) {
 		this.pendingStates[ filter ] = !this.pendingStates[ filter ];
+		if ( this.pendingStates[ filter ] ) {
+			this.pendingCurated = false;
+		}
+	}
+
+	togglePendingCurated() {
+		this.setPendingStates( this.pendingStates, !this.pendingCurated );
 	}
 
 	/**
-	 * Checks every filter if none is checked, and clears them otherwise.
+	 * Checks every filter if none is checked, and clears them otherwise, curated included.
 	 */
 	togglePendingAll() {
 		const newState = this.countPending() === 0;
 		Object.keys( this.pendingStates ).forEach( ( filter ) => {
 			this.pendingStates[ filter ] = newState;
 		} );
+		this.pendingCurated = false;
 	}
 
 	/**
-	 * @return {number}
+	 * @return {number} the number of checked options, curated included
 	 */
 	countPending() {
-		return FilterGroup.countChecked( this.pendingStates );
+		return FilterGroup.countChecked( this.pendingStates ) + ( this.pendingCurated ? 1 : 0 );
 	}
 
 	/**
-	 * @return {number} the number of applied filters, counted the way they are shown
+	 * @return {number} the number of applied options, counted the way they are shown
 	 */
 	countApplied() {
-		return FilterGroup.countChecked( FilterGroup.toCheckedStates( this.filterStates ) );
+		return this.curated ? 1 : FilterGroup.countChecked( FilterGroup.toCheckedStates( this.filterStates ) );
 	}
 
 	applyPendingStates() {
@@ -423,7 +446,7 @@ class FilterGroup {
 		Object.keys( this.filterStates ).forEach( ( filter ) => {
 			this.filterStates[ filter ] = isUnrestricted || this.pendingStates[ filter ];
 		} );
-		this.curated = false;
+		this.curated = this.pendingCurated;
 	}
 }
 
@@ -553,6 +576,12 @@ class FilterButtonsPopover {
 					this.render();
 				} );
 			} );
+			if ( group.curatedButton ) {
+				this.addActivationListener( group.curatedButton.element, () => {
+					group.togglePendingCurated();
+					this.render();
+				} );
+			}
 		} );
 
 		this.element.querySelectorAll( '[data-filter-popover-toggle-all]' ).forEach( ( toggleAll ) => {
@@ -652,6 +681,7 @@ class FilterButtonsPopover {
 			Object.values( group.buttons ).forEach( ( button ) => {
 				button.element.setAttribute( 'aria-checked', String( group.pendingStates[ button.filter ] ) );
 			} );
+			group.curatedButton?.element.setAttribute( 'aria-checked', String( group.pendingCurated ) );
 
 			const checkedCount = group.countPending();
 			this.element.querySelectorAll(
