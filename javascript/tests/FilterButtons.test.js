@@ -207,6 +207,21 @@ describe( 'FilterButtons popover', () => {
 		expect( tierStates() ).toEqual( { 1: true, 2: true, 3: false } );
 	} );
 
+	test( 'ignores filterable items of a group without buttons', () => {
+		render( `
+			<div data-filter-group="missing-group" data-filter-category="x">Orphan item</div>
+			<div data-filter-expansion-template="Other" data-filter-groups="mt-tier,missing-group">default</div>
+		` );
+
+		const orphan = query( '[data-filter-group="missing-group"]' );
+		expect( orphan.classList ).not.toContain( 'filter-category--hidden' );
+		open();
+		expect( query( '[data-filter-popover]' ).classList.contains( 'filter-popover--open' ) ).toBe( true );
+		click( '[data-filter-group="mt-tier"] > [data-filter-on="3"]' );
+		expect( () => click( '[data-filter-popover-action="apply"]' ) ).not.toThrow();
+		expect( tierStates()[ '3' ] ).toBe( true );
+	} );
+
 	test( 'toggles checkboxes with the keyboard', () => {
 		render();
 		open();
