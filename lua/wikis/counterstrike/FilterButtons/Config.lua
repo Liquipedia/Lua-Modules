@@ -7,7 +7,10 @@
 
 local Lua = require('Module:Lua')
 
+local FilterButtonsUtil = Lua.import('Module:FilterButtons/Util')
 local Tier = Lua.import('Module:Tier/Utils')
+
+local GENERAL_TIER_TYPE = FilterButtonsUtil.GENERAL_TIER_TYPE
 
 local Config = {}
 
@@ -29,17 +32,11 @@ Config.categories = {
 		featuredByDefault = true,
 		expandKey = "liquipediatiertype",
 	},
-	{
-		name = 'liquipediatiertype',
-		property = 'liquipediaTierType',
-		expandable = true,
+	FilterButtonsUtil.tierTypeCategory{
 		load = function(category)
-			category.items = {'Online Stage', 'Monthly', 'Weekly', 'Qualifier', 'Showmatch'}
+			category.items = {GENERAL_TIER_TYPE, 'Online Stage', 'Monthly', 'Weekly', 'Qualifier', 'Showmatch'}
 		end,
-		defaultItems = {'Online Stage'},
-		transform = function(tiertype)
-			return select(2, Tier.toName(1, tiertype))
-		end,
+		defaultItems = {GENERAL_TIER_TYPE, 'Online Stage'},
 	},
 }
 
