@@ -1,6 +1,6 @@
 ---
 -- @Liquipedia
--- page=Module:TeamStats
+-- page=Module:MapVetoStats
 --
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
@@ -24,22 +24,22 @@ local Link = Lua.import('Module:Widget/Basic/Link')
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
----@class TeamStatsRecord
+---@class MapVetoStatsRecord
 ---@field wins integer
 ---@field losses integer
 ---@field draws integer
 
----@class TeamStatsMap
----@field total TeamStatsRecord
----@field ownPick TeamStatsRecord
----@field opponentPick TeamStatsRecord
----@field decider TeamStatsRecord
+---@class MapVetoStatsMap
+---@field total MapVetoStatsRecord
+---@field ownPick MapVetoStatsRecord
+---@field opponentPick MapVetoStatsRecord
+---@field decider MapVetoStatsRecord
 
----@class TeamStatsOpponent
+---@class MapVetoStatsOpponent
 ---@field opponent standardOpponent
----@field maps table<string, TeamStatsMap>
+---@field maps table<string, MapVetoStatsMap>
 
-local TeamStats = {}
+local MapVetoStats = {}
 
 local DASH = '–'
 local DRAW_WINNER = 0
@@ -52,33 +52,33 @@ local PICK_TYPES = {
 
 ---@param frame Frame
 ---@return Renderable
-function TeamStats.run(frame)
+function MapVetoStats.run(frame)
 	local args = Arguments.getArgs(frame)
-	local opponents = TeamStats.collect(args)
+	local opponents = MapVetoStats.collect(args)
 
 	if Table.isEmpty(opponents) then
 		return Html.I{children = 'No map veto data found for this tournament.'}
 	end
 
-	return TeamStats.Overview{opponents = opponents}
+	return MapVetoStats.Overview{opponents = opponents}
 end
 
 -- Data
 
----@return TeamStatsRecord
+---@return MapVetoStatsRecord
 local function newRecord()
 	return {wins = 0, draws = 0, losses = 0}
 end
 
----@param record TeamStatsRecord
+---@param record MapVetoStatsRecord
 ---@return integer
 local function gamesPlayed(record)
 	return record.wins + record.draws + record.losses
 end
 
----@param entry TeamStatsOpponent
+---@param entry MapVetoStatsOpponent
 ---@param map string
----@return TeamStatsMap
+---@return MapVetoStatsMap
 local function getMap(entry, map)
 	if not entry.maps[map] then
 		entry.maps[map] = {
@@ -92,15 +92,15 @@ local function getMap(entry, map)
 end
 
 ---@param args table
----@return TeamStatsOpponent[]
-function TeamStats.collect(args)
+---@return MapVetoStatsOpponent[]
+function MapVetoStats.collect(args)
 	local spec = TournamentStructure.readMatchGroupsSpec(args) or TournamentStructure.currentPageSpec()
 
-	---@type TeamStatsOpponent[]
+	---@type MapVetoStatsOpponent[]
 	local opponents = {}
 
 	---@param record table?
-	---@return TeamStatsOpponent?
+	---@return MapVetoStatsOpponent?
 	local function getOpponent(record)
 		if not record then
 			return
@@ -128,12 +128,12 @@ function TeamStats.collect(args)
 		if type(vetoes) ~= 'table' or Logic.isEmpty(vetoes) then
 			return
 		end
-		local pickedBy = TeamStats._getPickers(vetoes)
+		local pickedBy = MapVetoStats._getPickers(vetoes)
 
 		Array.forEach(match.match2opponents or {}, function(record, opponentIndex)
 			local entry = getOpponent(record)
 			if entry then
-				TeamStats._addGames(entry, match.match2games or {}, opponentIndex, pickedBy)
+				MapVetoStats._addGames(entry, match.match2games or {}, opponentIndex, pickedBy)
 			end
 		end)
 	end)
@@ -144,7 +144,7 @@ end
 --- Returns which opponent (1 or 2) picked each map of the veto.
 ---@param vetoes table[]
 ---@return table<string, integer>
-function TeamStats._getPickers(vetoes)
+function MapVetoStats._getPickers(vetoes)
 	local pickedBy = {}
 	Array.forEach(vetoes, function(veto)
 		if veto.type ~= 'pick' then
@@ -160,11 +160,11 @@ function TeamStats._getPickers(vetoes)
 	return pickedBy
 end
 
----@param entry TeamStatsOpponent
+---@param entry MapVetoStatsOpponent
 ---@param games table[]
 ---@param opponentIndex integer
 ---@param pickedBy table<string, integer>
-function TeamStats._addGames(entry, games, opponentIndex, pickedBy)
+function MapVetoStats._addGames(entry, games, opponentIndex, pickedBy)
 	Array.forEach(games, function(game)
 		local winner = tonumber(game.winner)
 		if Logic.isEmpty(game.map) or (winner ~= DRAW_WINNER and winner ~= 1 and winner ~= 2) then
@@ -186,7 +186,7 @@ end
 
 -- Display
 
----@param record TeamStatsRecord
+---@param record MapVetoStatsRecord
 ---@return string
 local function formatRecord(record)
 	if record.draws > 0 then
@@ -195,14 +195,14 @@ local function formatRecord(record)
 	return record.wins .. '-' .. record.losses
 end
 
----@param record TeamStatsRecord
+---@param record MapVetoStatsRecord
 ---@return number # between 0 and 1
 local function winRate(record)
 	return record.wins / gamesPlayed(record)
 end
 
----@param entry TeamStatsOpponent
----@return TeamStatsRecord
+---@param entry MapVetoStatsOpponent
+---@return MapVetoStatsRecord
 local function totalRecord(entry)
 	local total = newRecord()
 	for _, mapStats in pairs(entry.maps) do
@@ -214,7 +214,7 @@ local function totalRecord(entry)
 end
 
 --- Every map at least one opponent played, in alphabetical order.
----@param opponents TeamStatsOpponent[]
+---@param opponents MapVetoStatsOpponent[]
 ---@return string[]
 local function playedMaps(opponents)
 	local maps = Set()
@@ -244,9 +244,9 @@ end
 
 --- One cell: wins-losses and win rate on a map, then the own / opponent / decider split.
 --- A plain Table2 cell (not wrapped in its own component), so the row applies the column settings to it.
----@param mapStats TeamStatsMap?
+---@param mapStats MapVetoStatsMap?
 ---@return Renderable
-function TeamStats._mapCell(mapStats)
+function MapVetoStats._mapCell(mapStats)
 	if not mapStats or gamesPlayed(mapStats.total) == 0 then
 		return TableWidgets.Cell{
 			attributes = {['data-sort-value'] = -1},
@@ -289,7 +289,7 @@ function TeamStats._mapCell(mapStats)
 end
 
 --- One row per opponent, one column per map.
----@param props {opponents: TeamStatsOpponent[]}
+---@param props {opponents: MapVetoStatsOpponent[]}
 ---@return Renderable
 local function Overview(props)
 	local entries = Array.copy(props.opponents)
@@ -327,13 +327,13 @@ local function Overview(props)
 				return TableWidgets.Row{children = WidgetUtil.collect(
 					TableWidgets.Cell{children = OpponentDisplay.InlineOpponent{opponent = entry.opponent}},
 					Array.map(maps, function(map)
-						return TeamStats._mapCell(entry.maps[map])
+						return MapVetoStats._mapCell(entry.maps[map])
 					end)
 				)}
 			end)},
 		},
 	}
 end
-TeamStats.Overview = Component.component(Overview)
+MapVetoStats.Overview = Component.component(Overview)
 
-return TeamStats
+return MapVetoStats
