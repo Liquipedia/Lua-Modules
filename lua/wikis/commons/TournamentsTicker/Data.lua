@@ -104,6 +104,12 @@ function TournamentsTickerData.get(props)
 
 	---@param tournament StandardTournament
 	---@return (number|string)[]
+	local function endDateAscending(tournament)
+		return {timestampOf(tournament.endDate), timestampOf(tournament.startDate), tournament.pageName}
+	end
+
+	---@param tournament StandardTournament
+	---@return (number|string)[]
 	local function endDateDescending(tournament)
 		return {-timestampOf(tournament.endDate), -timestampOf(tournament.startDate), tournament.pageName}
 	end
@@ -120,7 +126,7 @@ function TournamentsTickerData.get(props)
 	local ongoingTournaments = Array.filter(allTournaments, filterByPhase('ONGOING'))
 	local completedTournaments = Array.filter(allTournaments, filterByPhase('FINISHED'))
 	Array.sortInPlaceBy(upcomingTournaments, startDateAscending)
-	Array.sortInPlaceBy(ongoingTournaments, startDateAscending)
+	Array.sortInPlaceBy(ongoingTournaments, endDateAscending)
 	Array.sortInPlaceBy(completedTournaments, endDateDescending)
 
 	return {

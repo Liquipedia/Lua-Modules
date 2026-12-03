@@ -27,7 +27,7 @@ describe('tournaments ticker data', function()
 	before_each(function()
 		stub(Tournament, 'getAllTournaments', function()
 			return {
-				makeTournament('OngoingLate', 'ONGOING', 300, 900),
+				makeTournament('OngoingLateStart', 'ONGOING', 300, 700),
 				makeTournament('OngoingEarly', 'ONGOING', 100, 800),
 				makeTournament('OngoingEarlyShort', 'ONGOING', 100, 500),
 				makeTournament('UpcomingLate', 'UPCOMING', 2000, 2500),
@@ -44,9 +44,9 @@ describe('tournaments ticker data', function()
 		Tournament.getAllTournaments:revert()
 	end)
 
-	it('sorts ongoing tournaments by start date ascending', function()
+	it('sorts ongoing tournaments by end date ascending', function()
 		assert.are_same(
-			{'OngoingEarlyShort', 'OngoingEarly', 'OngoingLate'},
+			{'OngoingEarlyShort', 'OngoingLateStart', 'OngoingEarly'},
 			pageNames(TickerData.get{}.ongoing)
 		)
 	end)
