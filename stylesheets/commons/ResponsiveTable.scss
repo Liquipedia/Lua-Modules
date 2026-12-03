@@ -61,7 +61,7 @@ Author(s): QuadratClown
 		width: 100%;
 	}
 
-	@media screen and ( max-width: 947px ) {
+	@media screen and ( width < $breakpoint-small-desktop ) {
 		tbody {
 			outline: 0;
 		}
@@ -155,7 +155,7 @@ Author(s): QuadratClown
 		text-align: left !important;
 	}
 
-	@media screen and ( max-width: 947px ) {
+	@media screen and ( width < $breakpoint-small-desktop ) {
 		width: 600px;
 
 		tbody {

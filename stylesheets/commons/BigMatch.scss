@@ -341,7 +341,7 @@ span.slash {
 		align-self: stretch;
 		gap: 0.5rem;
 
-		@media ( max-width: 645px ) {
+		@media ( width < $breakpoint-tablet ) {
 			/* >= ??px icons in 1→2 columns */
 			flex-direction: column;
 		}
@@ -420,11 +420,6 @@ span.slash {
 				justify-content: center;
 				align-items: center;
 				padding: 0.5rem;
-
-				@media ( 646px <= width < $breakpoint-tablet ) {
-					/* Header not needed when both in 2 col mode */
-					display: none !important;
-				}
 			}
 
 			@media ( width < $breakpoint-tablet ) {
@@ -813,7 +808,7 @@ span.slash {
 					aspect-ratio: 1.5 / 1;
 				}
 
-				@media ( min-width: 834px ) {
+				@media ( width >= $breakpoint-tablet ) {
 					max-width: 4.5rem;
 				}
 			}

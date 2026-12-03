@@ -40,7 +40,7 @@ div.general-dialog-container {
 		max-height: 80vh;
 	}
 
-	@media ( min-width: 1320px ) {
+	@media ( width >= $breakpoint-large-desktop ) {
 		max-width: calc( min( 2160px, 100vw ) - 320px - 1rem );
 	}
 }
