@@ -3,7 +3,8 @@
  Must be loaded before every other stylesheet in Special:ResourceLoaderArticles.
 */
 
-// Small phone: below $breakpoint-phone
+// Extra small phone: below $breakpoint-small-phone
+$breakpoint-small-phone: 360px;
 $breakpoint-phone: 436px;
 $breakpoint-large-phone: 576px;
 $breakpoint-tablet: 768px;

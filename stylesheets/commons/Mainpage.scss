@@ -309,7 +309,7 @@ div.main-page-banner .main-page-banner-bottom-row {
 		}
 	}
 
-	@media ( max-width: 359px ) {
+	@media ( width < $breakpoint-small-phone ) {
 		--tournaments-list-item-icon-size: 2rem;
 		padding-block: 0.375rem;
 
