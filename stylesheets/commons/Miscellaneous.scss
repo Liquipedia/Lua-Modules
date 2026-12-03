@@ -1293,34 +1293,6 @@ Author(s): iMarbot via ???
 }
 
 /*******************************************************************************
-Template(s): App notices
-Author(s): FO-nTTaX
-*******************************************************************************/
-.appnotice-sm,
-.appnotice-md,
-.appnotice-lg {
-	display: none;
-}
-
-@media ( max-width: 320px ) {
-	.appnotice-sm {
-		display: inline;
-	}
-}
-
-@media ( min-width: 321px ) and ( max-width: 390px ) {
-	.appnotice-md {
-		display: inline;
-	}
-}
-
-@media ( min-width: 391px ) {
-	.appnotice-lg {
-		display: inline;
-	}
-}
-
-/*******************************************************************************
 Template(s): Head2HeadOverview
 Author(s): Elysienna
 *******************************************************************************/
