@@ -16,11 +16,11 @@ local Tier = Lua.import('Module:Tier/Custom')
 
 local FilterButtonsUtil = {}
 
--- Tier type filter value for tournaments and matches without a tier type, named after Module:Tier/Utils' default
+-- Filter value for an empty tier type
 FilterButtonsUtil.GENERAL_TIER_TYPE = 'General'
 
 ---A filter category on tiers
----@param overrides table? fields replacing the defaults, such as `defaultItems`
+---@param overrides table? fields replacing the defaults
 ---@return FilterButtonCategory
 function FilterButtonsUtil.tierCategory(overrides)
 	return Table.mergeInto({
@@ -38,8 +38,8 @@ function FilterButtonsUtil.tierCategory(overrides)
 	}, overrides)
 end
 
----A filter category on tier types, led by `General` for tournaments and matches without a tier type
----@param overrides table? fields replacing the defaults, such as a `load` with a fixed list of tier types
+---A filter category on tier types, led by `General`
+---@param overrides table? fields replacing the defaults
 ---@return FilterButtonCategory
 function FilterButtonsUtil.tierTypeCategory(overrides)
 	return Table.mergeInto({
