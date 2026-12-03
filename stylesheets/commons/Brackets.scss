@@ -367,7 +367,7 @@
 	font-size: 13px;
 	line-height: 1.48;
 
-	@media ( width < $breakpoint-phone ) {
+	@media ( width < $breakpoint-medium-phone ) {
 		width: 100% !important;
 	}
 

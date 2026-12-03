@@ -601,7 +601,7 @@ Author(s): Ricci
 Template(s): Mobile Group Tables, Match Lists & Showmatches
 Author(s): iMarbot
 *******************************************************************************/
-@media ( width < $breakpoint-phone ) {
+@media ( width < $breakpoint-medium-phone ) {
 	.table.table-bordered.grouptable,
 	.wikitable.matchlist,
 	.wikitable.wikitable-bordered.grouptable,
@@ -957,7 +957,7 @@ div.battleground-banner {
 		font-size: 200%;
 	}
 
-	@media ( width < $breakpoint-phone ) {
+	@media ( width < $breakpoint-medium-phone ) {
 		font-size: 150%;
 	}
 }
@@ -990,7 +990,7 @@ div.battleground-banner {
 Template(s): Hiding Legend box for mobiles
 Author(s): Ricci
 *******************************************************************************/
-@media ( width < $breakpoint-phone ) {
+@media ( width < $breakpoint-medium-phone ) {
 	.legend-box-mobile {
 		display: none !important;
 	}

@@ -446,7 +446,7 @@ span.slash {
 	grid-gap: 1rem;
 	align-items: flex-start;
 
-	@media ( width < $breakpoint-phone ) {
+	@media ( width < $breakpoint-medium-phone ) {
 		font-size: 0.75rem;
 	}
 
@@ -701,7 +701,7 @@ span.slash {
 			white-space: nowrap;
 
 			.wiki-leagueoflegends & {
-				@media ( width < $breakpoint-phone ) {
+				@media ( width < $breakpoint-medium-phone ) {
 					font-size: 0.6875rem;
 				}
 			}
@@ -723,7 +723,7 @@ span.slash {
 			font-weight: bold;
 
 			.wiki-leagueoflegends & {
-				@media ( width < $breakpoint-phone ) {
+				@media ( width < $breakpoint-medium-phone ) {
 					font-size: 0.75rem;
 				}
 			}
@@ -931,7 +931,7 @@ span.slash {
 		width: 1.25rem;
 		height: 1.25rem;
 
-		@media ( width < $breakpoint-phone ) {
+		@media ( width < $breakpoint-medium-phone ) {
 			width: 1rem;
 			height: 1rem;
 		}
@@ -947,7 +947,7 @@ span.slash {
 		line-height: 100%;
 		font-size: 1.25rem;
 
-		@media ( width < $breakpoint-phone ) {
+		@media ( width < $breakpoint-medium-phone ) {
 			font-size: 1rem;
 		}
 
@@ -967,7 +967,7 @@ span.slash {
 		line-height: 100%;
 		font-size: 1rem;
 
-		@media ( width < $breakpoint-phone ) {
+		@media ( width < $breakpoint-medium-phone ) {
 			font-size: 0.75rem;
 		}
 	}
@@ -977,7 +977,7 @@ span.slash {
 		line-height: 100%;
 		font-size: 1rem;
 
-		@media ( width < $breakpoint-phone ) {
+		@media ( width < $breakpoint-medium-phone ) {
 			font-size: 0.75rem;
 		}
 	}
