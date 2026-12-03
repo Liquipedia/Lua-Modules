@@ -689,12 +689,12 @@ liquipedia.filterButtons = {
 	 * @param {HTMLElement[]} filterButtonGroups
 	 */
 	generateFilterGroups: function( filterButtonGroups ) {
-		const localStorage = this.getLocalStorage();
+		const storedGroups = this.getLocalStorage();
 
 		filterButtonGroups.forEach( ( buttonsDiv ) => {
 			const name = buttonsDiv.dataset.filterGroup ?? this.fallbackFilterGroup;
 			this.filterGroups[ name ] = new FilterGroup(
-				buttonsDiv, name, localStorage[ name ], this.fallbackFilterEffect
+				buttonsDiv, name, storedGroups[ name ], this.fallbackFilterEffect
 			);
 		} );
 	},
