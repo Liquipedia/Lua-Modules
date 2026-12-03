@@ -112,20 +112,91 @@
  */
 
 /**
- * @typedef {Object} FilterButton
- * @property {HTMLElement} element
- * @property {string} filter
- * @property {boolean} active
+ * A button toggling one filter of its group, or all of them ('all'), or only curated items ('curated').
  */
+class FilterButton {
+	/**
+	 * @param {HTMLElement} element
+	 */
+	constructor( element ) {
+		this.element = element;
+		this.filter = element.dataset.filterOn ?? '';
+		this.active = true;
+		element.setAttribute( 'tabindex', '0' );
+	}
+
+	/**
+	 * @param {boolean} staged whether the button belongs to a staged group
+	 * @return {boolean}
+	 */
+	isActiveByDefault( staged ) {
+		// Buttons of staged groups are not styled as active, so they declare their default explicitly
+		if ( staged ) {
+			return this.element.dataset.filterDefault === 'true';
+		}
+		return !(
+			this.element.dataset.filterDefault === 'false' ||
+				!this.element.classList.contains( 'filter-button--active' )
+		);
+	}
+
+	/**
+	 * @param {string} activeClass
+	 */
+	render( activeClass ) {
+		if ( this.active ) {
+			this.element.classList.add( activeClass );
+		} else {
+			this.element.classList.remove( activeClass );
+		}
+	}
+}
 
 /**
- * @typedef {Object} FilterableItem
- * @property {HTMLElement} element
- * @property {string[]} categories
- * @property {boolean} curated
- * @property {string|undefined} counter
- * @property {boolean} hidden
+ * An element shown or hidden depending on the filters of its group.
  */
+class FilterableItem {
+	/**
+	 * @param {HTMLElement} element
+	 */
+	constructor( element ) {
+		this.element = element;
+		/** @type {string[]} */
+		this.categories = element.dataset.filterCategories?.split( ',' ) ?? [];
+		if ( element.dataset.filterCategory ) {
+			this.categories.push( element.dataset.filterCategory );
+		}
+		this.curated = element.dataset.curated !== undefined;
+		/** @type {string|undefined} */
+		this.counter = element.dataset.filterCount;
+		this.hidden = false;
+	}
+
+	/**
+	 * @param {Object<string, boolean>} filterStates
+	 * @param {boolean} curated whether only curated items are shown
+	 */
+	update( filterStates, curated ) {
+		if ( curated ) {
+			this.hidden = !this.curated;
+		} else {
+			this.hidden = !this.categories.every( ( category ) => filterStates[ category ] );
+		}
+	}
+
+	/**
+	 * @param {string} hiddenClass
+	 * @param {string} effectClass
+	 */
+	render( hiddenClass, effectClass ) {
+		if ( this.hidden ) {
+			this.element.classList.remove( effectClass );
+			this.element.classList.add( hiddenClass );
+		} else {
+			this.element.classList.replace( hiddenClass, effectClass );
+		}
+	}
+}
 
 /**
  * A group of filter buttons and the filterable items they control.
@@ -169,30 +240,20 @@ class FilterGroup {
 	 * @param {Object|undefined} storedState
 	 */
 	addButton( buttonElement, storedState ) {
-		const filterOn = buttonElement.dataset.filterOn ?? '';
-		// Buttons of staged groups are not styled as active, so they declare their default explicitly
-		const defaultState = this.staged ?
-			buttonElement.dataset.filterDefault === 'true' :
-			!(
-				buttonElement.dataset.filterDefault === 'false' ||
-					!buttonElement.classList.contains( 'filter-button--active' )
-			);
-		const button = {
-			element: buttonElement,
-			filter: filterOn,
-			active: true
-		};
-		switch ( filterOn ) {
+		const button = new FilterButton( buttonElement );
+		const filter = button.filter;
+		switch ( filter ) {
 			case 'curated':
 			case 'all':
-				this[ filterOn + 'Button' ] = button;
+				this[ filter + 'Button' ] = button;
 				break;
-			default:
-				this.buttons[ filterOn ] = button;
-				this.filterStates[ filterOn ] = storedState?.filterStates[ filterOn ] ?? defaultState;
-				this.defaultStates[ filterOn ] = defaultState;
+			default: {
+				const defaultState = button.isActiveByDefault( this.staged );
+				this.buttons[ filter ] = button;
+				this.filterStates[ filter ] = storedState?.filterStates[ filter ] ?? defaultState;
+				this.defaultStates[ filter ] = defaultState;
+			}
 		}
-		buttonElement.setAttribute( 'tabindex', '0' );
 	}
 
 	/**
@@ -251,13 +312,7 @@ class FilterGroup {
 		}
 
 		this.filterableItems.forEach( ( filterableItem ) => {
-			if ( this.curated ) {
-				filterableItem.hidden = !filterableItem.curated;
-			} else {
-				filterableItem.hidden = !filterableItem.categories.every(
-					( category ) => this.filterStates[ category ]
-				);
-			}
+			filterableItem.update( this.filterStates, this.curated );
 		} );
 	}
 
@@ -652,20 +707,10 @@ liquipedia.filterButtons = {
 		);
 
 		Array.from( document.querySelectorAll( '[data-filter-category], [data-filter-categories]' ) ).forEach(
-			/** @param {HTMLElement} filterableItem */
-			( filterableItem ) => {
-				const filterGroup = this.filterGroups[ filterableItem.dataset.filterGroup ?? this.fallbackFilterGroup ];
-				const filterCategories = filterableItem.dataset.filterCategories?.split( ',' ) ?? [];
-				if ( filterableItem.dataset.filterCategory ) {
-					filterCategories.push( filterableItem.dataset.filterCategory );
-				}
-				filterGroup.filterableItems.push( {
-					element: filterableItem,
-					categories: filterCategories,
-					curated: filterableItem.dataset.curated !== undefined,
-					counter: filterableItem.dataset.filterCount,
-					hidden: false
-				} );
+			/** @param {HTMLElement} element */
+			( element ) => {
+				const filterGroup = this.filterGroups[ element.dataset.filterGroup ?? this.fallbackFilterGroup ];
+				filterGroup.filterableItems.push( new FilterableItem( element ) );
 			}
 		);
 
@@ -743,23 +788,12 @@ liquipedia.filterButtons = {
 		Object.values( this.filterGroups ).forEach( ( filterGroup ) => {
 			// Staged groups show their pending state instead, see FilterButtonsPopover
 			if ( !filterGroup.staged ) {
-				filterGroup.getButtons().forEach( ( button ) => {
-					if ( button.active ) {
-						button.element.classList.add( this.activeButtonClass );
-					} else {
-						button.element.classList.remove( this.activeButtonClass );
-					}
-				} );
+				filterGroup.getButtons().forEach( ( button ) => button.render( this.activeButtonClass ) );
 			}
 
-			filterGroup.filterableItems.forEach( ( filterableItem ) => {
-				if ( filterableItem.hidden ) {
-					filterableItem.element.classList.remove( filterGroup.effectClass );
-					filterableItem.element.classList.add( this.hiddenCategoryClass );
-				} else {
-					filterableItem.element.classList.replace( this.hiddenCategoryClass, filterGroup.effectClass );
-				}
-			} );
+			filterGroup.filterableItems.forEach(
+				( filterableItem ) => filterableItem.render( this.hiddenCategoryClass, filterGroup.effectClass )
+			);
 		} );
 
 		this.hideableGroups.forEach( ( hideableGroup ) => {
