@@ -54,9 +54,7 @@ local CONTENT = {
 	},
 	tournaments = {
 		noPanel = true,
-		body = TournamentsTicker{
-			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
-		},
+		body = TournamentsTicker{},
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
 }
