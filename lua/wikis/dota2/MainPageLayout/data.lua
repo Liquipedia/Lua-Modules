@@ -11,8 +11,7 @@ local DateExt = Lua.import('Module:Date/Ext')
 local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
 local Template = Lua.import('Module:Template')
 
-local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
+local TournamentsTicker = Lua.import('Module:Widget/MainPage/TournamentsTicker')
 local Rankings = Lua.import('Module:Widget/Ratings')
 
 local Button = Lua.import('Module:Widget/Basic/Button')
@@ -149,20 +148,13 @@ local CONTENT = {
 		padding = true,
 		boxid = 1518,
 	},
-	tournamentsFilter = {
-		noPanel = true,
-		body = Div{
-			css = {['margin-bottom'] = '0.5rem'},
-			children = FilterButtonsWidget()
-		},
-	},
 	tournaments = {
-		heading = 'Tournaments',
+		noPanel = true,
 		body = TournamentsTicker{
 			upcomingDays = 30,
-			completedDays = 20
+			completedDays = 20,
+			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
-		padding = false,
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
 	rankings = {
@@ -209,10 +201,6 @@ local LAYOUT_MAIN = {
 	{ -- Top Right
 		sizes = {xxl = 6, xxxl = 6},
 		children = {
-			{
-				mobileOrder = 3,
-				content = CONTENT.tournamentsFilter,
-			},
 			{
 				mobileOrder = 4,
 				content = CONTENT.tournaments,
@@ -309,10 +297,6 @@ local LAYOUT_ESPORTS = {
 	{ -- Right
 		sizes = {xxl = 6, xxxl = 6},
 		children = {
-			{
-				mobileOrder = 4,
-				content = CONTENT.tournamentsFilter,
-			},
 			{
 				mobileOrder = 5,
 				content = CONTENT.tournaments,

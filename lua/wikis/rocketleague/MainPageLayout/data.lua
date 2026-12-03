@@ -8,9 +8,8 @@
 local Lua = require('Module:Lua')
 
 local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
-local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
 local RatingsDisplay = Lua.import('Module:Ratings/Display')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
+local TournamentsTicker = Lua.import('Module:Widget/MainPage/TournamentsTicker')
 
 local Html = Lua.import('Module:Widget/Html')
 local Div = Html.Div
@@ -69,15 +68,8 @@ local CONTENT = {
 		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
 		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
 	},
-	tournamentsFilter = {
-		noPanel = true,
-		body = Div{
-			css = {['margin-bottom'] = '0.5rem'},
-			children = FilterButtonsWidget()
-		},
-	},
 	tournaments = {
-		heading = 'Tournaments',
+		noPanel = true,
 		body = TournamentsTicker{
 			--- 1 week as threshold by default
 			upcomingDays = 7,
@@ -85,9 +77,9 @@ local CONTENT = {
 			--- Special thresholds for higher tier events
 			modifierTier1 = 14,
 			modifierTier2 = 7,
-			modifierTier3 = 3
+			modifierTier3 = 3,
+			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
-		padding = false,
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
 }
@@ -184,10 +176,6 @@ return {
 			{ -- Right
 				sizes = {xxl = 6, xxxl = 6},
 				children = {
-					{
-						mobileOrder = 4,
-						content = CONTENT.tournamentsFilter,
-					},
 					{
 						mobileOrder = 5,
 						content = CONTENT.tournaments,
