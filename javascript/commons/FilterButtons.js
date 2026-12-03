@@ -155,11 +155,7 @@ class FilterButton {
 	 * @param {string} activeClass
 	 */
 	render( activeClass ) {
-		if ( this.active ) {
-			this.element.classList.add( activeClass );
-		} else {
-			this.element.classList.remove( activeClass );
-		}
+		this.element.classList.toggle( activeClass, this.active );
 	}
 }
 
