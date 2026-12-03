@@ -101,7 +101,8 @@ describe( 'FilterButtons popover', () => {
 		expect( checkedState( 'mt-tier', '3' ) ).toBe( 'false' );
 		expect( checkedState( 'mt-region', 'KR' ) ).toBe( 'true' );
 		expect( query( '[data-filter-popover-category-count="mt-tier"]' ).textContent ).toBe( '2' );
-		expect( query( '[data-filter-popover-toggle-all="mt-tier"]' ).textContent ).toBe( 'Clear' );
+		// Only some tiers are checked, but every region
+		expect( query( '[data-filter-popover-toggle-all="mt-tier"]' ).textContent ).toBe( 'Select all' );
 		expect( query( '[data-filter-popover-toggle-all="mt-region"]' ).textContent ).toBe( 'Clear' );
 		expect( toggleCountText() ).toBe( ' (4)' );
 	} );
@@ -162,7 +163,6 @@ describe( 'FilterButtons popover', () => {
 		render();
 		open();
 		click( '[data-filter-popover-toggle-all="mt-tier"]' );
-		click( '[data-filter-popover-toggle-all="mt-tier"]' );
 		click( '[data-filter-popover-action="apply"]' );
 
 		open();
@@ -171,19 +171,40 @@ describe( 'FilterButtons popover', () => {
 		expect( query( '[data-filter-popover-toggle-all="mt-tier"]' ).textContent ).toBe( 'Clear' );
 	} );
 
-	test( 'clears or checks a whole group', () => {
+	test( 'checks a whole group, and only clears it once everything is checked', () => {
 		render();
 		open();
+		const tierCheckedStates = () => [ '1', '2', '3' ].map( ( value ) => checkedState( 'mt-tier', value ) );
+		const tierToggleAll = () => query( '[data-filter-popover-toggle-all="mt-tier"]' );
+
 		click( '[data-filter-popover-toggle-all="mt-tier"]' );
-		expect( [ '1', '2', '3' ].map( ( value ) => checkedState( 'mt-tier', value ) ) )
-			.toEqual( [ 'false', 'false', 'false' ] );
-		expect( query( '[data-filter-popover-toggle-all="mt-tier"]' ).textContent ).toBe( 'Select all' );
+		expect( tierCheckedStates() ).toEqual( [ 'true', 'true', 'true' ] );
+		expect( tierToggleAll().textContent ).toBe( 'Clear' );
+
+		click( '[data-filter-popover-toggle-all="mt-tier"]' );
+		expect( tierCheckedStates() ).toEqual( [ 'false', 'false', 'false' ] );
+		expect( tierToggleAll().textContent ).toBe( 'Select all' );
 		expect( query( '[data-filter-popover-category-count="mt-tier"]' ).classList )
 			.toContain( 'filter-popover__category-count--empty' );
 
+		click( '[data-filter-group="mt-tier"] > [data-filter-on="2"]' );
+		expect( tierToggleAll().textContent ).toBe( 'Select all' );
 		click( '[data-filter-popover-toggle-all="mt-tier"]' );
-		expect( [ '1', '2', '3' ].map( ( value ) => checkedState( 'mt-tier', value ) ) )
-			.toEqual( [ 'true', 'true', 'true' ] );
+		expect( tierCheckedStates() ).toEqual( [ 'true', 'true', 'true' ] );
+	} );
+
+	test( 'offers to select all again once part of a full group is unchecked', () => {
+		render();
+		open();
+		const regionToggleAll = () => query( '[data-filter-popover-toggle-all="mt-region"]' );
+		expect( regionToggleAll().textContent ).toBe( 'Clear' );
+
+		click( '[data-filter-group="mt-region"] > [data-filter-on="KR"]' );
+		expect( regionToggleAll().textContent ).toBe( 'Select all' );
+
+		click( '[data-filter-popover-toggle-all="mt-region"]' );
+		expect( [ 'KR', 'CN' ].map( ( value ) => checkedState( 'mt-region', value ) ) ).toEqual( [ 'true', 'true' ] );
+		expect( regionToggleAll().textContent ).toBe( 'Clear' );
 	} );
 
 	test( 'resets to the default filters', () => {

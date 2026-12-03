@@ -88,7 +88,7 @@
  * - `data-filter-popover-toggle` (required): replaced by a button opening the popover.
  * - `data-filter-popover-count` (optional): shows the number of applied filters.
  * - `data-filter-popover-category-count` / `data-filter-popover-toggle-all` (optional): the number of checked
- *     filters of a group, and a control to clear or check all of them.
+ *     filters of a group, and a control to check all of them, or to clear them once all are checked.
  *
  * #### Filterable items counters
  * Filterable items can be counted and the value updated in a separate counter location.
@@ -389,13 +389,20 @@ class FilterGroup {
 	}
 
 	/**
-	 * Checks every filter if none is checked, and clears them otherwise.
+	 * Clears every filter if all are checked, and checks them all otherwise.
 	 */
 	togglePendingAll() {
-		const newState = this.countPending() === 0;
+		const newState = !this.isAllPending();
 		Object.keys( this.pendingStates ).forEach( ( filter ) => {
 			this.pendingStates[ filter ] = newState;
 		} );
+	}
+
+	/**
+	 * @return {boolean}
+	 */
+	isAllPending() {
+		return Object.values( this.pendingStates ).every( Boolean );
 	}
 
 	/**
@@ -654,7 +661,7 @@ class FilterButtonsPopover {
 			this.element.querySelectorAll(
 				'[data-filter-popover-toggle-all="' + group.name + '"]'
 			).forEach( ( toggleAll ) => {
-				toggleAll.textContent = checkedCount > 0 ?
+				toggleAll.textContent = group.isAllPending() ?
 					toggleAll.dataset.labelClear :
 					toggleAll.dataset.labelSelectAll;
 			} );
