@@ -682,6 +682,23 @@ class FilterButtonsPopover {
 	}
 }
 
+/**
+ * @typedef {Object} TemplateExpansion
+ * @property {HTMLElement} element
+ * @property {string[]} groups
+ * @property {string} template
+ * @property {Object<string, string>} cache rendered HTML keyed by template wikitext
+ */
+
+/**
+ * @typedef {Object} HideableGroup
+ * @property {HTMLElement} element
+ * @property {string} hiddenClass
+ * @property {string} effectClass
+ * @property {HTMLElement|null} fallbackItem
+ * @property {string|undefined} counter
+ */
+
 liquipedia.filterButtons = {
 	fallbackFilterEffect: 'none',
 	activeButtonClass: 'filter-button--active',
@@ -691,7 +708,9 @@ liquipedia.filterButtons = {
 
 	/** @type {Object<string, FilterGroup>} */
 	filterGroups: {},
+	/** @type {TemplateExpansion[]} */
 	templateExpansions: [],
+	/** @type {HideableGroup[]} */
 	hideableGroups: [],
 	filterCounters: {},
 	/** @type {FilterButtonsPopover[]} */
@@ -752,7 +771,10 @@ liquipedia.filterButtons = {
 
 		this.templateExpansions = Array.from(
 			document.querySelectorAll( '[data-filter-expansion-template]' ),
-			/** @param {HTMLElement} templateExpansion */
+			/**
+			 * @param {HTMLElement} templateExpansion
+			 * @return {TemplateExpansion}
+			 */
 			( templateExpansion ) => ( {
 				element: templateExpansion,
 				groups: templateExpansion.dataset.filterGroups.split( ',' ),
@@ -765,7 +787,10 @@ liquipedia.filterButtons = {
 
 		this.hideableGroups = Array.from(
 			document.querySelectorAll( '[data-filter-hideable-group]' ),
-			/** @param {HTMLElement} hideableGroup */
+			/**
+			 * @param {HTMLElement} hideableGroup
+			 * @return {HideableGroup}
+			 */
 			( hideableGroup ) => ( {
 				element: hideableGroup,
 				hiddenClass: hideableGroup.dataset.filterHiddenClass ?? this.hiddenGroupClass,
