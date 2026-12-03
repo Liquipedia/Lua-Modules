@@ -65,7 +65,7 @@ local CONTENT = {
 	},
 	matches = {
 		noPanel = true,
-		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
+		body = MatchTicker{},
 		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
 	},
 	tournaments = {
