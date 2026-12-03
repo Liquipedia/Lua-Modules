@@ -97,7 +97,7 @@ const EXPORT_IMAGE_CONFIG = {
 			manualSubtitle: 'Awards'
 		},
 		{
-			selector: '.team-participant__grid, [class*="teamcard-columns"], .participantTable, .rts-team-list',
+			selector: '.team-participant__grid, .participantTable',
 			targetSelector: null,
 			typeName: 'Participants'
 		},

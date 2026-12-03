@@ -290,12 +290,10 @@ table.wikitable.wikitable-striped.infobox_matches_content {
 
 .panel-box .wikitable.wikitable-striped > tbody > tr:nth-of-type( 2n + 1 ),
 .panel .wikitable.wikitable-striped > tbody > tr:nth-of-type( 2n + 1 ),
-.wikitable.grouptable th,
-.teamcard .wikitable th {
+.wikitable.grouptable th {
 	background-color: unset;
 }
 
-.teamcard table,
 table.crosstable {
 	line-height: initial;
 }
