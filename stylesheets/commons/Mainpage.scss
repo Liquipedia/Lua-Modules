@@ -119,6 +119,11 @@ div.main-page-banner .main-page-banner-bottom-row {
 	list-style-type: none;
 }
 
+.tournaments-ticker-panel > .panel-box-heading .filter-popover {
+	margin-left: auto;
+	padding-left: 0.5rem;
+}
+
 .tournaments-ticker {
 	--tournaments-ticker-text-color: var( --clr-secondary-25 );
 	container: tournaments-ticker / inline-size;

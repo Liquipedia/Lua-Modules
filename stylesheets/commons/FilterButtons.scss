@@ -415,6 +415,12 @@ Author(s): Elysienna, Nadox
 	}
 }
 
+// Light toggle on the wiki-themed panel headings, in both themes
+.panel-box-heading .filter-popover {
+	--filter-popover-toggle-background-color: var( --clr-on-surface-light-primary-16 );
+	--filter-popover-toggle-color: var( --clr-secondary-100 );
+}
+
 /* Keyframes filter effects */
 
 @keyframes fadeIn {
