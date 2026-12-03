@@ -32,7 +32,7 @@ Author(s): Ricci
 Template(s): Legends of Runeterra deck lists
 Author(s): salle, Ricci, iMarbot
 *******************************************************************************/
-@media ( max-width: 599px ) {
+@media ( width < $breakpoint-large-phone ) {
 	.lor-deck .hoverimage {
 		display: none;
 	}
@@ -115,7 +115,7 @@ Author(s): salle, Ricci, iMarbot
 	}
 }
 
-@media ( min-width: 600px ) {
+@media ( width >= $breakpoint-large-phone ) {
 	.lor-deck-row {
 		margin-top: 10px;
 		border: 1px solid #bbbbbb;
