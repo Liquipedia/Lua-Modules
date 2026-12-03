@@ -78,7 +78,6 @@ local CONTENT = {
 			modifierTier1 = 14,
 			modifierTier2 = 7,
 			modifierTier3 = 3,
-			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},

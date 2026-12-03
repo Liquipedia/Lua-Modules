@@ -57,7 +57,6 @@ local CONTENT = {
 		body = TournamentsTicker{
 			upcomingDays = 100,
 			completedDays = 100,
-			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
