@@ -86,7 +86,7 @@ describe( 'FilterButtons popover', () => {
 		filterButtons.popovers = [];
 		FilterButtonsPopover.supportsPopover = () => false;
 		FilterButtonsPopover.supportsAnchorPositioning = () => false;
-		window.localStorage.clear();
+		globalThis.liquipedia.storage.remove( filterButtons.buildLocalStorageKey() );
 		apiGet.mockClear();
 	} );
 
