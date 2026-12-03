@@ -1208,6 +1208,7 @@ function MatchGroupInputUtil.standardProcessMatch(match, Parser, FfaParser, mapP
 	match.stream = Streams.processStreams(match)
 	match.extradata = Table.merge(
 		{casters = MatchGroupInputUtil.readCasters(match, {sortCasters = Info.config.match2.sortCasters})},
+		{overtime = Logic.readBool(matchInput.overtime) or nil},
 		MatchGroupInputUtil.readSetHeaders(matchInput),
 		Parser.getExtraData and Parser.getExtraData(match, games, opponents) or {}
 	)

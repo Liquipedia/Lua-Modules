@@ -544,16 +544,12 @@ function StandingsParseWiki.parseRegulationRounds(args)
 end
 
 ---Reads whether overtime is tracked separately from regulation.
----Requires regulation rounds, from the `regulationrounds` input or the wiki config.
+---Matches are overtime by the `overtime` flag on the match, or by the rounds played with regulation rounds, from
+---the `regulationrounds` input or the wiki config.
 ---@param args table
 ---@return boolean
 function StandingsParseWiki.parseOvertime(args)
-	local overtime = Logic.readBool(args.overtime)
-	if overtime and not StandingsOvertime.regulationRounds(StandingsParseWiki.parseRegulationRounds(args)) then
-		error('Overtime standings require `regulationrounds` or '
-			.. '`Info.config.standings.overtime.regulationRounds` to be configured')
-	end
-	return overtime
+	return Logic.readBool(args.overtime)
 end
 
 ---@param args table
