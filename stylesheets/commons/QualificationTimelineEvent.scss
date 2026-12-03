@@ -16,7 +16,7 @@ Template(s): Qualification timeline events
 		border-color: var( --clr-on-surface-dark-primary-8 );
 	}
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		grid-template-columns: 1fr;
 		grid-template-areas: "header" "tournament" "results" "links";
 	}
@@ -93,7 +93,7 @@ Template(s): Qualification timeline events
 	&:has( > &__explanation ) {
 		grid-template-areas: "header header" "tournament links" "results results" "explanation explanation";
 
-		@media ( max-width: 600px ) {
+		@media ( width < $breakpoint-large-phone ) {
 			grid-template-areas: "header" "tournament" "results" "links" "explanation";
 		}
 	}

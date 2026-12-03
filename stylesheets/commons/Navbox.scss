@@ -66,7 +66,7 @@ tr + tr > .navbox-list {
 	padding-left: 1em;
 	padding-right: 1em;
 
-	@media ( max-width: 767px ) {
+	@media ( width < $breakpoint-tablet ) {
 		padding-left: 0.25em;
 		padding-right: 0.25em;
 	}
@@ -124,7 +124,7 @@ tr + tr > .navbox-list {
 }
 
 /* hide images in navbox on mobile */
-@media ( max-width: 600px ) {
+@media ( width < $breakpoint-large-phone ) {
 	.navbox .image {
 		display: none;
 	}

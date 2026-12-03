@@ -94,7 +94,7 @@ Template(s): MatchTicker
 
 	// Mobile specific overrides
 	// A row below the last card
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		border-width: 1px 0 0;
 
 		> div > a {
@@ -527,7 +527,7 @@ Template(s): MatchTicker
 		}
 
 		// Small screens: stacked full-width cards instead of a carousel (same breakpoint as .mobile-only)
-		@media ( max-width: 600px ) {
+		@media ( width < $breakpoint-large-phone ) {
 			&,
 			&:has( > .match-ticker-card-group ) {
 				display: flex;
@@ -551,7 +551,7 @@ Template(s): MatchTicker
 		}
 	}
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		.match-ticker-card-group {
 			// Let long content shrink instead of widening the column past the panel
 			grid-template-columns: minmax( 0, 1fr );

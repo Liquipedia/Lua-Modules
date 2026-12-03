@@ -57,11 +57,11 @@ Author(s): QuadratClown
 		text-align: left !important;
 	}
 
-	@media screen and ( max-width: 600px ) {
+	@media screen and ( width < $breakpoint-large-phone ) {
 		width: 100%;
 	}
 
-	@media screen and ( max-width: 947px ) {
+	@media screen and ( width < $breakpoint-small-desktop ) {
 		tbody {
 			outline: 0;
 		}
@@ -155,7 +155,7 @@ Author(s): QuadratClown
 		text-align: left !important;
 	}
 
-	@media screen and ( max-width: 947px ) {
+	@media screen and ( width < $breakpoint-small-desktop ) {
 		width: 600px;
 
 		tbody {
@@ -226,7 +226,7 @@ Author(s): QuadratClown
 		}
 	}
 
-	@media screen and ( max-width: 600px ) {
+	@media screen and ( width < $breakpoint-large-phone ) {
 		width: 100%;
 	}
 }

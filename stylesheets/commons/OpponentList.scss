@@ -13,11 +13,11 @@ Modules: Features/ParticipantTable/*
 		border: 1px solid var( --clr-on-surface-dark-primary-12 );
 	}
 
-	@media ( max-width: 900px ) {
+	@media ( width < $breakpoint-small-desktop ) {
 		min-width: 100% !important;
 	}
 
-	@media ( max-width: 900px ) {
+	@media ( width < $breakpoint-small-desktop ) {
 		width: 100% !important;
 	}
 }
@@ -57,7 +57,7 @@ Modules: Features/ParticipantTable/*
 		border: 1px solid var( --clr-on-surface-dark-primary-12 );
 	}
 
-	@media ( max-width: 900px ) {
+	@media ( width < $breakpoint-small-desktop ) {
 		flex: 1 0 auto;
 		width: unset !important;
 		min-width: 50%;
@@ -126,7 +126,7 @@ Modules: Features/ParticipantTable/*
 .participantTable-empty {
 	flex: 1 0 auto;
 
-	@media ( max-width: 900px ) {
+	@media ( width < $breakpoint-small-desktop ) {
 		display: none;
 	}
 }

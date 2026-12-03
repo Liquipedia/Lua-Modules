@@ -165,7 +165,7 @@ Template(s): Box
 Author(s): FO-nTTaX
 *******************************************************************************/
 .template-box {
-	@media ( min-width: 601px ) {
+	@media ( width >= $breakpoint-large-phone ) {
 		display: inline-block;
 		vertical-align: top;
 		margin: 0 0 0 0;
@@ -181,7 +181,7 @@ Author(s): FO-nTTaX
 		}
 	}
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		padding-right: 0 !important;
 	}
 }
@@ -351,7 +351,7 @@ Author(s): spazer
 	min-width: 200px;
 	padding: 10px 0;
 
-	@media ( max-width: 601px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		width: 100% !important;
 		max-width: 100% !important;
 		display: inline-block;
@@ -478,7 +478,7 @@ Author(s): Vogan
 	}
 }
 
-@media ( max-width: 560px ) {
+@media ( width < $breakpoint-large-phone ) {
 	.divCell.Status {
 		display: block;
 		float: initial;
@@ -496,7 +496,7 @@ Author(s): Vogan
 	width: 70%;
 	border: 1px solid var( --table-border-color );
 
-	@media ( max-width: 560px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		width: 100%;
 	}
 
@@ -601,7 +601,7 @@ Author(s): Ricci
 Template(s): Mobile Group Tables, Match Lists & Showmatches
 Author(s): iMarbot
 *******************************************************************************/
-@media ( max-width: 435px ) {
+@media ( width < $breakpoint-medium-phone ) {
 	.table.table-bordered.grouptable,
 	.wikitable.matchlist,
 	.wikitable.wikitable-bordered.grouptable,
@@ -610,7 +610,7 @@ Author(s): iMarbot
 	}
 }
 
-@media ( max-width: 767px ) {
+@media ( width < $breakpoint-tablet ) {
 	.toggle-group .table-responsive {
 		padding-bottom: 0;
 	}
@@ -620,13 +620,7 @@ Author(s): iMarbot
 Template(s): Misc Mobile Improvements
 Author(s): iMarbot
 *******************************************************************************/
-@media ( min-width: 650px ) {
-	.roster-notes-squash div {
-		max-width: calc( 100% - 350px );
-	}
-}
-
-@media ( max-width: 600px ) {
+@media ( width < $breakpoint-large-phone ) {
 	.mobile-hide {
 		display: none !important;
 	}
@@ -648,7 +642,7 @@ Author(s): iMarbot
 	}
 }
 
-@media ( max-width: 800px ) {
+@media ( width < $breakpoint-tablet ) {
 	.mobile-wide-hide {
 		display: none !important;
 	}
@@ -666,19 +660,19 @@ Author(s): iMarbot
 	}
 }
 
-@media ( max-width: 435px ) {
+@media ( width < $breakpoint-medium-phone ) {
 	.wikitable.showmatch {
 		width: 100% !important;
 	}
 }
 
-@media ( min-width: 601px ) {
+@media ( width >= $breakpoint-large-phone ) {
 	.mobile-only {
 		display: none !important;
 	}
 }
 
-@media ( min-width: 801px ) {
+@media ( width >= $breakpoint-tablet ) {
 	.mobile-wide-only {
 		display: none !important;
 	}
@@ -733,7 +727,7 @@ kbd {
 Template(s): Mobile LeagueCards
 Author(s): iMarbot
 *******************************************************************************/
-@media ( max-width: 600px ) {
+@media ( width < $breakpoint-large-phone ) {
 	.leaguecard .template-box {
 		display: inline-block;
 		vertical-align: top;
@@ -757,13 +751,13 @@ tr.stats-row:nth-child( 2n+1 ) {
 	background-color: var( --clr-surface-2, #f5f5f5 );
 }
 
-@media ( max-width: 599px ) {
+@media ( width < $breakpoint-large-phone ) {
 	.matchpage-vscell {
 		padding: 0 10px;
 	}
 }
 
-@media ( min-width: 600px ) {
+@media ( width >= $breakpoint-large-phone ) {
 	.matchpage-teamcell {
 		font-size: 200%;
 	}
@@ -774,13 +768,13 @@ tr.stats-row:nth-child( 2n+1 ) {
 	}
 }
 
-@media ( max-width: 1023px ) {
+@media ( width < $breakpoint-small-desktop ) {
 	.matchpage-team2col {
 		order: 2;
 	}
 }
 
-@media ( min-width: 1024px ) {
+@media ( width >= $breakpoint-small-desktop ) {
 	.matchpage-team2col {
 		order: 4;
 	}
@@ -860,7 +854,7 @@ Author(s): iMarbot
 Template(s): Miscellaneous Fixes/Changes
 Author(s): iMarbot
 *******************************************************************************/
-@media ( min-width: 601px ) {
+@media ( width >= $breakpoint-large-phone ) {
 	.hlist li {
 		white-space: nowrap;
 	}
@@ -943,25 +937,25 @@ Author(s): FO-nTTaX
 	float: right;
 }
 
-@media ( min-width: 768px ) {
+@media ( width >= $breakpoint-tablet ) {
 	.pull-right-sm {
 		float: right;
 	}
 }
 
-@media ( min-width: 1024px ) {
+@media ( width >= $breakpoint-small-desktop ) {
 	.pull-right-md {
 		float: right;
 	}
 }
 
-@media ( min-width: 1440px ) {
+@media ( width >= $breakpoint-medium-desktop ) {
 	.pull-right-lg {
 		float: right;
 	}
 }
 
-@media ( min-width: 1560px ) {
+@media ( width >= $breakpoint-large-desktop ) {
 	.pull-right-xl {
 		float: right;
 	}
@@ -1030,15 +1024,15 @@ div.battleground-banner {
 		text-shadow: 0 0 25px #fffec8;
 	}
 
-	@media ( max-width: 750px ) {
+	@media ( width < $breakpoint-tablet ) {
 		font-size: 300%;
 	}
 
-	@media ( max-width: 570px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		font-size: 200%;
 	}
 
-	@media ( max-width: 400px ) {
+	@media ( width < $breakpoint-medium-phone ) {
 		font-size: 150%;
 	}
 }
@@ -1071,7 +1065,7 @@ div.battleground-banner {
 Template(s): Hiding Legend box for mobiles
 Author(s): Ricci
 *******************************************************************************/
-@media ( max-width: 435px ) {
+@media ( width < $breakpoint-medium-phone ) {
 	.legend-box-mobile {
 		display: none !important;
 	}
@@ -1390,34 +1384,6 @@ Author(s): iMarbot via ???
 }
 
 /*******************************************************************************
-Template(s): App notices
-Author(s): FO-nTTaX
-*******************************************************************************/
-.appnotice-sm,
-.appnotice-md,
-.appnotice-lg {
-	display: none;
-}
-
-@media ( max-width: 320px ) {
-	.appnotice-sm {
-		display: inline;
-	}
-}
-
-@media ( min-width: 321px ) and ( max-width: 390px ) {
-	.appnotice-md {
-		display: inline;
-	}
-}
-
-@media ( min-width: 391px ) {
-	.appnotice-lg {
-		display: inline;
-	}
-}
-
-/*******************************************************************************
 Template(s): Head2HeadOverview
 Author(s): Elysienna
 *******************************************************************************/
@@ -1515,7 +1481,7 @@ Author(s): salle
 	display: flex;
 	font-size: 14px;
 
-	@media ( max-width: 569px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		flex-direction: column;
 
 		> div:first-child {
@@ -1525,7 +1491,7 @@ Author(s): salle
 		}
 	}
 
-	@media ( min-width: 570px ) {
+	@media ( width >= $breakpoint-large-phone ) {
 		flex-direction: row;
 
 		> div:first-child {
@@ -1566,12 +1532,12 @@ Author(s): salle
 		}
 	}
 
-	@media ( max-width: 569px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		border-top: 1px solid #bbbbbb;
 		border-left: 0;
 	}
 
-	@media ( min-width: 570px ) {
+	@media ( width >= $breakpoint-large-phone ) {
 		border-left: 1px solid #bbbbbb;
 		border-top: 0;
 	}
@@ -1620,7 +1586,7 @@ Author(s): hjpalpha
 	display: none;
 }
 
-@media screen and ( max-width: 1560px ) {
+@media screen and ( width < $breakpoint-large-desktop ) {
 	.sc2-stream-page-oppponent-info,
 	.sc2-stream-page-oppponent-info2 {
 		width: 25%;
@@ -1643,7 +1609,7 @@ Author(s): hjpalpha
 	}
 }
 
-@media screen and ( max-width: 1024px ) {
+@media screen and ( width < $breakpoint-small-desktop ) {
 	.sc2-stream-page-oppponent-info,
 	.sc2-stream-page-oppponent-info2 {
 		width: 50%;
@@ -1657,7 +1623,7 @@ Author(s): hjpalpha
 	}
 }
 
-@media screen and ( max-width: 576px ) {
+@media screen and ( width < $breakpoint-large-phone ) {
 	.sc2-stream-page-oppponent-info,
 	.sc2-stream-page-oppponent-info2,
 	.sc2-stream-page-middle,
