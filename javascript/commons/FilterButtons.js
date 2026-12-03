@@ -587,7 +587,9 @@ class FilterButtonsPopover {
 				return;
 			}
 			event.preventDefault();
-			callback();
+			if ( activatable.getAttribute( 'aria-disabled' ) !== 'true' ) {
+				callback();
+			}
 		};
 		activatable.addEventListener( 'click', handler );
 		activatable.addEventListener( 'keydown', handler );
@@ -665,6 +667,12 @@ class FilterButtonsPopover {
 					toggleAll.dataset.labelClear :
 					toggleAll.dataset.labelSelectAll;
 			} );
+		} );
+
+		// A category with nothing checked would select nothing at all
+		const canApply = this.groups.every( ( group ) => group.countPending() > 0 );
+		this.element.querySelectorAll( '[data-filter-popover-action="apply"]' ).forEach( ( apply ) => {
+			apply.setAttribute( 'aria-disabled', String( !canApply ) );
 		} );
 		this.renderCount();
 	}
