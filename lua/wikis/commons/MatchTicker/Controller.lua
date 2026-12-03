@@ -91,6 +91,7 @@ local NOW = os.date('%Y-%m-%d %H:%M', os.time(os.date('!*t') --[[@as osdateparam
 ---@field displayGameIcons boolean?
 ---@field header Renderable?
 ---@field showAllLink string?
+---@field noMatches boolean skips the query and shows the empty state
 
 ---@class MatchTickerGameData
 ---@field gameIds number[]
@@ -103,7 +104,7 @@ local MatchTickerController = {}
 ---@return Renderable?
 function MatchTickerController.makeMatchTicker(args)
 	local config = MatchTickerController.parseConfig(args or {})
-	local matches = MatchTickerController.fetchMatches(config)
+	local matches = config.noMatches and {} or MatchTickerController.fetchMatches(config)
 	return MatchTickerWrapper{
 		matches = matches,
 		header = config.header,
@@ -160,6 +161,7 @@ function MatchTickerController.parseConfig(args)
 			or 'vertical',
 		header = args.header,
 		showAllLink = Logic.nilIfEmpty(args.showAllLink),
+		noMatches = Logic.readBool(args.noMatches),
 	}
 
 	--min 1 of them has to be set; recent can not be set while any of the others is set
