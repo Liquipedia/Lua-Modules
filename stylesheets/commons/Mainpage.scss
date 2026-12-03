@@ -52,7 +52,7 @@ div.main-page-banner .main-page-banner-bottom-row {
 	margin-bottom: 15px;
 }
 
-@media ( width < $breakpoint-phone ) {
+@media ( width < $breakpoint-medium-phone ) {
 	div.main-page-banner .main-page-banner-top-row {
 		font-size: 9vw;
 	}
@@ -62,7 +62,7 @@ div.main-page-banner .main-page-banner-bottom-row {
 	}
 }
 
-@media ( width >= $breakpoint-phone ) {
+@media ( width >= $breakpoint-medium-phone ) {
 	div.main-page-banner .main-page-banner-top-row {
 		font-size: 260%;
 	}

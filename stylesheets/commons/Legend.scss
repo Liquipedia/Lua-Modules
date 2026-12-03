@@ -16,7 +16,7 @@
 		background-color: var( --clr-on-surface-dark-primary-8 );
 	}
 
-	@media ( width < $breakpoint-phone ) {
+	@media ( width < $breakpoint-medium-phone ) {
 		width: 100% !important;
 	}
 
