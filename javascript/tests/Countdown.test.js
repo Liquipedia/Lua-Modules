@@ -366,7 +366,7 @@ describe( 'Countdown module', () => {
 			await globalThis.liquipedia.countdown.init();
 
 			expect( timer.querySelector( '.timer-object-countdown' ).innerHTML )
-				.toBe( '<span class="timer-object-countdown-time">1m 30s</span> - ' );
+				.toBe( '<span class="timer-object-countdown-time">1m 30s</span> -&nbsp;' );
 		} );
 
 		test( 'marks live countdowns with the live class', async () => {
