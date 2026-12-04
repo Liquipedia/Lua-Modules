@@ -147,7 +147,7 @@ local function MatchTickerContainer(props)
 		attributes = {['data-toggle-area-content'] = 2},
 		children = Switch{
 			label = 'Hide scores',
-			switchGroup = 'match-ticker-hide-scores',
+			switchGroup = 'hide-results',
 			storeValue = true,
 			defaultActive = true,
 		},

@@ -108,7 +108,7 @@ class LiquipediaMatchTicker {
 	}
 
 	static get HIDE_SCORES_SWITCH_GROUP() {
-		return 'match-ticker-hide-scores';
+		return 'hide-results';
 	}
 
 	static get REVEALED_CARD_CLASS() {
