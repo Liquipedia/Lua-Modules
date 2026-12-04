@@ -176,7 +176,7 @@ class LiquipediaMatchTicker {
 	}
 
 	/**
-	 * Reveals results hidden by the "Hide scores" switch, see MatchTicker.scss.
+	 * Reveals results hidden by the "Hide results" switch, see MatchTicker.scss.
 	 * Bound to the document to also cover cards added by a reload.
 	 */
 	static bindRevealing() {

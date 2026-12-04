@@ -143,7 +143,7 @@ local function MatchTickerContainer(props)
 		},
 	}
 
-	local hideScoresSwitch = Html.Div{
+	local hideResultsSwitch = Html.Div{
 		attributes = {['data-toggle-area-content'] = 2},
 		children = Switch{
 			label = 'Hide results',
@@ -179,7 +179,7 @@ local function MatchTickerContainer(props)
 						children = {
 							switchPill,
 							countdownSwitch,
-							hideScoresSwitch,
+							hideResultsSwitch,
 						}
 					},
 				},
@@ -210,7 +210,7 @@ local function MatchTickerContainer(props)
 				children = {
 					switchPill,
 					countdownSwitch,
-					hideScoresSwitch,
+					hideResultsSwitch,
 				}
 			},
 			-- Only the upcoming matches are affected by the countdown switch
