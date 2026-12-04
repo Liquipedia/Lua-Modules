@@ -67,7 +67,7 @@ return {
 		'tm-events',
 		'tonamel',
 		'toornament',
-		'trackmania-io',
+		'tmio',
 		'vlr',
 		'bracket',
 		'rules',
