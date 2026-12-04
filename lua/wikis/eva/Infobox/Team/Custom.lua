@@ -56,16 +56,16 @@ end
 ---@return {country: string, arena: string}[]
 function CustomTeam._getArenaData(args)
 	return Array.mapIndexes(function(arenaIndex)
-		local postFix = arenaIndex == 1 and '' or arenaIndex
-		local arena = args['arena' .. postFix]
-		local country = args['arenacountry' .. postFix]
+		local suffix = arenaIndex == 1 and '' or arenaIndex
+		local arena = args['arena' .. suffix]
+		local country = args['arenacountry' .. suffix]
 		if String.isEmpty(arena) or String.isEmpty(country) then
 			return
 		end
 
 		-- normalize country input
 		country = Flags.CountryCode{flag = country}
-		assert(String.isNotEmpty(country), 'Invalid input in "arenacountry' .. postFix .. '"')
+		assert(String.isNotEmpty(country), 'Invalid input in "arenacountry' .. suffix .. '"')
 
 		return {country = country, arena = arena}
 	end)
