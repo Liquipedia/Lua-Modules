@@ -262,6 +262,11 @@
 			--tier-label-color: var( --tournament-tier-4-color );
 		}
 
+		// Placeholder colour until the design settles on one
+		&[ data-tier="featured" ] {
+			--tier-label-color: var( --position-byeup-color );
+		}
+
 		&[ data-tier="misc" ] {
 			color: var( --tournament-tier-misc-color );
 			background-color: transparent;
