@@ -426,8 +426,8 @@ Template(s): MatchTicker
 	}
 }
 
-// "Hide scores" switch, see MatchTicker.js. Only with JS, as nothing could reveal the results otherwise.
-.client-js .match-ticker-filterable-container:has( .switch-toggle[ data-switch-group="hide-results" ].switch-toggle-active ) {
+// See HideResults.js. JS only, as nothing could reveal the results otherwise.
+.client-js body:not( .show-results ) {
 	[ data-match-ticker-type="recent" ] .match-ticker-card:has( .match-ticker-card__reveal ):not( .match-ticker-card--revealed ) {
 		.match-ticker-card__reveal {
 			display: flex;
