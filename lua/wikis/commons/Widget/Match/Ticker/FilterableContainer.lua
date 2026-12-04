@@ -146,7 +146,7 @@ local function MatchTickerContainer(props)
 	local hideScoresSwitch = Html.Div{
 		attributes = {['data-toggle-area-content'] = 2},
 		children = Switch{
-			label = 'Hide scores',
+			label = 'Hide results',
 			switchGroup = 'hide-results',
 			syncLevel = 'site',
 			storeValue = true,
