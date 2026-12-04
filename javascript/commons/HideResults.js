@@ -19,6 +19,10 @@ class LiquipediaHideResults {
 		return true;
 	}
 
+	static get REVEALED_RESULT_CLASS() {
+		return 'revealed-result';
+	}
+
 	static init() {
 		LiquipediaHideResults.update( LiquipediaHideResults.isStoredHidden() );
 		document.addEventListener( liquipedia.switchButtons.triggerEventName, ( event ) => {
@@ -46,6 +50,23 @@ class LiquipediaHideResults {
 	static update( isHidden ) {
 		document.body.classList.toggle( LiquipediaHideResults.HIDDEN_CLASS, isHidden );
 		document.body.classList.toggle( LiquipediaHideResults.SHOWN_CLASS, !isHidden );
+	}
+
+	/**
+	 * @param {string} resultSelector
+	 * @param {HTMLElement} button
+	 */
+	static revealResult( resultSelector, button ) {
+		const result = button.closest( resultSelector );
+		if ( !result ) {
+			return;
+		}
+		const hadFocus = button === document.activeElement;
+		result.classList.add( LiquipediaHideResults.REVEALED_RESULT_CLASS );
+		// The button disappears, so keep focus within the result
+		if ( hadFocus ) {
+			button.parentElement.querySelector( 'a[href]' )?.focus();
+		}
 	}
 }
 

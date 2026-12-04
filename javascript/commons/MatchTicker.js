@@ -107,10 +107,6 @@ class LiquipediaMatchTicker {
 		return 'live';
 	}
 
-	static get REVEALED_CARD_CLASS() {
-		return 'match-ticker-card--revealed';
-	}
-
 	/**
 	 * init runs again whenever the ticker is reloaded, so listeners are bound once
 	 *
@@ -224,8 +220,8 @@ class LiquipediaMatchTicker {
 			if ( switchGroup.name !== liquipedia.hideResults.SWITCH_GROUP || !switchGroup.value ) {
 				return;
 			}
-			document.querySelectorAll( `.${ LiquipediaMatchTicker.REVEALED_CARD_CLASS }` ).forEach(
-				( card ) => card.classList.remove( LiquipediaMatchTicker.REVEALED_CARD_CLASS )
+			document.querySelectorAll( `.${ liquipedia.hideResults.REVEALED_RESULT_CLASS }` ).forEach(
+				( card ) => card.classList.remove( liquipedia.hideResults.REVEALED_RESULT_CLASS )
 			);
 			LiquipediaMatchTicker.closeVodLists();
 		} );
@@ -253,16 +249,7 @@ class LiquipediaMatchTicker {
 	 * @param {HTMLElement} button
 	 */
 	static revealCard( button ) {
-		const card = button.closest( '.match-ticker-card' );
-		if ( !card ) {
-			return;
-		}
-		const hadFocus = button === document.activeElement;
-		card.classList.add( LiquipediaMatchTicker.REVEALED_CARD_CLASS );
-		// The button disappears, so keep focus within the card
-		if ( hadFocus ) {
-			button.parentElement.querySelector( 'a[href]' )?.focus();
-		}
+		liquipedia.hideResults.revealResult( '.match-ticker-card', button );
 	}
 
 	/**

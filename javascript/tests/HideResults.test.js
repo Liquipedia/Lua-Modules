@@ -84,4 +84,43 @@ describe( 'HideResults', () => {
 		document.querySelector( '.switch-toggle' ).click();
 		expect( isShown() ).toBe( false );
 	} );
+
+	describe( 'revealResult', () => {
+		const setUpCard = () => {
+			document.body.innerHTML = '<div class="match-ticker-card"><div class="match-ticker-card__opponents">' +
+				'<a href="#team">Team</a><div class="match-ticker-card__reveal" role="button" tabindex="0"></div>' +
+				'</div></div>';
+			return {
+				card: document.querySelector( '.match-ticker-card' ),
+				button: document.querySelector( '.match-ticker-card__reveal' )
+			};
+		};
+
+		test( 'marks the card as revealed', () => {
+			const { card, button } = setUpCard();
+			globalThis.liquipedia.hideResults.revealResult( '.match-ticker-card', button );
+			expect( card.classList.contains( 'revealed-result' ) ).toBe( true );
+		} );
+
+		test( 'moves focus to a link in the card when the button had it', () => {
+			const { button } = setUpCard();
+			button.focus();
+			globalThis.liquipedia.hideResults.revealResult( '.match-ticker-card', button );
+			expect( document.activeElement ).toBe( document.querySelector( 'a[href="#team"]' ) );
+		} );
+
+		test( 'leaves focus alone when the button did not have it', () => {
+			const { button } = setUpCard();
+			globalThis.liquipedia.hideResults.revealResult( '.match-ticker-card', button );
+			expect( document.activeElement ).toBe( document.body );
+		} );
+
+		test( 'ignores buttons outside a card', () => {
+			document.body.innerHTML = '<div class="match-ticker-card__reveal"></div>';
+			const button = document.body.firstChild;
+			const reveal = () => globalThis.liquipedia.hideResults.revealResult( '.match-ticker-card', button );
+			expect( reveal ).not.toThrow();
+			expect( document.querySelector( '.revealed-result' ) ).toBeNull();
+		} );
+	} );
 } );

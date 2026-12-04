@@ -428,7 +428,7 @@ Template(s): MatchTicker
 
 // Style overrides for cards with hidden results
 body:not( .show-results ) {
-	[ data-match-ticker-type="recent" ] .match-ticker-card:has( .match-ticker-card__reveal ):not( .match-ticker-card--revealed ) {
+	[ data-match-ticker-type="recent" ] .match-ticker-card:has( .match-ticker-card__reveal ):not( .revealed-result ) {
 		.match-ticker-card__reveal {
 			display: flex;
 		}
