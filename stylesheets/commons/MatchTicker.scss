@@ -426,8 +426,8 @@ Template(s): MatchTicker
 	}
 }
 
-// See HideResults.js. JS only, as nothing could reveal the results otherwise.
-.client-js body:not( .show-results ) {
+// Style overrides for cards with hidden results
+body:not( .show-results ) {
 	[ data-match-ticker-type="recent" ] .match-ticker-card:has( .match-ticker-card__reveal ):not( .match-ticker-card--revealed ) {
 		.match-ticker-card__reveal {
 			display: flex;
