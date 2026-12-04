@@ -15,8 +15,7 @@ local String = Lua.import('Module:StringUtils')
 local Team = Lua.import('Module:Infobox/Team')
 local UpcomingTournaments = Lua.import('Module:Infobox/Extension/UpcomingTournaments')
 
-local Widgets = Lua.import('Module:Widget/All')
-local Cell = Widgets.Cell
+local Cell = Lua.import('Module:Widget/Infobox/Cell')
 
 ---@class EVAInfoboxTeam: InfoboxTeam
 ---@operator call(Frame): EVAInfoboxTeam
