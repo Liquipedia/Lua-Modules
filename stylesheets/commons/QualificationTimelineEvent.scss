@@ -101,4 +101,8 @@ Template(s): Qualification timeline events
 	.match-info-links-wrapper {
 		grid-area: links;
 	}
+
+	& + & {
+		margin-top: 0.5rem;
+	}
 }
