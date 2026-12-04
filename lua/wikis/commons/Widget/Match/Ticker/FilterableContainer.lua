@@ -143,6 +143,17 @@ local function MatchTickerContainer(props)
 		},
 	}
 
+	local hideResultsSwitch = Html.Div{
+		attributes = {['data-toggle-area-content'] = 2},
+		children = Switch{
+			label = 'Hide results',
+			switchGroup = 'hide-results',
+			syncLevel = 'site',
+			storeValue = true,
+			defaultActive = true,
+		},
+	}
+
 	return Panel{
 		classes = {
 			'match-ticker-filterable-container',
@@ -168,6 +179,7 @@ local function MatchTickerContainer(props)
 						children = {
 							switchPill,
 							countdownSwitch,
+							hideResultsSwitch,
 						}
 					},
 				},
@@ -188,7 +200,7 @@ local function MatchTickerContainer(props)
 			},
 		},
 		children = {
-			-- On small screens the tab pill and countdown switch move out of the header into their own strip
+			-- On small screens the tab pill and switches move out of the header into their own strip
 			Html.Div{
 				classes = {
 					'match-ticker-filterable-container__navigation',
@@ -198,6 +210,7 @@ local function MatchTickerContainer(props)
 				children = {
 					switchPill,
 					countdownSwitch,
+					hideResultsSwitch,
 				}
 			},
 			-- Only the upcoming matches are affected by the countdown switch

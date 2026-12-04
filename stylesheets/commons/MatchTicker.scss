@@ -11,6 +11,9 @@ Template(s): MatchTicker
 	--match-ticker-card-opponent-ffa-icon-background-color: var( --clr-secondary-100 );
 	--match-ticker-card-opponent-ffa-icon-border-color: var( --clr-secondary-90 );
 	--match-ticker-card-tournament-background-color: var( --clr-on-surface-light-primary-4 );
+	--match-ticker-card-reveal-background-color: var( --clr-on-surface-light-primary-4 );
+	--match-ticker-card-reveal-hover-background-color: var( --clr-on-surface-light-primary-8 );
+	--match-ticker-card-reveal-border-color: var( --clr-secondary-90 );
 	--match-ticker-card-group-header-background-color: var( --clr-on-surface-light-primary-4 );
 	--match-ticker-card-group-header-small-screen-background-color: var( --clr-on-surface-light-primary-12 );
 	--match-ticker-card-group-header-text-color: var( --clr-secondary-9 );
@@ -27,6 +30,9 @@ Template(s): MatchTicker
 	--match-ticker-card-opponent-ffa-icon-background-color: var( --clr-secondary-25 );
 	--match-ticker-card-opponent-ffa-icon-border-color: var( --clr-secondary-39 );
 	--match-ticker-card-tournament-background-color: var( --clr-on-surface-dark-primary-8 );
+	--match-ticker-card-reveal-background-color: var( --clr-on-surface-dark-primary-4 );
+	--match-ticker-card-reveal-hover-background-color: var( --clr-on-surface-dark-primary-8 );
+	--match-ticker-card-reveal-border-color: var( --clr-on-surface-dark-primary-12 );
 	--match-ticker-card-group-header-background-color: var( --clr-on-surface-dark-primary-4 );
 	--match-ticker-card-group-header-small-screen-background-color: var( --clr-on-surface-dark-primary-12 );
 	--match-ticker-card-group-header-text-color: var( --clr-secondary-100 );
@@ -146,6 +152,10 @@ Template(s): MatchTicker
 		&:not( :has( > .winner ) ),
 		&:has( > .winner ) > .winner {
 			font-weight: bold;
+		}
+
+		> .match-ticker-card__reveal {
+			grid-column: score;
 		}
 	}
 
@@ -331,6 +341,38 @@ Template(s): MatchTicker
 			display: flex;
 			grid-column: opponent;
 		}
+
+		> .match-ticker-card__reveal {
+			grid-column: opponent;
+		}
+	}
+
+	&__reveal {
+		display: none;
+		position: absolute;
+		inset: 0;
+		grid-row: 1 / -1;
+		box-sizing: border-box;
+		padding: 0.25rem;
+		justify-content: center;
+		align-items: center;
+		gap: 0.25rem;
+		border: 1px solid var( --match-ticker-card-reveal-border-color );
+		border-radius: 0.25rem;
+		background-color: var( --match-ticker-card-reveal-background-color );
+		color: var( --match-ticker-card-secondary-text-color );
+		font-size: 0.6875rem;
+		font-weight: bold;
+		line-height: 1rem;
+		cursor: pointer;
+
+		&:hover {
+			background-color: var( --match-ticker-card-reveal-hover-background-color );
+		}
+
+		i {
+			font-size: 0.75rem;
+		}
 	}
 
 	&-tournament {
@@ -377,6 +419,61 @@ Template(s): MatchTicker
 	.match-info-links-wrapper {
 		margin-top: 0.25rem;
 		font-size: 0.6875rem;
+
+		.general-collapsible-default-toggle {
+			min-width: auto;
+		}
+	}
+}
+
+// Style overrides for cards with hidden results
+body:not( .show-results ) {
+	[ data-match-ticker-type="recent" ] .match-ticker-card:has( .match-ticker-card__reveal ):not( .revealed-result ) {
+		.match-ticker-card__reveal {
+			display: flex;
+		}
+
+		.match-ticker-card__opponents {
+			position: relative;
+			// Room for the reveal button, which spans all rows
+			grid-template-columns: [opponent-start] 1fr [opponent-end score-start] 2rem [score-end];
+			grid-template-rows: repeat( 2, auto );
+			font-weight: bold;
+
+			&:has( > .match-ticker-card__divider ) {
+				grid-template-rows: repeat( 3, auto );
+			}
+		}
+
+		// Stop the divider at the reveal button
+		.match-ticker-card__divider {
+			grid-column: opponent;
+		}
+
+		.match-ticker-card__opponent {
+			&-score {
+				visibility: hidden;
+			}
+
+			&.winner::after {
+				content: none;
+			}
+		}
+
+		.match-ticker-card__results-ffa {
+			position: relative;
+			// Up to three placements; missing ones take no space
+			grid-template-rows: repeat( 3, auto );
+
+			&-opponent {
+				visibility: hidden;
+			}
+		}
+
+		// Gives away the series length
+		.vods-dropdown-button-count {
+			display: none;
+		}
 	}
 }
 
