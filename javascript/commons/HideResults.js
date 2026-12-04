@@ -1,9 +1,13 @@
 /**
  * Page-wide state of the "Hide results" switch.
- * The body only gets a class while results are shown, so cached pages hide them before JS runs.
+ * Styles should hide results unless the body has the shown class, so cached pages hide them before JS runs.
  */
 class LiquipediaHideResults {
 	static get SWITCH_GROUP() {
+		return 'hide-results';
+	}
+
+	static get HIDDEN_CLASS() {
 		return 'hide-results';
 	}
 
@@ -16,36 +20,41 @@ class LiquipediaHideResults {
 	}
 
 	static init() {
-		const storedValue = LiquipediaHideResults.#getStoredValue();
-		LiquipediaHideResults.#update( storedValue ?? LiquipediaHideResults.DEFAULT_HIDDEN );
+		LiquipediaHideResults.update( LiquipediaHideResults.isStoredHidden() );
 		document.addEventListener( liquipedia.switchButtons.triggerEventName, ( event ) => {
 			const switchGroup = event.detail.data;
 			if ( switchGroup.name === LiquipediaHideResults.SWITCH_GROUP ) {
-				LiquipediaHideResults.#update( switchGroup.value );
+				LiquipediaHideResults.update( switchGroup.value );
 			}
 		} );
 	}
 
 	/**
-	 * Read from storage, as not every page has the switch
+	 * Read from storage, as not every page has the switch.
+	 * SwitchButtons.js may not be loaded yet, so this uses its site-wide key directly.
 	 *
-	 * @return {boolean?}
+	 * @return {boolean}
 	 */
-	static #getStoredValue() {
-		return liquipedia.switchButtons.getLocalStorageValue( {
-			name: LiquipediaHideResults.SWITCH_GROUP,
-			type: 'toggle',
-			syncLevel: liquipedia.switchButtons.syncLevels.SITE
-		} );
+	static isStoredHidden() {
+		const storedValue = liquipedia.storage.get( `LiquipediaSwitchButtons_${ LiquipediaHideResults.SWITCH_GROUP }` );
+		return storedValue === null ? LiquipediaHideResults.DEFAULT_HIDDEN : storedValue === 'true';
 	}
 
 	/**
 	 * @param {boolean} isHidden
 	 */
-	static #update( isHidden ) {
+	static update( isHidden ) {
+		document.body.classList.toggle( LiquipediaHideResults.HIDDEN_CLASS, isHidden );
 		document.body.classList.toggle( LiquipediaHideResults.SHOWN_CLASS, !isHidden );
 	}
 }
+
+// Applies the stored state as soon as this loads, ahead of the core modules
+( () => {
+	if ( document.body ) {
+		LiquipediaHideResults.update( LiquipediaHideResults.isStoredHidden() );
+	}
+} )();
 
 liquipedia.hideResults = LiquipediaHideResults;
 liquipedia.core.modules.push( 'hideResults' );

@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-const { test, expect, beforeAll, beforeEach, describe } = require( '@jest/globals' );
+const { test, expect, beforeAll, beforeEach, describe, jest: jestGlobals } = require( '@jest/globals' );
 
 const STORAGE_KEY = 'LiquipediaSwitchButtons_hide-results';
 
@@ -24,10 +24,25 @@ describe( 'HideResults', () => {
 		document.body.innerHTML = '';
 	} );
 
-	const isShown = () => document.body.classList.contains( 'show-results' );
+	// The two classes must always agree
+	const isShown = () => {
+		const { classList } = document.body;
+		expect( classList.contains( 'hide-results' ) ).toBe( !classList.contains( 'show-results' ) );
+		return classList.contains( 'show-results' );
+	};
 
 	test( 'registers as a core module', () => {
 		expect( globalThis.liquipedia.core.modules ).toContain( 'hideResults' );
+	} );
+
+	test( 'applies the stored state on load, before init', () => {
+		globalThis.liquipedia.storage.set( STORAGE_KEY, 'false' );
+		jestGlobals.isolateModules( () => require( '../commons/HideResults.js' ) );
+		expect( isShown() ).toBe( true );
+
+		globalThis.liquipedia.storage.set( STORAGE_KEY, 'true' );
+		jestGlobals.isolateModules( () => require( '../commons/HideResults.js' ) );
+		expect( isShown() ).toBe( false );
 	} );
 
 	test( 'keeps results hidden by default', () => {
