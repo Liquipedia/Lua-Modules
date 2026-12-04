@@ -107,10 +107,6 @@ class LiquipediaMatchTicker {
 		return 'live';
 	}
 
-	static get HIDE_SCORES_SWITCH_GROUP() {
-		return 'hide-results';
-	}
-
 	static get REVEALED_CARD_CLASS() {
 		return 'match-ticker-card--revealed';
 	}
@@ -225,7 +221,7 @@ class LiquipediaMatchTicker {
 		} );
 		document.addEventListener( liquipedia.switchButtons.triggerEventName, ( event ) => {
 			const switchGroup = event.detail.data;
-			if ( switchGroup.name !== LiquipediaMatchTicker.HIDE_SCORES_SWITCH_GROUP || !switchGroup.value ) {
+			if ( switchGroup.name !== liquipedia.hideResults.SWITCH_GROUP || !switchGroup.value ) {
 				return;
 			}
 			document.querySelectorAll( `.${ LiquipediaMatchTicker.REVEALED_CARD_CLASS }` ).forEach(
