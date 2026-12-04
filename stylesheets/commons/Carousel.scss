@@ -17,6 +17,8 @@
 		overflow-x: auto;
 		scroll-snap-type: x mandatory;
 		scroll-behavior: smooth;
+		// Horizontal only, so vertical scrolling still reaches the page
+		overscroll-behavior-x: contain;
 		scrollbar-width: none;
 
 		@supports not ( scrollbar-width: none ) {
