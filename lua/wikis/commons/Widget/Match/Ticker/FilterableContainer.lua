@@ -148,6 +148,7 @@ local function MatchTickerContainer(props)
 		children = Switch{
 			label = 'Hide scores',
 			switchGroup = 'hide-results',
+			syncLevel = 'site',
 			storeValue = true,
 			defaultActive = true,
 		},
