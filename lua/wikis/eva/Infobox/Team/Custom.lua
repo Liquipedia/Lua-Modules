@@ -44,7 +44,7 @@ function CustomInjector:parse(id, widgets)
 	-- EVA is played in arenas: the city where the team plays can differ
 	-- from the location of the organisation (e.g. a Danish org playing in Troyes)
 	if id == 'region' then
-		table.insert(widgets, Cell{name = 'Arena', children = Array.map(CustomTeam._getArenaData(args), function(arenaData)
+		table.insert(widgets, Cell{name = 'Arena', children = Array.map(self.caller:_getArenaData(args), function(arenaData)
 			return Flags.Icon{flag = arenaData.country, shouldLink = true} .. '&nbsp;' .. arenaData.arena
 		end)})
 	end
@@ -54,12 +54,13 @@ end
 
 ---@param args table
 ---@return {country: string, arena: string}[]
-function CustomTeam._getArenaData(args)
-	return Array.mapIndexes(function(arenaIndex)
+function CustomTeam:_getArenaData(args)
+	local countries = self:getAllArgsForBase(args, 'arenacountry')
+
+	return Array.map(self:getAllArgsForBase(args, 'arena'), function(arena, arenaIndex)
 		local suffix = arenaIndex == 1 and '' or arenaIndex
-		local arena = args['arena' .. suffix]
-		local country = args['arenacountry' .. suffix]
-		if String.isEmpty(arena) or String.isEmpty(country) then
+		local country = countries[arenaIndex]
+		if String.isEmpty(country) then
 			return
 		end
 
@@ -80,7 +81,7 @@ end
 ---@param args table
 ---@return table
 function CustomTeam:addToLpdb(lpdbData, args)
-	lpdbData.extradata.arena = CustomTeam._getArenaData(args)
+	lpdbData.extradata.arena = self:_getArenaData(args)
 
 	return lpdbData
 end
