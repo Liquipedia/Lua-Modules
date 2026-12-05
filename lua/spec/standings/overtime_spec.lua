@@ -151,6 +151,20 @@ describe('Standings overtime', function()
 			assert.is_false(StandingsParseWiki.parseOvertime{})
 		end)
 
+		it('does not require regulation rounds with overtimeflag', function()
+			setRegulationRounds(nil)
+			assert.is_true(StandingsParseWiki.parseOvertime{overtime = 'true', overtimeflag = 'true'})
+			assert.error(function() StandingsParseWiki.parseOvertime{overtime = 'true', overtimeflag = 'false'} end)
+		end)
+
+		it('is overtime for matches flagged as overtime', function()
+			setRegulationRounds(nil)
+			local match = makeMatch{makeGame{4, 3}}
+			match.extradata = {overtime = true}
+			assert.is_true(StandingsOvertime.isOvertimeMatch(match))
+			assert.is_true(StandingsOvertime.isOvertimeMatch{games = {}, extradata = {overtime = true}})
+		end)
+
 		it('allows the regulationrounds input instead of a wiki config', function()
 			setRegulationRounds(nil)
 			assert.is_true(StandingsParseWiki.parseOvertime{overtime = 'true', regulationrounds = '10'})
