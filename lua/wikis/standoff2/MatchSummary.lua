@@ -24,26 +24,15 @@ local GameRowComponentProps = {
 
 local Standoff2MatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
 
+---@class Standoff2MatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = Standoff2MatchSummaryGameRow,
+}
+
 ---@param args table
 ---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
-end
-
----@param match MatchGroupUtilMatch
----@return VNode[]
-function CustomMatchSummary.createBody(match)
-	return {
-		MatchSummaryWidgets.GamesContainer{
-			children = Array.map(match.games, function (game, gameIndex)
-				return Standoff2MatchSummaryGameRow{game = game, gameIndex = gameIndex}
-			end)
-		},
-		MatchSummaryWidgets.Mvp(match.extradata.mvp),
-		MatchSummaryWidgets.MapVeto(
-			MatchSummary.preProcessMapVeto(match.extradata.mapveto, {useLpdb = true})
-		)
-	}
 end
 
 ---@private
@@ -83,12 +72,11 @@ end
 ---@return VNode[]
 function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
 	local game = props.game
-	return {
+	return 
 		MatchSummaryWidgets.DetailedScore{
 			score = MatchSummaryWidgets.GameRow.scoreDisplay(game, opponentIndex),
 			partialScores = GameRowComponentProps._makePartialScores(game, opponentIndex)
 		}
-	}
 end
 
 ---@param side string?
