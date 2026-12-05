@@ -7,15 +7,11 @@
 
 local Lua = require('Module:Lua')
 
-local Array = Lua.import('Module:Array')
 local Logic = Lua.import('Module:Logic')
 local Table = Lua.import('Module:Table')
 
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
-
----@class Standoff2MatchSummary: CustomMatchSummaryInterface
-local CustomMatchSummary = {}
 
 ---@class Standoff2MatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
 local GameRowComponentProps = {
@@ -72,7 +68,7 @@ end
 ---@return VNode[]
 function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
 	local game = props.game
-	return 
+	return
 		MatchSummaryWidgets.DetailedScore{
 			score = MatchSummaryWidgets.GameRow.scoreDisplay(game, opponentIndex),
 			partialScores = GameRowComponentProps._makePartialScores(game, opponentIndex)
