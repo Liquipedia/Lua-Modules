@@ -7,6 +7,7 @@
 
 local Lua = require('Module:Lua')
 
+local Currency = Lua.import('Module:Currency')
 local Game = Lua.import('Module:Game')
 local LeagueIcon = Lua.import('Module:LeagueIcon')
 
@@ -20,7 +21,6 @@ local TierPill = Lua.import('Module:Widget/Tournament/TierPill')
 ---@class TournamentsTickerListItemProps
 ---@field tournament StandardTournament
 ---@field displayGameIcon boolean?
----@field tierColorScheme string?
 
 ---@param props TournamentsTickerListItemProps
 ---@return VNode?
@@ -30,67 +30,53 @@ local function TournamentsTickerListItem(props)
 		return
 	end
 
-	local iconWidget = LeagueIcon.display{
-		icon = tournament.icon,
-		iconDark = tournament.iconDark,
-		series = tournament.series,
-		link = tournament.pageName,
-		options = {noTemplate = true},
-	}
-
-	local badgeChildren = WidgetUtil.collect(
-		Html.Span{
-			classes = {'tournaments-list-item__badge-icon'},
-			children = iconWidget,
-		},
-		props.displayGameIcon and Game.icon{
-			game = tournament.game,
-			noLink = true,
-			spanClass = 'tournaments-list-item__game-icon',
-		} or nil,
-		TierPill{
-			tournament = tournament,
-			variant = 'subtle',
-			colorScheme = props.tierColorScheme,
-		}
-	)
+	local prizepool = tonumber(tournament.prizepool) or 0
 
 	return Html.Div{
 		classes = {'tournaments-list-item'},
-		children = {
+		children = WidgetUtil.collect(
 			Html.Span{
-				classes = {'tournament-icon'},
-				children = iconWidget,
-			},
-			Html.Div{
-				classes = {'tournaments-list-item__content'},
-				children = {
-					Html.Div{
-						classes = {'tournaments-list-item__name'},
-						children = Link{
-							link = tournament.pageName,
-							children = tournament.displayName,
-						},
-					},
-					Html.Div{
-						classes = {'tournaments-list-item__meta'},
-						children = {
-							Html.Div{
-								classes = {'tournaments-list-item__badges'},
-								children = badgeChildren,
-							},
-							Html.Div{
-								classes = {'tournaments-list-item__date'},
-								children = DateRange{
-									startDate = tournament.startDate,
-									endDate = tournament.endDate,
-								},
-							},
-						},
-					},
+				classes = {'tournaments-list-item__icon'},
+				children = LeagueIcon.display{
+					icon = tournament.icon,
+					iconDark = tournament.iconDark,
+					series = tournament.series,
+					link = tournament.pageName,
+					options = {noTemplate = true},
 				},
 			},
-		},
+			props.displayGameIcon and Game.icon{
+				game = tournament.game,
+				noLink = true,
+				spanClass = 'tournaments-list-item__game',
+			} or nil,
+			Html.Span{
+				classes = {'tournaments-list-item__tier'},
+				children = TierPill{tournament = tournament},
+			},
+			Html.Span{
+				classes = {'tournaments-list-item__name'},
+				children = Link{
+					link = tournament.pageName,
+					children = tournament.displayName,
+				},
+			},
+			prizepool > 0 and Html.Span{
+				classes = {'tournaments-list-item__prizepool'},
+				children = Currency.display('USD', prizepool, {
+					formatValue = true,
+					formatPrecision = 0,
+					displayCurrencyCode = false,
+				}),
+			} or nil,
+			Html.Span{
+				classes = {'tournaments-list-item__date'},
+				children = DateRange{
+					startDate = tournament.startDate,
+					endDate = tournament.endDate,
+				},
+			}
+		),
 	}
 end
 

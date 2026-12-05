@@ -234,6 +234,41 @@
 		}
 	}
 
+	&.label--tier {
+		box-sizing: border-box;
+		flex-shrink: 0;
+		min-width: calc( var( --label-scale ) * 1.25rem );
+		height: calc( var( --label-scale ) * 1.25rem );
+		padding: 0 calc( var( --label-scale ) * 0.1875rem );
+		font-weight: bold;
+		color: var( --clr-secondary-100 );
+		background-color: var( --tier-label-color );
+
+		--tier-label-color: var( --tournament-tier-5-color );
+
+		&[ data-tier="1" ] {
+			--tier-label-color: var( --tournament-tier-1-color );
+		}
+
+		&[ data-tier="2" ] {
+			--tier-label-color: var( --tournament-tier-2-color );
+		}
+
+		&[ data-tier="3" ] {
+			--tier-label-color: var( --tournament-tier-3-color );
+		}
+
+		&[ data-tier="4" ] {
+			--tier-label-color: var( --tournament-tier-4-color );
+		}
+
+		&[ data-tier="misc" ] {
+			color: var( --tournament-tier-misc-color );
+			background-color: transparent;
+			box-shadow: 0 0 0 calc( var( --label-scale ) * 0.0625rem ) var( --tournament-tier-misc-border-color ) inset;
+		}
+	}
+
 	&.label--standings-result {
 		display: grid;
 		grid-template-columns: 1fr auto 1fr;

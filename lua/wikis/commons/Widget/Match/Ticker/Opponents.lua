@@ -65,7 +65,10 @@ function MatchTickerCardOpponents.buildNormalMatchOpponentDisplay(match, opponen
 				opponent = opponent,
 				teamStyle = 'dynamic',
 			},
-			Html.Div{children = OpponentDisplay.InlineScore(opponent)},
+			Html.Div{
+				classes = {'match-ticker-card__opponent-score'},
+				children = OpponentDisplay.InlineScore(opponent)
+			},
 		}
 	}
 end

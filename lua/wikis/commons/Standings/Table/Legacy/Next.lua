@@ -405,7 +405,7 @@ function StandingTableLegacyNext.parseBgs(args, opponentCount)
 	end
 
 	local bg = 'up'
-	local slotBgs = Array.map(Array.range(1, MAX_SLOT_COUNT), function(slotIndex)
+	local slotBgs = Array.mapRange(1, MAX_SLOT_COUNT, function(slotIndex)
 		bg = pbgs[slotIndex] or bg
 		return bg
 	end)
@@ -473,7 +473,7 @@ end
 ---@param input string
 ---@return table?
 function StandingTableLegacyNext._tryToParseWikiTemplateOpponent(input)
-	local typeInput = string.match(input, '%{%{(%a+)Opponent%s*%|')
+	local typeInput = string.match(input, '%{%{%s*(%w+)Opponent%s*%|')
 	local opponentType = OPPONENT_TYPE_INPUT_MAPPING[(typeInput or ''):lower()]
 	local isArchon
 	if not opponentType and String.startsWith(input:lower(), '{{archon') then

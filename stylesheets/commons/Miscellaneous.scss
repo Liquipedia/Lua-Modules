@@ -620,27 +620,12 @@ Author(s): iMarbot
 Template(s): Misc Mobile Improvements
 Author(s): iMarbot
 *******************************************************************************/
-@media ( min-width: 650px ) {
-	.roster-notes-squash div {
-		max-width: calc( 100% - 350px );
-	}
-}
-
 @media ( max-width: 600px ) {
 	.mobile-hide {
 		display: none !important;
 	}
 
-	.mobile-unset-max-width {
-		max-width: unset !important;
-	}
-
 	.wikitable.collapsible {
-		width: 100%;
-	}
-
-	.teamcard + .toccolours.mw-collapsible {
-		margin-left: -10px !important;
 		width: 100%;
 	}
 
@@ -654,37 +639,13 @@ Author(s): iMarbot
 }
 
 @media ( max-width: 800px ) {
-	.mobile-wide-hide {
-		display: none !important;
-	}
-
-	.mobile-wide-unset-max-width {
-		max-width: unset !important;
-	}
-
 	.mobile-wide-max-width {
-		width: 100% !important;
-	}
-
-	.mobile-wide-min-width {
-		width: 1px;
-	}
-}
-
-@media ( max-width: 435px ) {
-	.wikitable.showmatch {
 		width: 100% !important;
 	}
 }
 
 @media ( min-width: 601px ) {
 	.mobile-only {
-		display: none !important;
-	}
-}
-
-@media ( min-width: 801px ) {
-	.mobile-wide-only {
 		display: none !important;
 	}
 }
@@ -732,44 +693,6 @@ kbd {
 	color: #00a901;
 	font-size: 14px;
 	vertical-align: middle;
-}
-
-/*******************************************************************************
-Template(s): Mobile LeagueCards
-Author(s): iMarbot
-*******************************************************************************/
-@media ( max-width: 600px ) {
-	.teamcard.leaguecard {
-		width: 100% !important;
-
-		.table.table.table-bordered.logo {
-			width: 100% !important;
-		}
-
-		&:not( .teamcard-nomobile ) table.logo div.center {
-			width: 100% !important;
-		}
-
-		&:not( .teamcard-nomobile ) table.list {
-			background-color: rgba( 249, 249, 249, 0.95 );
-			width: 100% !important;
-			left: 0% !important;
-		}
-	}
-
-	.leaguecard .template-box {
-		display: inline-block;
-		vertical-align: top;
-		margin: 0 0 0 0;
-		box-sizing: content-box;
-		max-width: 100%;
-		padding-right: 0.5em !important;
-		padding-bottom: 0.25em !important;
-
-		> * {
-			box-sizing: border-box;
-		}
-	}
 }
 
 /*******************************************************************************
@@ -889,14 +812,6 @@ Author(s): iMarbot
 	}
 }
 
-.grouptable td.prizepooltabletoggle {
-	text-align: center;
-}
-
-.prizepooltable hr {
-	background-color: #bbbbbb;
-}
-
 /* Stats */
 .stats-title {
 	display: inline-block;
@@ -910,13 +825,6 @@ Author(s): iMarbot
 
 .stats-value {
 	float: right;
-	text-align: right;
-}
-
-.stats-pcnt {
-	display: inline-block;
-	float: right;
-	width: 64px;
 	text-align: right;
 }
 
@@ -964,18 +872,6 @@ Author(s): FO-nTTaX
 *******************************************************************************/
 .pull-right {
 	float: right;
-}
-
-@media ( min-width: 768px ) {
-	.pull-right-sm {
-		float: right;
-	}
-}
-
-@media ( min-width: 1024px ) {
-	.pull-right-md {
-		float: right;
-	}
 }
 
 @media ( min-width: 1440px ) {
@@ -1314,8 +1210,9 @@ Author(s): trev
 Template: General Collapsible
 Author: warnull
 *******************************************************************************/
+/* The :not() keeps an expanded outer collapsible from hiding the expand button of a collapsed nested one */
 .collapsed .general-collapsible-default-toggle > .general-collapsible-collapse-button,
-.general-collapsible:not( .collapsed ) .general-collapsible-default-toggle > .general-collapsible-expand-button {
+.general-collapsible:not( .collapsed ) .general-collapsible-default-toggle:not( .collapsed .general-collapsible-default-toggle ) > .general-collapsible-expand-button {
 	display: none;
 }
 
@@ -1347,6 +1244,20 @@ Author: warnull
 	display: none;
 }
 
+/* Set up by Collapse.js for [data-collapsible-popover] when popovers and anchor positioning are supported */
+.general-collapsible > .should-collapse[ popover ] {
+	inset: auto;
+	width: anchor-size( width );
+	margin: 0.25rem 0 0;
+	color: inherit;
+	position-area: block-end;
+	position-try-fallbacks: flip-block;
+
+	&:not( :popover-open ) {
+		display: none;
+	}
+}
+
 /*******************************************************************************
 Usage: Only display for admins
 Author: hjpalpha
@@ -1357,22 +1268,6 @@ Author: hjpalpha
 	.user-is-sysop & {
 		display: unset !important;
 	}
-}
-
-/*******************************************************************************
-Template(s): Random background and text colors
-Author(s): iMarbot
-*******************************************************************************/
-.bg-color-e6e6ff {
-	background: #e6e6ff;
-}
-
-.color-dimgray {
-	color: #696969;
-}
-
-.color-darkred {
-	color: #8b0000;
 }
 
 /*******************************************************************************
@@ -1960,4 +1855,8 @@ body .fieldBox {
 .mw-selflink,
 .selflink {
 	font-weight: bold;
+}
+
+.generic-border {
+	border: 0.125rem solid var( --clr-border );
 }
