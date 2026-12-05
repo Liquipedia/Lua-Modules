@@ -18,10 +18,9 @@ local Html = Lua.import('Module:Widget/Html')
 local InfoCard = {}
 
 ---@param customProps InfoCardCustomProps
----@param frame Frame
+---@param args table
 ---@return VNode
-function InfoCard.run(customProps, frame)
-	local args = Arguments.getArgs(frame)
+function InfoCard.run(customProps, args)
 
 	---@type {items: Renderable[], info: Renderable|Renderable[], inline: boolean?}[]
 	local datas = Array.map(customProps.dataFields, function(dataField)

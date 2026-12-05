@@ -7,6 +7,8 @@
 
 local Lua = require('Module:Lua')
 
+local Arguments = Lua.import('Module:Arguments')
+
 local Controller = Lua.import('Module:Features/InfoCard/Controller')
 
 ---@type InfoCardDataField[]
@@ -38,5 +40,5 @@ local DATA_FIELDS = {
 }
 
 return {
-	run = function(frame) return Controller.run({dataFields = DATA_FIELDS}, frame) end,
+	run = function(frame) return Controller.run({dataFields = DATA_FIELDS}, Arguments.getArgs(frame)) end,
 }

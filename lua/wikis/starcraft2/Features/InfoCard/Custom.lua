@@ -51,7 +51,7 @@ local DATA_FIELDS = {
 	{key = 'effect-radius', displayKey = 'Radius:', inline = true},
 	{key = 'damage', displayKey = 'Damage:', inline = true},
 	{
-		key = 'damage',
+		key = 'hotkey',
 		displayKey = {Link{link = 'Hotkeys per Race', children = 'Hotkey'}, ':'},
 		displayItem = function(args, input, index) return Hotkey.hotkey{hotkey = input} end,
 		inline = true
@@ -86,12 +86,14 @@ function CustomInfoCard.run(frame)
 		end
 	end
 
+	args.faction = args.faction or Faction.read('t')
+
 	return Controller.run({
 		dataFields = DATA_FIELDS,
 		headerClasses = function()
-			return {Faction.bgClass(args.faction or 't')}
+			return {Faction.bgClass(args.faction)}
 		end
-	}, frame)
+	}, args)
 end
 
 return CustomInfoCard

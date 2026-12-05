@@ -86,10 +86,7 @@ local function InfoCardCard(props)
 			TableWidgets.TableBody{
 				children = WidgetUtil.collect(
 					makeImageAndDescription(props.image, props.imageDark, props.description),
-					makeDataDisplay(props.dataDisplay),
-					props.dataDisplay and TableWidgets.Row{
-						children = TableWidgets.Cell{colspan = 2, children = props.dataDisplay},
-					} or nil
+					makeDataDisplay(props.dataDisplay)
 				)
 			},
 		}
