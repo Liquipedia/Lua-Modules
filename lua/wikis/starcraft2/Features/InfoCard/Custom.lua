@@ -26,7 +26,7 @@ local DATA_FIELDS = {
 		key = 'caster',
 		displayKey = 'Caster:',
 		displayItem = function(args, input, casterIndex)
-			local display = args['caster' .. casterIndex] or (casterIndex == 1 and args.caster) or nil
+			local display = args['caster' .. casterIndex] or (casterIndex == 1 and args.casterdn) or nil
 			return Link{link = input, children = display}
 		end,
 		inline = true
