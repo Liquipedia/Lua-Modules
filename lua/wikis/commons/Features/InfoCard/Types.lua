@@ -1,6 +1,6 @@
 ---
 -- @Liquipedia
--- page=Module:Features/InfoCard/Controller
+-- page=Module:Features/InfoCard/Types
 --
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
