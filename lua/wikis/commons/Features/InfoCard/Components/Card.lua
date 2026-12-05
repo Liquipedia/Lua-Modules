@@ -68,8 +68,8 @@ local function InfoCardCard(props)
 	return TableWidgets.Table{
 		css = {['margin-bottom'] = '0.5rem'},
 		columns = {
-			{align = 'center', width = '4.75rem'},
-			{align = 'left', width = '23.25rem'},
+			{width = '4.75rem'},
+			{width = '23.25rem'},
 		},
 		children = {
 			TableWidgets.TableHeader{
