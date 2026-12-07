@@ -29,6 +29,29 @@
 				display: none;
 			}
 		}
+
+		@media ( hover: hover ) and ( pointer: fine ) {
+			&--draggable {
+				cursor: grab;
+			}
+		}
+
+		// Snapping and smooth scrolling would fight the pointer and the scroll to a fling's item
+		&--dragging,
+		&--settling {
+			scroll-snap-type: none;
+			scroll-behavior: auto;
+		}
+
+		&--dragging {
+			-webkit-user-select: none;
+			user-select: none;
+
+			&,
+			& * {
+				cursor: grabbing;
+			}
+		}
 	}
 
 	&-item {
