@@ -52,8 +52,8 @@ function CustomBuilding.run(frame)
 	return building:createInfobox()
 end
 
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomBuilding:addCustomCells(widgets)
 	local args = self.args
 

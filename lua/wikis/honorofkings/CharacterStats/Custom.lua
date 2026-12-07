@@ -24,7 +24,7 @@ function HoKCharacterStats:getSides()
 end
 
 ---@param frame Frame
----@return Widget
+---@return VNode
 function HoKCharacterStats.run(frame)
 	local args = Arguments.getArgs(frame)
 	local stats = HoKCharacterStats(args)

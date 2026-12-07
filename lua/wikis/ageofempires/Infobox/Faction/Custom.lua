@@ -119,7 +119,7 @@ function CustomInjector:parse(id, widgets)
 end
 
 ---@param introduced string?
----@return Widget
+---@return VNode
 function CustomFactionInfobox:_makeIntroducedIcon(introduced)
 	if self.game ~= 'Age of Empires II' then
 		return Fragment{}

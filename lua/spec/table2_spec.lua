@@ -4,7 +4,7 @@ describe('Table2', function()
 	local Array = require('Module:Array')
 
 	---@param names string[]
-	---@return Widget
+	---@return VNode
 	local function body(names)
 		return TableWidgets.TableBody{children = Array.map(names, function(name)
 			return TableWidgets.Row{children = {TableWidgets.Cell{children = name}}}

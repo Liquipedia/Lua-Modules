@@ -34,7 +34,7 @@ local ABOUT_BODY = 'We are the largest Dota 2 wiki that anyone can edit, maintai
 ---@param link string
 ---@param displayName string
 ---@param hubIcon string
----@return Widget
+---@return VNode
 local function createHubButton(link, displayName, hubIcon)
 	return Button{
 		link = link,

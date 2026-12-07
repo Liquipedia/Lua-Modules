@@ -25,7 +25,7 @@ function BrawlStarsCharacterStats:getSides()
 end
 
 ---@param frame Frame
----@return Widget
+---@return VNode
 function BrawlStarsCharacterStats.run(frame)
 	local args = Arguments.getArgs(frame)
 	local stats = BrawlStarsCharacterStats(args)

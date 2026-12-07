@@ -147,7 +147,7 @@ function CustomLeague:addToLpdb(lpdbData, args)
 	return lpdbData
 end
 
----@param widgets Widget[]
+---@param widgets Renderable[]
 function CustomLeague:_createCircuitInformation(widgets)
 	local args = self.args
 

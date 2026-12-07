@@ -52,7 +52,7 @@ function CustomInjector:parse(id, widgets)
 end
 
 ---@param args table
----@return Widget[]?
+---@return Renderable[]?
 function CustomLeague:_createPatchCell(args)
 	if String.isEmpty(args.patch) then
 		return

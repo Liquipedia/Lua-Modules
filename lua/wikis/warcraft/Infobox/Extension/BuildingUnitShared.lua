@@ -123,7 +123,7 @@ function CustomBuildingUnit.manaValues(args)
 end
 
 ---@param args table
----@return Widget[]
+---@return VNode[]
 function CustomBuildingUnit.attackDisplay(args)
 	local numberOfAttacks = tonumber(args.attacksenabled) or 0
 	if numberOfAttacks == 0 then return {} end

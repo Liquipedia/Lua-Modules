@@ -310,7 +310,7 @@ function CustomLeague._cleanPrizeValue(value)
 	return value
 end
 
----@param widgets Widget[]
+---@param widgets Renderable[]
 ---@param circuitIndex string|number?
 function CustomLeague:_createCircuitInformation(widgets, circuitIndex)
 	local args = self.args
