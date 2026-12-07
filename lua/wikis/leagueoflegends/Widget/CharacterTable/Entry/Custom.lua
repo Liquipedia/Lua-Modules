@@ -7,9 +7,10 @@
 
 local Lua = require('Module:Lua')
 
-local Class = Lua.import('Module:Class')
+local Table = Lua.import('Module:Table')
 
 local BaseEntry = Lua.import('Module:Widget/CharacterTable/Entry')
+local Component = Lua.import('Module:Widget/Component')
 
 local TYPE_BACKGROUND_CLASS = {
 	assassin = 'vivid-violet-bg',
@@ -20,13 +21,16 @@ local TYPE_BACKGROUND_CLASS = {
 	tank = 'forest-green-bg',
 }
 
----@class LoLCharacterTableEntry: CharacterTableEntry
----@operator call(table): LoLCharacterTableEntry
-local LoLCharacterTableEntry = Class.new(BaseEntry)
-
----@return string
-function LoLCharacterTableEntry:getBackgroundClass()
-	return TYPE_BACKGROUND_CLASS[(self.character.roles[1] or ''):lower()] or BaseEntry.DEFAULT_BACKGROUND_CLASS
+---@param character StandardCharacter
+---@return string?
+local function getBackgroundClass(character)
+	return TYPE_BACKGROUND_CLASS[(character.roles[1] or ''):lower()]
 end
 
-return LoLCharacterTableEntry
+---@param props CharacterTableEntryParams
+---@return VNode
+local function LoLCharacterTableEntry(props)
+	return BaseEntry(Table.merge(props, {getBackgroundClass = getBackgroundClass}))
+end
+
+return Component.component(LoLCharacterTableEntry)
