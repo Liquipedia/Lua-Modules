@@ -8,14 +8,13 @@
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
-local Class = Lua.import('Module:Class')
 local DateExt = Lua.import('Module:Date/Ext')
 local FnUtil = Lua.import('Module:FnUtil')
 local Logic = Lua.import('Module:Logic')
 local Patch = Lua.import('Module:Patch')
 local TableFormatter = Lua.import('Module:Format/Table')
 
-local Widget = Lua.import('Module:Widget')
+local Component = Lua.import('Module:Widget/Component')
 local DataTable = Lua.import('Module:Widget/Basic/DataTable')
 local IconFontawesome = Lua.import('Module:Widget/Image/Icon/Fontawesome')
 local Link = Lua.import('Module:Widget/Basic/Link')
@@ -97,43 +96,52 @@ local COLUMNS = {
 	},
 }
 
----@class PatchList: Widget
+---@class PatchListState
 ---@field config {collapsed: boolean, showMonthHeaders: boolean, showVersion: boolean, yearInAnchorText: boolean}
 ---@field latestPatchDate integer
 ---@field latestPatchPage string
----@operator call(table):PatchList
-local PatchList = Class.new(Widget, function(self, props)
-	self.config = {
-		collapsed = Logic.readBool(props.collapsed),
-		showMonthHeaders = not Logic.readBool(props.noheadermonth),
-		showVersion = Logic.readBool(props.showVersion),
-		yearInAnchorText = not tonumber(props.year),
-	}
-	-- fetch the latest patch
-	local latestPatch = Patch.getLatestPatch{game = props.game}
-	assert(latestPatch, 'No patch found for |game="' .. (props.game or '') .. '"')
-	self.latestPatchDate = latestPatch.releaseDate.timestamp
-	self.latestPatchPage = latestPatch.pageName
-end)
+---@field currentAnchor string?
 
----@return Widget?
-function PatchList:render()
-	local patches = self:_fetch()
+local PatchList = {}
+
+---@param props table
+---@return VNode
+function PatchList.render(props)
+	local state = PatchList._parse(props)
+	local patches = PatchList._fetch(props)
 
 	return DataTable{
-		classes = {'collapsible', self.config.collapsed and 'collapsed' or nil},
+		classes = {'collapsible', state.config.collapsed and 'collapsed' or nil},
 		children = WidgetUtil.collect(
-			self:_buildHeader(),
-			Array.map(patches, FnUtil.curry(self._buildRow, self)),
-			self:_footer()
+			PatchList._buildHeader(state),
+			Array.map(patches, FnUtil.curry(PatchList._buildRow, state)),
+			PatchList._footer(state)
 		)
 	}
 end
 
----@return StandardPatch[]
-function PatchList:_fetch()
-	local props = self.props
+---@param props table
+---@return PatchListState
+function PatchList._parse(props)
+	-- fetch the latest patch
+	local latestPatch = Patch.getLatestPatch{game = props.game}
+	assert(latestPatch, 'No patch found for |game="' .. (props.game or '') .. '"')
 
+	return {
+		config = {
+			collapsed = Logic.readBool(props.collapsed),
+			showMonthHeaders = not Logic.readBool(props.noheadermonth),
+			showVersion = Logic.readBool(props.showVersion),
+			yearInAnchorText = not tonumber(props.year),
+		},
+		latestPatchDate = latestPatch.releaseDate.timestamp,
+		latestPatchPage = latestPatch.pageName,
+	}
+end
+
+---@param props table
+---@return StandardPatch[]
+function PatchList._fetch(props)
 	local fetchConfig = {
 		game = props.game,
 		startDate = DateExt.readTimestamp(props.sdate),
@@ -149,10 +157,11 @@ function PatchList:_fetch()
 	return patches
 end
 
----@return Widget
-function PatchList:_buildHeader()
+---@param state PatchListState
+---@return VNode
+function PatchList._buildHeader(state)
 	return Tr{children = Array.map(COLUMNS, function(column)
-		if column.hide and column.hide(self.config) then return end
+		if column.hide and column.hide(state.config) then return end
 		return Th{
 			css = {['font-size'] = '1rem', width = column.width},
 			children = column.header,
@@ -160,11 +169,12 @@ function PatchList:_buildHeader()
 	end)}
 end
 
----@return Widget
-function PatchList:_footer()
+---@param state PatchListState
+---@return VNode
+function PatchList._footer(state)
 	return Tr{children = Td{
 		css = {['font-weight'] = 'bold', ['text-align'] = 'center'},
-		attributes = {colspan = self:_numberOfColumns()},
+		attributes = {colspan = PatchList._numberOfColumns(state)},
 		children = {Link{
 			link = '#top',
 			children = {'Back to the Top'},
@@ -172,14 +182,15 @@ function PatchList:_footer()
 	}}
 end
 
----@param patch datapoint
----@return Widget
-function PatchList:_buildRow(patch)
-	local isLatestPatch = patch.releaseDate.timestamp == self.latestPatchDate and patch.pageName == self.latestPatchPage
+---@param state PatchListState
+---@param patch StandardPatch
+---@return VNode
+function PatchList._buildRow(state, patch)
+	local isLatestPatch = patch.releaseDate.timestamp == state.latestPatchDate and patch.pageName == state.latestPatchPage
 	return Fragment{children = WidgetUtil.collect(
-		self:_monthHeaderRow(patch),
+		PatchList._monthHeaderRow(state, patch),
 		Tr{children = Array.map(COLUMNS, function(column)
-			if column.hide and column.hide(self.config) then return end
+			if column.hide and column.hide(state.config) then return end
 			return Td{
 				css = {['font-size'] = '0.875rem'},
 				children = column.row(patch, isLatestPatch)
@@ -188,26 +199,28 @@ function PatchList:_buildRow(patch)
 	)}
 end
 
+---@param state PatchListState
 ---@return integer
-function PatchList:_numberOfColumns()
+function PatchList._numberOfColumns(state)
 	return Array.reduce(COLUMNS, function(currentSum, column)
-		if column.hide and column.hide(self.config) then return currentSum end
+		if column.hide and column.hide(state.config) then return currentSum end
 		return currentSum + 1
 	end, 0)
 end
 
----@param patch datapoint
----@return Widget?
-function PatchList:_monthHeaderRow(patch)
+---@param state PatchListState
+---@param patch StandardPatch
+---@return VNode?
+function PatchList._monthHeaderRow(state, patch)
 	local month = DateExt.formatTimestamp('M', patch.releaseDate.timestamp)
 	local year = patch.releaseDate.year
 	local anchor = month .. '_' .. year
-	if anchor == self.currentAnchor then return end
-	self.currentAnchor = anchor
+	if anchor == state.currentAnchor then return end
+	state.currentAnchor = anchor
 
-	if self.config.showMonthHeaders then
+	if state.config.showMonthHeaders then
 		return Tr{children = {Td{
-			attributes = {colspan = self:_numberOfColumns()},
+			attributes = {colspan = PatchList._numberOfColumns(state)},
 			classes = {'gray-bg'},
 			css = {['text-align'] = 'center'},
 			children = {
@@ -217,7 +230,7 @@ function PatchList:_monthHeaderRow(patch)
 				},
 				B{children = {
 					month,
-					self.config.yearInAnchorText and (' ' .. year) or nil,
+					state.config.yearInAnchorText and (' ' .. year) or nil,
 				}}
 			},
 		}}}
@@ -226,7 +239,7 @@ function PatchList:_monthHeaderRow(patch)
 	return Tr{
 		css = {height = 0, padding = 0, margin = 0, border = 'none'},
 		children = {Td{
-			attributes = {colspan = self:_numberOfColumns()},
+			attributes = {colspan = PatchList._numberOfColumns(state)},
 			css = {height = 0, padding = 0, margin = 0, border = 'none'},
 			children = {Span{
 				attributes = {id = anchor},
@@ -236,4 +249,4 @@ function PatchList:_monthHeaderRow(patch)
 	}
 end
 
-return PatchList
+return Component.component(PatchList.render)
