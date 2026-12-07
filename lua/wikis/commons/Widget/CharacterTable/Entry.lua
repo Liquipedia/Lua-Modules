@@ -16,8 +16,6 @@ local Html = Lua.import('Module:Widget/Html')
 local Div = Html.Div
 local IconImage = Lua.import('Module:Widget/Image/Icon/Image')
 local Link = Lua.import('Module:Widget/Basic/Link')
-local Tr = Html.Tr
-local Td = Html.Td
 
 local DEFAULT_BACKGROUND_CLASS = 'gray-bg'
 
@@ -46,7 +44,12 @@ function CharacterTableEntry.render(props)
 	return Div{
 		classes = { 'zoom-container' },
 		css = {
-			display = 'inline-table'
+			display = 'inline-grid',
+			['grid-template-columns'] = '95px',
+			['row-gap'] = '2px',
+			['margin-bottom'] = '10px',
+			['border-radius'] = '0.5rem',
+			overflow = 'hidden',
 		},
 		children = {
 			CharacterTableEntry._buildUpper(props, character, backgroundClass),
@@ -79,38 +82,23 @@ end
 ---@param backgroundClass string
 ---@return VNode
 function CharacterTableEntry._buildUpper(props, character, backgroundClass)
-	return Html.Table{
+	return Div{
 		classes = { backgroundClass },
-		css = {
-			['margin-bottom'] = '2px',
-			['border-spacing'] = 0,
-			['border-radius'] = '0.5em 0.5em 0 0',
-			overflow = 'hidden',
-			width = '95px'
-		},
-		children = {
-			Tr{children = {
-				Td{children = {
-					Div{
-						css = {
-							width = props.size,
-							height = props.size,
-							display = 'flex',
-							['align-items'] = 'center',
-							['justify-content'] = 'center',
-							overflow = 'hidden',
-							margin = '2px auto'
-						},
-						children = {
-							IconImage{
-								imageLight = character.iconLight,
-								imageDark = character.iconDark,
-								size = props.size
-							}
-						}
-					}
-				}}
-			}}
+		children = Div{
+			css = {
+				width = props.size,
+				height = props.size,
+				display = 'flex',
+				['align-items'] = 'center',
+				['justify-content'] = 'center',
+				overflow = 'hidden',
+				margin = '3px auto'
+			},
+			children = IconImage{
+				imageLight = character.iconLight,
+				imageDark = character.iconDark,
+				size = props.size
+			}
 		}
 	}
 end
@@ -121,34 +109,17 @@ end
 ---@param backgroundClass string
 ---@return VNode
 function CharacterTableEntry._buildLower(props, character, backgroundClass)
-	return Html.Table{
+	return Div{
 		classes = { backgroundClass },
 		css = {
-			['margin-bottom'] = '10px',
-			['border-spacing'] = 0,
-			['border-radius'] = '0 0 0.5em 0.5em',
-			overflow = 'hidden',
-			width = '95px'
+			['font-weight'] = 'bold',
+			['word-break'] = 'break-word',
+			['font-size'] = props.fontSize,
+			padding = '1px 1px 3px'
 		},
-		children = {
-			Tr{children = {
-				Td{children = {
-					Div{
-						css = {
-							['font-weight'] = 'bold',
-							['word-break'] = 'break-word',
-							['font-size'] = props.fontSize,
-							['margin-bottom'] = '2px'
-						},
-						children = {
-							Link{
-								link = character.pageName,
-								children = character.name
-							}
-						}
-					}
-				}}
-			}}
+		children = Link{
+			link = character.pageName,
+			children = character.name
 		}
 	}
 end
