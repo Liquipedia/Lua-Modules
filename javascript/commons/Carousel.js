@@ -15,6 +15,21 @@ class LiquipediaCarousel {
 	 */
 	static carousels = [];
 
+	/**
+	 * Distance in pixels the pointer has to move before a press turns into a drag
+	 */
+	static DRAG_THRESHOLD = 5;
+
+	/**
+	 * Velocity in pixels per millisecond from which the end of a drag counts as a fling
+	 */
+	static FLING_THRESHOLD = 0.3;
+
+	/**
+	 * A fling comes to rest on the item nearest to where its velocity would carry it in this many milliseconds
+	 */
+	static FLING_DURATION = 300;
+
 	static resizeListenerAdded = false;
 
 	static refreshScheduled = false;
@@ -107,6 +122,8 @@ class LiquipediaCarousel {
 			scrollTimeout = setTimeout( () => {
 				// Settled, so the next press starts from here
 				this.pendingTarget = null;
+				// A fling has arrived at its item, where snapping holds it
+				event.target.classList.remove( 'carousel-content--settling' );
 				this.updateButtonVisibility();
 			}, 50 );
 		}, true );
@@ -118,11 +135,150 @@ class LiquipediaCarousel {
 			}
 		} );
 
+		this.bindDragScroll();
+
 		// If the carousel is initialized while hidden (e.g. inside a collapsible or content switch),
 		// its measurements are 0. Observe size changes so it self-heals once it becomes visible.
 		const ro = new ResizeObserver( LiquipediaCarousel.scheduleRefresh );
 		ro.observe( carousel );
 		this.resizeObserver = ro;
+	}
+
+	/**
+	 * Let a mouse scroll the content by dragging it. Touch input scrolls natively.
+	 * Listeners are delegated from the carousel element so that replaced content keeps working.
+	 */
+	bindDragScroll() {
+		/**
+		 * @param {EventTarget} target
+		 * @return {HTMLElement?}
+		 */
+		const getScrollableContent = ( target ) => {
+			const content = target instanceof Element ? target.closest( '.carousel-content' ) : null;
+			return content && this.ownsContent( content ) && content.scrollWidth > content.clientWidth ? content : null;
+		};
+
+		this.carouselElement.addEventListener( 'pointerdown', ( event ) => {
+			if ( event.pointerType !== 'mouse' || event.button !== 0 ) {
+				return;
+			}
+			// Popovers (e.g. dropdowns) are rendered on top but still live inside the items
+			if ( event.target instanceof Element &&
+				event.target.closest( '[popover], input, textarea, select, [contenteditable]' )
+			) {
+				return;
+			}
+			const content = getScrollableContent( event.target );
+			if ( content ) {
+				LiquipediaCarousel.drag( content, event );
+			}
+		} );
+
+		// Native drag and drop of links and images would take over the pointer
+		this.carouselElement.addEventListener( 'dragstart', ( event ) => {
+			if ( getScrollableContent( event.target ) ) {
+				event.preventDefault();
+			}
+		} );
+	}
+
+	/**
+	 * Snapping is off while dragging. On release the browser snaps to the nearest item again, while a fling scrolls
+	 * on to an item in its direction first. WebKit neither snaps programmatic scrolls nor keeps their start position
+	 * when snapping is turned back on, so the fling's item is picked here and snapping stays off until it arrives.
+	 *
+	 * @param {HTMLElement} content
+	 * @param {PointerEvent} startEvent
+	 */
+	static drag( content, startEvent ) {
+		let startX = startEvent.clientX;
+		let startScrollLeft = 0;
+		let isDragging = false;
+		let last = { time: startEvent.timeStamp, x: startEvent.clientX };
+		let velocity = 0;
+
+		const onMove = ( event ) => {
+			if ( event.pointerId !== startEvent.pointerId ) {
+				return;
+			}
+			if ( !isDragging ) {
+				// Below the threshold the press stays a regular click
+				if ( Math.abs( event.clientX - startX ) < LiquipediaCarousel.DRAG_THRESHOLD ) {
+					return;
+				}
+				// Sampled here, as a smooth scroll may still have been running at pointerdown
+				startX = event.clientX;
+				startScrollLeft = content.scrollLeft;
+				isDragging = true;
+				content.classList.add( 'carousel-content--dragging' );
+				window.getSelection()?.removeAllRanges();
+			}
+			const elapsed = event.timeStamp - last.time;
+			if ( elapsed > 0 ) {
+				velocity = 0.8 * ( event.clientX - last.x ) / elapsed + 0.2 * velocity;
+			}
+			last = { time: event.timeStamp, x: event.clientX };
+			content.scrollLeft = startScrollLeft - ( event.clientX - startX );
+		};
+
+		const onEnd = ( event ) => {
+			if ( event.pointerId !== startEvent.pointerId ) {
+				return;
+			}
+			document.removeEventListener( 'pointermove', onMove );
+			document.removeEventListener( 'pointerup', onEnd );
+			document.removeEventListener( 'pointercancel', onEnd );
+			if ( !isDragging ) {
+				return;
+			}
+			// Holding still before release is no fling
+			const isFling = event.type === 'pointerup' && event.timeStamp - last.time < 100 &&
+				Math.abs( velocity ) >= LiquipediaCarousel.FLING_THRESHOLD;
+			const target = isFling ? LiquipediaCarousel.getFlingTarget( content, -velocity ) : null;
+			if ( target !== null ) {
+				content.classList.add( 'carousel-content--settling' );
+				content.scrollTo( { left: target, behavior: LiquipediaCarousel.getScrollBehavior() } );
+			}
+			content.classList.remove( 'carousel-content--dragging' );
+			if ( event.type === 'pointerup' ) {
+				LiquipediaCarousel.suppressNextClick();
+			}
+		};
+
+		document.addEventListener( 'pointermove', onMove );
+		document.addEventListener( 'pointerup', onEnd );
+		document.addEventListener( 'pointercancel', onEnd );
+	}
+
+	/**
+	 * The item position in the direction of a fling that is nearest to where its velocity would carry it.
+	 *
+	 * @param {HTMLElement} content
+	 * @param {number} velocity scroll velocity in pixels per millisecond
+	 * @return {number?}
+	 */
+	static getFlingTarget( content, velocity ) {
+		const from = content.scrollLeft;
+		const projected = from + velocity * LiquipediaCarousel.FLING_DURATION;
+		return LiquipediaCarousel.getSnapPositions( content )
+			.filter( ( position ) => ( position - from ) * velocity >= 1 )
+			.reduce( ( closest, position ) => (
+				closest === null || Math.abs( position - projected ) < Math.abs( closest - projected ) ?
+					position : closest
+			), null );
+	}
+
+	/**
+	 * Swallow the click that follows a drag, so it does not activate a link or control in an item.
+	 */
+	static suppressNextClick() {
+		const onClick = ( event ) => {
+			event.preventDefault();
+			event.stopPropagation();
+		};
+		window.addEventListener( 'click', onClick, { capture: true, once: true } );
+		// No click follows if the pointer was released outside of the element it was pressed on
+		setTimeout( () => window.removeEventListener( 'click', onClick, { capture: true } ), 0 );
 	}
 
 	/**
@@ -253,6 +409,7 @@ class LiquipediaCarousel {
 			const { scrollLeft, scrollWidth, clientWidth } = content;
 			atStart = scrollLeft <= 0;
 			atEnd = scrollLeft >= scrollWidth - clientWidth;
+			content.classList.toggle( 'carousel-content--draggable', !( atStart && atEnd ) );
 		}
 
 		// Read before toggling: hiding a focused control drops focus to the document
