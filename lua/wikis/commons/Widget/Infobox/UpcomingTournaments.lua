@@ -77,7 +77,10 @@ function UpcomingTournamentsWidget._getTournaments(opponentConditions)
 	end
 	return TournamentsTickerContainer{
 		children = Array.map(tournaments, function (tournament)
-			return TournamentsTickerListItem{tournament = tournament}
+			return TournamentsTickerListItem{
+				tournament = tournament,
+				showPrizePool = false,
+			}
 		end)
 	}
 end
