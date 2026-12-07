@@ -80,6 +80,7 @@ return {
 	-- Usage: Main Page buttons
 	featuredon = 'far fa-star',
 	featuredoff = 'fas fa-star',
+	featured = 'fas fa-star',
 	upcoming = 'far fa-alarm-clock',
 	ongoing = 'far fa-stopwatch',
 	upcomingandongoing = 'far fa-clock',

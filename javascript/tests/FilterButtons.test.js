@@ -274,6 +274,107 @@ describe( 'FilterButtons popover', () => {
 		expect( apiGet.mock.calls[ 0 ][ 0 ].text ).toBe( '{{Ticker|mt-tier=1,2|mt-region=CN}}' );
 	} );
 
+	describe( 'with a curated option', () => {
+		const renderCurated = () => {
+			document.body.innerHTML = `
+				<div data-filter-popover>
+					<div class="filter-popover__toggle" data-filter-popover-toggle>
+						Filter<span data-filter-popover-count></span>
+					</div>
+					<div class="filter-popover__panel">
+						<span data-filter-popover-category-count="cs-tier"></span>
+						<span data-filter-popover-toggle-all="cs-tier"
+							data-label-clear="Clear" data-label-select-all="Select all"></span>
+						<div data-filter data-filter-staged data-filter-group="cs-tier"
+							data-filter-default-curated="true">
+							${ item( 'curated', true ) }${ item( '1', false ) }${ item( '2', false ) }
+						</div>
+						<div data-filter data-filter-staged data-filter-group="cs-type">
+							${ item( 'Online Stage', true ) }${ item( 'Qualifier', false ) }
+						</div>
+						<div data-filter-popover-action="reset">Reset</div>
+						<div data-filter-popover-action="cancel">Cancel</div>
+						<div data-filter-popover-action="apply">Apply</div>
+					</div>
+				</div>
+				<div data-filter-expansion-template="Ticker" data-filter-groups="cs-tier,cs-type">default</div>
+			`;
+			filterButtons.init();
+		};
+		const tierGroup = () => filterButtons.filterGroups[ 'cs-tier' ];
+		const tierCheckedStates = () => [ 'curated', '1', '2' ].map( ( value ) => checkedState( 'cs-tier', value ) );
+		const waitForApi = () => new Promise( ( resolve ) => {
+			setTimeout( resolve, 0 );
+		} );
+
+		test( 'checks curated by default, and counts it as one option', () => {
+			renderCurated();
+			open();
+
+			expect( tierCheckedStates() ).toEqual( [ 'true', 'false', 'false' ] );
+			expect( query( '[data-filter-popover-category-count="cs-tier"]' ).textContent ).toBe( '1' );
+			expect( query( '[data-filter-popover-toggle-all="cs-tier"]' ).textContent ).toBe( 'Clear' );
+			expect( toggleCountText() ).toBe( ' (2)' );
+			expect( tierGroup().curated ).toBe( true );
+		} );
+
+		test( 'keeps curated and the other options of the group exclusive', () => {
+			renderCurated();
+			open();
+
+			click( '[data-filter-group="cs-tier"] > [data-filter-on="1"]' );
+			expect( tierCheckedStates() ).toEqual( [ 'false', 'true', 'false' ] );
+
+			click( '[data-filter-group="cs-tier"] > [data-filter-on="curated"]' );
+			expect( tierCheckedStates() ).toEqual( [ 'true', 'false', 'false' ] );
+
+			click( '[data-filter-popover-toggle-all="cs-tier"]' );
+			expect( tierCheckedStates() ).toEqual( [ 'false', 'false', 'false' ] );
+
+			click( '[data-filter-popover-toggle-all="cs-tier"]' );
+			expect( tierCheckedStates() ).toEqual( [ 'false', 'true', 'true' ] );
+
+			click( '[data-filter-popover-action="reset"]' );
+			expect( tierCheckedStates() ).toEqual( [ 'true', 'false', 'false' ] );
+		} );
+
+		test( 'applies the tiers instead of curated, and curated again', async () => {
+			renderCurated();
+			open();
+			click( '[data-filter-group="cs-tier"] > [data-filter-on="2"]' );
+			click( '[data-filter-popover-action="apply"]' );
+			await waitForApi();
+
+			expect( tierGroup().curated ).toBe( false );
+			expect( apiGet.mock.calls[ 0 ][ 0 ].text ).toBe( '{{Ticker|cs-tier=2|cs-type=Online Stage}}' );
+			expect( toggleCountText() ).toBe( ' (2)' );
+			expect( globalThis.liquipedia.storage.getJson( filterButtons.localStorageKey )[ 'cs-tier' ].curated )
+				.toBe( false );
+
+			open();
+			expect( tierCheckedStates() ).toEqual( [ 'false', 'false', 'true' ] );
+			click( '[data-filter-group="cs-tier"] > [data-filter-on="curated"]' );
+			click( '[data-filter-popover-action="apply"]' );
+			await waitForApi();
+
+			expect( tierGroup().curated ).toBe( true );
+			// Back to the defaults, so the original content is restored without a request
+			expect( apiGet ).toHaveBeenCalledTimes( 1 );
+			expect( query( '[data-filter-expansion-template]' ).innerHTML ).toBe( 'default' );
+		} );
+
+		test( 'passes curated to the template expansion once the other group changes', async () => {
+			renderCurated();
+			open();
+			click( '[data-filter-group="cs-type"] > [data-filter-on="Qualifier"]' );
+			click( '[data-filter-popover-action="apply"]' );
+			await waitForApi();
+
+			expect( apiGet.mock.calls[ 0 ][ 0 ].text )
+				.toBe( '{{Ticker|cs-tier=curated|cs-type=Online Stage,Qualifier}}' );
+		} );
+	} );
+
 	describe( 'with native popover support', () => {
 		const dispatchToggle = ( element, newState ) => {
 			const event = new Event( 'beforetoggle' );
