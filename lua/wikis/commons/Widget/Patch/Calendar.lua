@@ -12,13 +12,10 @@ local DateExt = Lua.import('Module:Date/Ext')
 local Patch = Lua.import('Module:Patch')
 
 local Component = Lua.import('Module:Widget/Component')
-local DataTable = Lua.import('Module:Widget/Basic/DataTable')
 local Link = Lua.import('Module:Widget/Basic/Link')
 local Html = Lua.import('Module:Widget/Html')
 local S = Html.S
-local Td = Html.Td
-local Th = Html.Th
-local Tr = Html.Tr
+local TableWidgets = Lua.import('Module:Widget/Table2/All')
 
 local PatchCalendar = {}
 
@@ -40,21 +37,27 @@ function PatchCalendar.render(props)
 		local monthShort = DateExt.formatTimestamp('M', timeStamp)
 
 		if monthsPresent[month] then
-			return Td{children = {Link{
+			return TableWidgets.Cell{children = Link{
 				link = '#' .. monthShort .. '_' .. props.displayYear,
-				children = {monthShort},
-			}}}
+				children = monthShort,
+			}}
 		end
-		return Td{children = {S{children = {monthShort}}}}
+		return TableWidgets.Cell{children = S{children = monthShort}}
 	end
 
-	return DataTable{
-		tableCss = {['text-align'] = 'center', ['font-size'] = '110%'},
+	return TableWidgets.Table{
+		css = {['font-size'] = '110%'},
+		striped = false,
+		columns = Array.rep({align = 'center'}, 6),
 		children = {
-			Tr{children = Th{attributes = {colspan = 6}, children = {props.displayYear}}},
-			Tr{children = Array.mapRange(1, 6, buildMonthCell)},
-			Tr{children = Array.mapRange(7, 12, buildMonthCell)},
-		}
+			TableWidgets.TableHeader{children = {
+				TableWidgets.Row{children = TableWidgets.CellHeader{colspan = 6, children = props.displayYear}},
+			}},
+			TableWidgets.TableBody{children = {
+				TableWidgets.Row{children = Array.mapRange(1, 6, buildMonthCell)},
+				TableWidgets.Row{children = Array.mapRange(7, 12, buildMonthCell)},
+			}},
+		},
 	}
 end
 
