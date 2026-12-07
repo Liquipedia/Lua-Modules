@@ -15,7 +15,6 @@ local Patch = Lua.import('Module:Patch')
 local TableFormatter = Lua.import('Module:Format/Table')
 
 local Component = Lua.import('Module:Widget/Component')
-local DataTable = Lua.import('Module:Widget/Basic/DataTable')
 local IconFontawesome = Lua.import('Module:Widget/Image/Icon/Fontawesome')
 local Link = Lua.import('Module:Widget/Basic/Link')
 local Html = Lua.import('Module:Widget/Html')
@@ -23,10 +22,8 @@ local B = Html.B
 local Fragment = Html.Fragment
 local Li = Html.Li
 local Span = Html.Span
-local Td = Html.Td
-local Th = Html.Th
-local Tr = Html.Tr
 local Ul = Html.Ul
+local TableWidgets = Lua.import('Module:Widget/Table2/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local COLUMNS = {
@@ -110,13 +107,15 @@ function PatchList.render(props)
 	local state = PatchList._parse(props)
 	local patches = PatchList._fetch(props)
 
-	return DataTable{
-		classes = {'collapsible', state.config.collapsed and 'collapsed' or nil},
-		children = WidgetUtil.collect(
-			PatchList._buildHeader(state),
-			Array.map(patches, FnUtil.curry(PatchList._buildRow, state)),
-			PatchList._footer(state)
-		)
+	return TableWidgets.Table{
+		tableClasses = {'collapsible', state.config.collapsed and 'collapsed' or nil},
+		children = {
+			TableWidgets.TableHeader{children = PatchList._buildHeader(state)},
+			TableWidgets.TableBody{
+				children = Array.map(patches, FnUtil.curry(PatchList._buildRow, state))
+			},
+		},
+		footer = PatchList._footer()
 	}
 end
 
@@ -160,26 +159,22 @@ end
 ---@param state PatchListState
 ---@return VNode
 function PatchList._buildHeader(state)
-	return Tr{children = Array.map(COLUMNS, function(column)
+	return TableWidgets.Row{children = Array.map(COLUMNS, function(column)
 		if column.hide and column.hide(state.config) then return end
-		return Th{
-			css = {['font-size'] = '1rem', width = column.width},
+		return TableWidgets.CellHeader{
+			css = {['font-size'] = '1rem'},
+			width = column.width,
 			children = column.header,
 		}
 	end)}
 end
 
----@param state PatchListState
 ---@return VNode
-function PatchList._footer(state)
-	return Tr{children = Td{
-		css = {['font-weight'] = 'bold', ['text-align'] = 'center'},
-		attributes = {colspan = PatchList._numberOfColumns(state)},
-		children = {Link{
-			link = '#top',
-			children = {'Back to the Top'},
-		}},
-	}}
+function PatchList._footer()
+	return Link{
+		link = '#top',
+		children = {'Back to the Top'},
+	}
 end
 
 ---@param state PatchListState
@@ -189,10 +184,11 @@ function PatchList._buildRow(state, patch)
 	local isLatestPatch = patch.releaseDate.timestamp == state.latestPatchDate and patch.pageName == state.latestPatchPage
 	return Fragment{children = WidgetUtil.collect(
 		PatchList._monthHeaderRow(state, patch),
-		Tr{children = Array.map(COLUMNS, function(column)
+		TableWidgets.Row{children = Array.map(COLUMNS, function(column)
 			if column.hide and column.hide(state.config) then return end
-			return Td{
+			return TableWidgets.Cell{
 				css = {['font-size'] = '0.875rem'},
+				nowrap = false,
 				children = column.row(patch, isLatestPatch)
 			}
 		end)}
@@ -219,27 +215,27 @@ function PatchList._monthHeaderRow(state, patch)
 	state.currentAnchor = anchor
 
 	if state.config.showMonthHeaders then
-		return Tr{children = {Td{
-			attributes = {colspan = PatchList._numberOfColumns(state)},
-			classes = {'gray-bg'},
-			css = {['text-align'] = 'center'},
-			children = {
-				Span{
-					attributes = {id = anchor},
-					css = {position = 'relative', top = '-250px', visibility = 'hidden'},
-				},
-				B{children = {
+		return TableWidgets.Row{
+			section = 'subhead',
+			children = TableWidgets.CellHeader{
+				align = 'center',
+				colspan = PatchList._numberOfColumns(state),
+				children = {
+					Span{
+						attributes = {id = anchor},
+						css = {position = 'relative', top = '-250px', visibility = 'hidden'},
+					},
 					month,
 					state.config.yearInAnchorText and (' ' .. year) or nil,
-				}}
+				},
 			},
-		}}}
+		}
 	end
 
-	return Tr{
+	return TableWidgets.Row{
 		css = {height = 0, padding = 0, margin = 0, border = 'none'},
-		children = {Td{
-			attributes = {colspan = PatchList._numberOfColumns(state)},
+		children = {TableWidgets.Cell{
+			colspan = PatchList._numberOfColumns(state),
 			css = {height = 0, padding = 0, margin = 0, border = 'none'},
 			children = {Span{
 				attributes = {id = anchor},
