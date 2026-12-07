@@ -124,7 +124,7 @@ end
 
 ---@param childProps table|string?
 ---@param context Context?
----@return {name: string?, mobileName: string?, child: Widget}?
+---@return {name: string?, mobileName: string?, child: VNode}?
 function NavBoxChild._getChild(childProps, context)
 	if Logic.isEmpty(childProps) then return end
 	if type(childProps) ~= 'table' then
@@ -142,7 +142,7 @@ end
 
 ---@param props NavBoxChildProps
 ---@param config {rowSpan: integer, anyHasName: boolean}
----@param child {name: string?, mobileName: string?, child: Widget}
+---@param child {name: string?, mobileName: string?, child: Renderable}
 ---@param childIndex integer
 ---@return Renderable
 function NavBoxChild._toRow(props, config, child, childIndex)
