@@ -13,7 +13,6 @@ local Info = Lua.import('Module:Info', {loadData = true})
 local Class = Lua.import('Module:Class')
 local Logic = Lua.import('Module:Logic')
 local Page = Lua.import('Module:Page')
-local Tier = Lua.import('Module:Tier/Custom')
 
 local Injector = Lua.import('Module:Widget/Injector')
 local League = Lua.import('Module:Infobox/League')
@@ -35,7 +34,6 @@ function CustomLeague.run(frame)
 	league:setWidgetInjector(CustomInjector(league))
 
 	league.args.player_number = league.args.participants_number
-	league.args.liquipediatier = Tier.toNumber(league.args.liquipediatier)
 
 	return league:createInfobox()
 end
