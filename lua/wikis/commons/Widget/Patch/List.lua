@@ -39,7 +39,10 @@ local COLUMNS = {
 		},
 		def = {width = '280px'},
 		row = function(patch, isLatestPatch)
-			local name = Logic.nilIfEmpty(patch.displayName) or patch.pageName:gsub('_', ' '):gsub('^Patch/', '')
+			local name = Logic.emptyOr(
+				patch.displayName,
+				(patch.pageName:gsub('_', ' '):gsub('^Patch/', ''))
+			)
 			return {
 				Link{
 					link = patch.pageName,
