@@ -81,7 +81,6 @@ local COLUMNS = {
 		},
 		width = '490px',
 		row = function(patch, isLatestPatch)
-			if Logic.isEmpty(patch.highlights) then return end
 			return {
 				ListWidgets.Unordered{children = patch.highlights}
 			}
