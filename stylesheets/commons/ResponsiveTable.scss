@@ -157,6 +157,7 @@ Author(s): QuadratClown
 
 	@media screen and ( width < $breakpoint-small-desktop ) {
 		width: 600px;
+		max-width: 100%;
 
 		tbody {
 			outline: 0;
