@@ -17,12 +17,10 @@ local TableFormatter = Lua.import('Module:Format/Table')
 local Component = Lua.import('Module:Widget/Component')
 local IconFontawesome = Lua.import('Module:Widget/Image/Icon/Fontawesome')
 local Link = Lua.import('Module:Widget/Basic/Link')
+local ListWidgets = Lua.import('Module:Widget/List')
 local Html = Lua.import('Module:Widget/Html')
 local B = Html.B
-local Fragment = Html.Fragment
-local Li = Html.Li
 local Span = Html.Span
-local Ul = Html.Ul
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
@@ -85,9 +83,7 @@ local COLUMNS = {
 		row = function(patch, isLatestPatch)
 			if Logic.isEmpty(patch.highlights) then return end
 			return {
-				Ul{children = Array.map(patch.highlights, function(highlight)
-					return Li{children = highlight}
-				end)}
+				ListWidgets.Unordered{children = patch.highlights}
 			}
 		end
 	},
@@ -179,20 +175,27 @@ end
 
 ---@param state PatchListState
 ---@param patch StandardPatch
----@return VNode
+---@return VNode[]
 function PatchList._buildRow(state, patch)
 	local isLatestPatch = patch.releaseDate.timestamp == state.latestPatchDate and patch.pageName == state.latestPatchPage
-	return Fragment{children = WidgetUtil.collect(
-		PatchList._monthHeaderRow(state, patch),
-		TableWidgets.Row{children = Array.map(COLUMNS, function(column)
+	local anchor = PatchList._newMonthAnchor(state, patch)
+	-- without month headers, the anchor goes into the first cell of the month's first row
+	local cellAnchor = anchor and not state.config.showMonthHeaders and PatchList._anchorSpan(anchor) or nil
+
+	return WidgetUtil.collect(
+		anchor and state.config.showMonthHeaders and PatchList._monthHeaderRow(state, patch, anchor) or nil,
+		TableWidgets.Row{children = Array.map(COLUMNS, function(column, columnIndex)
 			if column.hide and column.hide(state.config) then return end
 			return TableWidgets.Cell{
 				css = {['font-size'] = '0.875rem'},
 				nowrap = false,
-				children = column.row(patch, isLatestPatch)
+				children = WidgetUtil.collect(
+					columnIndex == 1 and cellAnchor or nil,
+					column.row(patch, isLatestPatch)
+				)
 			}
 		end)}
-	)}
+	)
 end
 
 ---@param state PatchListState
@@ -204,44 +207,42 @@ function PatchList._numberOfColumns(state)
 	end, 0)
 end
 
+---Returns the month anchor if the patch starts a new month, nil otherwise
 ---@param state PatchListState
 ---@param patch StandardPatch
----@return VNode?
-function PatchList._monthHeaderRow(state, patch)
-	local month = DateExt.formatTimestamp('M', patch.releaseDate.timestamp)
-	local year = patch.releaseDate.year
-	local anchor = month .. '_' .. year
+---@return string?
+function PatchList._newMonthAnchor(state, patch)
+	local anchor = DateExt.formatTimestamp('M', patch.releaseDate.timestamp) .. '_' .. patch.releaseDate.year
 	if anchor == state.currentAnchor then return end
 	state.currentAnchor = anchor
+	return anchor
+end
 
-	if state.config.showMonthHeaders then
-		return TableWidgets.Row{
-			section = 'subhead',
-			children = TableWidgets.CellHeader{
-				align = 'center',
-				colspan = PatchList._numberOfColumns(state),
-				children = {
-					Span{
-						attributes = {id = anchor},
-						css = {position = 'relative', top = '-250px', visibility = 'hidden'},
-					},
-					month,
-					state.config.yearInAnchorText and (' ' .. year) or nil,
-				},
-			},
-		}
-	end
+---@param anchor string
+---@return VNode
+function PatchList._anchorSpan(anchor)
+	return Span{
+		attributes = {id = anchor},
+		css = {position = 'relative', top = '-250px', visibility = 'hidden'},
+	}
+end
 
+---@param state PatchListState
+---@param patch StandardPatch
+---@param anchor string
+---@return VNode
+function PatchList._monthHeaderRow(state, patch, anchor)
 	return TableWidgets.Row{
-		css = {height = 0, padding = 0, margin = 0, border = 'none'},
-		children = {TableWidgets.Cell{
+		section = 'subhead',
+		children = TableWidgets.CellHeader{
+			align = 'center',
 			colspan = PatchList._numberOfColumns(state),
-			css = {height = 0, padding = 0, margin = 0, border = 'none'},
-			children = {Span{
-				attributes = {id = anchor},
-				css = {position = 'relative', top = '-250px', visibility = 'hidden'}
-			}},
-		}},
+			children = {
+				PatchList._anchorSpan(anchor),
+				DateExt.formatTimestamp('M', patch.releaseDate.timestamp),
+				state.config.yearInAnchorText and (' ' .. patch.releaseDate.year) or nil,
+			},
+		},
 	}
 end
 
