@@ -24,13 +24,20 @@ local Span = Html.Span
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
+---@class PatchListColumn
+---@field hide? fun(config: table): boolean
+---@field header Renderable[]
+---@field def Table2ColumnDef
+---@field row fun(patch: StandardPatch, isLatestPatch: boolean): Renderable[]?
+
+---@type PatchListColumn[]
 local COLUMNS = {
 	{
 		header = {
 			IconFontawesome{iconName = 'patch'},
 			' Patch',
 		},
-		width = '280px',
+		def = {width = '280px'},
 		row = function(patch, isLatestPatch)
 			local name = Logic.nilIfEmpty(patch.displayName) or patch.pageName:gsub('_', ' '):gsub('^Patch/', '')
 			return {
@@ -47,11 +54,12 @@ local COLUMNS = {
 			return not config.showVersion
 		end,
 		header = {'Version'},
-		width = '280px',
+		def = {width = '280px'},
 		row = function(patch, isLatestPatch)
 			-- the later and the nilIfEmpty wrapper can be kicked once all wikis switched to standardized infobox patch
 			local versionStorage = patch.version
 			if Logic.isEmpty(versionStorage) then return {} end
+			---@cast versionStorage -nil
 			local rawVersion = versionStorage:gsub('%(', '|'):gsub('%)', '|')
 			local versions = Array.parseCommaSeparatedString(rawVersion, '|')
 			return {
@@ -67,7 +75,7 @@ local COLUMNS = {
 			IconFontawesome{iconName = 'calendar', colorClass = 'gray-text'},
 			' Release Date',
 		},
-		width = '180px',
+		def = {width = '180px'},
 		row = function(patch, isLatestPatch)
 			return {
 				DateExt.formatTimestamp('F j, Y', patch.releaseDate.timestamp)
@@ -79,7 +87,7 @@ local COLUMNS = {
 			IconFontawesome{iconName = 'highlights', colorClass = 'gold-text'},
 			' Release Highlights',
 		},
-		width = '490px',
+		def = {width = '490px'},
 		row = function(patch, isLatestPatch)
 			return {
 				ListWidgets.Unordered{children = patch.highlights}
@@ -104,6 +112,10 @@ function PatchList.render(props)
 
 	return TableWidgets.Table{
 		tableClasses = {'collapsible', state.config.collapsed and 'collapsed' or nil},
+		columns = Array.map(COLUMNS, function(column)
+			if column.hide and column.hide(state.config) then return end
+			return column.def
+		end),
 		children = {
 			TableWidgets.TableHeader{children = PatchList._buildHeader(state)},
 			TableWidgets.TableBody{
@@ -158,7 +170,6 @@ function PatchList._buildHeader(state)
 		if column.hide and column.hide(state.config) then return end
 		return TableWidgets.CellHeader{
 			css = {['font-size'] = '1rem'},
-			width = column.width,
 			children = column.header,
 		}
 	end)}
@@ -197,15 +208,6 @@ function PatchList._buildRow(state, patch)
 	)
 end
 
----@param state PatchListState
----@return integer
-function PatchList._numberOfColumns(state)
-	return Array.reduce(COLUMNS, function(currentSum, column)
-		if column.hide and column.hide(state.config) then return currentSum end
-		return currentSum + 1
-	end, 0)
-end
-
 ---Returns the month anchor if the patch starts a new month, nil otherwise
 ---@param state PatchListState
 ---@param patch StandardPatch
@@ -235,7 +237,6 @@ function PatchList._monthHeaderRow(state, patch, anchor)
 		section = 'subhead',
 		children = TableWidgets.CellHeader{
 			align = 'center',
-			colspan = PatchList._numberOfColumns(state),
 			children = {
 				PatchList._anchorSpan(anchor),
 				DateExt.formatTimestamp('M', patch.releaseDate.timestamp),
