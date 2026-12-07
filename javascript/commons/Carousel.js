@@ -105,6 +105,8 @@ class LiquipediaCarousel {
 			}
 			clearTimeout( scrollTimeout );
 			scrollTimeout = setTimeout( () => {
+				// Settled, so the next press starts from here
+				this.pendingTarget = null;
 				this.updateButtonVisibility();
 			}, 50 );
 		}, true );
@@ -121,6 +123,37 @@ class LiquipediaCarousel {
 		const ro = new ResizeObserver( LiquipediaCarousel.scheduleRefresh );
 		ro.observe( carousel );
 		this.resizeObserver = ro;
+	}
+
+	/**
+	 * Sorted scroll positions aligning each displayed item (not of nested carousels) with the start, plus both ends.
+	 *
+	 * @param {HTMLElement} content
+	 * @return {number[]}
+	 */
+	static getSnapPositions( content ) {
+		const contentLeft = content.getBoundingClientRect().left;
+		const maxScrollLeft = content.scrollWidth - content.clientWidth;
+		const positions = Array.from( content.querySelectorAll( '.carousel-item' ) )
+			.filter( ( item ) => item.closest( '.carousel-content' ) === content && item.getClientRects().length > 0 )
+			.map( ( item ) => {
+				const scrollMargin = parseFloat( window.getComputedStyle( item ).scrollMarginLeft ) || 0;
+				const position = item.getBoundingClientRect().left - contentLeft + content.scrollLeft - scrollMargin;
+				return Math.round( Math.min( Math.max( position, 0 ), maxScrollLeft ) );
+			} );
+		if ( !positions.length ) {
+			return [];
+		}
+		return [ ...new Set( [ 0, ...positions, maxScrollLeft ] ) ].sort( ( a, b ) => a - b );
+	}
+
+	/**
+	 * An explicit 'smooth' would override the reduced-motion handling in CSS
+	 *
+	 * @return {string}
+	 */
+	static getScrollBehavior() {
+		return window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'instant' : 'smooth';
 	}
 
 	/**
@@ -188,19 +221,28 @@ class LiquipediaCarousel {
 		return contents.find( ( content ) => content.getClientRects().length > 0 ) ?? contents[ 0 ] ?? null;
 	}
 
+	/**
+	 * Scroll to the adjacent item. Repeated presses step on from the pending target.
+	 *
+	 * @param {number} direction -1 or 1
+	 */
 	scroll( direction ) {
 		const content = this.getContent();
-		const itemWidth = content?.querySelector( '.carousel-item' )?.offsetWidth;
-		if ( !itemWidth ) {
+		if ( !content ) {
 			return;
 		}
 
-		// An explicit 'smooth' would override the reduced-motion handling in CSS
-		const prefersReducedMotion = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
-		content.scrollBy( {
-			left: itemWidth * direction,
-			behavior: prefersReducedMotion ? 'instant' : 'smooth'
-		} );
+		const from = this.pendingTarget?.content === content ? this.pendingTarget.left : content.scrollLeft;
+		const positions = LiquipediaCarousel.getSnapPositions( content );
+		const target = direction > 0 ?
+			Math.min( ...positions.filter( ( position ) => position > from + 1 ) ) :
+			Math.max( ...positions.filter( ( position ) => position < from - 1 ) );
+		if ( !Number.isFinite( target ) ) {
+			return;
+		}
+
+		this.pendingTarget = { content, left: target };
+		content.scrollTo( { left: target, behavior: LiquipediaCarousel.getScrollBehavior() } );
 	}
 
 	updateButtonVisibility() {
