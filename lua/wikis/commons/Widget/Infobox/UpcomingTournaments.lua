@@ -28,7 +28,7 @@ local TournamentsTickerListItem = Lua.import('Module:Widget/Tournaments/Ticker/L
 local UpcomingTournamentsWidget = {}
 
 ---@param props {opponentConditions: AbstractConditionNode?}
----@return Widget
+---@return VNode
 function UpcomingTournamentsWidget.render(props)
 	return Div{
 		classes = {'fo-nttax-infobox', 'wiki-bordercolor-light', 'noincludereddit'},
