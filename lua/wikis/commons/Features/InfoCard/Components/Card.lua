@@ -80,16 +80,16 @@ local function InfoCardCard(props)
 						children = (props.link or Page.exists(props.name))
 							and Link{link = props.link or props.name, children = props.name}
 							or props.name,
-					}
-				}
+					},
+				},
 			},
 			TableWidgets.TableBody{
-				children = WidgetUtil.collect(
+				children = {
 					makeImageAndDescription(props.image, props.imageDark, props.description),
-					makeDataDisplay(props.dataDisplay)
-				)
+					makeDataDisplay(props.dataDisplay),
+				},
 			},
-		}
+		},
 	}
 end
 
