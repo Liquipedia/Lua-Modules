@@ -64,8 +64,8 @@ function CustomInjector:parse(id, widgets)
 	return widgets
 end
 
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomUser:addCustomCells(widgets)
 	local args = self.args
 

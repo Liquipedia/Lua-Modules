@@ -153,8 +153,8 @@ function CustomLeague:customParseArguments(args)
 end
 
 --- @param id string
---- @param widgets Widget[]
---- @return Widget[]
+--- @param widgets Renderable[]
+--- @return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local league = self.caller
 	local args = league.args
@@ -382,7 +382,7 @@ function CustomLeague._cleanNumericInput(value)
 	return (string.gsub(value, ',', ''))
 end
 
---- @param widgets Widget[]
+--- @param widgets Renderable[]
 --- @param circuitIndex string|number?
 function CustomLeague:_createCircuitInformation(widgets, circuitIndex)
 	local args = self.args
