@@ -24,7 +24,7 @@ local Image = Lua.import('Module:Widget/Image/Icon/Image')
 
 ---@class AoECustomFactionInfobox: FactionInfobox
 ---@operator call(Frame): AoECustomFactionInfobox
----@field game string
+---@field game string?
 local CustomFactionInfobox = Class.new(FactionInfobox)
 
 ---@class AoECustomFactionInfoboxWidgetInjector: WidgetInjector

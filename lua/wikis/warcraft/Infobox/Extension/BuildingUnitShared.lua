@@ -196,7 +196,7 @@ function CustomBuildingUnit.parseAttackInput(args, attackIndex)
 		coolDown = Abbreviation.make{
 			text = coolDown,
 			title = 'Attack animation: ' .. (damagePoint / backSwingPoint),
-		}
+		} or coolDown
 	end
 
 	local attackSpeedBonus = tonumber(args.attackspeed_bonus) or 0
