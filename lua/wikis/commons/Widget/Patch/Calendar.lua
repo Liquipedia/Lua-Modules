@@ -10,6 +10,7 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local DateExt = Lua.import('Module:Date/Ext')
 local Patch = Lua.import('Module:Patch')
+local Set = Lua.import('Module:Set')
 
 local Component = Lua.import('Module:Widget/Component')
 local Link = Lua.import('Module:Widget/Basic/Link')
@@ -36,7 +37,7 @@ function PatchCalendar.render(props)
 		---@cast timeStamp -nil
 		local monthShort = DateExt.formatTimestamp('M', timeStamp)
 
-		if monthsPresent[month] then
+		if monthsPresent:contains(month) then
 			return TableWidgets.Cell{children = Link{
 				link = '#' .. monthShort .. '_' .. props.displayYear,
 				children = monthShort,
@@ -80,13 +81,14 @@ function PatchCalendar._fetch(props)
 end
 
 ---@param patches StandardPatch[]
----@return table<integer, true>
+---@return Set<integer>
 function PatchCalendar._getMonthsPresent(patches)
-	local monthsPresent = {}
+	---@type Set<integer>
+	local monthsPresent = Set()
 	Array.forEach(patches, function(patch)
 		local patchTimeStamp = patch.releaseDate.timestamp
 		local month = DateExt.getMonthOf(patchTimeStamp)
-		monthsPresent[month] = true
+		monthsPresent:add(month)
 	end)
 
 	return monthsPresent
