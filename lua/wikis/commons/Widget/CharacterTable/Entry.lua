@@ -25,7 +25,7 @@ local DEFAULT_BACKGROUND_CLASS = 'gray-bg'
 ---@field size string?
 ---@field alias string?
 ---@field character StandardCharacter?
----@field getBackgroundClass (fun(character: StandardCharacter): string?)?
+---@field getBackgroundClass? fun(character: StandardCharacter): string?
 
 local CharacterTableEntry = {}
 
