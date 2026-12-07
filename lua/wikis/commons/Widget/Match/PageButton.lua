@@ -7,58 +7,73 @@
 
 local Lua = require('Module:Lua')
 
-local Class = Lua.import('Module:Class')
+local I18n = Lua.import('Module:I18n')
+local Info = Lua.import('Module:Info', {loadData = true})
+local Logic = Lua.import('Module:Logic')
 
-local Info = Lua.import('Module:Info')
-local Widget = Lua.import('Module:Widget')
+local Component = Lua.import('Module:Widget/Component')
 local Button = Lua.import('Module:Widget/Basic/Button')
 local Icon = Lua.import('Module:Widget/Image/Icon/Fontawesome')
+local WidgetUtil = Lua.import('Module:Widget/Util')
 
----@class MatchPageButton: Widget
----@operator call(table): MatchPageButton
-local MatchPageButton = Class.new(Widget)
-MatchPageButton.defaultProps = {
+---@class MatchPageButtonProps
+---@field match MatchGroupUtilMatch
+---@field buttonType? 'primary'|'secondary'|'ghost'
+---@field buttonText? 'full'|'short'|'hide'
+---@field buttonSize? ButtonSize
+
+local defaultProps = {
 	buttonType = 'secondary',
+	buttonText = 'full',
+	buttonSize = 'sm',
 }
 
----@return Widget?
-function MatchPageButton:render()
+---@param props MatchPageButtonProps
+---@return VNode?
+local function MatchPageButton(props)
 	if not Info.config.match2.matchPage then
 		return nil
 	end
-	local matchId = self.props.matchId
-	if not matchId then
+	local match = props.match
+	if not match then
 		return nil
 	end
 
+	-- Original Match Id must be used to link match page if it exists.
+	-- It can be different from the matchId when shortened brackets are used.
+	local matchId = match.extradata.originalmatchid or match.matchId
+
 	local link = 'Match:ID ' .. matchId
 
-	if self.props.hasMatchPage then
+	if Logic.isNotEmpty(match.bracketData.matchPage) then
 		return Button{
+			classes = {'match-page-button'},
 			title = 'View match details',
-			variant = self.props.buttonType,
-			size = 'sm',
+			variant = props.buttonType,
+			size = props.buttonSize,
 			link = link,
 			grow = true,
-			children = {
+			children = WidgetUtil.collect(
 				Icon{iconName = 'matchpagelink'},
-				' ',
-				'View match details',
-			}
+				props.buttonText == 'full' and ' ' .. I18n.translate('matchdetails-view-long') or nil,
+				props.buttonText == 'short' and ' ' .. I18n.translate('matchdetails-short') or nil
+			)
 		}
 	end
 
 	return Button{
-		classes = { 'show-when-logged-in' },
-		title = 'Add Match Page',
+		classes = { 'match-page-button', 'show-when-logged-in' },
+		title = 'Make match page',
 		variant = 'ghost',
-		size = 'sm',
+		size = props.buttonSize,
 		link = link,
 		grow = true,
-		children = {
-			'+ Add details',
-		}
+		children = WidgetUtil.collect(
+			'+',
+			props.buttonText == 'full' and ' ' .. I18n.translate('matchdetails-add-long') or nil,
+			props.buttonText == 'short' and ' ' .. I18n.translate('matchdetails-short') or nil
+		)
 	}
 end
 
-return MatchPageButton
+return Component.component(MatchPageButton, defaultProps)

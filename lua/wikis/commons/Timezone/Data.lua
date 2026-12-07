@@ -6,17 +6,27 @@
 --
 
 return {
+	ABT = {
+		--Permanent year-round time zone in Alberta, Canada
+		name = 'Alberta Time',
+		offset = {-6, 0},
+	},
 	ACST = {
-		name ='Australian Central Standard Time',
+		name = 'Australian Central Standard Time',
 		offset = {9, 30},
 	},
 	ACDT = {
-		name ='Australian Central Daylight Time',
+		name = 'Australian Central Daylight Time',
 		offset = {10, 30},
 	},
 	ADT = {
-		name ='Atlantic Daylight Time',
+		name = 'Atlantic Daylight Time',
 		offset = {-3, 0},
+	},
+	ATST = {
+		abbr = 'AST',
+		name = 'Atlantic Standard Time',
+		offset = {-4, 0},
 	},
 	AEDT = {
 		name = 'Australian Eastern Daylight Time',
@@ -74,9 +84,18 @@ return {
 		name = 'Brunei Darussalam Time',
 		offset = {8, 0},
 	},
+	BDST = {
+		abbr = 'BST',
+		name = 'Bangladesh Standard Time',
+		offset = {6, 0},
+	},
 	BST = {
 		name = 'British Summer Time',
 		offset = {1, 0},
+	},
+	BTT = {
+		name = 'Bhutan Time',
+		offset = {6, 0},
 	},
 	CAT = {
 		name = 'Central Africa Time',
@@ -89,6 +108,10 @@ return {
 	CET = {
 		name = 'Central European Time',
 		offset = {1, 0},
+	},
+	CKT = {
+		name = 'Cook Island Time',
+		offset = {-10, 0},
 	},
 	COT = {
 		name = 'Colombia Time',
@@ -214,9 +237,17 @@ return {
 		name = 'Malaysia Time',
 		offset = {8, 0},
 	},
+	NDT = {
+		name = 'Newfoundland Standard Time',
+		offset = {-3, 30},
+	},
 	NPT = {
 		name = 'Nepal Time',
 		offset = {5, 45},
+	},
+	NST = {
+		name = 'Newfoundland Daylight Time',
+		offset = {-3, 30},
 	},
 	NZDT = {
 		name = 'New Zealand Daylight Time',
@@ -225,6 +256,11 @@ return {
 	NZST = {
 		name = 'New Zealand Standard Time',
 		offset = {12, 0},
+	},
+	PCT = {
+		--Permanent year-round time zone in British Columbia, Canada
+		name = 'Pacific Time',
+		offset = {-7, 0},
 	},
 	PDT = {
 		name = 'Pacific Daylight Time',
@@ -262,6 +298,10 @@ return {
 	SGT = {
 		name = 'Singapore Time',
 		offset = {8, 0},
+	},
+	SST = {
+		name = 'Samoa Standard Time',
+		offset = {-11, 0},
 	},
 	THA = {
 		abbr = 'ICT',
@@ -303,6 +343,10 @@ return {
 	VLAT = {
 		name = 'Vladivostok Time',
 		offset = {10, 0},
+	},
+	WAT = {
+		name = 'West Africa Time',
+		offset = {1, 0},
 	},
 	WEST = {
 		name = 'Western European Summer Time',

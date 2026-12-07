@@ -18,36 +18,77 @@ local StandingsParseLpdb = Lua.import('Module:Standings/Parse/Lpdb')
 local StandingsParser = Lua.import('Module:Standings/Parser')
 local StandingsStorage = Lua.import('Module:Standings/Storage')
 
-local Display = Lua.import('Module:Widget/Standings')
+local Standings = Lua.import('Module:Standings')
+local StandingsDisplay = Lua.import('Module:Widget/Standings')
 
-local OpponentLibrary = Lua.import('Module:OpponentLibraries')
-local Opponent = OpponentLibrary.Opponent
+local Opponent = Lua.import('Module:Opponent/Custom')
 
 local StandingsTable = {}
 
----@alias StandingsTableTypes 'ffa'|'swiss'
+---@alias StandingsTableTypes 'ffa'|'swiss'|'group'
+
+local TABLE_TYPES = {ffa = true, swiss = true, group = true}
 
 ---@class Scoreboard
 ---@field points number?
 ---@field match {w: integer, d: integer, l: integer}
+---@field overtime {w: integer, l: integer}?
+
+---@class StandingsAdjustment
+---@field points number?
+---@field tiebreaker number?
+---@field match {w: integer?, d: integer?, l: integer?}?
+---@field game {w: integer?, d: integer?, l: integer?}?
+---@field round {w: integer?, l: integer?}?
 
 ---@class StandingTableOpponentData
----@field rounds {tiebreakerPoints: number?, specialstatus: string, scoreboard: Scoreboard?,
----match: MatchGroupUtilMatch?, matches: MatchGroupUtilMatch[], matchId: string}[]?
+---@field rounds {specialstatus: string, scoreboard: Scoreboard?,
+---matches: MatchGroupUtilMatch[], matchPoints: table<string, number>?, matchId: string,
+---matchOpponentIndex: integer?}[]?
 ---@field opponent standardOpponent
+---@field matchPoints table<string, number>? # The points of each imported match, keyed by match id
+---@field aliases standardOpponent[]? # Only for team opponents
 ---@field startingPoints number?
+---@field disqualifiedFromRound integer? # The first round in which the opponent is disqualified
+---@field definiteStatuses table<integer, string>? # Manually set definite statuses, keyed by the round they apply from
+---@field minStatuses table<integer, string>? # Keyed by the round they apply from
+---@field adjustments table<integer, StandingsAdjustment>? # Keyed by the round they apply from
 
 ---@param frame Frame
----@return Widget
+---@return Renderable
 function StandingsTable.fromTemplate(frame)
 	local args = Arguments.getArgs(frame)
 	local tableType = args.tabletype
-	if tableType ~= 'ffa' and tableType ~= 'swiss' then
+	if not TABLE_TYPES[tableType] then
 		error('Unknown Standing Table Type')
 	end
+	local storeLpdb = Logic.nilOr(Logic.readBoolOrNil(args.store), true)
+
+	-- Parsed separately so the imported matches are released before storage
+	local standingsTable = StandingsTable.parse(args, tableType)
+
+	local record, entries = StandingsStorage.run(standingsTable, {storeLpdb = storeLpdb})
+	---@cast record -nil
+	return StandingsDisplay{
+		standings = Standings.standingsFromRecord(record, entries),
+		width = StandingsParseWiki.parseWidth(args),
+		collapseAfter = StandingsParseWiki.parseCollapseAfter(args),
+	}
+end
+
+---@param args table
+---@param tableType StandingsTableTypes
+---@return StandingsTableStorage
+function StandingsTable.parse(args, tableType)
 	local title = args.title
 	local importScoreFromMatches = Logic.nilOr(Logic.readBoolOrNil(args.import), true)
 	local importOpponentFromMatches = Logic.nilOr(Logic.readBoolOrNil(args.importopponents), importScoreFromMatches)
+	--- Exclusive standings only count matches where all opponents are part of the standings,
+	--- non-exclusive (the default) counts matches where at least one opponent is part of the standings.
+	--- Note that this is the reverse of the legacy GroupTableLeague default, on purpose.
+	local exclusiveOpponents = Logic.readBool(args.exclusive)
+	--- With tiebreaker reset, opponents split by a tiebreaker are compared again starting from the first tiebreaker.
+	local tiebreakerReset = Logic.readBool(args.tiebreakerreset)
 
 	local parsedData = StandingsParseWiki.parseWikiInput(args)
 	local rounds = parsedData.rounds
@@ -56,16 +97,50 @@ function StandingsTable.fromTemplate(frame)
 	local matches = parsedData.matches
 
 	local tiebreakers = StandingsParseWiki.parseTiebreakers(args, tableType)
+	local overtime = StandingsParseWiki.parseOvertime(args)
 
-	if not importScoreFromMatches then
-		return StandingsTable._make(rounds, opponents, bgs, title, matches, tableType, tiebreakers)
+	---@type table<integer, MatchPhase[]>
+	local matchPhasesByRound = {}
+	local maxBestOf
+	if importScoreFromMatches then
+		local automaticScoreFunction = StandingsParseWiki.makeScoringFunction(tableType, args, overtime)
+
+		local importedOpponents
+		importedOpponents, matchPhasesByRound, maxBestOf = StandingsParseLpdb.importFromMatches(
+			rounds, automaticScoreFunction, opponents, {
+				exclusive = exclusiveOpponents,
+				dqHandling = StandingsParseWiki.parseDqHandling(args, tableType),
+				importOpponents = importOpponentFromMatches,
+				overtime = overtime,
+				includeGames = StandingsParser.needsGames(tableType, tiebreakers),
+				regulationRounds = StandingsParseWiki.parseRegulationRounds(args),
+			}
+		)
+		opponents = StandingsTable.mergeOpponentsData(opponents, importedOpponents, importOpponentFromMatches)
 	end
 
-	local automaticScoreFunction = StandingsParseWiki.makeScoringFunction(tableType, args)
+	Array.forEach(rounds, function(round)
+		round.started, round.finished = StandingsParser.resolveRoundStatus(round, matchPhasesByRound[round.roundNumber])
+	end)
 
-	local importedOpponents = StandingsParseLpdb.importFromMatches(rounds, automaticScoreFunction)
-	opponents = StandingsTable.mergeOpponentsData(opponents, importedOpponents, importOpponentFromMatches)
-	return StandingsTable._make(rounds, opponents, bgs, title, matches, tableType, tiebreakers)
+	local format = StandingsParseWiki.parseFormat(args, tableType)
+	local standingsTable = StandingsParser.parse(rounds, opponents, bgs, title, matches, tableType, tiebreakers, {
+		drawConfig = StandingsParseWiki.parseDrawConfig(args),
+		overtime = overtime,
+		walkoverGames = StandingsParseWiki.parseWalkoverGames(args),
+		walkoverRounds = StandingsParseWiki.parseWalkoverRounds(args),
+		tiebreakerReset = tiebreakerReset,
+		maxBestOf = maxBestOf,
+		format = format,
+		-- A format is never set on ffa standings
+		points = format and StandingsParseWiki.parsePoints(args.points, overtime, tableType --[[@as 'swiss'|'group']]),
+	})
+
+	if tableType == 'swiss' then
+		standingsTable.extradata.placemapping = Logic.wrapTryOrLog(StandingsParseWiki.parsePlaceMapping)(args, opponents)
+	end
+
+	return standingsTable
 end
 
 ---@param manualOpponents StandingTableOpponentData[]
@@ -80,7 +155,7 @@ function StandingsTable.mergeOpponentsData(manualOpponents, importedOpponents, a
 	Array.forEach(importedOpponents, function(importedOpponent)
 		--- Find the matching manual opponent
 		local manualOpponentId = Array.indexOf(newOpponents, function(manualOpponent)
-			return Opponent.toName(manualOpponent.opponent) == Opponent.toName(importedOpponent.opponent)
+			return Opponent.same(manualOpponent.opponent, importedOpponent.opponent)
 		end)
 		--- If there isn't one, means this is a new opponent
 		if manualOpponentId == 0 then
@@ -94,20 +169,6 @@ function StandingsTable.mergeOpponentsData(manualOpponents, importedOpponents, a
 	end)
 
 	return newOpponents
-end
-
----@param rounds any
----@param opponents any
----@param bgs any
----@param title any
----@param matches any
----@param tableType StandingsTableTypes
----@param tiebreakers StandingsTiebreaker[]
----@return Widget
-function StandingsTable._make(rounds, opponents, bgs, title, matches, tableType, tiebreakers)
-	local standingsTable = StandingsParser.parse(rounds, opponents, bgs, title, matches, tableType, tiebreakers)
-	StandingsStorage.run(standingsTable, {saveVars = true})
-	return Display{pageName = mw.title.getCurrentTitle().text, standingsIndex = standingsTable.standingsindex}
 end
 
 return StandingsTable

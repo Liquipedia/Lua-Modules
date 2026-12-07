@@ -69,7 +69,30 @@ return {
 			},
 			hideOrg = true,
 		},
+		defaultMaxPlayersPerPlacement = 20,
+		thisDay = {
+			hideEmptyBirthdayList = true,
+			tiers = {1, 2},
+			excludeTierTypes = {'Qualifier', 'Charity'},
+			showPatches = true,
+		},
+		forceUnderscores = true,
+		infoboxPlayer = {
+			autoTeam = true,
+			automatedHistory = {
+				mode = 'manualPrio',
+				storeFromWikiCode = true,
+			},
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
+		},
+		participants = {
+			soloAsFactionTable = true,
+			sortPlayersInTable = true,
+		},
 	},
-	opponentLibrary = 'Opponent/Starcraft',
-	opponentDisplayLibrary = 'OpponentDisplay/Starcraft',
 }

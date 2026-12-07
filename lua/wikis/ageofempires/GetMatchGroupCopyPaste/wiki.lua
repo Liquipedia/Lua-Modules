@@ -5,13 +5,13 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Class = require('Module:Class')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
 
-local OpponentLibraries = require('Module:OpponentLibraries')
-local Opponent = OpponentLibraries.Opponent
+local Array = Lua.import('Module:Array')
+local Class = Lua.import('Module:Class')
+local Logic = Lua.import('Module:Logic')
+
+local Opponent = Lua.import('Module:Opponent/Custom')
 
 local BaseCopyPaste = Lua.import('Module:GetMatchGroupCopyPaste/wiki/Base')
 
@@ -35,16 +35,16 @@ function WikiCopyPaste.getMatchCode(bestof, mode, index, opponents, args)
 		'{{Match',
 		INDENT .. '|date=',
 		INDENT .. '|bestof=' .. bestof,
-		INDENT .. '|twitch=|vod=',
+		INDENT .. '|twitch=|youtube=|vod=',
 		not isFfa and (INDENT .. '|mapdraft=|civdraft=') or nil,
 		isFfa and Logic.readBool(args.hasPointsMapping)
 			and (INDENT .. WikiCopyPaste._getPointsMapping(opponents)) or nil,
 		Logic.readBool(args.casters) and (INDENT .. '|caster1= |caster2=') or nil,
-		Array.map(Array.range(1, opponents), function(opponentIndex)
+		Array.mapRange(1, opponents, function(opponentIndex)
 			return INDENT .. '|opponent' .. opponentIndex .. '=' ..
 				(isFfa and WikiCopyPaste.getFfaOpponent(mode, bestof) or WikiCopyPaste.getOpponent(mode))
 		end),
-		Array.map(Array.range(1, bestof), function(mapIndex)
+		Array.mapRange(1, bestof, function(mapIndex)
 			return INDENT .. '|map' .. mapIndex .. WikiCopyPaste._getMap(mode, isFfa)
 		end),
 		'}}'
@@ -73,7 +73,7 @@ end
 ---@return string
 function WikiCopyPaste.getFfaOpponent(mode, mapCount)
 	local mapArgs = table.concat(
-		Array.map(Array.range(1, mapCount), function (index)
+		Array.mapRange(1, mapCount, function (index)
 			return '|m' .. index .. '={{MS||civs=}}'
 		end)
 	)
@@ -110,7 +110,7 @@ end
 ---@return string
 function WikiCopyPaste._getPointsMapping(opponents)
 	return table.concat(
-		Array.map(Array.range(1, opponents), function (index)
+		Array.mapRange(1, opponents, function (index)
 			return '|p' .. index .. '='
 		end)
 	)

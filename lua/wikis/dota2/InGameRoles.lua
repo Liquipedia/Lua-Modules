@@ -5,13 +5,12 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
----@type PersonRoleData[]
+---@type table<string, RoleBaseData>
 local inGameRoles = {
 	['carry'] = {category = 'Carry players', display = 'Carry'},
 	['mid'] = {category = 'Solo middle players', display = 'Solo Middle'},
 	['offlane'] = {category = 'Offlaners', display = 'Offlaner'},
 	['support'] = {category = 'Support players', display = 'Support'},
-	['captain'] = {category = 'Captains', display = 'Captain'},
 }
 
 inGameRoles['solo middle'] = inGameRoles.mid

@@ -7,16 +7,26 @@
 
 local Lua = require('Module:Lua')
 
+local Arguments = Lua.import('Module:Arguments')
 local Array = Lua.import('Module:Array')
 local DateExt = Lua.import('Module:Date/Ext')
+local Faction = Lua.import('Module:Faction')
 local Flags = Lua.import('Module:Flags')
 local FnUtil = Lua.import('Module:FnUtil')
 local Json = Lua.import('Module:Json')
 local Logic = Lua.import('Module:Logic')
+local Page = Lua.import('Module:Page')
 local PageVariableNamespace = Lua.import('Module:PageVariableNamespace')
 local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
 local TeamTemplate = Lua.import('Module:TeamTemplate')
+
+local Condition = Lua.import('Module:Condition')
+local ConditionTree = Condition.Tree
+local ConditionNode = Condition.Node
+local Comparator = Condition.Comparator
+local BooleanOperator = Condition.BooleanOperator
+local ColumnName = Condition.ColumnName
 
 local globalVars = PageVariableNamespace({cached = true})
 local playerVars = PageVariableNamespace({namespace = 'Player', cached = true})
@@ -34,7 +44,6 @@ local PlayerExt = {globalVars = globalVars}
 
 ---@class PlayerExtSyncTeamOptions
 ---@field date string|number|osdate?
----@field useTimeless boolean?
 ---@field fetchPlayer boolean?
 ---@field savePageVar boolean?
 
@@ -56,10 +65,79 @@ function PlayerExt.extractFromLink(name)
 	name = mw.text.trim(name)
 
 	local pageName, displayName = unpack(mw.text.split(name, '|', true))
+	pageName = Page.applyUnderScoresIfEnforced(pageName)
 	if displayName and displayName ~= '' then
 		return String.nilIfEmpty(pageName), displayName
 	end
 	return nil, String.nilIfEmpty(name)
+end
+
+---@param resolvedPageName string
+---@return {flag: string?, faction: string?, factionHistory: table[]?}?
+PlayerExt.fetchPlayer = FnUtil.memoize(function(resolvedPageName)
+	local rows = mw.ext.LiquipediaDB.lpdb('player', {
+		conditions = '[[pagename::' .. resolvedPageName:gsub(' ', '_') .. ']]',
+		query = 'nationality, extradata',
+	})
+
+	local record = rows[1]
+	if record then
+		local factionHistory = Logic.readBool(record.extradata.factionhistorical)
+			and PlayerExt.fetchFactionHistory(resolvedPageName)
+			or nil
+
+		return {
+			flag = String.nilIfEmpty(Flags.CountryName{flag = record.nationality}),
+			faction = Faction.read(record.extradata.faction),
+			factionHistory = factionHistory,
+		}
+	end
+end)
+
+---@param resolvedPageName string
+---@param date string|number|osdate?
+---@return string?
+function PlayerExt.fetchPlayerFaction(resolvedPageName, date)
+	if not Faction.wikiHasFactions() then return nil end
+	local lpdbPlayer = PlayerExt.fetchPlayer(resolvedPageName)
+	if lpdbPlayer and lpdbPlayer.factionHistory then
+		local timestamp = DateExt.readTimestamp(date or DateExt.getContextualDateOrNow())
+		---@cast timestamp -nil
+		-- convert date to iso format to match the dates retrieved from the data points
+		-- need the time too so the below check remains the same as before
+		date = DateExt.formatTimestamp('Y-m-d H:i:s', timestamp)
+		local entry = Array.find(lpdbPlayer.factionHistory, function(entry) return date <= entry.endDate end)
+		return entry and Faction.read(entry.faction)
+	else
+		return lpdbPlayer and lpdbPlayer.faction
+	end
+end
+
+---@param resolvedPageName string
+---@return table[]
+function PlayerExt.fetchFactionHistory(resolvedPageName)
+	local conditions = ConditionTree(BooleanOperator.all):add{
+		ConditionNode(ColumnName('pagename'), Comparator.eq, resolvedPageName:gsub(' ', '_')),
+		ConditionTree(BooleanOperator.any):add{
+			ConditionNode(ColumnName('type'), Comparator.eq, 'playerrace'),
+			ConditionNode(ColumnName('type'), Comparator.eq, 'playerfaction'),
+		}
+	}
+
+	local rows = mw.ext.LiquipediaDB.lpdb('datapoint', {
+		conditions = tostring(conditions),
+		query = 'information, extradata',
+	})
+
+	local factionHistory = Array.map(rows, function(row)
+		return {
+			endDate = row.extradata.enddate,
+			faction = Faction.read(row.information),
+			startDate = row.extradata.startdate,
+		}
+	end)
+	Array.sortInPlaceBy(factionHistory, function(entry) return entry.startDate end)
+	return factionHistory
 end
 
 ---Asks LPDB for the flag of a player using the player record.
@@ -68,15 +146,8 @@ end
 ---@param resolvedPageName string
 ---@return string?
 PlayerExt.fetchPlayerFlag = FnUtil.memoize(function(resolvedPageName)
-	local rows = mw.ext.LiquipediaDB.lpdb('player', {
-		conditions = '[[pagename::' .. resolvedPageName:gsub(' ', '_') .. ']]',
-		query = 'nationality, extradata',
-	})
-
-	local record = rows[1]
-	if record then
-		return String.nilIfEmpty(Flags.CountryName{flag = record.nationality})
-	end
+	local lpdbPlayer = PlayerExt.fetchPlayer(resolvedPageName)
+	return lpdbPlayer and String.nilIfEmpty(Flags.CountryName{flag = lpdbPlayer.flag})
 end)
 
 --Asks LPDB for the team a player belonged to on a particular date, using the teamhistory data point.
@@ -88,17 +159,19 @@ end)
 function PlayerExt.fetchTeamHistoryEntry(resolvedPageName, date)
 	date = date or DateExt.getContextualDateOrNow()
 
-	local conditions = {
-		'[[type::teamhistory]]',
-		'[[pagename::' .. resolvedPageName:gsub(' ', '_') .. ']]',
-		'([[extradata_joindate::<' .. date .. ']] or [[extradata_joindate::' .. date .. ']])',
-		'[[extradata_joindate::>]]',
-		'[[extradata_leavedate::>' .. date .. ']]',
+	local conditions = ConditionTree(BooleanOperator.all):add{
+		ConditionNode(ColumnName('type'), Comparator.eq, 'teamhistory'),
+		ConditionNode(ColumnName('pagename'), Comparator.eq, resolvedPageName:gsub(' ', '_')),
+		ConditionNode(ColumnName('extradata_joindate'), Comparator.neq, ''),
+		ConditionNode(ColumnName('extradata_joindate'), Comparator.le, date),
+		ConditionNode(ColumnName('extradata_leavedate'), Comparator.ge, date),
 	}
+
 	local records = mw.ext.LiquipediaDB.lpdb('datapoint', {
-		conditions = table.concat(conditions, ' and '),
+		conditions = tostring(conditions),
 		query = 'information, extradata',
 	})
+
 	return records[1] and PlayerExt.teamHistoryEntryFromRecord(records[1])
 end
 
@@ -118,7 +191,7 @@ end
 ---@return string?
 function PlayerExt.fetchTeamTemplate(resolvedPageName, date)
 	local entry = PlayerExt.fetchTeamHistoryEntry(resolvedPageName, date)
-	return entry and TeamTemplate.resolve(entry.template, date) or nil
+	return entry and TeamTemplate.resolve(entry.template, date --[[@as string|number?]]) or nil
 end
 
 --[[
@@ -152,6 +225,11 @@ function PlayerExt.syncPlayer(player, options)
 		or options.fetchPlayer ~= false and PlayerExt.fetchPlayerFlag(player.pageName)
 		or nil
 
+	player.faction = player.faction
+		or globalVars:get(player.displayName .. '_faction')
+		or options.fetchPlayer ~= false and PlayerExt.fetchPlayerFaction(player.pageName, options.date)
+		or Faction.defaultFaction
+
 	if options.savePageVar ~= false then
 		PlayerExt.saveToPageVars(player, {overwritePageVars = options.overwritePageVars})
 	end
@@ -170,12 +248,14 @@ end
 ---For specific uses only.
 ---@param player standardPlayer
 function PlayerExt.populatePageName(player)
-	player.pageName = player.pageIsResolved and player.pageName
+	local pageName = player.pageIsResolved and player.pageName
 		or player.pageName and mw.ext.TeamLiquidIntegration.resolve_redirect(player.pageName)
 		or globalVars:get(player.displayName .. '_page')
 		or player.displayName and mw.ext.TeamLiquidIntegration.resolve_redirect(player.displayName)
 
-	player.pageIsResolved = player.pageName and true or nil
+	player.pageName = Page.applyUnderScoresIfEnforced(pageName)
+
+	player.pageIsResolved = pageName and true or nil
 end
 
 ---Saves the pageName and flag of a player to page variables,
@@ -189,11 +269,16 @@ function PlayerExt.saveToPageVars(player, options)
 	options = options or {}
 	local overwrite = options.overwritePageVars
 
-	if PlayerExt.shouldWritePageVar(displayName .. '_page', player.pageName, overwrite) then
-		globalVars:set(displayName .. '_page', player.pageName)
+	local pageName = Page.applyUnderScoresIfEnforced(player.pageName)
+	if PlayerExt.shouldWritePageVar(displayName .. '_page', pageName, overwrite) then
+		globalVars:set(displayName .. '_page', pageName)
 	end
 	if PlayerExt.shouldWritePageVar(displayName .. '_flag', player.flag, overwrite) then
 		globalVars:set(displayName .. '_flag', player.flag)
+	end
+	if PlayerExt.shouldWritePageVar(displayName .. '_faction', player.faction, overwrite)
+		and player.faction ~= Faction.defaultFaction then
+			globalVars:set(displayName .. '_faction', player.faction)
 	end
 end
 
@@ -228,8 +313,6 @@ options.fetchPlayer: Whether to look up lpdb records of the player page. Enabled
 by default.
 options.savePageVar: Whether to save results to page variables. Enabled by
 default.
-options.useTimeless: Whether to use the template passed to a previous call of
-PlayerExt.syncTeam. Enabled by default.
 ]]
 ---@param pageName string
 ---@param template string?
@@ -237,6 +320,7 @@ PlayerExt.syncTeam. Enabled by default.
 ---@return string? resolvedTemplate
 ---@return string? rawTemplate
 function PlayerExt.syncTeam(pageName, template, options)
+	pageName = Page.applyUnderScoresIfEnforced(pageName)
 	options = options or {}
 	local dateInput = Logic.emptyOr(options.date, DateExt.getContextualDateOrNow())
 	---@cast dateInput -nil
@@ -244,7 +328,7 @@ function PlayerExt.syncTeam(pageName, template, options)
 
 	local historyVar = playerVars:get(pageName .. '.teamHistory')
 	local history = historyVar and Json.parse(historyVar) or {}
-	local pageVarEntry = options.useTimeless ~= false and history.timeless
+	local pageVarEntry = history.timeless
 		or Array.find(history, function(entry) return entry.joinDate <= date and date < entry.leaveDate end)
 
 	local timelessEntry = template and {
@@ -266,19 +350,28 @@ function PlayerExt.syncTeam(pageName, template, options)
 
 	if entry and not entry.isResolved then
 		entry.raw = entry.template
-		entry.template = entry.template and TeamTemplate.resolve(entry.template, options.date)
+		entry.template = entry.template
+			and TeamTemplate.resolve(entry.template, options.date --[[@as string|number?]]) --[[@as string]]
 		entry.isResolved = true
 	end
 
-	if options.savePageVar ~= false and entry
-		and (entry and entry.template) ~= (pageVarEntry and pageVarEntry.template) then
+	---@return table
+	local function getWikiVar()
+		if not entry then
+			-- return this so that we do not query for these cases further down on the page
+			return {timeless = {isTimeless = true}}
+		end
 		if entry.isTimeless then
 			history.timeless = entry
 		else
 			table.insert(history, entry)
 			Array.sortInPlaceBy(history, function(e) return e.joinDate end)
 		end
-		playerVars:set(pageName .. '.teamHistory', Json.stringify(history))
+		return history
+	end
+
+	if options.savePageVar ~= false and ((pageVarEntry or {}).template ~= (entry or {}).template or not pageVarEntry) then
+		playerVars:set(pageName .. '.teamHistory', Json.stringify(getWikiVar()))
 	end
 
 	if not entry then
@@ -290,10 +383,48 @@ end
 ---Same as PlayerExt.syncTeam, except it does not save the player's team to page variables.
 ---@param pageName string
 ---@param template string?
----@param options {date: string?, useTimeless: boolean, fetchPlayer: boolean}
+---@param options {date: string?, fetchPlayer: boolean}
 ---@return string?
 function PlayerExt.populateTeam(pageName, template, options)
 	return PlayerExt.syncTeam(pageName, template, Table.merge(options, {savePageVar = false}))
+end
+
+---@param frame Frame
+function PlayerExt.TemplateStorePlayerLink(frame)
+	local args = Arguments.getArgs(frame)
+
+	if not args[1] then return end
+
+	local pageName, displayName = PlayerExt.extractFromLink(args[1])
+
+	PlayerExt.saveToPageVars({
+		displayName = displayName,
+		pageName = args.link or pageName or displayName,
+		flag = String.nilIfEmpty(Flags.CountryName{flag = args.flag}),
+		faction = Faction.read(args.faction or args.race) or Faction.defaultFaction,
+	}, {overwritePageVars = true})
+end
+
+---@param record player
+---@return standardPlayer
+---@overload fun(record: {}?): nil
+function PlayerExt.fromLpdbPlayerRecord(record)
+	if Logic.isEmpty(record) then
+		return
+	end
+
+	local extradata = record.extradata or {}
+
+	return {
+		pageName = record.pagename,
+		displayName = record.id,
+		flag = record.nationality,
+		faction = extradata.faction,
+		team = record.teamtemplate,
+		extradata = extradata,
+		pageIsResolved = true,
+		apiId = extradata.playerid, -- dota appid is stored that way
+	}
 end
 
 return PlayerExt

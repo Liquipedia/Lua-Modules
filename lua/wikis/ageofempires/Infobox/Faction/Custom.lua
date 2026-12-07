@@ -16,19 +16,23 @@ local Injector = Lua.import('Module:Widget/Injector')
 local FactionInfobox = Lua.import('Module:Infobox/Faction')
 
 local Widgets = Lua.import('Module:Widget/All')
-local WidgetsHtml = Lua.import('Module:Widget/Html/All')
+local Html = Lua.import('Module:Widget/Html')
 local Cell = Widgets.Cell
-local Fragment = WidgetsHtml.Fragment
+local Fragment = Html.Fragment
 local AgeIcon = Lua.import('Module:Widget/Infobox/AgeIcon')
 local Image = Lua.import('Module:Widget/Image/Icon/Image')
 
 ---@class AoECustomFactionInfobox: FactionInfobox
----@field game string
+---@operator call(Frame): AoECustomFactionInfobox
+---@field game string?
 local CustomFactionInfobox = Class.new(FactionInfobox)
+
+---@class AoECustomFactionInfoboxWidgetInjector: WidgetInjector
+---@field caller AoECustomFactionInfobox
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return string
+---@return VNode
 function CustomFactionInfobox.run(frame)
 	local infobox = CustomFactionInfobox(frame)
 
@@ -115,7 +119,7 @@ function CustomInjector:parse(id, widgets)
 end
 
 ---@param introduced string?
----@return Widget
+---@return VNode
 function CustomFactionInfobox:_makeIntroducedIcon(introduced)
 	if self.game ~= 'Age of Empires II' then
 		return Fragment{}

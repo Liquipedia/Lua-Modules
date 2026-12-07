@@ -5,15 +5,16 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Arguments = require('Module:Arguments')
-local Class = require('Module:Class')
-local DateExt = require('Module:Date/Ext')
 local Lua = require('Module:Lua')
-local Logic = require('Module:Logic')
-local Namespace = require('Module:Namespace')
-local Table = require('Module:Table')
-local Variables = require('Module:Variables')
-local Weight = require('Module:Weight')
+
+local Arguments = Lua.import('Module:Arguments')
+local Class = Lua.import('Module:Class')
+local DateExt = Lua.import('Module:Date/Ext')
+local Logic = Lua.import('Module:Logic')
+local Namespace = Lua.import('Module:Namespace')
+local Table = Lua.import('Module:Table')
+local Variables = Lua.import('Module:Variables')
+local Weight = Lua.import('Module:Weight')
 
 local PrizePool = Lua.import('Module:PrizePool')
 
@@ -27,7 +28,7 @@ local AUTOMATION_START_DATE = '2023-10-16'
 
 -- Template entry point
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomPrizePool.run(frame)
 	local args = Arguments.getArgs(frame)
 
@@ -58,10 +59,6 @@ end
 ---@param opponent BasePlacementOpponent
 ---@return placement
 function CustomLpdbInjector:adjust(lpdbData, placement, opponent)
-	lpdbData.extradata = Table.mergeInto(lpdbData.extradata, {
-		seriesnumber = CustomPrizePool._seriesNumber()
-	})
-
 	lpdbData.players = Table.copy(lpdbData.opponentplayers or {})
 
 	lpdbData.weight = Weight.calc(
@@ -73,12 +70,6 @@ function CustomLpdbInjector:adjust(lpdbData, placement, opponent)
 	)
 
 	return lpdbData
-end
-
----@return string
-function CustomPrizePool._seriesNumber()
-	local seriesNumber = tonumber(Variables.varDefault('tournament_series_number'))
-	return seriesNumber and string.format('%05d', seriesNumber) or ''
 end
 
 return CustomPrizePool

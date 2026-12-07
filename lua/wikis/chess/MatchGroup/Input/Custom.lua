@@ -5,18 +5,25 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
 local Lua = require('Module:Lua')
-local Operator = require('Module:Operator')
+
+local Array = Lua.import('Module:Array')
+local Operator = Lua.import('Module:Operator')
+local Opponent = Lua.import('Module:Opponent/Custom')
+local String = Lua.import('Module:StringUtils')
 
 local Eco = Lua.import('Module:ChessOpenings')
 local MatchGroupInputUtil = Lua.import('Module:MatchGroup/Input/Util')
 
 local CustomMatchGroupInput = {}
+
+---@class ChessMatchParser: MatchParserInterface
 local MatchFunctions = {
 	DEFAULT_MODE = 'solo',
 	getBestOf = MatchGroupInputUtil.getBestOf,
 }
+
+---@class ChessMapParser: MapParserInterface
 local MapFunctions = {}
 
 ---@param match table
@@ -30,7 +37,7 @@ end
 -- match related functions
 --
 ---@param match table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table[]
 function MatchFunctions.extractMaps(match, opponents)
 	return MatchGroupInputUtil.standardProcessMaps(match, opponents, MapFunctions)
@@ -70,13 +77,53 @@ end
 -- map related functions
 --
 
+---@param map table
+---@param opponent MGIParsedOpponent
+---@param opponentIndex integer
+---@return table[]?
+function MapFunctions.getPlayersOfMapOpponent(map, opponent, opponentIndex)
+	if opponent.type == Opponent.literal then
+		return
+	elseif opponent.type == Opponent.solo then
+		local player = opponent.match2players[1]
+		return {
+			{
+				player = player.name,
+				displayName = player.displayname,
+				flag = player.flag,
+			},
+		}
+	end
+	local mapPlayersInput = Array.mapIndexes(function (index)
+		local mapPlayerInput = map['t' .. opponentIndex .. 'p' .. index]
+		if String.isEmpty(mapPlayerInput) then
+			return nil
+		end
+		return {player = map['t' .. opponentIndex .. 'p' .. index]}
+	end)
+	return MatchGroupInputUtil.parseMapPlayers(
+		opponent.match2players,
+		mapPlayersInput,
+		function (playerIndex)
+			local participant = mapPlayersInput[playerIndex]
+			return participant and {name = participant.player} or nil
+		end,
+		function (playerIndex, playerIdData, playerInputData)
+			return {
+				player = playerIdData.name or playerInputData.link or playerInputData.name,
+				displayName = playerIdData.displayname or playerInputData.name,
+				flag = playerIdData.flag,
+			}
+		end
+	)
+end
+
 ---@param match table
 ---@param map table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table
 function MapFunctions.getExtraData(match, map, opponents)
 	return {
-		header = map.header,
 		eco = Eco.sanitise(map.eco),
 	}
 end

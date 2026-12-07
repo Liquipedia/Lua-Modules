@@ -34,5 +34,14 @@ return {
 		match2 = {
 			status = 1,
 		},
+		participants = {
+			defaultPlayerNumber = 3,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
+		},
 	},
 }

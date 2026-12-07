@@ -5,14 +5,12 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local DateExt = require('Module:Date/Ext')
 local Lua = require('Module:Lua')
 
-local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
+local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
 
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
-local Div = HtmlWidgets.Div
+local TournamentsTicker = Lua.import('Module:Widget/MainPage/TournamentsTicker')
+
 local MatchTicker = Lua.import('Module:Widget/MainPage/MatchTicker')
 local ThisDayWidgets = Lua.import('Module:Widget/MainPage/ThisDay')
 local TransfersList = Lua.import('Module:Widget/MainPage/TransfersList')
@@ -23,22 +21,21 @@ local CONTENT = {
 		heading = 'Useful Articles',
 		body = '{{Liquipedia:Useful Articles}}',
 		padding = true,
-		boxid = 1503,
+		boxid = MainPageLayoutUtil.BoxId.USEFUL_ARTICLES,
 	},
 	wantToHelp = {
 		heading = 'Want To Help?',
 		body = WantToHelp{},
 		padding = true,
-		boxid = 1504,
+		boxid = MainPageLayoutUtil.BoxId.WANT_TO_HELP,
 	},
 	transfers = {
 		heading = 'Transfers',
 		body = TransfersList{
 			rumours = true,
-			transferPage = 'Player Transfers/' .. os.date('%Y') .. '/' ..
-				DateExt.quarterOf{ ordinalSuffix = true } .. ' Quarter'
+			transferPage = MainPageLayoutUtil.getQuarterlyTransferPage()
 		},
-		boxid = 1509,
+		boxid = MainPageLayoutUtil.BoxId.TRANSFERS,
 	},
 	thisDay = {
 		heading = ThisDayWidgets.Title(),
@@ -46,41 +43,33 @@ local CONTENT = {
 			birthdayListPage = 'Birthday list'
 		},
 		padding = true,
-		boxid = 1510,
+		boxid = MainPageLayoutUtil.BoxId.THIS_DAY,
 	},
 	specialEvents = {
 		noPanel = true,
 		body = '{{Liquipedia:Special Event}}',
-		boxid = 1516,
-	},
-	filterButtons = {
-		noPanel = true,
-		body = Div{
-			css = { width = '100%', ['margin-bottom'] = '8px' },
-			children = { FilterButtonsWidget() }
-		}
+		boxid = MainPageLayoutUtil.BoxId.SPECIAL_EVENTS,
 	},
 	matches = {
-		heading = 'Matches',
-		body = MatchTicker{},
-		padding = true,
-		boxid = 1507,
+		noPanel = true,
+		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
+		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
 	},
 	tournaments = {
-		heading = 'Tournaments',
+		noPanel = true,
 		body = TournamentsTicker{
 			upcomingDays = 30,
-			completedDays = 20
+			completedDays = 20,
+			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
-		padding = true,
-		boxid = 1508,
+		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
 }
 
 return {
 	banner = {
-		lightmode = 'Brawl Stars full allmode.png',
-		darkmode = 'Brawl Stars full allmode.png',
+		lightmode = 'Brawl Stars 2025 allmode.png',
+		darkmode = 'Brawl Stars 2025 allmode.png',
 	},
 	metadesc = 'The Brawl Stars esports wiki covering everything from players, teams and transfers, ' ..
 		'to tournaments and results, maps, and Brawlers.',
@@ -134,7 +123,7 @@ return {
 			count = {
 				method = 'LPDB',
 				table = 'datapoint',
-				conditions = '[[type::brawler]]',
+				conditions = '[[type::character]]',
 			},
 		},
 		{
@@ -150,63 +139,46 @@ return {
 	},
 	layouts = {
 		main = {
+			{ -- Top
+				size = 12,
+				children = {
+					{
+						mobileOrder = 2,
+						noPanel = true,
+						content = CONTENT.matches,
+					},
+				},
+			},
 			{ -- Left
-				size = 6,
+				sizes = {xxl = 6, xxxl = 6},
 				children = {
 					{
 						mobileOrder = 1,
 						content = CONTENT.specialEvents,
 					},
 					{
-						mobileOrder = 3,
+						mobileOrder = 5,
 						content = CONTENT.transfers,
 					},
 				}
 			},
 			{ -- Right
-				size = 6,
+				sizes = {xxl = 6, xxxl = 6},
 				children = {
 					{
-						mobileOrder = 2,
-						children = {
-							{
-								children = {
-									{
-										noPanel = true,
-										content = CONTENT.filterButtons,
-									},
-								},
-							},
-							{
-								size = 6,
-								children = {
-									{
-										noPanel = true,
-										content = CONTENT.matches,
-									},
-								},
-							},
-							{
-								size = 6,
-								children = {
-									{
-										noPanel = true,
-										content = CONTENT.tournaments,
-									},
-								},
-							},
-						},
-					},
-					{
 						mobileOrder = 4,
-						content = CONTENT.wantToHelp,
-					},
-					{
-						mobileOrder = 5,
-						content = CONTENT.thisDay,
+						content = CONTENT.tournaments,
 					},
 					{
 						mobileOrder = 6,
+						content = CONTENT.wantToHelp,
+					},
+					{
+						mobileOrder = 7,
+						content = CONTENT.thisDay,
+					},
+					{
+						mobileOrder = 8,
 						content = CONTENT.usefulArticles,
 					},
 				},

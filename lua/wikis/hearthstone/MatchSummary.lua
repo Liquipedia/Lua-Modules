@@ -5,52 +5,48 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local FnUtil = require('Module:FnUtil')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
 
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
+local Array = Lua.import('Module:Array')
+local FnUtil = Lua.import('Module:FnUtil')
+local Logic = Lua.import('Module:Logic')
+
+local Html = Lua.import('Module:Widget/Html')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
-local OpponentLibraries = require('Module:OpponentLibraries')
-local Opponent = OpponentLibraries.Opponent
+local Opponent = Lua.import('Module:Opponent/Custom')
 
 local CustomMatchSummary = {}
 
 ---@param args table
----@return Html
+---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, {width = '350px', teamStyle = 'bracket'})
 end
 
 ---@param match HearthstoneMatchGroupUtilMatch
----@return MatchSummaryBody
+---@return Renderable[]
 function CustomMatchSummary.createBody(match)
-	local submatches
-	if match.isTeamMatch then
-		submatches = match.submatches or {}
-	end
-
-	return MatchSummaryWidgets.Body{children = WidgetUtil.collect(
-		submatches and Array.map(submatches, CustomMatchSummary.TeamSubmatch)
+	return WidgetUtil.collect(
+		match.isTeamMatch and Array.map(match.submatches or {}, CustomMatchSummary.TeamSubmatch)
 			or Array.map(match.games, FnUtil.curry(CustomMatchSummary.Game, {isPartOfSubMatch = false}))
-	)}
+	)
 end
 
 ---@param submatch HearthstoneMatchGroupUtilSubmatch
----@return MatchSummaryRow
+---@return Renderable
 function CustomMatchSummary.TeamSubmatch(submatch)
 	local hasDetails = CustomMatchSummary._submatchHasDetails(submatch)
 	return MatchSummaryWidgets.Row{
 		classes = {'brkts-popup-body-game'},
 		children = WidgetUtil.collect(
 			submatch.header and {
-				HtmlWidgets.Div{css = {margin = 'auto', ['font-weight'] = 'bold'}, children = {submatch.header}},
+				Html.Div{css = {margin = 'auto', ['font-weight'] = 'bold'}, children = {submatch.header}},
+				MatchSummaryWidgets.Break{},
 			} or nil,
-			CustomMatchSummary.TeamSubMatchOpponnetRow(submatch),
+			CustomMatchSummary.TeamSubMatchOpponentRow(submatch),
 			hasDetails and Array.map(submatch.games, function(game, gameIndex)
 				return CustomMatchSummary.Game(
 					{isPartOfSubMatch = true},
@@ -71,8 +67,8 @@ function CustomMatchSummary._submatchHasDetails(submatch)
 end
 
 ---@param submatch HearthstoneMatchGroupUtilSubmatch
----@return Widget
-function CustomMatchSummary.TeamSubMatchOpponnetRow(submatch)
+---@return Renderable
+function CustomMatchSummary.TeamSubMatchOpponentRow(submatch)
 	local opponents = submatch.opponents or {{}, {}}
 	Array.forEach(opponents, function (opponent, opponentIndex)
 		local players = opponent.players or {}
@@ -84,28 +80,29 @@ function CustomMatchSummary.TeamSubMatchOpponnetRow(submatch)
 		opponent.players = players
 	end)
 
-	return MatchSummary.createDefaultHeader({opponents = opponents})
+---@diagnostic disable-next-line: missing-fields
+	return MatchSummary.createHeader({opponents = opponents})
 end
 
 ---@param options {isPartOfSubMatch: boolean?}
 ---@param game MatchGroupUtilGame
 ---@param gameIndex number
----@return Widget
+---@return Renderable
 function CustomMatchSummary.Game(options, game, gameIndex)
-	local rowWidget = options.isPartOfSubMatch and HtmlWidgets.Div or MatchSummaryWidgets.Row
+	local rowWidget = options.isPartOfSubMatch and Html.Div or MatchSummaryWidgets.Row
 
 	---@param opponentIndex any
-	---@return table[]
+	---@return Renderable[]
 	local function createOpponentDisplay(opponentIndex)
-		return Array.extend({
+		return WidgetUtil.collect(
 			CustomMatchSummary.DisplayClass(game.opponents[opponentIndex], opponentIndex == 1),
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = opponentIndex},
-		})
+			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = opponentIndex}
+		)
 	end
 
 	return rowWidget{
 		classes = {'brkts-popup-body-game'},
-		css = {width = options.isPartOfSubMatch and '100%' or nil, ['font-size'] = '0.75rem'},
+		css = {width = options.isPartOfSubMatch and '100%' or nil},
 		children = WidgetUtil.collect(
 			MatchSummaryWidgets.GameTeamWrapper{children = createOpponentDisplay(1)},
 			MatchSummaryWidgets.GameCenter{css = {flex = '0 0 16%'}, children = 'Game ' .. gameIndex},
@@ -114,9 +111,9 @@ function CustomMatchSummary.Game(options, game, gameIndex)
 	}
 end
 
----@param opponent table
+---@param opponent {players: table[], score: number?, status: string?}
 ---@param flip boolean?
----@return Html?
+---@return Renderable?
 function CustomMatchSummary.DisplayClass(opponent, flip)
 	local player = Array.find(opponent.players or {}, function (player)
 		return Logic.isNotEmpty(player.class)
@@ -127,7 +124,7 @@ function CustomMatchSummary.DisplayClass(opponent, flip)
 	end
 	---@cast player -nil
 
-	return HtmlWidgets.Div{
+	return Html.Div{
 		classes = {'brkts-champion-icon'},
 		css = {
 			display = 'flex',

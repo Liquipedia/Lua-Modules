@@ -5,14 +5,14 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Class = require('Module:Class')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
 
+local Array = Lua.import('Module:Array')
+local Class = Lua.import('Module:Class')
+local Logic = Lua.import('Module:Logic')
+
 local BaseCopyPaste = Lua.import('Module:GetMatchGroupCopyPaste/wiki/Base')
-local OpponentLibrary = Lua.import('Module:OpponentLibraries')
-local Opponent = OpponentLibrary.Opponent
+local Opponent = Lua.import('Module:Opponent/Custom')
 
 ---WikiSpecific Code for MatchList and Bracket Code Generators
 ---@class HearthstoneMatchCopyPaste: Match2CopyPasteBase
@@ -49,10 +49,10 @@ function WikiCopyPaste.getStandardMatchCode(bestof, mode, index, opponents, args
 		'{{Match|bestof=' .. bestof,
 		INDENT .. '|date=',
 		INDENT .. '|twitch=|vod=',
-		Array.map(Array.range(1, opponents), function(opponentIndex)
+		Array.mapRange(1, opponents, function(opponentIndex)
 			return INDENT .. '|opponent' .. opponentIndex .. '=' .. WikiCopyPaste.getOpponent(mode, showScore)
 		end),
-		Array.map(Array.range(1, bestof), function(mapIndex)
+		Array.mapRange(1, bestof, function(mapIndex)
 			return INDENT .. '|map' .. mapIndex .. WikiCopyPaste._getStandardMap(mode, opponents)
 		end),
 		'}}'
@@ -73,8 +73,8 @@ function WikiCopyPaste._getStandardMap(mode, opponents)
 	end
 
 	local parts = Array.extend({'={{Map'},
-		Array.map(Array.range(1, opponents), function(opponentIndex)
-			return table.concat(Array.map(Array.range(1, Opponent.partySize(mode) --[[@as integer]]), function(playerIndex)
+		Array.mapRange(1, opponents, function(opponentIndex)
+			return table.concat(Array.mapRange(1, Opponent.partySize(mode) --[[@as integer]], function(playerIndex)
 				return '|o' .. opponentIndex .. 'c' .. playerIndex .. '='
 			end))
 		end),
@@ -96,10 +96,10 @@ function WikiCopyPaste.getFfaMatchCode(bestof, mode, index, opponents, args)
 		'{{Match|finished=',
 		INDENT .. '|p1=7.1 |p2=6 |p3=5 |p4=4 |p5=3 |p6=2 |p7=1 |p8=0',
 		INDENT .. '|twitch= |youtube=',
-		Array.map(Array.range(1, bestof), function(mapIndex)
+		Array.mapRange(1, bestof, function(mapIndex)
 			return INDENT .. '|map' .. mapIndex .. '={{Map|date=|finished=|vod=}}'
 		end),
-		Array.map(Array.range(1, opponents), function(opponentIndex)
+		Array.mapRange(1, opponents, function(opponentIndex)
 			return INDENT .. '|opponent' .. opponentIndex .. '=' .. WikiCopyPaste.getFfaOpponent(mode, bestof)
 		end),
 		'}}'

@@ -21,16 +21,17 @@ local Center = Widgets.Center
 local Customizable = Widgets.Customizable
 
 ---@class StrategyInfobox: BasicInfobox
+---@operator call(Frame): StrategyInfobox
 local Strategy = Class.new(BasicInfobox)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function Strategy.run(frame)
 	local strategy = Strategy(frame)
 	return strategy:createInfobox()
 end
 
----@return string
+---@return VNode
 function Strategy:createInfobox()
 	local args = self.args
 
@@ -52,7 +53,7 @@ function Strategy:createInfobox()
 		Title{children = args.informationType .. ' Information'},
 		Cell{
 			name = 'Creator(s)',
-			content = {args.creator or args['created-by']},
+			children = {args.creator or args['created-by']},
 			options = {makeLink = true}
 		},
 		Customizable{id = 'custom', children = {}},
@@ -63,7 +64,7 @@ function Strategy:createInfobox()
 		self:categories('Strategies')
 	end
 
-	return self:build(widgets)
+	return self:build(widgets, 'Strategy')
 end
 
 return Strategy

@@ -23,7 +23,7 @@ local CustomShow = Class.new(Show)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomShow.run(frame)
 	local show = CustomShow(frame)
 	show:setWidgetInjector(CustomInjector(show))
@@ -36,15 +36,15 @@ function CustomShow.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 	if id == 'custom' then
 		Array.appendWith(
 			widgets,
-			Cell{name = 'No. of episodes', content = {args['num_episodes']}},
-			Cell{name = 'Original Release', content = {self.caller:_getReleasePeriod(args.sdate, args.edate)}}
+			Cell{name = 'No. of episodes', children = {args['num_episodes']}},
+			Cell{name = 'Original Release', children = {self.caller:_getReleasePeriod(args.sdate, args.edate)}}
 		)
 	end
 

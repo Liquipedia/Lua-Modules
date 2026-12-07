@@ -7,68 +7,35 @@
 
 local Lua = require('Module:Lua')
 
-local Class = Lua.import('Module:Class')
 local Tier = Lua.import('Module:Tier/Utils')
 
-local Widget = Lua.import('Module:Widget')
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
+local Component = Lua.import('Module:Widget/Component')
+local Html = Lua.import('Module:Widget/Html')
+local TierLabel = Lua.import('Module:Widget/Tournament/TierLabel')
+local WidgetUtil = Lua.import('Module:Widget/Util')
 
----@class TournamentsTickerPillWidget: Widget
----@operator call(table): TournamentsTickerPillWidget
+---@class TournamentTierPillProps
+---@field tournament StandardTournament
 
-local TournamentsTickerPillWidget = Class.new(Widget)
+---@param props TournamentTierPillProps
+---@return VNode
+local function TournamentTierPill(props)
+	local tournament = props.tournament
+	local _, tierTypeShort = Tier.toShortName(tournament.liquipediaTier, tournament.liquipediaTierType)
 
-local COLOR_CLASSES = {
-	[1] = 'tier1',
-	[2] = 'tier2',
-	[3] = 'tier3',
-	[4] = 'tier4',
-	[5] = 'tier5',
-	['qualifier'] = 'qualifier',
-	['monthly'] = 'monthly',
-	['weekly'] = 'weekly',
-	['biweekly'] = 'weekly',
-	['daily'] = 'weekly',
-	['showmatch'] = 'showmatch',
-	['misc'] = 'misc',
-	[-1] = 'misc',
-	['default'] = 'misc', -- Fallback for when there's no match
-}
-
----@return Widget?
-function TournamentsTickerPillWidget:render()
-	local tournament = self.props.tournament
-	if not tournament then
-		return
-	end
-
-	local tierShort, tierTypeShort = Tier.toShortName(tournament.liquipediaTier,tournament.liquipediaTierType)
-
-	local tierNode, tierTypeNode, colorClass
-	if tierTypeShort then
-		colorClass = COLOR_CLASSES[tournament.liquipediaTierType]
-		tierNode = HtmlWidgets.Div{
-			classes = {'tournament-badge__chip', 'chip--' .. COLOR_CLASSES[tournament.liquipediaTier]},
-			children = tierShort,
-		}
-		tierTypeNode = HtmlWidgets.Div{
-			classes = {'tournament-badge__text'},
-			children = tierTypeShort,
-		}
-	else
-		colorClass = COLOR_CLASSES[tournament.liquipediaTier]
-		tierNode = HtmlWidgets.Div{
-			classes = {'tournament-badge__text'},
-			children = Tier.toName(tournament.liquipediaTier),
-		}
-	end
-
-	colorClass = colorClass or COLOR_CLASSES.default
-
-	return HtmlWidgets.Div{
-		classes = {'tournament-badge', 'badge--' .. colorClass},
-		children = {tierNode, tierTypeNode},
+	return Html.Span{
+		classes = {'tournament-tier-badge'},
+		children = WidgetUtil.collect(
+			TierLabel{tier = tournament.liquipediaTier, labelScale = 0.8},
+			Html.Span{
+				classes = WidgetUtil.collect(
+					'tournament-tier-badge__text',
+					tierTypeShort and 'tournament-tier-badge__text--type' or nil
+				),
+				children = tierTypeShort or 'Tier',
+			}
+		),
 	}
 end
 
-return TournamentsTickerPillWidget
+return Component.component(TournamentTierPill)

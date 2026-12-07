@@ -5,14 +5,12 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local DateExt = require('Module:Date/Ext')
 local Lua = require('Module:Lua')
 
-local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
+local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
 
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
-local Div = HtmlWidgets.Div
+local TournamentsTicker = Lua.import('Module:Widget/MainPage/TournamentsTicker')
+
 local MatchTicker = Lua.import('Module:Widget/MainPage/MatchTicker')
 local ThisDayWidgets = Lua.import('Module:Widget/MainPage/ThisDay')
 local TransfersList = Lua.import('Module:Widget/MainPage/TransfersList')
@@ -29,21 +27,21 @@ local CONTENT = {
 		heading = 'Useful Articles',
 		body = '{{Liquipedia:Useful Articles}}',
 		padding = true,
-		boxid = 1503,
+		boxid = MainPageLayoutUtil.BoxId.USEFUL_ARTICLES,
 	},
 	wantToHelp = {
 		heading = 'Want To Help?',
 		body = WantToHelp{},
 		padding = true,
-		boxid = 1504,
+		boxid = MainPageLayoutUtil.BoxId.WANT_TO_HELP,
 	},
 	transfers = {
 		heading = 'Transfers',
 		body = TransfersList{
-			transferPage = 'Player Transfers/' .. os.date('%Y') .. '/' ..
-				DateExt.quarterOf{ ordinalSuffix = true } .. ' Quarter'
+			rumours = true,
+			transferPage = MainPageLayoutUtil.getQuarterlyTransferPage()
 		},
-		boxid = 1509,
+		boxid = MainPageLayoutUtil.BoxId.TRANSFERS,
 	},
 	thisDay = {
 		heading = ThisDayWidgets.Title(),
@@ -51,34 +49,26 @@ local CONTENT = {
 			birthdayListPage = 'Birthday list'
 		},
 		padding = true,
-		boxid = 1510,
+		boxid = MainPageLayoutUtil.BoxId.THIS_DAY,
 	},
 	specialEvents = {
 		noPanel = true,
 		body = '{{Liquipedia:Special Event}}',
-		boxid = 1516,
-	},
-	filterButtons = {
-		noPanel = true,
-		body = Div{
-			css = { width = '100%', ['margin-bottom'] = '8px' },
-			children = { FilterButtonsWidget() }
-		}
+		boxid = MainPageLayoutUtil.BoxId.SPECIAL_EVENTS,
 	},
 	matches = {
-		heading = 'Matches',
-		body = MatchTicker{},
-		padding = true,
-		boxid = 1507,
+		noPanel = true,
+		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
+		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
 	},
 	tournaments = {
-		heading = 'Tournaments',
+		noPanel = true,
 		body = TournamentsTicker{
 			upcomingDays = 60,
-			completedDays = 20
+			completedDays = 20,
+			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
-		padding = true,
-		boxid = 1508,
+		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
 }
 
@@ -92,7 +82,7 @@ return {
 	title = 'The Marvel Rivals Wiki',
 	navigation = {
 		{
-			file = 'SparkR OWCS Major 2024.jpg',
+			file = '100T at MRIG Mid Season Finals 2025.jpg',
 			title = 'Players',
 			link = 'Portal:Players',
 			count = {
@@ -101,7 +91,7 @@ return {
 			},
 		},
 		{
-			file = 'Crazy Raccoon 2024 Esports World Cup Champions.jpg',
+			file = 'Rad EU MRIG Mid Season Finals 2025 Champions.jpg',
 			title = 'Teams',
 			link = 'Portal:Teams',
 			count = {
@@ -110,7 +100,7 @@ return {
 			},
 		},
 		{
-			file = 'NTMR Infekted at OWCS 2024 Finals.jpg',
+			file = 'Cozy & Coluge at MRIG Mid Season Finals 2025.jpg',
 			title = 'Transfers',
 			link = 'Portal:Transfers',
 			count = {
@@ -119,7 +109,7 @@ return {
 			},
 		},
 		{
-			file = 'OWCS Stockholm 2024 Trophy.jpg',
+			file = 'Ignite 2025 Mid Season Finals Trophy.jpg',
 			title = 'Tournaments',
 			link = 'Portal:Tournaments',
 			count = {
@@ -128,7 +118,7 @@ return {
 			},
 		},
 		{
-			file = 'Marvel_Rivals_teamup_banner_Planet_X_Pals.png',
+			file = 'Season 0 Heroes Marvel Rivals.jpg',
 			title = 'Heroes',
 			link = 'Portal:Heroes',
 			count = {
@@ -138,7 +128,7 @@ return {
 			},
 		},
 		{
-			file = 'Marvel_Rivals_icon_Planet_x_Pals.png',
+			file = 'Marvel Rivals Old Hulk and Iron Man Team-Up.png',
 			title = 'Mechanics',
 			link = 'Mechanics',
 			count = {
@@ -147,7 +137,7 @@ return {
 			},
 		},
 		{
-			file = 'Marvel_Rivals_map_Royal_Palace.jpg',
+			file = 'Marvel Rivals map Celestial Husk.jpg',
 			title = 'Maps',
 			link = 'Portal:Maps',
 			count = {
@@ -167,15 +157,25 @@ return {
 			},
 		},
 		{
-			file = 'NRG hodsic at the ALGS Mannheim Split 2 Playoffs.jpg',
+			file = 'Gator at the MRIG Mid Season Finals 2025.jpg',
 			title = 'Statistics',
 			link = 'Portal:Statistics',
 		},
 	},
 	layouts = {
 		main = {
+			{ -- Top
+				size = 12,
+				children = {
+					{
+						mobileOrder = 3,
+						noPanel = true,
+						content = CONTENT.matches,
+					},
+				},
+			},
 			{ -- Left
-				size = 6,
+				sizes = {xxl = 6, xxxl = 6},
 				children = {
 					{
 						mobileOrder = 1,
@@ -183,59 +183,32 @@ return {
 						content = CONTENT.specialEvents,
 					},
 					{
-						mobileOrder = 4,
+						mobileOrder = 6,
 						content = CONTENT.transfers,
 					},
 					{
-						mobileOrder = 8,
+						mobileOrder = 10,
 						content = CONTENT.wantToHelp,
 					},
 				}
 			},
 			{ -- Right
-				size = 6,
+				sizes = {xxl = 6, xxxl = 6},
 				children = {
 					{
-						mobileOrder = 3,
-						children = {
-							{
-								children = {
-									{
-										noPanel = true,
-										content = CONTENT.filterButtons,
-									},
-								},
-							},
-							{
-								size = 6,
-								children = {
-									{
-										noPanel = true,
-										content = CONTENT.matches,
-									},
-								},
-							},
-							{
-								size = 6,
-								children = {
-									{
-										noPanel = true,
-										content = CONTENT.tournaments,
-									},
-								},
-							},
-						},
+						mobileOrder = 5,
+						content = CONTENT.tournaments,
 					},
 					{
-						mobileOrder = 6,
+						mobileOrder = 8,
 						content = CONTENT.thisDay,
 					},
 					{
-						mobileOrder = 5,
+						mobileOrder = 7,
 						content = CONTENT.updates,
 					},
 					{
-						mobileOrder = 7,
+						mobileOrder = 9,
 						content = CONTENT.usefulArticles,
 					},
 				},

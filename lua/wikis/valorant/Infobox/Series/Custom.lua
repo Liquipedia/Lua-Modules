@@ -19,12 +19,16 @@ local Cell = Widgets.Cell
 local Chronology = Widgets.Chronology
 
 ---@class ValorantSeriesInfobox: SeriesInfobox
+---@operator call(Frame): ValorantSeriesInfobox
 local CustomSeries = Class.new(Series)
 
+---@class ValorantSeriesInfoboxWidgetInjector: WidgetInjector
+---@operator call(ValorantSeriesInfobox): ValorantSeriesInfoboxWidgetInjector
+---@field caller ValorantSeriesInfobox
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return string
+---@return VNode
 function CustomSeries.run(frame)
 	local series = CustomSeries(frame)
 	series:setWidgetInjector(CustomInjector(series))
@@ -33,8 +37,8 @@ function CustomSeries.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 
@@ -50,7 +54,7 @@ function CustomInjector:parse(id, widgets)
 			end
 			table.insert(locations, text)
 		end
-		return { Cell{name = 'Location', content = locations} }
+		return { Cell{name = 'Location', children = locations} }
 	elseif id == 'customcontent' then
 		return {
 			Chronology{args = args, showTitle = true}

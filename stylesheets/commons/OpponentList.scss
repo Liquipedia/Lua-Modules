@@ -1,0 +1,153 @@
+/*******************************************************************************
+Modules: Features/ParticipantTable/*
+*******************************************************************************/
+
+.participantTable {
+	border: 1px solid var( --clr-on-surface-light-primary-12 );
+	border-radius: 0.5rem;
+	margin-bottom: 8px;
+	overflow-x: auto;
+	max-width: 100% !important;
+
+	.theme--dark & {
+		border: 1px solid var( --clr-on-surface-dark-primary-12 );
+	}
+
+	@media ( max-width: 900px ) {
+		min-width: 100% !important;
+	}
+
+	@media ( max-width: 900px ) {
+		width: 100% !important;
+	}
+}
+
+.participantTable-title {
+	padding: 0.5rem 0.75rem;
+	background-color: var( --clr-on-surface-light-primary-4 );
+	outline-color: var( --clr-on-surface-light-primary-12 );
+	color: var( --clr-secondary-25 );
+	border: 1px solid var( --clr-on-surface-light-primary-12 );
+	font-weight: bold;
+	width: 100%;
+
+	.theme--dark & {
+		background-color: var( --clr-on-surface-dark-primary-8 );
+		outline-color: var( --clr-on-surface-dark-primary-12 );
+		color: var( --clr-secondary-85 );
+		border: 1px solid var( --clr-on-surface-dark-primary-12 );
+	}
+}
+
+.participantTable-row {
+	width: 100% !important;
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.participantTable-entry {
+	background-color: var( --clr-background );
+	border: 1px solid var( --clr-on-surface-light-primary-12 );
+	padding: 0.5rem 0.75rem;
+	text-align: left;
+	transition: 0.5s;
+	transition-property: border-color;
+
+	.theme--dark & {
+		border: 1px solid var( --clr-on-surface-dark-primary-12 );
+	}
+
+	@media ( max-width: 900px ) {
+		flex: 1 0 auto;
+		width: unset !important;
+		min-width: 50%;
+		min-height: 36px;
+	}
+
+	&.brkts-opponent-hover-active {
+		box-shadow: -1px 0 2px var( --brackets-opponent-hover-color ) inset, 1px 0 2px var( --brackets-opponent-hover-color ) inset, 0 -1px 2px var( --brackets-opponent-hover-color ) inset, 0 1px 2px var( --brackets-opponent-hover-color ) inset;
+	}
+
+	&.brkts-opponent-hover::after {
+		content: none;
+	}
+
+	.brkts-opponent-hover > & {
+		position: relative;
+		transition: 0.5s;
+		transition-property: border-color;
+
+		&::after {
+			clip-path: inset( -4px 0 -4px -1px );
+			content: "";
+			height: 100%;
+			left: 0;
+			pointer-events: none;
+			position: absolute;
+			top: 0;
+			transition: 0.5s;
+			transition-property: box-shadow;
+			width: 100%;
+			z-index: 5;
+		}
+
+		&:first-child::after {
+			clip-path: inset( -4px 0 -4px -4px );
+		}
+
+		&:last-child::after {
+			clip-path: inset( -4px -4px -4px -1px );
+		}
+
+		&:only-child::after {
+			clip-path: inset( -4px );
+		}
+	}
+
+	.brkts-opponent-hover-active > & {
+		&::after {
+			box-shadow: -1px 0 2px var( --brackets-opponent-hover-color ) inset, 1px 0 2px var( --brackets-opponent-hover-color ) inset, 0 -1px 2px var( --brackets-opponent-hover-color ) inset, 0 1px 2px var( --brackets-opponent-hover-color ) inset;
+		}
+	}
+}
+
+.participantTable-tbd {
+	border: 1px solid var( --clr-on-surface-light-primary-12 );
+	padding: 0.5rem 0.75rem;
+	font-style: italic;
+	text-align: center;
+	width: 100%;
+
+	.theme--dark & {
+		border: 1px solid var( --clr-on-surface-dark-primary-12 );
+	}
+}
+
+.participantTable-empty {
+	flex: 1 0 auto;
+
+	@media ( max-width: 900px ) {
+		display: none;
+	}
+}
+
+/* specific overwrites for faction participant tables
+without this the odd/even strip makes participant table look bad
+due to even rows having the same color as `th` rows
+*/
+th.participantTable-faction-section-title {
+	background-color: var( --clr-on-surface-light-primary-8 );
+
+	.theme--dark & {
+		background-color: var( --clr-on-surface-dark-primary-8 );
+	}
+}
+
+/* move the padding from the td to the div so the hover looks better */
+td:has( > div.participantTable-tableEntry.brkts-opponent-hover ) {
+	padding: 0;
+}
+
+td > div.participantTable-tableEntry.brkts-opponent-hover {
+	padding: 0.5rem 0.75rem;
+}

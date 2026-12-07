@@ -34,5 +34,22 @@ return {
 		match2 = {
 			status = 2,
 		},
+		infoboxPlayer = {
+			autoTeam = true,
+			automatedHistory = {
+				mode = 'merge',
+			},
+		},
+		tournamentsListing = {
+			showTier = true,
+			useParent = false,
+			onlyTierTypeIfBoth = false,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
+		},
 	},
 }

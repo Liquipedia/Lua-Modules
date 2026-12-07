@@ -11,10 +11,10 @@ local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
 local Game = Lua.import('Module:Game')
 
-local Injector = Lua.import('Module:Infobox/Widget/Injector')
+local Injector = Lua.import('Module:Widget/Injector')
 local Map = Lua.import('Module:Infobox/Map')
 
-local Widgets = Lua.import('Module:Infobox/Widget/All')
+local Widgets = Lua.import('Module:Widget/All')
 local Cell = Widgets.Cell
 
 ---@class CrossfireMapInfobox: MapInfobox
@@ -24,7 +24,7 @@ local CustomMap = Class.new(Map)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomMap.run(frame)
 	local map = CustomMap(frame)
 	map:setWidgetInjector(CustomInjector(map))
@@ -32,17 +32,17 @@ function CustomMap.run(frame)
 end
 
 ---@param widgetId string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(widgetId, widgets)
 	local caller = self.caller
 	local args = caller.args
 
 	if widgetId == 'custom' then
 		Array.appendWith(widgets,
-			Cell{name = 'Scenario', content = {args.scenario}},
-			Cell{name = 'Terrorists', content = {args.t}},
-			Cell{name = 'Counter Terrorists', content = {args.ct}}
+			Cell{name = 'Scenario', children = {args.scenario}},
+			Cell{name = 'Terrorists', children = {args.t}},
+			Cell{name = 'Counter Terrorists', children = {args.ct}}
 		)
 	end
 	return widgets

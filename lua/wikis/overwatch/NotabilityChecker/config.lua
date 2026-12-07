@@ -9,6 +9,7 @@ local Lua = require('Module:Lua')
 
 local Table = Lua.import('Module:Table')
 
+---@class OverwatchNotabilityCheckerConfig: NotabilityCheckerConfig
 local Config = {}
 
 -- These are constants, you don't need to touch them
@@ -23,7 +24,6 @@ Config.TIER_TYPE_SHOW_MATCH = 'show match'
 Config.NOTABILITY_THRESHOLD_MIN = 2000
 Config.PLACEMENT_LIMIT = 2000
 
-Config.MAX_NUMBER_OF_PARTICIPANTS = 12
 Config.MAX_NUMBER_OF_COACHES = 6
 
 -- Which LPDB placement parameters do we care about?
@@ -108,7 +108,7 @@ Config.weights = {
 		tiertype = {
 			{
 				name = Config.TIER_TYPE_GENERAL,
-				points = 700,
+				points = 1000,
 			},
 			{
 				name = Config.TIER_TYPE_QUALIFIER,
@@ -214,9 +214,12 @@ Config.weights = {
 	},
 }
 
--- This function adjusts the score for the placement, e.g.
--- a first placement should score more than a 10th placement.
--- See also the EXTRA_DROP_OFF_TYPES.
+--- This function adjusts the score for the placement, e.g.
+--- a first placement should score more than a 10th placement.
+--- See also the EXTRA_DROP_OFF_TYPES.
+---@param tier string|integer
+---@param tierType string
+---@return NotabilityCheckerDropOffFunction
 function Config.placementDropOffFunction(tier, tierType)
 	-- R6 is currently setting 0 points for the EXTRA_DROP_OFF types
 	-- but have plans to add points for them once modnotability is added on the wiki

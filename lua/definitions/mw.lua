@@ -92,10 +92,10 @@ end
 
 ---This is equivalent to a call to frame:callParserFunction() with function name '#tag:' .. name and with content prepended to args.
 ---@param name string
----@param content string
----@param args table|string
+---@param content string?
+---@param args table|string?
 ---@return string
----@overload fun(self, params: {name: string, content: string, args: table|string}): string
+---@overload fun(self: Frame, params: {name: string, content: string, args: table|string}): string
 function mw.frame:extensionTag(name, content, args) end
 
 ---Called on the frame created by {{#invoke:}}, returns the frame for the page that called {{#invoke:}}. Called on that frame, returns nil.
@@ -159,7 +159,7 @@ mw.html = {}
 function mw.html.create(tagName, args) end
 
 ---Appends a child mw.html (builder) node to the current mw.html instance. If a nil parameter is passed, this is a no-op. A (builder) node is a string representation of an html element.
----@param builder? Html|string|number|Widget
+---@param builder? Renderable
 ---@return self
 function mw.html:node(builder) end
 
@@ -183,7 +183,7 @@ function mw.html:tag(tagName, args) end
 ---@param name string
 ---@param value string|number|nil
 ---@return self
----@overload fun(self, param: {[string]: string})
+---@overload fun(self, param: {[string]: string|number|nil})
 function mw.html:attr(name, value) end
 
 ---Get the value of a html attribute previously set using html:attr() with the given name.
@@ -239,6 +239,7 @@ function mw.language.fetchLanguageNames(inLanguage, include) end
 function mw.language.getContentLanguage()
 	return setmetatable(mw.language, {})
 end
+
 mw.getContentLanguage = mw.language.getContentLanguage
 
 ---Returns a list of MediaWiki's fallback language codes for the specified code.
@@ -272,6 +273,7 @@ function mw.language.isValidCode(code) end
 function mw.language.new(code)
 	return mw.language.getContentLanguage()
 end
+
 mw.getLanguage = mw.language.new
 
 ---Returns the language code for this language object.
@@ -339,11 +341,21 @@ end
 ---@param localTime boolean?
 ---@return string
 function mw.language:formatDate(format, timestamp, localTime)
+	local ostimeWrapper = function(date)
+		local time = os.time(date)
+		-- Fix for running on MacOS. Year = 0000 returns nil on mac, let's assume it's 0000-01-01
+		if time == nil then
+			return -62167219200
+		end
+		return time
+	end
+	-- Known issue: on Windows, os.date returns nil for timestamps before 1970-01-01, so any date before that
+	-- (e.g. DateExt.defaultDate) errors here when running the tests locally on Windows. CI runs on Linux.
 	local function localTimezoneOffset(ts)
 		local utcDt = os.date("!*t", ts)
 		local localDt = os.date("*t", ts)
 		localDt.isdst = false
-		return os.difftime(os.time(localDt --[[@as osdateparam]]), os.time(utcDt --[[@as osdateparam]]))
+		return os.difftime(ostimeWrapper(localDt --[[@as osdateparam]]), ostimeWrapper(utcDt --[[@as osdateparam]]))
 	end
 
 	local function parseDateString(timeString)
@@ -356,48 +368,121 @@ function mw.language:formatDate(format, timestamp, localTime)
 	end
 
 	local function makeOsdateParam(year, month, day, hour, minute, second)
-		return {year = year, month = month or 1, day = day or 1, hour = hour or 0, min = minute, sec = second}
+		return { year = year, month = month or 1, day = day or 1, hour = hour or 0, min = minute, sec = second }
+	end
+
+	local MONTH_NAMES = {'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September',
+		'October', 'November', 'December'}
+	local DAY_NAMES = {'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'}
+
+	-- Parses dates led by a month name, e.g. `Jun 1, 2024 - 12:00` or `June 1 12:00` (year defaults to the current one)
+	local function parseMonthNameDateString(timeString)
+		local monthName, day, rest = timeString:match('^%s*(%a+)%.?%s+(%d%d?),?(.*)$')
+		if not monthName then
+			return
+		end
+		local month
+		for index, name in ipairs(MONTH_NAMES) do
+			if name:sub(1, 3):lower() == monthName:sub(1, 3):lower() then
+				month = index
+			end
+		end
+		if not month then
+			return
+		end
+		rest = rest:gsub('[%-%+]%d?%d:%d%d%s*$', '')
+		local year = rest:match('^%s*(%d%d%d%d)') or os.date('!%Y')
+		local hour, minute = rest:match('(%d%d?):(%d%d)')
+		return year, month, day, hour, minute, nil
+	end
+
+	-- Converts the timestamp argument to seconds since epoch, reading dates without an offset as UTC
+	local function toUtcSeconds(input)
+		if not input then
+			return os.time()
+		elseif type(input) ~= 'string' then
+			-- os.time reads date tables as local time, shift them so they are read as UTC instead
+			local ts = ostimeWrapper(input)
+			return ts + localTimezoneOffset(ts)
+		elseif string.sub(input, 1, 1) == '@' then
+			return tonumber(string.sub(input, 2))
+		end
+		local year, month, day, hour, minute, second = parseDateString(input)
+		if not year then
+			year, month, day, hour, minute, second = parseMonthNameDateString(input)
+		end
+		if not year then
+			return
+		end
+		local offset = 0
+		local tzSign, tzHour, tzMinutes = input:match('([%-%+])(%d?%d):(%d%d)$')
+		if tzSign then
+			offset = (tzSign == '-' and -1 or 1) * (tonumber(tzHour) * 3600 + tonumber(tzMinutes) * 60)
+		end
+		local ts = ostimeWrapper(makeOsdateParam(year, month, day, hour, minute, second))
+		return ts + localTimezoneOffset(ts) - offset
+	end
+
+	-- Subset of the PHP date format characters, see https://www.php.net/manual/en/datetime.format.php
+	local FORMAT_CHARACTERS = {
+		d = function(dt) return string.format('%02d', dt.day) end,
+		j = function(dt) return tostring(dt.day) end,
+		D = function(dt) return DAY_NAMES[dt.wday]:sub(1, 3) end,
+		l = function(dt) return DAY_NAMES[dt.wday] end,
+		m = function(dt) return string.format('%02d', dt.month) end,
+		n = function(dt) return tostring(dt.month) end,
+		M = function(dt) return MONTH_NAMES[dt.month]:sub(1, 3) end,
+		F = function(dt) return MONTH_NAMES[dt.month] end,
+		Y = function(dt) return tostring(dt.year) end,
+		y = function(dt) return string.format('%02d', dt.year % 100) end,
+		H = function(dt) return string.format('%02d', dt.hour) end,
+		G = function(dt) return tostring(dt.hour) end,
+		h = function(dt) return string.format('%02d', (dt.hour - 1) % 12 + 1) end,
+		g = function(dt) return tostring((dt.hour - 1) % 12 + 1) end,
+		i = function(dt) return string.format('%02d', dt.min) end,
+		s = function(dt) return string.format('%02d', dt.sec) end,
+		a = function(dt) return dt.hour < 12 and 'am' or 'pm' end,
+		A = function(dt) return dt.hour < 12 and 'AM' or 'PM' end,
+		-- output is always in UTC
+		P = function() return '+00:00' end,
+		c = function(dt)
+			return string.format('%04d-%02d-%02dT%02d:%02d:%02d+00:00', dt.year, dt.month, dt.day, dt.hour, dt.min, dt.sec)
+		end,
+	}
+
+	local function formatUtc(formatString, seconds)
+		local dt = os.date('!*t', seconds)
+		local parts = {}
+		local index = 1
+		while index <= #formatString do
+			local char = formatString:sub(index, index)
+			if char == '\\' then
+				index = index + 1
+				table.insert(parts, formatString:sub(index, index))
+			elseif char == '"' then
+				local closing = formatString:find('"', index + 1, true) or (#formatString + 1)
+				table.insert(parts, formatString:sub(index + 1, closing - 1))
+				index = closing
+			elseif FORMAT_CHARACTERS[char] then
+				table.insert(parts, FORMAT_CHARACTERS[char](dt))
+			else
+				table.insert(parts, char)
+			end
+			index = index + 1
+		end
+		return table.concat(parts)
 	end
 
 	if format == 'U' then
-		if not timestamp then
-			return tostring(os.time(os.date("!*t") --[[@as osdateparam]]))
-		end
-		if type(timestamp) ~= 'string' then
-			return tostring(os.time(timestamp))
-		end
-		local tzHour, tzMinutes = timestamp:match('([%-%+]%d?%d):(%d%d)$')
-		local offset = 0
-		if tzHour then
-			offset = tonumber(tzHour) * 3600 + tonumber(tzMinutes) * 60
-		end
-
-		local year, month, day, hour, minute, second = parseDateString(timestamp)
-		if not year then
-			return ''
-		end
-
-		local ts = os.time(makeOsdateParam(year, month, day, hour, minute, second)) - offset
-
-		return tostring(ts + localTimezoneOffset(ts))
-	elseif format == 'c' then
-		local outFormat = '%Y-%m-%dT%H:%M:%S'
-		if not timestamp then
-			return os.date(outFormat) --[[@as string]]
-		end
-		if type(timestamp) == 'string' and string.sub(timestamp, 1, 1) == '@' then
-			return os.date(outFormat, tonumber(string.sub(timestamp, 2))) --[[@as string]]
-		end
-		if type(timestamp) == 'string' then
-			local year, month, day, hour, minute, second = parseDateString(timestamp)
-			if not year then
-				return ''
-			end
-			return os.date(outFormat, os.time(makeOsdateParam(year, month, day, hour, minute, second))) --[[@as string]]
-		end
-		return os.date(outFormat, os.time(timestamp)) --[[@as string]]
+		local seconds = toUtcSeconds(timestamp)
+		return seconds and tostring(seconds) or ''
 	end
-	return ''
+
+	local seconds = toUtcSeconds(timestamp)
+	if not seconds then
+		return ''
+	end
+	return formatUtc(format, seconds)
 end
 
 ---Breaks a duration in seconds into more human-readable units, e.g. 12345 to 3 hours, 25 minutes and 45 seconds, returning the result as a string.
@@ -409,6 +494,7 @@ function mw.language:formatDuration(seconds, chosenIntervals) end
 ---This takes a number as formatted by lang:formatNum() and returns the actual number. In other words, this is basically a language-aware version of tonumber().
 ---@param str string
 ---@return number
+---@overload fun(str: string?): nil
 function mw.language:parseFormattedNumber(str) end
 
 ---This chooses the appropriate grammatical form from forms (which must be a sequence table) or ... based on the number n.
@@ -417,6 +503,7 @@ function mw.language:parseFormattedNumber(str) end
 ---@return string
 ---@overload fun(n: number, forms: table):string
 function mw.language:convertPlural(n, ...) end
+
 mw.language.plural = mw.language.convertPlural
 
 ---This chooses the appropriate inflected form of word for the given inflection code case.
@@ -529,8 +616,35 @@ function mw.message:isDisabled() end
 ---@field contentNamespaces table<integer, namespaceInfo>
 ---@field subjectNamespaces table<integer, namespaceInfo>
 ---@field talkNamespaces table<integer, namespaceInfo>
----@field stats {pages: number, articles: number, files: number, edits: number, users: number, activeUsers: number, admins: number, pagesInCategory: fun(category: string, which: 'all'|'subcats'|'files'|'pages'|'*'):integer}
-mw.site = {server = 'https://liquipedia.net/wiki/'}
+---@field stats SiteStats
+mw.site = { server = 'https://liquipedia.net/wiki/' }
+
+---@class SiteStats
+---@field pages integer
+---@field articles integer
+---@field files integer
+---@field edits integer
+---@field users integer
+---@field activeUsers integer
+---@field admins integer
+mw.site.stats = {}
+
+---Gets statistics about the category. Each new category queried will increment the expensive function count.
+---@param category string
+---@param which 'all'|'subcats'|'files'|'pages'
+---@return integer
+---@overload fun(category: string, which: '*'): {all: integer, subcats: integer, files: integer, pages: integer}
+function mw.site.stats.pagesInCategory(category, which) end
+
+---Returns the number of pages in the given namespace.
+---@param namespace integer
+---@return integer
+function mw.site.stats.pagesInNamespace(namespace) end
+
+---Returns the number of users in the given group.
+---@param group string
+---@return integer
+function mw.site.stats.usersInGroup(group) end
 
 ---Returns a table holding data about available interwiki prefixes. If filter is the string "local", then only data for local interwiki prefixes is returned. If filter is the string "!local", then only data for non-local prefixes is returned. If no filter is specified, data for all prefixes is returned. A "local" prefix in this context is one that is for the same project.
 ---@param filter nil|'local'|'!local'
@@ -570,7 +684,9 @@ end
 ---Removes all MediaWiki strip markers from a string.
 ---@param s string
 ---@return string
-function mw.text.killMarkers(s) end
+function mw.text.killMarkers(s)
+	return s
+end
 
 ---Joins a list, prose-style. In other words, it's like table.concat() but with a different separator before the final item.
 ---@param list table
@@ -584,7 +700,7 @@ function mw.text.listToText(list, separator, conjunction) end
 ---@return string
 function mw.text.nowiki(s)
 	-- TODO: This only covers some
-	return (string.gsub( s, '["&\'<=>%[%]{|}]', {
+	return (string.gsub(s, '["&\'<=>%[%]{|}]', {
 		['"'] = '&#34;',
 		['&'] = '&#38;',
 		["'"] = '&#39;',
@@ -641,8 +757,27 @@ function mw.text.tag(name, attrs, content) end
 ---@param charset string?
 ---@return string
 function mw.text.trim(s, charset)
-	-- TODO: UTF8 support in fake
-	return string.match( s, '^()%s*$' ) and '' or string.match( s, '^%s*(.*%S)' )
+	if not charset then
+		return string.match(s, '^()%s*$') and '' or string.match(s, '^%s*(.*%S)')
+	end
+	-- Only literal characters in the charset, no ranges or classes
+	local utf8Character = '.[\128-\191]*'
+	local trimmed = {}
+	for character in string.gmatch(charset, utf8Character) do
+		trimmed[character] = true
+	end
+	local characters = {}
+	for character in string.gmatch(s, utf8Character) do
+		table.insert(characters, character)
+	end
+	local first, last = 1, #characters
+	while first <= last and trimmed[characters[first]] do
+		first = first + 1
+	end
+	while last >= first and trimmed[characters[last]] do
+		last = last - 1
+	end
+	return table.concat(characters, '', first, last)
 end
 
 ---Truncates text to the specified length in code points, adding ellipsis if truncation was performed. If length is positive, the end of the string will be truncated; if negative, the beginning will be removed
@@ -663,9 +798,8 @@ function mw.text.unstripNoWiki(s) end
 ---@return string
 function mw.text.unstrip(s) end
 
-
 ---@class Title
----@field id number
+---@field id integer
 ---@field interwiki string
 ---@field namespace number
 ---@field nsText string
@@ -698,6 +832,7 @@ function mw.text.unstrip(s) end
 ---@field cascadingProtection table
 mw.title = {
 	namespace = 0,
+	id = 123,
 	nsText = '',
 	text = 'FakePage',
 	prefixedText = 'FakePage',
@@ -736,7 +871,7 @@ end
 ---If the text string does not specify a namespace, namespace (which may be any key found in mw.site.namespaces) will be used.
 ---If the text is not a valid title, nil is returned.
 ---@param text string
----@param namespace string?
+---@param namespace string|integer?
 ---@return Title?
 ---@overload fun(id: number):Title?
 function mw.title.new(text, namespace)
@@ -746,7 +881,7 @@ end
 ---Creates a title object with title title in namespace namespace, optionally with the specified fragment and interwiki prefix. namespace may be any key found in mw.site.namespaces. If the resulting title is not valid, returns nil.
 ---Note that, unlike mw.title.new(), this method will always apply the specified namespace.
 ---If the text is not a valid title, nil is returned.
----@param namespace string
+---@param namespace string|integer
 ---@param title string
 ---@param fragment string?
 ---@param interwiki string?
@@ -895,7 +1030,27 @@ function mw.ustring.gsub(s, pattern, repl, n) end
 ---Returns true if the string is valid UTF-8, false if not.
 ---@param s string|number
 ---@return boolean
-function mw.ustring.isutf8(s) end
+function mw.ustring.isutf8(s)
+	s = tostring(s)
+	local index = 1
+	while index <= #s do
+		local byte = string.byte(s, index)
+		local length = byte < 0x80 and 1 or byte >= 0xC2 and byte <= 0xDF and 2
+			or byte >= 0xE0 and byte <= 0xEF and 3 or byte >= 0xF0 and byte <= 0xF4 and 4
+		if not length then
+			return false
+		end
+		-- Overlong sequences and surrogates are not rejected
+		for continuation = index + 1, index + length - 1 do
+			local continuationByte = string.byte(s, continuation)
+			if not continuationByte or continuationByte < 0x80 or continuationByte > 0xBF then
+				return false
+			end
+		end
+		index = index + length
+	end
+	return true
+end
 
 ---Returns the length of the string in codepoints, or nil if the string is not valid UTF-8.
 ---@see string.len
@@ -974,12 +1129,33 @@ function mw.ustring.upper(s) return string.upper(s) end
 ---@field fragment string?
 mw.uri = {}
 
+---Creates a new URI object from a string.
+---@param str string
+---@return URI
+function mw.uri.new(str) end
+
 ---Returns a URI object for the local URL for a page, with optional query string/table
 ---@param page string
 ---@param query string|table?
 ---@return URI
 function mw.uri.localUrl(page, query)
-	return ''
+	return setmetatable(
+		{
+			path = page,
+			query = query,
+		},
+		{
+			__index = mw.uri,
+			__tostring = function (t)
+				if not t.query then
+					return t.path
+				end
+				return t.path .. '?' .. (
+					type(t.query) == 'string' and t.query or mw.uri.buildQueryString(t.query)
+				)
+			end
+		}
+	)
 end
 
 ---Returns a URI object for the full URL for a page, with optional query string/table
@@ -987,7 +1163,25 @@ end
 ---@param query string|table?
 ---@return URI
 function mw.uri.fullUrl(page, query)
-	return 'https://liquipedia.net/'
+	return setmetatable(
+		{
+			protocol = 'https',
+			host = 'liquipedia.net',
+			path = page,
+			query = query,
+		},
+		{
+			__index = mw.uri,
+			__tostring = function (t)
+				if not t.query then
+					return mw.site.server .. t.path
+				end
+				return mw.site.server .. t.path .. '?' .. (
+					type(t.query) == 'string' and t.query or mw.uri.buildQueryString(t.query)
+				)
+			end
+		}
+	)
 end
 
 ---@alias UriEncodeType 'QUERY'|'PATH'|'WIKI'
@@ -1007,7 +1201,38 @@ function mw.uri.decode(str, enctype) end
 ---Encodes a table as a URI query string.
 ---@param query table<string, string|number|any[]|false>
 ---@return string
-function mw.uri.buildQueryString(query) end
+function mw.uri.buildQueryString(query)
+	---@param str string|number|boolean
+	---@return string
+	local function encode(str)
+		if type(str) ~= 'string' then
+			return tostring(str)
+		end
+		return (str:gsub('([^%w_.~-])', function (character)
+			if character == ' ' then
+				return '+'
+			end
+			return string.format('%%%02X', string.byte(character))
+		end))
+	end
+
+	local ret = {}
+
+	for k, v in pairs(query) do
+		if type(v) ~= 'table' then
+			v = {v}
+		end
+		for _, queryArg in ipairs(v) do
+			local argRet = {encode(k)}
+			if queryArg then
+				table.insert(argRet, encode(queryArg))
+			end
+			table.insert(ret, table.concat(argRet, '='))
+		end
+	end
+
+	return table.concat(ret, '&')
+end
 
 ---Decodes the query string `s` to a table. Optional arguments `i` and `j` may be used to specify
 ---the substring of `s` to be parsed.
@@ -1040,12 +1265,10 @@ mw.ext.LiquipediaDB = require('definitions.liquipedia_db')
 
 mw.ext.Dota2Ranking = {}
 
----@alias Dota2RankingRecord {name: string, rank: integer, rating: number, streak: integer,
----progression: {date: string, rating: number, rank: integer}[]}
----@param startDate string #YYYY-MM-DD
----@param endDate string #YYYY-MM-DD
+---@alias Dota2RankingEntry {external_id: string, name: string, rating: number, rank: integer}
+---@alias Dota2RankingRecord {date: string, provisional: boolean, entries: Dota2RankingEntry[]}
 ---@return Dota2RankingRecord[]
-function mw.ext.Dota2Ranking.get(startDate, endDate) end
+function mw.ext.Dota2Ranking.get() end
 
 mw.ext.VariablesLua = {}
 ---@alias wikiVariableKey string|number
@@ -1188,17 +1411,18 @@ function mw.ext.TeamTemplate.teampart(teamtemplate, date) end
 mw.ext.SearchEngineOptimization = {}
 
 ---@param desc string
+function mw.ext.SearchEngineOptimization.metadesc(desc) end
+
+---@param desc string
 function mw.ext.SearchEngineOptimization.metadescl(desc) end
 
 ---@param image string
 function mw.ext.SearchEngineOptimization.metaimage(image) end
 
 mw.ext.Brackets = {}
----@param idToCheck string
----@return string
-function mw.ext.Brackets.checkBracketDuplicate(idToCheck)
-	return 'ok'
-end
+---@param bracketType string
+---@return table
+function mw.ext.Brackets.getCommonsBracketTemplate(bracketType) end
 
 mw.ext.Dota2DB = {}
 
@@ -1285,6 +1509,21 @@ mw.ext.valorantdb = {}
 ---@field character {riot_id: string, name: string, icon_name: string, localized_names: table<string, string>}
 ---@field lpdb_player? {page_name: string, publisher_id: string, wiki: string}
 
+---@class valorantMatchApiRoundKill
+---@field victim string
+---@field time_since_round_start_millis integer
+---@field time_since_game_start_millis integer
+---@field killer string
+---@field finishing_damage table
+---@field assistants string[]
+
+---@class valorantMatchApiRoundPlayer
+---@field kills valorantMatchApiRoundKill[]
+---@field score integer
+---@field puuid string
+---@field economy {remaining: string, armor: string, spent: integer, loadout_value: integer, weapon: string}
+---@field damage {receiver: string, leg_shots: integer, head_shots: integer, body_shots: integer, damage: integer}[]
+
 ---@class valorantMatchApiRound
 ---@field round_num integer
 ---@field round_result 'Bomb defused'|'Eliminated'|'Bomb detonated'|'Round timer expired'|'Surrendered'
@@ -1298,7 +1537,7 @@ mw.ext.valorantdb = {}
 ---@field plant_round_time integer # 0 is no plant
 ---@field defuse_round_time integer # 0 is no defuse
 ---@field plant_site? 'A'|'B'
----@field player_stats table[]
+---@field player_stats valorantMatchApiRoundPlayer[]
 
 ---@class valorantMatchApiTeam
 ---@field team_id 'Blue'|'Red'
@@ -1324,8 +1563,7 @@ mw.ext.valorantdb = {}
 ---@field round_results valorantMatchApiRound[]
 
 ---@param matchId string
----@return valorantMatchData
+---@return valorantMatchData|{error: string}
 function mw.ext.valorantdb.getMatchDetails(matchId) end
-
 
 return mw

@@ -6,7 +6,8 @@
 --
 
 local Lua = require('Module:Lua')
-local Table = require('Module:Table')
+
+local Table = Lua.import('Module:Table')
 
 local BaseWikiSpecific = Lua.import('Module:Brkts/WikiSpecific/Base')
 
@@ -22,7 +23,7 @@ function WikiSpecific.getMatchGroupContainer(matchGroupType, maxOpponentCount)
 		return MatchList.MatchlistContainer
 	end
 
-	local Bracket = Lua.import('Module:MatchGroup/Display/Bracket/Custom')
+	local Bracket = Lua.import('Module:MatchGroup/Display/Bracket')
 	return Bracket.BracketContainer
 end
 

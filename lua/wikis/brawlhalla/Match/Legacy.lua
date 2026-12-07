@@ -7,18 +7,18 @@
 
 local MatchLegacy = {}
 
-local Array = require('Module:Array')
-local Json = require('Module:Json')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
-local Set = require('Module:Set')
-local String = require('Module:StringUtils')
-local Table = require('Module:Table')
+
+local Array = Lua.import('Module:Array')
+local Json = Lua.import('Module:Json')
+local Logic = Lua.import('Module:Logic')
+local Set = Lua.import('Module:Set')
+local String = Lua.import('Module:StringUtils')
+local Table = Lua.import('Module:Table')
 
 local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 local MatchLegacyUtil = Lua.import('Module:MatchGroup/Legacy/Util')
-local OpponentLibraries = require('Module:OpponentLibraries')
-local Opponent = OpponentLibraries.Opponent
+local Opponent = Lua.import('Module:Opponent/Custom')
 
 function MatchLegacy.storeMatch(match2)
 	local match = MatchLegacy._convertParameters(match2)
@@ -58,12 +58,14 @@ function MatchLegacy._convertParameters(match2)
 
 	-- Handle Opponents
 	local headList = function (opponentIndex, playerIndex)
+		---@type Set<string>
 		local heads = Set{}
 		Array.forEach(match2.match2games or {}, function(game)
 			local opponents = Json.parseIfString(game.opponents) or {}
 			local player = ((opponents[opponentIndex] or {}).players or {})[playerIndex]
-			if Logic.isDeepEmpty(player) then return end
-			heads:add(player.char)
+			if Logic.isNotEmpty((player or {}).char) then
+				heads:add(player.char)
+			end
 		end)
 		return heads:toArray()
 	end

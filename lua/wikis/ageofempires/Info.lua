@@ -103,6 +103,7 @@ return {
 			hasPosition = false,
 			hasSpecialTeam = false,
 			allowManual = true,
+			standardizedAuto = true,
 		},
 		match2 = {
 			status = 2,
@@ -111,6 +112,30 @@ return {
 		teamRosterNavbox = {
 			links = {
 				playedMatches = 'Matches',
+			},
+		},
+		defaultMaxPlayersPerPlacement = 15,
+		infoboxPlayer = {
+			autoTeam = true,
+			automatedHistory = {
+				mode = 'cleanup',
+				storeFromWikiCode = true,
+			},
+		},
+		participants = {
+			syncPlayerTeam = true,
+		},
+		tournamentsListing = {
+			showTier = true,
+			showGameIcon = true,
+			useParent = false,
+			order = 'enddate desc, pagename desc',
+			onlyTierTypeIfBoth = false,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
 			},
 		},
 	},

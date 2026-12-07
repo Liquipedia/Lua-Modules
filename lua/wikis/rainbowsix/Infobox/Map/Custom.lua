@@ -21,7 +21,7 @@ local Injector = Lua.import('Module:Widget/Injector')
 local Map = Lua.import('Module:Infobox/Map')
 
 local Widgets = Lua.import('Module:Widget/All')
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
+local Html = Lua.import('Module:Widget/Html')
 local Cell = Widgets.Cell
 local Link = Lua.import('Module:Widget/Basic/Link')
 local Title = Widgets.Title
@@ -30,13 +30,15 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 local MapWL = Lua.import('Module:MapWL')
 
 ---@class RainbowsixMapInfobox: MapInfobox
+---@operator call(Frame): RainbowsixMapInfobox
 local CustomMap = Class.new(Map)
+
 ---@class RainbowsixMapInfoboxWidgetInjector: WidgetInjector
 ---@field caller RainbowsixMapInfobox
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomMap.run(frame)
 	local map = CustomMap(frame)
 	map:setWidgetInjector(CustomInjector(map))
@@ -45,18 +47,18 @@ function CustomMap.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 	if id == 'release' then
 		return self.caller:getReleaseCells(args)
 	elseif id == 'custom' then
 		return WidgetUtil.collect(
-			Cell{name = 'Versions', content = {args.versions}},
-			Cell{name = 'Layout', content = {args.layout}},
-			Cell{name = 'Playlists', content = {args.playlists}},
-			Cell{name = 'Day/Night Variant', content = {args['day/night variant']}},
+			Cell{name = 'Versions', children = {args.versions}},
+			Cell{name = 'Layout', children = {args.layout}},
+			Cell{name = 'Playlists', children = {args.playlists}},
+			Cell{name = 'Day/Night Variant', children = {args['day/night variant']}},
 			self.caller:getStatsCells(args)
 		)
 	end
@@ -66,7 +68,7 @@ end
 ---@private
 ---@param patchData StandardPatch?
 ---@param placeholderText string?
----@return (string|Widget)[]
+---@return (string|VNode)[]
 function CustomMap._formatPatchInfoCell(patchData, placeholderText)
 	if Logic.isEmpty(patchData) then
 		return {placeholderText}
@@ -78,14 +80,14 @@ function CustomMap._formatPatchInfoCell(patchData, placeholderText)
 			link = patchData.pageName,
 			children = patchData.displayName
 		},
-		HtmlWidgets.Small{
+		Html.Small{
 			children = {DateExt.toYmdInUtc(patchData.releaseDate)}
 		}
 	}
 end
 
 ---@param args table
----@return Widget[]
+---@return VNode[]
 function CustomMap:getReleaseCells(args)
 	if Logic.isEmpty(args.releasedate) then
 		return {}
@@ -100,32 +102,32 @@ function CustomMap:getReleaseCells(args)
 	return {
 		Cell{
 			name = 'Released',
-			content = CustomMap._formatPatchInfoCell(releasePatchData, 'Launch')
+			children = CustomMap._formatPatchInfoCell(releasePatchData, 'Launch')
 		},
 		Cell{
 			name = 'Reworked',
-			content = Logic.isNotEmpty(reworkPatchData) and CustomMap._formatPatchInfoCell(reworkPatchData) or nil
+			children = Logic.isNotEmpty(reworkPatchData) and CustomMap._formatPatchInfoCell(reworkPatchData) or nil
 		},
 		Cell{
 			name = 'Map buff',
-			content = Logic.isNotEmpty(mapBuffPatchData) and CustomMap._formatPatchInfoCell(mapBuffPatchData) or nil
+			children = Logic.isNotEmpty(mapBuffPatchData) and CustomMap._formatPatchInfoCell(mapBuffPatchData) or nil
 		},
 		Cell{
 			name = 'Map buff 2',
-			content = Logic.isNotEmpty(mapBuff2PatchData) and CustomMap._formatPatchInfoCell(mapBuff2PatchData) or nil
+			children = Logic.isNotEmpty(mapBuff2PatchData) and CustomMap._formatPatchInfoCell(mapBuff2PatchData) or nil
 		}
 	}
 end
 
 ---@private
 ---@param teamType 'atk'|'def'
----@return Widget
+---@return VNode
 function CustomMap._createTeamDisplayWidget(teamType)
 	local lookupKey = {
 		atk = 'attackTeam',
 		def = 'defenseTeam',
 	}
-	return HtmlWidgets.Fragment{
+	return Html.Fragment{
 		children = {
 			AutoInlineIcon.display{onlyicon = true, category = 'M', lookup = lookupKey[teamType]},
 			' ',
@@ -135,7 +137,7 @@ function CustomMap._createTeamDisplayWidget(teamType)
 end
 
 ---@param args table
----@return Widget
+---@return VNode[]
 function CustomMap:getStatsCells(args)
 	local wlData = Array.parseCommaSeparatedString(MapWL.create{map = self.name}, ';')
 	local attackWins = tonumber(wlData[1]) or 0
@@ -173,13 +175,13 @@ function CustomMap:getStatsCells(args)
 		Title{children = 'Esports Statistics'},
 		Cell{
 			name = 'Win Rate',
-			content = {
-				HtmlWidgets.Fragment{children = {
+			children = {
+				Html.Fragment{children = {
 					CustomMap._createTeamDisplayWidget('atk'),
 					': ',
 					formatWinRateDisplay(attackWins)
 				}},
-				HtmlWidgets.Fragment{children = {
+				Html.Fragment{children = {
 					CustomMap._createTeamDisplayWidget('def'),
 					': ',
 					formatWinRateDisplay(defenseWins)

@@ -10,10 +10,10 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
 
-local Injector = Lua.import('Module:Infobox/Widget/Injector')
+local Injector = Lua.import('Module:Widget/Injector')
 local Map = Lua.import('Module:Infobox/Map')
 
-local Widgets = Lua.import('Module:Infobox/Widget/All')
+local Widgets = Lua.import('Module:Widget/All')
 local Cell = Widgets.Cell
 
 ---@class SideswipeMapInfobox: MapInfobox
@@ -23,7 +23,7 @@ local CustomMap = Class.new(Map)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomMap.run(frame)
 	local map = CustomMap(frame)
 	map:setWidgetInjector(CustomInjector(map))
@@ -31,17 +31,17 @@ function CustomMap.run(frame)
 end
 
 ---@param widgetId string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(widgetId, widgets)
 	local args = self.caller.args
 
 	if widgetId == 'custom' then
 		Array.appendWith(widgets,
-			Cell{name = 'Playlists', content = {args.playlists}},
-			Cell{name = 'Gamemodes', content = {args.gamemodes}},
-			Cell{name = 'Versions', content = {args.versions}},
-			Cell{name = 'Layout', content = {args.layout}}
+			Cell{name = 'Playlists', children = {args.playlists}},
+			Cell{name = 'Gamemodes', children = {args.gamemodes}},
+			Cell{name = 'Versions', children = {args.versions}},
+			Cell{name = 'Layout', children = {args.layout}}
 		)
 	end
 	return widgets

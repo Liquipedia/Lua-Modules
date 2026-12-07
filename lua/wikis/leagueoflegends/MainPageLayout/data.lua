@@ -7,11 +7,17 @@
 
 local Lua = require('Module:Lua')
 
-local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
+local DateExt = Lua.import('Module:Date/Ext')
+local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
+local String = Lua.import('Module:StringUtils')
 
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
-local Div = HtmlWidgets.Div
+local Condition = Lua.import('Module:Condition')
+local ConditionNode = Condition.Node
+local Comparator = Condition.Comparator
+local ColumnName = Condition.ColumnName
+
+local TournamentsTicker = Lua.import('Module:Widget/MainPage/TournamentsTicker')
+
 local Headlines = Lua.import('Module:Widget/MainPage/Headlines')
 local LiquipediaApp = Lua.import('Module:Widget/MainPage/LiquipediaApp')
 local MatchTicker = Lua.import('Module:Widget/MainPage/MatchTicker')
@@ -19,72 +25,87 @@ local ThisDayWidgets = Lua.import('Module:Widget/MainPage/ThisDay')
 local TransfersList = Lua.import('Module:Widget/MainPage/TransfersList')
 local WantToHelp = Lua.import('Module:Widget/MainPage/WantToHelp')
 
+---@return string
+local function getCurrentTransferPage()
+	local basePage = 'Player_Transfers/' .. DateExt.getYearOf() .. '/' .. os.date('%B')
+	local queryData = mw.ext.LiquipediaDB.lpdb('transfer', {
+		conditions = tostring(ConditionNode(ColumnName('pagename'), Comparator.ge, basePage)),
+		query = 'pagename',
+		order = 'date desc',
+		groupby = 'pagename asc',
+		limit = 1,
+	})[1]
+	if not queryData then
+		return basePage
+	end
+	local queriedPageName = queryData.pagename or ''
+	if not String.startsWith(queriedPageName, basePage) then
+		return basePage
+	end
+	return queriedPageName
+end
+
 local CONTENT = {
 	usefulArticles = {
 		heading = 'Useful Articles',
 		body = '{{Liquipedia:Useful Articles}}',
 		padding = true,
-		boxid = 1503,
+		boxid = MainPageLayoutUtil.BoxId.USEFUL_ARTICLES,
 	},
 	wantToHelp = {
 		heading = 'Want To Help?',
 		body = WantToHelp{},
 		padding = true,
-		boxid = 1504,
+		boxid = MainPageLayoutUtil.BoxId.WANT_TO_HELP,
 	},
 	liquipediaApp = {
 		heading = 'Download the Liquipedia App',
 		padding = true,
 		body = LiquipediaApp{},
-		boxid = 1505,
+		boxid = MainPageLayoutUtil.BoxId.MOBILE_APP,
 	},
 	transfers = {
 		heading = 'Transfers',
-		body = TransfersList{rumours = true},
-		boxid = 1509,
+		body = TransfersList{
+			transferPage = getCurrentTransferPage(),
+			rumours = true
+		},
+		boxid = MainPageLayoutUtil.BoxId.TRANSFERS,
 	},
 	thisDay = {
 		heading = ThisDayWidgets.Title(),
 		body = ThisDayWidgets.Content(),
 		padding = true,
-		boxid = 1510,
+		boxid = MainPageLayoutUtil.BoxId.THIS_DAY,
 	},
 	specialEvents = {
 		noPanel = true,
 		body = '{{Liquipedia:Eventbox}}',
-		boxid = 1516,
-	},
-	filterButtons = {
-		noPanel = true,
-		body = Div{
-			css = { width = '100%', ['margin-bottom'] = '8px' },
-			children = { FilterButtonsWidget() }
-		}
+		boxid = MainPageLayoutUtil.BoxId.SPECIAL_EVENTS,
 	},
 	matches = {
-		heading = 'Matches',
-		body = MatchTicker{},
-		padding = true,
-		boxid = 1507,
+		noPanel = true,
+		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
+		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
 	},
 	tournaments = {
-		heading = 'Tournaments',
+		noPanel = true,
 		body = TournamentsTicker{
 			upcomingDays = 30,
 			completedDays = 20,
 			modifierTypeQualifier = -2,
 			modifierTier1 = 55,
 			modifierTier2 = 55,
-			modifierTier3 = 10
+			modifierTier3 = 10,
+			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
-		padding = true,
-		boxid = 1508,
+		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
 	headlines = {
 		heading = 'Headlines',
 		body = Headlines{},
 		padding = true,
-		boxid = 1511,
+		boxid = MainPageLayoutUtil.BoxId.HEADLINES,
 	},
 	references = {
 		heading = 'References',
@@ -131,7 +152,7 @@ return {
 			},
 		},
 		{
-			file = 'Worlds Trophy 2024.jpg',
+			file = '2025 Summoners Cup.jpg',
 			title = 'Tournaments',
 			link = 'Portal:Tournaments',
 			count = {
@@ -140,7 +161,7 @@ return {
 			},
 		},
 		{
-			file = 'T1 Worlds23 Skins Splash Art.jpg',
+			file = 'T1 Worlds25 Skins Splash Art.jpg',
 			title = 'Champions',
 			link = 'Champions',
 			count = {
@@ -150,7 +171,7 @@ return {
 			},
 		},
 		{
-			file = 'LoL Patch 14.24 Art.jpg',
+			file = 'LoL Patch 26.11 Art.jpg',
 			title = 'Patches',
 			link = 'Patches',
 			count = {
@@ -160,7 +181,7 @@ return {
 			},
 		},
 		{
-			file = 'Worlds 2024 Finalists.jpg',
+			file = 'Worlds 2025 Finalists.jpg',
 			title = 'News',
 			link = 'Portal:News',
 			count = {
@@ -176,8 +197,18 @@ return {
 	},
 	layouts = {
 		main = {
+			{ -- Top
+				size = 12,
+				children = {
+					{
+						mobileOrder = 3,
+						noPanel = true,
+						content = CONTENT.matches,
+					},
+				},
+			},
 			{ -- Left
-				size = 6,
+				sizes = {xxl = 6, xxxl = 6},
 				children = {
 					{
 						mobileOrder = 1,
@@ -188,71 +219,44 @@ return {
 						content = CONTENT.specialEvents,
 					},
 					{
-						mobileOrder = 4,
+						mobileOrder = 6,
 						content = CONTENT.transfers,
 					},
 					{
-						mobileOrder = 6,
+						mobileOrder = 8,
 						content = CONTENT.thisDay,
 					},
 					{
-						mobileOrder = 7,
+						mobileOrder = 9,
 						content = CONTENT.wantToHelp,
 					},
 					{
-						mobileOrder = 8,
+						mobileOrder = 10,
 						content = CONTENT.liquipediaApp,
 					},
 				}
 			},
 			{ -- Right
-				size = 6,
+				sizes = {xxl = 6, xxxl = 6},
 				children = {
 					{
-						mobileOrder = 3,
-						children = {
-							{
-								children = {
-									{
-										noPanel = true,
-										content = CONTENT.filterButtons,
-									},
-								},
-							},
-							{
-								size = 6,
-								children = {
-									{
-										noPanel = true,
-										content = CONTENT.matches,
-									},
-								},
-							},
-							{
-								size = 6,
-								children = {
-									{
-										noPanel = true,
-										content = CONTENT.tournaments,
-									},
-								},
-							},
-						},
+						mobileOrder = 5,
+						content = CONTENT.tournaments,
 					},
 				},
 			},
 			{
 				children = {
 					{
-						mobileOrder = 5,
+						mobileOrder = 7,
 						content = CONTENT.headlines,
 					},
 					{
-						mobileOrder = 9,
+						mobileOrder = 11,
 						content = CONTENT.usefulArticles,
 					},
 					{
-						mobileOrder = 10,
+						mobileOrder = 12,
 						content = CONTENT.references,
 					},
 				},

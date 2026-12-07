@@ -5,6 +5,7 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
+---@class FreeFireNotabilityCheckerConfig: NotabilityCheckerConfig
 local Config = {}
 
 -- These are constants, you don't need to touch them
@@ -16,7 +17,6 @@ Config.TIER_TYPE_MONTHLY = 'monthly'
 Config.TIER_TYPE_MISC = 'misc'
 Config.TIER_TYPE_SHOWMATCH = 'showmatch'
 Config.TIER_TYPE_INDIVIDUAL = 'individual'
-Config.MAX_NUMBER_OF_PARTICIPANTS = 10
 Config.MAX_NUMBER_OF_COACHES = 2
 
 -- How many placements should we retrieve from LPDB for a team/player?
@@ -211,8 +211,11 @@ Config.weights = {
 	},
 }
 
--- This function adjusts the score for the placement, e.g.
--- a first placement should score more than a 10th placement.
+--- This function adjusts the score for the placement, e.g.
+--- a first placement should score more than a 10th placement.
+---@param tier string|integer
+---@param tierType string
+---@return NotabilityCheckerDropOffFunction
 function Config.placementDropOffFunction(tier, tierType)
 
 		return function(score, placement)

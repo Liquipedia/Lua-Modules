@@ -5,19 +5,21 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local DateExt = require('Module:Date/Ext')
 local Lua = require('Module:Lua')
-local Template = require('Module:Template')
 
-local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
+local DateExt = Lua.import('Module:Date/Ext')
+local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
+local Template = Lua.import('Module:Template')
+
+local TournamentsTicker = Lua.import('Module:Widget/MainPage/TournamentsTicker')
 local Rankings = Lua.import('Module:Widget/Ratings')
 
 local Button = Lua.import('Module:Widget/Basic/Button')
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
-local Div = HtmlWidgets.Div
+local Html = Lua.import('Module:Widget/Html')
+local Div = Html.Div
 local IconFa = Lua.import('Module:Widget/Image/Icon/Fontawesome')
 local MatchTicker = Lua.import('Module:Widget/MainPage/MatchTicker')
+local PartnerWikis = Lua.import('Module:Widget/MainPage/PartnerWikis')
 local ThisDayWidgets = Lua.import('Module:Widget/MainPage/ThisDay')
 local TransfersList = Lua.import('Module:Widget/MainPage/TransfersList')
 local WantToHelp = Lua.import('Module:Widget/MainPage/WantToHelp')
@@ -32,12 +34,12 @@ local ABOUT_BODY = 'We are the largest Dota 2 wiki that anyone can edit, maintai
 ---@param link string
 ---@param displayName string
 ---@param hubIcon string
----@return Widget
+---@return VNode
 local function createHubButton(link, displayName, hubIcon)
 	return Button{
 		link = link,
 		title = 'Click here to get to the ' .. displayName:lower(),
-		variant = 'tertiary',
+		variant = 'secondary',
 		children = {
 			IconFa{
 				iconName = hubIcon,
@@ -52,26 +54,6 @@ local ESPORTS_HUB_BUTTON = createHubButton('Portal:Esports', 'Esports Hub', 'esp
 local GAME_HUB_BUTTON = createHubButton('Portal:Game', 'Game Hub', 'game_hub')
 
 local CONTENT = {
-	aboutMain = {
-		heading = ABOUT_HEADING,
-		body = WidgetUtil.collect(
-			ABOUT_BODY,
-			Div{
-				css = {
-					display = 'flex',
-					['flex-wrap'] = 'wrap',
-					gap = '12px',
-					['justify-content'] = 'center',
-					['padding-top'] = '12px'
-				},
-				children = {
-					ESPORTS_HUB_BUTTON, GAME_HUB_BUTTON
-				}
-			}
-		),
-		padding = true,
-		boxid = 1500,
-	},
 	aboutEsport = {
 		heading = ABOUT_HEADING,
 		body = WidgetUtil.collect(
@@ -114,11 +96,7 @@ local CONTENT = {
 	},
 	heroes = {
 		heading = 'Heroes',
-		body = Div{
-			classes = { 'heroes-panel' },
-			attributes = { ['data-component'] = 'heroes-panel' },
-			children = { Template.safeExpand(mw.getCurrentFrame(), 'HeroTable') }
-		},
+		body = Template.safeExpand(mw.getCurrentFrame(), 'HeroTable'),
 		padding = true,
 		boxid = 1501,
 	},
@@ -132,152 +110,163 @@ local CONTENT = {
 		heading = 'Useful Articles',
 		body = '{{Main Page Useful Articles}}',
 		padding = true,
-		boxid = 1503,
+		boxid = MainPageLayoutUtil.BoxId.USEFUL_ARTICLES,
 	},
 	wantToHelp = {
 		heading = 'Want To Help?',
 		body = WantToHelp{},
 		padding = true,
-		boxid = 1504,
+		boxid = MainPageLayoutUtil.BoxId.WANT_TO_HELP,
 	},
 	transfers = {
 		heading = 'Transfers',
 		body = TransfersList{
-			transferPage = 'Transfers/' .. os.date('%Y') .. '/' ..
+			transferPage = 'Transfers/' .. DateExt.getYearOf() .. '/' ..
 				DateExt.quarterOf{ ordinalSuffix = true } .. ' Quarter'
 		},
-		boxid = 1509,
+		boxid = MainPageLayoutUtil.BoxId.TRANSFERS,
 	},
 	thisDay = {
 		heading = ThisDayWidgets.Title(),
 		body = ThisDayWidgets.Content{ birthdayListPage = 'Birthday list' },
 		padding = true,
-		boxid = 1510,
+		boxid = MainPageLayoutUtil.BoxId.THIS_DAY,
 	},
 	specialEvents = {
 		noPanel = true,
 		body = '{{Liquipedia:Special Event}}',
-		boxid = 1516,
-	},
-	filterButtons = {
-		noPanel = true,
-		body = Div{
-			css = { width = '100%', ['margin-bottom'] = '8px' },
-			children = { FilterButtonsWidget() }
-		}
+		boxid = MainPageLayoutUtil.BoxId.SPECIAL_EVENTS,
 	},
 	matches = {
-		heading = 'Matches',
-		body = MatchTicker{},
+		noPanel = true,
+		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
+		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
+	},
+	partnerWikis = {
+		heading = 'Partner Wikis',
+		body = PartnerWikis{},
 		padding = true,
-		boxid = 1507,
+		boxid = 1518,
 	},
 	tournaments = {
-		heading = 'Tournaments',
+		noPanel = true,
 		body = TournamentsTicker{
 			upcomingDays = 30,
-			completedDays = 20
+			completedDays = 20,
+			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
-		padding = true,
-		boxid = 1508,
+		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
 	rankings = {
-		heading = 'Liquipedia Rankings (Beta)',
+		heading = 'Liquipedia Rankings',
 		body = Rankings{
 			teamLimit = 5,
-			progressionLimit = 12,
 			storageType = 'extension',
 			showGraph = false,
 			isSmallerVersion = true
 		},
 		padding = false,
-		boxid = 1511,
+		boxid = 1520,
 	},
 }
 
 local LAYOUT_MAIN = {
-	{ -- Left
-		size = 6,
+	{ -- Top
+		size = 12,
+		children = {
+			{
+				mobileOrder = 2,
+				noPanel = true,
+				content = CONTENT.matches,
+			},
+		},
+	},
+	{ -- Top Left
+		sizes = {xxl = 6, xxxl = 6},
 		children = {
 			{
 				mobileOrder = 1,
-				content = CONTENT.aboutMain,
+				content = CONTENT.specialEvents,
 			},
 			{
 				mobileOrder = 5,
-				content = CONTENT.heroes,
+				content = CONTENT.rankings,
 			},
 			{
 				mobileOrder = 6,
-				content = CONTENT.updates,
+				content = CONTENT.transfers,
 			},
+		},
+	},
+	{ -- Top Right
+		sizes = {xxl = 6, xxxl = 6},
+		children = {
 			{
-				mobileOrder = 10,
-				content = CONTENT.usefulArticles,
+				mobileOrder = 4,
+				content = CONTENT.tournaments,
 			},
+		},
+	},
+	{ -- Heroes
+		sizes = {xxl = 12},
+		children = {
+			{
+				mobileOrder = 7,
+				content = CONTENT.heroes,
+			},
+		}
+	},
+	{ -- Bottom Left
+		sizes = {xxl = 6},
+		children = {
 			{
 				mobileOrder = 8,
 				content = CONTENT.wantToHelp,
 			},
-		},
+			{
+				mobileOrder = 9,
+				content = CONTENT.updates,
+			},
+
+		}
 	},
-	{ -- Right
-		size = 6,
+	{ -- Bottom Right
+		sizes = {xxl = 6},
 		children = {
 			{
-				mobileOrder = 2,
-				content = CONTENT.specialEvents
-			},
-			{
-				mobileOrder = 3,
-				children = {
-					{
-						children = {
-							{
-								noPanel = true,
-								content = CONTENT.filterButtons,
-							},
-						},
-					},
-					{
-						size = 6,
-						children = {
-							{
-								noPanel = true,
-								content = CONTENT.matches,
-							},
-						},
-					},
-					{
-						size = 6,
-						children = {
-							{
-								noPanel = true,
-								content = CONTENT.tournaments,
-							},
-						},
-					},
-				},
-			},
-			{
-				mobileOrder = 6,
-				content = CONTENT.rankings
-			},
-			{
-				mobileOrder = 7,
-				content = CONTENT.transfers,
-			},
-			{
-				mobileOrder = 11,
+				mobileOrder = 10,
 				content = CONTENT.thisDay,
 			},
-		},
+		}
 	},
+	{ -- Useful articles
+		sizes = {xxl = 12},
+		children = {
+			{
+				mobileOrder = 11,
+				content = CONTENT.usefulArticles,
+			},
+			{
+				mobileOrder = 12,
+				content = CONTENT.partnerWikis,
+			},
+		}
+	}
 }
 
 local LAYOUT_ESPORTS = {
+	{ -- Top
+		size = 12,
+		children = {
+			{
+				mobileOrder = 3,
+				noPanel = true,
+				content = CONTENT.matches,
+			},
+		},
+	},
 	{ -- Left
-		size = 6,
+		sizes = {xxl = 6, xxxl = 6},
 		children = {
 			{
 				mobileOrder = 1,
@@ -288,59 +277,32 @@ local LAYOUT_ESPORTS = {
 				content = CONTENT.specialEvents,
 			},
 			{
-				mobileOrder = 5,
-				content = CONTENT.transfers,
-			},
-			{
 				mobileOrder = 7,
-				content = CONTENT.thisDay,
+				content = CONTENT.rankings,
 			},
 			{
 				mobileOrder = 8,
+				content = CONTENT.transfers,
+			},
+			{
+				mobileOrder = 9,
+				content = CONTENT.thisDay,
+			},
+			{
+				mobileOrder = 10,
 				content = CONTENT.wantToHelp,
 			},
 		}
 	},
 	{ -- Right
-		size = 6,
+		sizes = {xxl = 6, xxxl = 6},
 		children = {
 			{
-				mobileOrder = 3,
-				children = {
-					{
-						children = {
-							{
-								noPanel = true,
-								content = CONTENT.filterButtons,
-							},
-						},
-					},
-					{
-						size = 6,
-						children = {
-							{
-								noPanel = true,
-								content = CONTENT.matches,
-							},
-						},
-					},
-					{
-						size = 6,
-						children = {
-							{
-								noPanel = true,
-								content = CONTENT.tournaments,
-							},
-						},
-					},
-				},
+				mobileOrder = 5,
+				content = CONTENT.tournaments,
 			},
 			{
-				mobileOrder = 6,
-				content = CONTENT.rankings
-			},
-			{
-				mobileOrder = 7,
+				mobileOrder = 9,
 				content = CONTENT.updates,
 			},
 		},
@@ -349,7 +311,7 @@ local LAYOUT_ESPORTS = {
 
 local LAYOUT_GAME = {
 	{ -- Left
-		size = 6,
+		sizes = {xxl = 6, xxxl = 6},
 		children = {
 			{
 				mobileOrder = 1,
@@ -366,7 +328,7 @@ local LAYOUT_GAME = {
 		},
 	},
 	{ -- Right
-		size = 6,
+		sizes = {xxl = 6, xxxl = 6},
 		children = {
 			{
 				mobileOrder = 3,
@@ -396,17 +358,17 @@ return {
 		{
 			file = 'Morphling_Large.png',
 			title = 'Heroes',
-			link = 'Heroes',
+			link = 'Portal:Heroes',
 			count = {
 				method = 'LPDB',
 				table = 'datapoint',
-				conditions = '[[type::hero]] and [[extradata_game::]]',
+				conditions = '[[type::hero]] and [[extradata_game::]] and [[extradata_name::!Spirit Bear]]',
 			},
 		},
 		{
 			file = 'Blink_Dagger Large.png',
 			title = 'Items',
-			link = 'Items',
+			link = 'Portal:Items',
 			count = {
 				method = 'LPDB',
 				table = 'datapoint',

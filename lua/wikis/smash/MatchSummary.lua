@@ -16,14 +16,13 @@ local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
-local OpponentLibraries = Lua.import('Module:OpponentLibraries')
-local Opponent = OpponentLibraries.Opponent
+local Opponent = Lua.import('Module:Opponent/Custom')
 local PlayerDisplay = Lua.import('Module:Player/Display')
 
 local CustomMatchSummary = {}
 
 ---@param args table
----@return Html
+---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, {
 		width = '350px',
@@ -41,20 +40,15 @@ function CustomMatchSummary.isTeam(match)
 end
 
 ---@param match MatchGroupUtilMatch
----@return MatchSummaryBody
-function CustomMatchSummary.createBody(match)
-
-	local games = Array.map(match.games, function(game)
+---@return Renderable[]
+function CustomMatchSummary.createGames(match)
+	return Array.map(match.games, function(game)
 		return CustomMatchSummary._createStandardGame(game, {
 			opponents = match.opponents,
 			game = match.game,
 			teamMode = CustomMatchSummary.isTeam(match),
 		})
 	end)
-
-	return MatchSummaryWidgets.Body{children = WidgetUtil.collect(
-		games
-	)}
 end
 
 ---@param game MatchGroupUtilGame
@@ -69,7 +63,7 @@ end
 
 ---@param game MatchGroupUtilGame
 ---@param props {game: string?, teamMode: boolean, opponents: table[]}
----@return Widget?
+---@return Renderable?
 function CustomMatchSummary._createStandardGame(game, props)
 	if not game or Logic.isDeepEmpty(game.opponents) then
 		return
@@ -90,7 +84,6 @@ function CustomMatchSummary._createStandardGame(game, props)
 
 	return MatchSummaryWidgets.Row{
 		classes = {'brkts-popup-body-game'},
-		css = {['font-size'] = '0.75rem'},
 		children = WidgetUtil.collect(
 			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(1), flipped = true},
 			MatchSummaryWidgets.GameCenter{children = game.map, css = {['flex-basis'] = '100px', ['text-align'] = 'center'}},
@@ -104,7 +97,7 @@ end
 ---@param game string?
 ---@param reverse boolean?
 ---@param displayPlayerNames boolean
----@return Html
+---@return Renderable
 function CustomMatchSummary._createCharacterDisplay(players, game, reverse, displayPlayerNames)
 	local CharacterIcons = Lua.import('Module:CharacterIcons/' .. (game or ''), {loadData = true})
 	local wrapper = mw.html.create('div'):css{

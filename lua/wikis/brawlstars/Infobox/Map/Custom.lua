@@ -26,7 +26,7 @@ local CustomMap = Class.new(Map)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomMap.run(frame)
 	local map = CustomMap(frame)
 	map:setWidgetInjector(CustomInjector(map))
@@ -35,14 +35,14 @@ function CustomMap.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 	if id == 'custom' then
 		local modes = self.caller:getGameModes(args)
 		Array.appendWith(widgets,
-			Cell{name = 'Environment', content = {args.environment}},
+			Cell{name = 'Environment', children = {args.environment}},
 			Title{children = modes and 'Mode' or nil},
 			Center{
 				children = modes and Array.interleave(

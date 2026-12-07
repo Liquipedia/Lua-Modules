@@ -5,17 +5,17 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
 local Lua = require('Module:Lua')
-local Table = require('Module:Table')
-local Variables = require('Module:Variables')
+
+local Array = Lua.import('Module:Array')
+local Table = Lua.import('Module:Table')
+local Variables = Lua.import('Module:Variables')
 
 local LegacyPrizePool = Lua.import('Module:PrizePool/Legacy')
 
-local OpponentLibrary = require('Module:OpponentLibraries')
-local Opponent = OpponentLibrary.Opponent
+local Opponent = Lua.import('Module:Opponent/Custom')
 
-local SPECIAL_PLACES = {dq = 'dq', dnf = 'dnf', dnp = 'dnp', w = 'w', d = 'd', l = 'l', q = 'q'}
+local SPECIAL_PLACES = {dq = 'dq', dnf = 'dnf', dnp = 'dnp', w = 'w', d = 'd', l = 'l'}
 
 local CustomLegacyPrizePool = {}
 
@@ -23,7 +23,7 @@ local _opponent_type
 local TBD = 'TBD'
 
 -- Template entry point
----@return Html
+---@return VNode
 function CustomLegacyPrizePool.run()
 	return LegacyPrizePool.run(CustomLegacyPrizePool)
 end
@@ -87,7 +87,7 @@ function CustomLegacyPrizePool.overwriteMapOpponents(slot, newData, mergeSlots)
 		return Table.merge(newData, opponentData)
 	end
 
-	local opponents = Array.map(Array.range(1, slot.opponentsInSlot), function(opponentIndex)
+	local opponents = Array.mapRange(1, slot.opponentsInSlot, function(opponentIndex)
 		return mapOpponent(opponentIndex) or {} end)
 
 	return opponents

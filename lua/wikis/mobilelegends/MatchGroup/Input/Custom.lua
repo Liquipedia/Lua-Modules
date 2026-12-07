@@ -10,6 +10,7 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local FnUtil = Lua.import('Module:FnUtil')
 local Logic = Lua.import('Module:Logic')
+local MapMode = Lua.import('Module:MapMode')
 local Table = Lua.import('Module:Table')
 local Variables = Lua.import('Module:Variables')
 local ChampionNames = Lua.import('Module:HeroNames', {loadData = true})
@@ -17,7 +18,11 @@ local ChampionNames = Lua.import('Module:HeroNames', {loadData = true})
 local MatchGroupInputUtil = Lua.import('Module:MatchGroup/Input/Util')
 
 local CustomMatchGroupInput = {}
+
+---@class MobilelegendsMatchParser: MatchParserInterface
 local MatchFunctions = {}
+
+---@class MobilelegendsMapParser: MapParserInterface
 local MapFunctions = {}
 
 local DEFAULT_BESTOF_MATCH = 3
@@ -35,7 +40,7 @@ function CustomMatchGroupInput.processMatch(match, options)
 end
 
 ---@param match table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table[]
 function MatchFunctions.extractMaps(match, opponents)
 	return MatchGroupInputUtil.standardProcessMaps(match, opponents, MapFunctions)
@@ -49,9 +54,7 @@ end
 ---@param bestOf integer
 ---@return fun(opponentIndex: integer): integer?
 function MatchFunctions.calculateMatchScore(maps, bestOf)
-	return function(opponentIndex)
-		return MatchGroupInputUtil.computeMatchScoreFromMapWinners(maps, opponentIndex)
-	end
+	return FnUtil.curry(MatchGroupInputUtil.computeMatchScoreFromMapWinners, maps)
 end
 
 ---@param bestofInput string|integer?
@@ -64,10 +67,11 @@ end
 
 ---@param match table
 ---@param games table[]
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table
 function MatchFunctions.getExtraData(match, games, opponents)
 	return {
+		mapveto = MatchGroupInputUtil.getMapVeto(match),
 		mvp = MatchGroupInputUtil.readMvp(match, opponents),
 	}
 end
@@ -78,12 +82,13 @@ end
 
 ---@param match table
 ---@param map table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table
 function MapFunctions.getExtraData(match, map, opponents)
 	local extradata = {
 		team1side = string.lower(map.team1side or ''),
 		team2side = string.lower(map.team2side or ''),
+		mapmode = MapMode.getKey(map.mapmode),
 	}
 
 	local getCharacterName = FnUtil.curry(MatchGroupInputUtil.getCharacterName, ChampionNames)
@@ -100,7 +105,7 @@ function MapFunctions.getExtraData(match, map, opponents)
 end
 
 ---@param map table
----@param opponent table
+---@param opponent MGIParsedOpponent
 ---@param opponentIndex integer
 ---@return table[]
 function MapFunctions.getPlayersOfMapOpponent(map, opponent, opponentIndex)

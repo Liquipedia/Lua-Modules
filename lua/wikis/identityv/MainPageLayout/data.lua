@@ -1,0 +1,175 @@
+---
+-- @Liquipedia
+-- page=Module:MainPageLayout/data
+--
+-- Please see https://github.com/Liquipedia/Lua-Modules to contribute
+--
+
+local Lua = require('Module:Lua')
+
+local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
+
+local MatchTicker = Lua.import('Module:Widget/MainPage/MatchTicker')
+local TournamentsTicker = Lua.import('Module:Widget/MainPage/TournamentsTicker')
+
+local ThisDayWidgets = Lua.import('Module:Widget/MainPage/ThisDay')
+local TransfersList = Lua.import('Module:Widget/MainPage/TransfersList')
+local WantToHelp = Lua.import('Module:Widget/MainPage/WantToHelp')
+
+local CONTENT = {
+	usefulArticles = {
+		heading = 'Useful Articles',
+		body = '{{Liquipedia:Useful Articles}}',
+		padding = true,
+		boxid = MainPageLayoutUtil.BoxId.USEFUL_ARTICLES,
+	},
+	wantToHelp = {
+		heading = 'Want To Help?',
+		body = WantToHelp{},
+		padding = true,
+		boxid = MainPageLayoutUtil.BoxId.WANT_TO_HELP,
+	},
+	transfers = {
+		heading = 'Transfers',
+		body = TransfersList{
+			limit = 10,
+			transferPage = MainPageLayoutUtil.getYearlyTransferPage(),
+		},
+		boxid = MainPageLayoutUtil.BoxId.TRANSFERS,
+	},
+	thisDay = {
+		heading = ThisDayWidgets.Title(),
+		body = ThisDayWidgets.Content(),
+		padding = true,
+		boxid = MainPageLayoutUtil.BoxId.THIS_DAY,
+	},
+	specialEvents = {
+		noPanel = true,
+		body = '{{Liquipedia:Special_Event}}',
+		boxid = MainPageLayoutUtil.BoxId.WANT_TO_HELP,
+	},
+	matches = {
+		noPanel = true,
+		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
+		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
+	},
+	tournaments = {
+		noPanel = true,
+		body = TournamentsTicker{
+			upcomingDays = 120,
+			completedDays = 120,
+			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
+		},
+		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
+	},
+}
+
+return {
+	banner = {
+		lightmode = 'IdentityV logo lightmode.png',
+		darkmode = 'IdentityV logo darkmode.png',
+	},
+	metadesc = 'The Identity V (IDV) esports wiki covering everything from players, teams and transfers, ' ..
+		'to tournaments and results, maps and characters.',
+	title = 'Identity V',
+	navigation = {
+		{
+			file = 'Identity V Team Pills.webp',
+			title = 'Teams',
+			link = 'Portal:Teams',
+			count = {
+				method = 'LPDB',
+				table = 'team',
+			},
+		},
+		{
+			file = 'Identity V Player Pills.webp',
+			title = 'Players',
+			link = 'Portal:Players',
+			count = {
+				method = 'LPDB',
+				table = 'player',
+			},
+		},
+		{
+			file = 'Identity V Tournament Pills.webp',
+			title = 'Tournaments',
+			link = 'Portal:Tournaments',
+			count = {
+				method = 'LPDB',
+				table = 'tournament',
+			},
+		},
+		{
+			file = 'Identity V Transfer Pills.webp',
+			title = 'Transfers',
+			link = 'Portal:Transfers',
+			count = {
+				method = 'LPDB',
+				table = 'transfer',
+			},
+		},
+		{
+			file = 'Identity V Character Pills.webp',
+			title = 'Characters',
+			link = 'Portal:Characters',
+		},
+		{
+			file = 'Identity V Map Pills.webp',
+			title = 'Maps',
+			link = 'Portal:Maps',
+		},
+	},
+	layouts = {
+		main = {
+			{ -- Top
+				size = 12,
+				children = {
+					{
+						mobileOrder = 2,
+						noPanel = true,
+						content = CONTENT.matches,
+					},
+				},
+			},
+			{ -- Left
+				sizes = {xxl = 6, xxxl = 6},
+				children = {
+					{
+						mobileOrder = 1,
+						content = CONTENT.specialEvents,
+					},
+					{
+						mobileOrder = 5,
+						content = CONTENT.transfers,
+					},
+					{
+						mobileOrder = 7,
+						content = CONTENT.thisDay,
+					},
+					{
+						mobileOrder = 8,
+						content = CONTENT.wantToHelp,
+					},
+				}
+			},
+			{ -- Right
+				sizes = {xxl = 6, xxxl = 6},
+				children = {
+					{
+						mobileOrder = 4,
+						content = CONTENT.tournaments,
+					},
+				},
+			},
+			{ -- Bottom
+				children = {
+					{
+						mobileOrder = 7,
+						content = CONTENT.usefulArticles,
+					},
+				},
+			},
+		},
+	},
+}

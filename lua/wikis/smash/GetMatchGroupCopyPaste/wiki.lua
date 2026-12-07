@@ -5,10 +5,11 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Class = require('Module:Class')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
+
+local Array = Lua.import('Module:Array')
+local Class = Lua.import('Module:Class')
+local Logic = Lua.import('Module:Logic')
 
 local BaseCopyPaste = Lua.import('Module:GetMatchGroupCopyPaste/wiki/Base')
 
@@ -32,28 +33,15 @@ function WikiCopyPaste.getMatchCode(bestof, mode, index, opponents, args)
 		'{{Match|bestof=' .. bestof,
 		INDENT .. '|date=',
 		INDENT .. '|twitch=|vod=',
-		Array.map(Array.range(1, opponents), function(opponentIndex)
+		Array.mapRange(1, opponents, function(opponentIndex)
 			return INDENT .. '|opponent' .. opponentIndex .. '=' .. WikiCopyPaste.getOpponent(mode, showScore)
 		end),
-		Array.map(Array.range(1, bestof), function(mapIndex)
-			return INDENT .. '|map' .. mapIndex .. WikiCopyPaste._getMap(mode)
+		Array.mapRange(1, bestof, function(mapIndex)
+			return INDENT .. '|map' .. mapIndex .. '={{Map|map=|winner=|o1c1={{Chars|}}|o2c1={{Chars|}}}}'
 		end),
 		'}}'
 	)
 
-	return table.concat(lines, '\n')
-end
-
---subfunction used to generate code for the Map template, depending on the type of opponent
----@param mode string
----@return string
-function WikiCopyPaste._getMap(mode)
-	local lines = Array.extend(
-		'={{Map',
-		INDENT .. INDENT .. '|map=|winner=',
-		INDENT .. INDENT .. '|o1p1={{Chars|}}|o2p1={{Chars|}}',
-		INDENT .. '}}'
-	)
 	return table.concat(lines, '\n')
 end
 

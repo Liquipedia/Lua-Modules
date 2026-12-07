@@ -5,8 +5,6 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local CustomMatchSummary = {}
-
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
@@ -14,16 +12,17 @@ local Eco = Lua.import('Module:ChessOpenings')
 local Icon = Lua.import('Module:Icon')
 local Logic = Lua.import('Module:Logic')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
-local String = Lua.import('Module:StringUtils')
+local Opponent = Lua.import('Module:Opponent/Custom')
 local Table = Lua.import('Module:Table')
 
+local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
+local PlayerDisplay = Lua.import('Module:Player/Display')
+
 local Collapsible = Lua.import('Module:Widget/Match/Summary/Collapsible')
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
-local Div = HtmlWidgets.Div
-local Span = HtmlWidgets.Span
-local Tr = HtmlWidgets.Tr
-local Th = HtmlWidgets.Th
-local Td = HtmlWidgets.Td
+local Html = Lua.import('Module:Widget/Html')
+local Tr = Html.Tr
+local Th = Html.Th
+local Td = Html.Td
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
@@ -48,145 +47,140 @@ local KING_ICONS = {
 		size = KING_ICON_SIZE,
 	},
 }
+local STATUS_NOT_PLAYED = 'notplayed'
+
+---@class ChessMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+local GameRowComponentProps = {}
+
+local ChessMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+
+---@class ChessCustomMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = ChessMatchSummaryGameRow,
+}
 
 ---@param args table
----@return Html
+---@return VNode
 function CustomMatchSummary.getByMatchId(args)
-	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
-		:css('overflow', 'auto')
-		:css('max-height', '70vh')
-end
-
----@param match table
----@param createGame fun(date: string, game: table, gameIndex: integer): Widget
----@return Widget
-function CustomMatchSummary.createBody(match, createGame)
-	return MatchSummaryWidgets.Body{children = WidgetUtil.collect(
-		Array.map(match.games, createGame),
-		CustomMatchSummary._linksTable(match)
-	)}
+	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, {
+		width = function (match)
+			if Array.any(match.opponents, function (opponent)
+				return opponent.type == Opponent.team
+			end) then
+				return '550px'
+			end
+		end
+	})
 end
 
 ---@param game MatchGroupUtilGame
----@param gameIndex integer
----@return MatchSummaryRow
-function CustomMatchSummary.createGame(game, gameIndex)
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game'},
-		css = {padding = '4px'},
-		children = WidgetUtil.collect(
-			-- Header
-			CustomMatchSummary._getHeader(game),
+---@return boolean
+function CustomMatchSummary.gameFilter(game)
+	return game.status ~= STATUS_NOT_PLAYED
+end
 
-			-- Player 1
-			CustomMatchSummary._getSideIcon(game.opponents[1]),
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = 1},
-			MatchSummaryWidgets.GameTeamWrapper{flipped = false},
-
-			-- Center
-			MatchSummaryWidgets.GameCenter{
-				css = {
-					['text-align'] = 'center',
-					['align-content'] = 'center',
-					['min-height'] = '1.5rem',
-					['font-size'] = '85%',
-					['line-height'] = '0.75rem',
-					['max-width'] = '200px'
-				},
-				children = CustomMatchSummary._getCenterContent(game, gameIndex),
-			},
-
-			-- Player 2
-			MatchSummaryWidgets.GameTeamWrapper{flipped = true},
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = 2},
-			CustomMatchSummary._getSideIcon(game.opponents[2]),
-
-			-- Comment
-			MatchSummaryWidgets.GameComment{classes = {'brkts-popup-sc-game-comment'}, children = game.comment}
-		)
+---@param props MatchSummaryGameRowProps
+---@return Renderable[]
+function GameRowComponentProps.createGameOverview(props)
+	local game = props.game
+	return {
+		'Game ' .. props.gameIndex,
+		tonumber(game.length) and (' - ' .. game.length .. ' moves') or '',
 	}
 end
 
----@param game MatchGroupUtilGame
----@param gameIndex integer
----@return Widget
-function CustomMatchSummary._getCenterContent(game, gameIndex)
-	return Div{
-		children = {
-			Span{
-				classes = {'brkts-popup-spaced'},
-				children = {
-					'Game ' .. gameIndex,
-					tonumber(game.length) and (' - ' .. game.length .. ' moves') or '',
-				},
-			},
-			Span{
-				classes = {'brkts-popup-spaced'},
-				css = {['font-size'] = '85%'},
-				children = {Eco.getName(game.extradata.eco, true)},
-			},
-		},
-	}
-end
+---@param props MatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return Renderable|Renderable[]
+function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
+	local game = props.game
+	local gameOpponent = game.opponents[opponentIndex]
 
----@param gameOpponent table
----@return Widget
-function CustomMatchSummary._getSideIcon(gameOpponent)
-	return Div{
-		classes = {'brkts-popup-spaced'},
-		css = {['padding'] = '0px 4px'},
-		children = KING_ICONS[gameOpponent.color],
-	}
-end
-
----@param game MatchGroupUtilGame
----@return Widget?
-function CustomMatchSummary._getHeader(game)
-	return String.isNotEmpty(game.header) and {
-		Div{
-			children = game.header,
-			css = {
-				['font-weight'] = 'bold',
-				['font-size'] = '85%',
-				margin = 'auto'
-			}
-		},
-	} or nil
-end
-
----@param match any
----@return Widget?
-function CustomMatchSummary._linksTable(match)
-	if Logic.isDeepEmpty(match.links) then
-		return
+	---@diagnostic disable-next-line: undefined-field
+	local kingIcon = KING_ICONS[gameOpponent.color]
+	if #gameOpponent.players <= 1 then
+		return kingIcon
 	end
 
-	local rows = Array.map(match.games, function(game, gameIndex)
-		local links = Table.mapValues(match.links, function(link)
-			if type(link) ~= 'table' then return nil end
-			return Table.extract(link, gameIndex)
-		end)
-		local vod = Table.extract(game, 'vod')
-		if not vod and Logic.isDeepEmpty(links) then return end
+	return WidgetUtil.collect(
+		kingIcon,
+		Array.map(
+			gameOpponent.players,
+			function (player)
+				if Logic.isEmpty(player) then
+					return
+				end
+				return PlayerDisplay.BlockPlayer{
+					player = Opponent.readSinglePlayerArgs{
+						name = player.displayName,
+						link = player.player,
+						flag = player.flag,
+					},
+					overflow = 'wrap',
+					flip = opponentIndex == 2
+				}
+			end
+		)
+	)
+end
 
-		local linksFooter = MatchSummary.Footer()
-		MatchSummary.addVodsToFooter({vod = vod, games = {}}, linksFooter)
-		linksFooter:addLinks(links)
+---@param props MatchSummaryGameRowProps
+---@return string
+function GameRowComponentProps.createAdditionalComment(props)
+	return Eco.getName(props.game.extradata.eco, true)
+end
+
+---@param match MatchGroupUtilMatch
+---@return VNode[]
+function CustomMatchSummary.createFooter(match)
+	local gameLinks = Array.map(match.games, function(game, gameIndex)
+		local linksForThisGame = {}
+		Table.iter.forEachPair(match.links, function(linkType, link)
+			if type(link) ~= 'table' then
+				return
+			end
+			linksForThisGame[linkType] = link[gameIndex]
+		end)
+		if not game.vod and Logic.isEmpty(linksForThisGame) then
+			return
+		end
+
+		local vods = MatchSummary.makeVodDisplay(game.vod, {})
+		local links = DisplayHelper.makeLinksDisplay(linksForThisGame)
 
 		return Tr{children = {
 			Td{children = {'Game ', gameIndex}},
-			Td{classes = {'brkts-popup-spaced', 'vodlink'}, children = Array.map(linksFooter.elements, tostring)}
+			Td{classes = {'brkts-popup-spaced', 'vodlink'}, children = Array.extend(vods, links)}
 		}}
 	end)
 
-	return Collapsible{
-		tableClasses = {'wikitable-striped'},
-		header = Tr{children = {
-			Th{css = {width = '20%'}},
-			Th{css = {width = '80%'}, children = {'Additional Links'}},
-		}},
-		children = rows,
-	}
+	local matchLinks = {}
+	if match.vod then
+		matchLinks = Array.extend(matchLinks, MatchSummary.makeVodDisplay(match.vod, {}))
+	end
+	local rawLinksForMatch = {}
+	Table.iter.forEachPair(match.links, function(linkType, link)
+		if type(link) ~= 'string' then
+			return
+		end
+		rawLinksForMatch[linkType] = link
+	end)
+
+	matchLinks = Array.extend(matchLinks, DisplayHelper.makeLinksDisplay(rawLinksForMatch))
+
+	return WidgetUtil.collect(
+		Logic.isNotEmpty(gameLinks) and MatchSummaryWidgets.Footer{children = {
+			Collapsible{
+				tableClasses = {'wikitable-striped'},
+				header = Tr{children = {
+					Th{css = {width = '20%'}},
+					Th{css = {width = '80%'}, children = {'Additional Links'}},
+				}},
+				children = gameLinks,
+			}
+		}} or nil,
+		Logic.isNotEmpty(matchLinks) and MatchSummaryWidgets.Footer{children = matchLinks} or nil
+	)
 end
 
 return CustomMatchSummary

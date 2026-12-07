@@ -12,10 +12,10 @@ local Class = Lua.import('Module:Class')
 local Game = Lua.import('Module:Game')
 local Table = Lua.import('Module:Table')
 
-local Injector = Lua.import('Module:Infobox/Widget/Injector')
+local Injector = Lua.import('Module:Widget/Injector')
 local Map = Lua.import('Module:Infobox/Map')
 
-local Widgets = Lua.import('Module:Infobox/Widget/All')
+local Widgets = Lua.import('Module:Widget/All')
 local Cell = Widgets.Cell
 
 ---@class CallofdutyMapInfobox: MapInfobox
@@ -25,7 +25,7 @@ local CustomMap = Class.new(Map)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomMap.run(frame)
 	local map = CustomMap(frame)
 	map:setWidgetInjector(CustomInjector(map))
@@ -40,8 +40,8 @@ function CustomMap:_getGames(args)
 end
 
 ---@param widgetId string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(widgetId, widgets)
 	local args = self.caller.args
 
@@ -49,10 +49,10 @@ function CustomInjector:parse(widgetId, widgets)
 		local games = self.caller:_getGames(args)
 		return Array.append(
 			widgets,
-			Cell{name = 'Type', content = {args.type}},
-			Cell{name = #games > 1 and 'Game Versions' or 'Game Version', content = games, options = {makeLink = true}},
-			Cell{name = 'Day/Night Variant', content = {args.daynight}},
-			Cell{name = 'Playlists', content = {args.playlist}}
+			Cell{name = 'Type', children = {args.type}},
+			Cell{name = #games > 1 and 'Game Versions' or 'Game Version', children = games, options = {makeLink = true}},
+			Cell{name = 'Day/Night Variant', children = {args.daynight}},
+			Cell{name = 'Playlists', children = {args.playlist}}
 		)
 	end
 	return widgets

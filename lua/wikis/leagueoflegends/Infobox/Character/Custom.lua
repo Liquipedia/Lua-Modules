@@ -19,7 +19,7 @@ local Character = Lua.import('Module:Infobox/Character')
 local Injector = Lua.import('Module:Widget/Injector')
 
 local Widgets = Lua.import('Module:Widget/All')
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
+local Html = Lua.import('Module:Widget/Html')
 local Cell = Widgets.Cell
 local IconImageWidget = Lua.import('Module:Widget/Image/Icon/Image')
 local Title = Widgets.Title
@@ -35,11 +35,16 @@ local RIOT_POINTS_ICON = IconImageWidget{
 }
 
 ---@class LeagueofLegendsChampionInfobox: CharacterInfobox
+---@operator call(Frame): LeagueofLegendsChampionInfobox
 local CustomCharacter = Class.new(Character)
+
+---@class LeagueofLegendsChampionInfoboxWidgetInjector: WidgetInjector
+---@operator call(LeagueofLegendsChampionInfobox): LeagueofLegendsChampionInfoboxWidgetInjector
+---@field caller LeagueofLegendsChampionInfobox
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomCharacter.run(frame)
 	local character = CustomCharacter(frame)
 	character:setWidgetInjector(CustomInjector(character))
@@ -48,21 +53,21 @@ function CustomCharacter.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	if id == 'country' then
 		return {
 			Cell{
 				name = 'Region',
-				content = { self:_toCellContent('region', 'RegionIcon') }
+				children = { self:_toCellContent('region', 'RegionIcon') }
 			},
 		}
 	elseif id == 'role' then
 		return {
 			Cell{
 				name = 'Role',
-				content = WidgetUtil.collect(
+				children = WidgetUtil.collect(
 					self:_toCellContent('primaryrole', 'ClassIcon'),
 					self:_toCellContent('secondaryrole', 'ClassIcon')
 				)
@@ -80,14 +85,14 @@ end
 
 ---@param key string
 ---@param dataModule string
----@return Widget?
+---@return VNode?
 function CustomInjector:_toCellContent(key, dataModule)
 	local args = self.caller.args
 	if String.isEmpty(args[key]) then return end
 	local data = Lua.requireIfExists('Module:' .. dataModule, { loadData = true })
 	if Logic.isEmpty(data) then return end
 	local iconData = data[args[key]:lower()]
-	return Logic.isNotEmpty(iconData) and HtmlWidgets.Fragment{
+	return Logic.isNotEmpty(iconData) and Html.Fragment{
 		children = {
 			IconImageWidget{
 				imageLight = iconData.icon,
@@ -99,28 +104,28 @@ function CustomInjector:_toCellContent(key, dataModule)
 	} or nil
 end
 
----@return Widget
+---@return VNode
 function CustomCharacter:_getPriceCell()
 	local args = self.args
 	local costContent = WidgetUtil.collect(
-		String.isNotEmpty(args.costbe) and HtmlWidgets.Fragment{
+		String.isNotEmpty(args.costbe) and Html.Fragment{
 			children = { BLUE_ESSENCE_ICON, ' ', args.costbe }
 		} or nil,
-		String.isNotEmpty(args.costrp) and HtmlWidgets.Fragment{
+		String.isNotEmpty(args.costrp) and Html.Fragment{
 			children = { RIOT_POINTS_ICON, ' ', args.costrp }
 		} or nil
 	)
-	return Cell{ name = 'Price', content = costContent }
+	return Cell{ name = 'Price', children = costContent }
 end
 
----@return Widget[]
+---@return VNode[]
 function CustomCharacter:_getCustomCells()
 	local args = self.args
 	local widgets = {
-		Cell{name = 'Attack Type', content = {args.attacktype}},
-		Cell{name = 'Resource Bar', content = {args.secondarybar}},
-		Cell{name = 'Secondary Bar', content = {args.secondarybar1}},
-		Cell{name = 'Secondary Attributes', content = {args.secondaryattributes1}},
+		Cell{name = 'Attack Type', children = {args.attacktype}},
+		Cell{name = 'Resource Bar', children = {args.secondarybar}},
+		Cell{name = 'Secondary Bar', children = {args.secondarybar1}},
+		Cell{name = 'Secondary Attributes', children = {args.secondaryattributes1}},
 	}
 
 	if Array.any({'hp', 'hplvl', 'hpreg', 'hpreglvl'}, function(key) return String.isNotEmpty(args[key]) end) then
@@ -133,24 +138,24 @@ function CustomCharacter:_getCustomCells()
 
 	Array.appendWith(
 		widgets,
-		Cell{name = 'Health', content = {bonusPerLevel(args.hp, args.hplvl)}},
-		Cell{name = 'Health Regen', content = {bonusPerLevel(args.hpreg, args.hpreglvl)}},
-		Cell{name = 'Courage', content = {args.courage}},
-		Cell{name = 'Rage', content = {args.rage}},
-		Cell{name = 'Fury', content = {args.fury}},
-		Cell{name = 'Heat', content = {args.heat}},
-		Cell{name = 'Ferocity', content = {args.ferocity}},
-		Cell{name = 'Bloodthirst', content = {args.bloodthirst}},
-		Cell{name = 'Mana', content = {bonusPerLevel(args.mana, args.manalvl)}},
-		Cell{name = 'Mana Regen', content = {bonusPerLevel(args.manareg, args.manareglvl)}},
-		Cell{name = 'Energy', content = {args.energy}},
-		Cell{name = 'Energy Regen', content = {args.energyreg}},
-		Cell{name = 'Attack Damage', content = {bonusPerLevel(args.damage, args.damagelvl)}},
-		Cell{name = 'Attack Speed', content = {bonusPerLevel(args.attackspeed, args.attackspeedlvl)}},
-		Cell{name = 'Attack Range', content = {args.attackrange}},
-		Cell{name = 'Armor', content = {bonusPerLevel(args.armor, args.armorlvl)}},
-		Cell{name = 'Magic Resistance', content = {bonusPerLevel(args.magicresistance, args.magicresistancelvl)}},
-		Cell{name = 'Movement Speed', content = {args.movespeed}}
+		Cell{name = 'Health', children = {bonusPerLevel(args.hp, args.hplvl)}},
+		Cell{name = 'Health Regen', children = {bonusPerLevel(args.hpreg, args.hpreglvl)}},
+		Cell{name = 'Courage', children = {args.courage}},
+		Cell{name = 'Rage', children = {args.rage}},
+		Cell{name = 'Fury', children = {args.fury}},
+		Cell{name = 'Heat', children = {args.heat}},
+		Cell{name = 'Ferocity', children = {args.ferocity}},
+		Cell{name = 'Bloodthirst', children = {args.bloodthirst}},
+		Cell{name = 'Mana', children = {bonusPerLevel(args.mana, args.manalvl)}},
+		Cell{name = 'Mana Regen', children = {bonusPerLevel(args.manareg, args.manareglvl)}},
+		Cell{name = 'Energy', children = {args.energy}},
+		Cell{name = 'Energy Regen', children = {args.energyreg}},
+		Cell{name = 'Attack Damage', children = {bonusPerLevel(args.damage, args.damagelvl)}},
+		Cell{name = 'Attack Speed', children = {bonusPerLevel(args.attackspeed, args.attackspeedlvl)}},
+		Cell{name = 'Attack Range', children = {args.attackrange}},
+		Cell{name = 'Armor', children = {bonusPerLevel(args.armor, args.armorlvl)}},
+		Cell{name = 'Magic Resistance', children = {bonusPerLevel(args.magicresistance, args.magicresistancelvl)}},
+		Cell{name = 'Movement Speed', children = {args.movespeed}}
 	)
 
 	local wins, loses = CharacterWinLoss.run(args.name)
@@ -160,7 +165,7 @@ function CustomCharacter:_getCustomCells()
 
 	return Array.append(widgets,
 		Title{children = 'Esports Statistics'},
-		Cell{name = 'Win Rate', content = {wins .. 'W : ' .. loses .. 'L (' .. winPercentage .. '%)'}}
+		Cell{name = 'Win Rate', children = {wins .. 'W : ' .. loses .. 'L (' .. winPercentage .. '%)'}}
 	)
 end
 

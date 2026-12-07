@@ -22,8 +22,7 @@ local Table = Lua.import('Module:Table')
 local Variables = Lua.import('Module:Variables')
 
 local MatchGroupInputUtil = Lua.import('Module:MatchGroup/Input/Util')
-local OpponentLibraries = Lua.import('Module:OpponentLibraries')
-local Opponent = OpponentLibraries.Opponent
+local Opponent = Lua.import('Module:Opponent/Custom')
 
 local TBD = 'TBD'
 local NEUTRAL_HERO_FACTION = 'neutral'
@@ -31,6 +30,7 @@ local MODE_MIXED = 'mixed'
 local MODE_FFA = 'FFA'
 local ASSUME_FINISHED_AFTER = MatchGroupInputUtil.ASSUME_FINISHED_AFTER
 local NOW = os.time()
+local RANDOM_FACTION = 'r'
 
 ---@class WarcraftParticipant
 ---@field player string
@@ -48,7 +48,6 @@ local MatchFunctions = {
 	},
 }
 local MapFunctions = {
-	ADD_SUB_GROUP = true,
 	BREAK_ON_EMPTY = true,
 }
 local FfaMatchFunctions = {
@@ -113,7 +112,7 @@ function MatchFunctions.adjustOpponent(opponent, opponentIndex)
 end
 
 ---@param match table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table[]
 function MatchFunctions.extractMaps(match, opponents)
 	return MatchGroupInputUtil.standardProcessMaps(match, opponents, MapFunctions)
@@ -168,24 +167,27 @@ end
 
 ---@param match table
 ---@param games table[]
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table
 function MatchFunctions.getExtraData(match, games, opponents)
-	local extradata = {}
+	local extradata = {
+		nonstandard = Logic.readBool(match.nonstandard),
+	}
 
 	for prefix, mapVeto in Table.iter.pairsByPrefix(match, 'veto') do
 		extradata[prefix] = (MapsData[mapVeto:lower()] or {}).name or mapVeto
 		extradata[prefix .. 'by'] = match[prefix .. 'by']
 	end
 
-	Table.mergeInto(extradata, Table.filterByKey(match, function(key) return key:match('subgroup%d+header') end))
+	-- TODO: Bot away special prefix
+	Table.mergeInto(extradata, MatchGroupInputUtil.readSetHeaders(match, 'subgroup'))
 
 	return extradata
 end
 
 ---@param match table
 ---@param opponents table[]
----@return string?
+---@return string?, string?
 function MatchFunctions.getHeadToHeadLink(match, opponents)
 	if #opponents ~= 2 or Array.any(opponents, function(opponent)
 		return opponent.type ~= Opponent.solo or not ((opponent.match2players or {})[1] or {}).name end)
@@ -193,12 +195,19 @@ function MatchFunctions.getHeadToHeadLink(match, opponents)
 		return
 	end
 
-	return (tostring(mw.uri.fullUrl('Special:RunQuery/Head-to-Head'))
+	return ((tostring(mw.uri.fullUrl('Special:RunQuery/Head-to-Head'))
 		.. '?pfRunQueryFormName=Head-to-Head&Head+to+head+query%5Bplayer%5D='
 		.. opponents[1].match2players[1].name
 		.. '&Head_to_head_query%5Bopponent%5D='
 		.. opponents[2].match2players[1].name
-		.. '&wpRunQuery=Run+query'):gsub(' ', '_')
+		.. '&wpRunQuery=Run+query'):gsub(' ', '_')),
+		tostring(mw.uri.fullUrl(
+			'Special:RunQuery/H2H',
+			{
+				['player'] = opponents[1].match2players[1].name,
+				['opponent'] = opponents[2].match2players[1].name,
+			}
+		))
 end
 
 ---@param game table
@@ -224,7 +233,7 @@ function MapFunctions.calculateMapScore(map)
 end
 
 ---@param map table
----@param opponent table
+---@param opponent MGIParsedOpponent
 ---@param opponentIndex integer
 ---@return table[]?
 function MapFunctions.getPlayersOfMapOpponent(map, opponent, opponentIndex)
@@ -237,7 +246,7 @@ function MapFunctions.getPlayersOfMapOpponent(map, opponent, opponentIndex)
 end
 
 ---@param mapInput table
----@param opponent table
+---@param opponent MGIParsedOpponent
 ---@param opponentIndex integer
 ---@return WarcraftParticipant[]
 function MapFunctions.getTeamMapPlayers(mapInput, opponent, opponentIndex)
@@ -257,7 +266,9 @@ function MapFunctions.getTeamMapPlayers(mapInput, opponent, opponentIndex)
 		end,
 		function(playerIndex, playerIdData, playerInputData)
 			local prefix = 't' .. opponentIndex .. 'p' .. playerIndex
+			local isRandom = Logic.readBool(mapInput[prefix .. 'random'])
 			local faction = Faction.read(mapInput[prefix .. 'race'])
+				or (isRandom and Faction.read(RANDOM_FACTION))
 				or (playerIdData.extradata or {}).faction or Faction.defaultFaction
 			local link = playerIdData.name or playerInputData.link or playerInputData.name:gsub(' ', '_')
 			return {
@@ -265,7 +276,7 @@ function MapFunctions.getTeamMapPlayers(mapInput, opponent, opponentIndex)
 				player = link,
 				flag = Flags.CountryName{flag = playerIdData.flag},
 				position = playerIndex,
-				random = Logic.readBool(mapInput[prefix .. 'random']),
+				random = isRandom,
 				heroes = MapFunctions.readHeroes(
 					mapInput[prefix .. 'heroes'],
 					faction,
@@ -294,7 +305,7 @@ function MapFunctions.getTeamMapPlayers(mapInput, opponent, opponentIndex)
 end
 
 ---@param mapInput table
----@param opponent table
+---@param opponent MGIParsedOpponent
 ---@param opponentIndex integer
 ---@return WarcraftParticipant[]
 function MapFunctions.getPartyMapPlayers(mapInput, opponent, opponentIndex)
@@ -324,7 +335,7 @@ end
 
 ---@param match table
 ---@param map table # has map.opponents as the games opponents
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return string
 function MapFunctions.getMapMode(match, map, opponents)
 	local playerCounts = Array.map(map.opponents or {}, MapFunctions.getMapOpponentSize)
@@ -343,7 +354,7 @@ FfaMapFunctions.getMapMode = MapFunctions.getMapMode
 
 ---@param match table
 ---@param map table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table
 function MapFunctions.getExtraData(match, map, opponents)
 	local extradata = {
@@ -434,7 +445,7 @@ function FfaMatchFunctions.parseSettings(match, numberOfOpponents)
 	return settings
 end
 
----@param opponent table
+---@param opponent MGIParsedOpponent
 ---@param opponentIndex integer
 ---@param match table
 function FfaMatchFunctions.adjustOpponent(opponent, opponentIndex, match)
@@ -445,7 +456,7 @@ function FfaMatchFunctions.adjustOpponent(opponent, opponentIndex, match)
 	end
 end
 
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@param games table[]
 ---@return fun(opponentIndex: integer): integer?
 function FfaMatchFunctions.calculateMatchScore(opponents, games)
@@ -461,7 +472,7 @@ function FfaMatchFunctions.calculateMatchScore(opponents, games)
 end
 
 ---@param match table
----@param opponents {score: integer?}[]
+---@param opponents MGIParsedOpponent[]
 ---@return boolean
 function FfaMatchFunctions.matchIsFinished(match, opponents)
 	if MatchGroupInputUtil.isNotPlayed(match.winner, match.finished) then
@@ -487,7 +498,7 @@ function FfaMatchFunctions.matchIsFinished(match, opponents)
 	return FfaMatchFunctions.placementHasBeenSet(opponents)
 end
 
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return boolean
 function FfaMatchFunctions.placementHasBeenSet(opponents)
 	return Array.all(opponents, function(opponent) return Logic.isNumeric(opponent.placement) end)
@@ -495,7 +506,7 @@ end
 
 ---@param match table
 ---@param games table[]
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@param settings table
 ---@return table
 function FfaMatchFunctions.getExtraData(match, games, opponents, settings)
@@ -507,7 +518,7 @@ function FfaMatchFunctions.getExtraData(match, games, opponents, settings)
 end
 
 ---@param match table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@param scoreSettings table
 ---@return table[]
 function FfaMatchFunctions.extractMaps(match, opponents, scoreSettings)
@@ -548,7 +559,7 @@ function FfaMapFunctions.getExtraData(match, map, opponents)
 end
 
 ---@param map table
----@param matchOpponent table
+---@param matchOpponent MGIParsedOpponent
 ---@param opponentIndex integer
 ---@return table
 function FfaMapFunctions.readMapOpponent(map, matchOpponent, opponentIndex)

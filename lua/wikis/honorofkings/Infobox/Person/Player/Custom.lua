@@ -27,13 +27,11 @@ local CustomPlayer = Class.new(Player)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return Renderable
 function CustomPlayer.run(frame)
 	local player = CustomPlayer(frame)
 	local args = player.args
 	player:setWidgetInjector(CustomInjector(player))
-
-	args.autoTeam = true
 
 	local builtInfobox = player:createInfobox()
 
@@ -66,12 +64,11 @@ function CustomPlayer.run(frame)
 	return mw.html.create()
 		:node(builtInfobox)
 		:node(autoPlayerIntro)
-
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local caller = self.caller
 	local args = caller.args
@@ -91,7 +88,7 @@ function CustomInjector:parse(id, widgets)
 		if Table.isEmpty(heroIcons) then return widgets end
 		table.insert(widgets, Cell{
 			name = #heroIcons > 1 and 'Signature Heroes' or 'Signature Hero',
-			content = {table.concat(heroIcons, '&nbsp;')}
+			children = {table.concat(heroIcons, '&nbsp;')}
 		})
 	end
 

@@ -65,6 +65,14 @@ return {
 		isMapStats = true
 	},
 	{
+		name = 'fragnet',
+		icon = 'Fragnet lightmode.png',
+		iconDark = 'Fragnet darkmode.png',
+		prefixLink = 'https://arena.fragnet.net/match/',
+		label = 'Matchpage and Stats on Fragnet Arena',
+		isMapStats = true
+	},
+	{
 		name = 'sltv',
 		icon = 'StarLadder icon.png',
 		prefixLink = 'http://csgo.starladder.tv/match/',
@@ -215,6 +223,21 @@ return {
 		icon = 'Coliseum icon.png',
 		prefixLink = 'https://coliseum.gg/tournament/',
 		label = 'Matchpage and Stats on Coliseum',
+		isMapStats = true
+	},
+	{
+		name = 'fastcup',
+		icon = 'FASTCUP icon lightmode.png',
+		iconDark = 'FASTCUP icon darkmode.png',
+		prefixLink = 'https://cs2.fastcup.net/matches/',
+		label = 'Matchpage and Stats on FASTCUP',
+		isMapStats = true
+	},
+	{
+		name = 'cispracs',
+		icon = 'Cispracs icon.png',
+		prefixLink = 'https://cispracs.ru/lobby/',
+		label = 'Matchpage and Stats on Cispracs',
 		isMapStats = true
 	},
 	{},

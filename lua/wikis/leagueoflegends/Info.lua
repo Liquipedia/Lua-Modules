@@ -43,6 +43,23 @@ return {
 				display = 'LoL Esports League-Recognized Contract Database'
 			},
 		},
+		infoboxPlayer = {
+			autoTeam = true,
+			automatedHistory = {
+				mode = 'manualPrio',
+				showRole = false,
+				storeFromWikiCode = true,
+			},
+		},
+		participants = {
+			defaultPlayerNumber = 5,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
+		},
 	},
 	defaultRoundPrecision = 0,
 }

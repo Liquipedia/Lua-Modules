@@ -5,52 +5,49 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Abbreviation = require('Module:Abbreviation')
-local Array = require('Module:Array')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
+
+local Abbreviation = Lua.import('Module:Abbreviation')
+local Array = Lua.import('Module:Array')
+local Logic = Lua.import('Module:Logic')
 
 local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
-local OpponentLibrary = require('Module:OpponentLibraries')
-local OpponentDisplay = OpponentLibrary.OpponentDisplay
+local OpponentDisplay = Lua.import('Module:OpponentDisplay/Custom')
 
 local NO_CHECK = '[[File:NoCheck.png|link=]]'
 
 local CustomMatchSummary = {}
 
 ---@param args table
----@return Html
+---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
 end
 
 ---@param match MatchGroupUtilMatch
----@return MatchSummaryBody
-function CustomMatchSummary.createBody(match)
+---@return Renderable[]
+function CustomMatchSummary.createGames(match)
 	local hasSubMatches = Logic.readBool((match.extradata or {}).hassubmatches)
 
-	local games = Array.map(match.games, function(game)
-		if hasSubMatches then
-			return CustomMatchSummary._createSubMatch(game, match)
-		end
-		return CustomMatchSummary._createGame(game)
-	end)
-
-	return MatchSummaryWidgets.Body{children = WidgetUtil.collect(
-		games
-	)}
+	return WidgetUtil.collect(
+		Array.map(match.games, function(game)
+			if hasSubMatches then
+				return CustomMatchSummary._createSubMatch(game, match)
+			end
+			return CustomMatchSummary._createGame(game)
+		end)
+	)
 end
 
 ---@param game MatchGroupUtilGame
----@return MatchSummaryRow
+---@return Renderable
 function CustomMatchSummary._createGame(game)
 	return MatchSummaryWidgets.Row{
 		classes = {'brkts-popup-body-game'},
-		css = {['font-size'] = '84%', padding = '4px'},
 		children = WidgetUtil.collect(
 			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = 1},
 			DisplayHelper.MapScore(game.opponents[1], game.status),
@@ -64,13 +61,12 @@ end
 
 ---@param game MatchGroupUtilGame
 ---@param match MatchGroupUtilMatch
----@return MatchSummaryRow
+---@return Renderable
 function CustomMatchSummary._createSubMatch(game, match)
 	local players = CustomMatchSummary._extractPlayersFromGame(game, match)
 
 	return MatchSummaryWidgets.Row{
 		classes = {'brkts-popup-body-game'},
-		css = {['font-size'] = '84%', padding = '4px'},
 		children = WidgetUtil.collect(
 			CustomMatchSummary._players(players[1], 1, game.winner),
 			DisplayHelper.MapScore(game.opponents[1], game.status),
@@ -112,7 +108,7 @@ end
 
 ---@param game MatchGroupUtilGame
 ---@param opponentIndex integer
----@return string
+---@return string?
 function CustomMatchSummary._subMatchPenaltyScore(game, opponentIndex)
 	local scores = (game.extradata or {}).penaltyscores
 
@@ -139,7 +135,7 @@ function CustomMatchSummary._players(players, opponentIndex, winner)
 		:css('text-align', flip and 'right' or 'left')
 		:css('width', '35%')
 		:node(OpponentDisplay.BlockPlayers{
-			opponent = {players = players},
+			opponent = {players = players, type = 'solo', extradata = {}},
 			overflow = 'ellipsis',
 			showLink = true,
 		})

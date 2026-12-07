@@ -5,9 +5,11 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Table = require('Module:Table')
-local Tier = require('Module:Tier/Utils')
+local Lua = require('Module:Lua')
+
+local Array = Lua.import('Module:Array')
+local FilterButtonsUtil = Lua.import('Module:FilterButtons/Util')
+local Table = Lua.import('Module:Table')
 
 local Config = {}
 
@@ -16,6 +18,7 @@ local REGION_TO_SUPERREGION = {
 	['Europe'] = 'EMEA',
 	['Turkey'] = 'EMEA',
 	['Middle East'] = 'EMEA',
+	['MENA'] = 'EMEA',
 	['Arab States'] = 'EMEA',
 	['CIS'] = 'EMEA',
 	['China'] = 'CN',
@@ -48,19 +51,8 @@ end)
 
 ---@type FilterButtonCategory[]
 Config.categories = {
-	{
-		name = 'liquipediatier',
-		property = 'liquipediaTier',
-		load = function(category)
-			category.items = {}
-			for _, tier in Tier.iterate('tiers') do
-				table.insert(category.items, tier.value)
-			end
-		end,
+	FilterButtonsUtil.tierCategory{
 		defaultItems = { '1', '2', '3' },
-		transform = function(tier)
-			return Tier.toName(tier)
-		end,
 		expandKey = 'region',
 	},
 	{

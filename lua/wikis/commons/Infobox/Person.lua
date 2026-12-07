@@ -9,13 +9,17 @@ local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
+local Info = Lua.import('Module:Info', {loadData = true})
 local Json = Lua.import('Module:Json')
 local Logic = Lua.import('Module:Logic')
+local Lpdb = Lua.import('Module:Lpdb')
 local Namespace = Lua.import('Module:Namespace')
 local NameOrder = Lua.import('Module:NameOrder')
+local OpponentDisplay = Lua.import('Module:OpponentDisplay/Custom')
 local Page = Lua.import('Module:Page')
 local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
+local TeamTemplate = Lua.import('Module:TeamTemplate')
 local Variables = Lua.import('Module:Variables')
 
 local AgeCalculation = Lua.import('Module:AgeCalculation')
@@ -23,10 +27,12 @@ local BasicInfobox = Lua.import('Module:Infobox/Basic')
 local Earnings = Lua.import('Module:Earnings')
 local Flags = Lua.import('Module:Flags')
 local Links = Lua.import('Module:Links')
+local MatchTicker = Lua.import('Module:MatchTicker/Controller')
 local PlayerIntroduction = Lua.import('Module:PlayerIntroduction/Custom')
 local Region = Lua.import('Module:Region')
 
 local Roles = Lua.import('Module:Roles')
+local RoleUtil = Lua.import('Module:Role/Util')
 
 local Widgets = Lua.import('Module:Widget/All')
 local Header = Widgets.Header
@@ -35,17 +41,13 @@ local Cell = Widgets.Cell
 local Center = Widgets.Center
 local Builder = Widgets.Builder
 local Customizable = Widgets.Customizable
+local TeamHistoryWidget = Lua.import('Module:Widget/Infobox/TeamHistory')
+local WidgetUtil = Lua.import('Module:Widget/Util')
 
----@class PersonRoleData
----@field category string
----@field display string
-
----@class PersonRoleDataExtended: PersonRoleData
----@field key string?
-
----@class Person: BasicInfobox
+---@class InfoboxPerson: BasicInfobox
+---@operator call(Frame): InfoboxPerson
 ---@field locations string[]
----@field roles PersonRoleDataExtended[]
+---@field roles RoleData[]
 local Person = Class.new(BasicInfobox)
 
 local Language = mw.getContentLanguage()
@@ -71,13 +73,13 @@ local STATUS_TRANSLATE = {
 local BANNED = 'banned' -- Temporary until conversion
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function Person.run(frame)
 	local person = Person(frame)
 	return person:createInfobox()
 end
 
----@return string
+---@return VNode
 function Person:createInfobox()
 	local args = self.args
 	assert(String.isNotEmpty(args.id), 'You need to specify an "id"')
@@ -96,22 +98,22 @@ function Person:createInfobox()
 		Center{children = {args.caption}},
 		Title{children = (args.informationType or 'Player') .. ' Information'},
 		Customizable{id = 'names', children = {
-				Cell{name = 'Name', content = {args.name}},
-				Cell{name = 'Romanized Name', content = {args.romanized_name}},
+				Cell{name = 'Name', children = {args.name}},
+				Cell{name = 'Romanized Name', children = {args.romanized_name}},
 			}
 		},
 		Customizable{id = 'nationality', children = {
-				Cell{name = 'Nationality', content = self:displayLocations()}
+				Cell{name = 'Nationality', children = self:displayLocations()}
 			}
 		},
-		Cell{name = 'Born', content = {self.age.birth}},
-		Cell{name = 'Died', content = {self.age.death}},
+		Cell{name = 'Born', children = {self.age.birth}},
+		Cell{name = 'Died', children = {self.age.death}},
 		Customizable{id = 'region', children = {
-				Cell{name = 'Region', content = {self.region.display}}
+				Cell{name = 'Region', children = {self.region.display}}
 			}
 		},
 		Customizable{id = 'status', children = {
-			Cell{name = 'Status', content = {(Logic.readBool(args.banned) and 'Banned') or args.status}}
+			Cell{name = 'Status', children = {(Logic.readBool(args.banned) and 'Banned') or args.status}}
 			}
 		},
 		Customizable{id = 'role', children = {
@@ -123,7 +125,7 @@ function Person:createInfobox()
 				return {
 					Cell{
 						name = (#roles > 1 and 'Roles' or 'Role'),
-						content = roles,
+						children = roles,
 					}
 				}
 			end}
@@ -136,36 +138,26 @@ function Person:createInfobox()
 				end)
 				return {Cell{
 					name = #teams > 1 and 'Teams' or 'Team',
-					content = teams
+					children = teams
 				}}
 			end}
 		}},
-		Cell{name = 'Alternate IDs', content = {
+		Cell{name = 'Alternate IDs', children = {
 				table.concat(Array.parseCommaSeparatedString(args.ids or ''), ', ')
 			}
 		},
-		Cell{name = 'Nickname(s)', content = {args.nicknames}},
+		Cell{name = 'Nickname(s)', children = {args.nicknames}},
 		Builder{
 			builder = function()
 				if self.totalEarnings and self.totalEarnings ~= 0 then
 					return {
-						Cell{name = 'Approx. Total Winnings', content = {'$' .. Language:formatNum(self.totalEarnings)}},
+						Cell{name = 'Approx. Total Winnings', children = {'$' .. Language:formatNum(self.totalEarnings)}},
 					}
 				end
 			end
 		},
 		Customizable{id = 'custom', children = {}},
-		Builder{
-			builder = function()
-				local links = Links.transform(args)
-				if Table.isNotEmpty(links) then
-					return {
-						Title{children = 'Links'},
-						Widgets.Links{links = links, variant = LINK_VARIANT}
-					}
-				end
-			end
-		},
+		Widgets.Links{links = Links.transform(args), variant = LINK_VARIANT},
 		Customizable{id = 'achievements', children = {
 			Builder{
 				builder = function()
@@ -178,22 +170,15 @@ function Person:createInfobox()
 				end
 			},
 		}},
-		Customizable{id = 'history', children = {
-			Builder{
-				builder = function()
-					if String.isNotEmpty(args.history) then
-						return {
-							Title{children = 'History'},
-							Center{children = {args.history}}
-						}
-					end
-				end
-			},
+		Customizable{id = 'history', children = TeamHistoryWidget{
+			player = self.pagename,
+			manualInput = args.history,
 		}},
 		Center{children = {args.footnotes}},
 		Customizable{id = 'customcontent', children = {}},
 	}
 
+	self:top(self:_createUpcomingMatches())
 	self:bottom(self:createBottomContent())
 
 	local statusToStore = self:getStatusToStore(args)
@@ -215,7 +200,34 @@ function Person:createInfobox()
 
 	self:_definePageVariables(args)
 
-	return self:build(widgets)
+	return self:build(widgets, 'Person')
+end
+
+---@return Renderable?
+function Person:_createUpcomingMatches()
+	if not self:shouldStoreData(self.args) then
+		return nil
+	end
+
+	if Info.config.match2.status == 0 then
+		return nil
+	end
+
+	return Logic.tryCatch(
+		function()
+			return MatchTicker.makeMatchTicker{
+				player = self.pagename,
+				limit = 5,
+				upcoming = true,
+				ongoing = true,
+				hideTournament = false,
+				entityStyle = true,
+			}
+		end,
+		function()
+			return nil
+		end
+	)
 end
 
 function Person:_parseArgs()
@@ -233,7 +245,8 @@ function Person:_parseArgs()
 
 	-- ENRICH TEAM
 	local function enrichTeam()
-		if Logic.readBool(args.autoTeam) then
+		local useAutoTeam = Logic.nilOr(Logic.readBoolOrNil(args.autoTeam), (Info.config.infoboxPlayer or {}).autoTeam)
+		if useAutoTeam then
 			local team, team2 = PlayerIntroduction.playerTeamAuto{player = self.pagename}
 			args.team = Logic.emptyOr(args.team, team)
 			args.team2 = Logic.emptyOr(args.team2, team2)
@@ -288,7 +301,7 @@ function Person:_parseArgs()
 			}, ', ')
 		end
 
-		self.roles = Array.map(Array.parseCommaSeparatedString(args.roles), Person._createRoleData)
+		self.roles = RoleUtil.readRoleArgs(args.roles)
 	end
 
 	Logic.tryOrElseLog(parseStatusAndBanned)
@@ -314,7 +327,7 @@ end
 function Person:_setLpdbData(args, links, status, personType)
 	local teamLink, teamTemplate
 	local team = args.teamlink or args.team
-	local teamRaw = team and mw.ext.TeamTemplate.raw(team) or nil
+	local teamRaw = team and TeamTemplate.getRawOrNil(team) or nil
 	if teamRaw then
 		teamLink = teamRaw.page
 		teamTemplate = teamRaw.templatename
@@ -358,7 +371,7 @@ function Person:_setLpdbData(args, links, status, personType)
 	for teamKey, otherTeam, teamIndex in Table.iter.pairsByPrefix(args, 'team', {requireIndex = false}) do
 		if teamIndex > 1 then
 			otherTeam = args[teamKey .. 'link'] or otherTeam
-			lpdbData.extradata[teamKey] = (mw.ext.TeamTemplate.raw(otherTeam) or {}).templatename
+			lpdbData.extradata[teamKey] = TeamTemplate.resolve(otherTeam)
 		end
 	end
 
@@ -439,34 +452,29 @@ end
 ---@param args table
 ---@return boolean
 function Person:shouldStoreData(args)
-	return Namespace.isMain() and
-		not Logic.readBool(Variables.varDefault('disable_LPDB_storage'))
+	return Namespace.isMain() and Lpdb.isStorageEnabled()
 end
 
 --- Allows for overriding this functionality
 --- e.g. to add faction icons to the display for SC2, SC, WC
 ---@param args table
----@return string
+---@return Renderable[]
 function Person:nameDisplay(args)
 	local team = string.lower(args.teamicon or args.ttlink or args.teamlink or args.team or '')
-	local icon = mw.ext.TeamTemplate.teamexists(team)
-		and mw.ext.TeamTemplate.teamicon(team) or ''
+	local icon = TeamTemplate.exists(team)
+		and OpponentDisplay.InlineTeamContainer{template = team, style = 'icon'} or nil
 
 	local team2 = string.lower(args.team2icon or args.ttlink2 or args.team2link or args.team2 or '')
-	local icon2 = mw.ext.TeamTemplate.teamexists(team2)
-		and mw.ext.TeamTemplate.teamicon(team2) or ''
+	local icon2 = TeamTemplate.exists(team2)
+		and OpponentDisplay.InlineTeamContainer{template = team2, style = 'icon'} or nil
 
 	local name = args.id or mw.title.getCurrentTitle().text
 
-	local display = name
-	if not String.isEmpty(icon) then
-		display = icon .. '&nbsp;' .. name
-	end
-	if not String.isEmpty(icon2) then
-		display = display .. ' ' .. icon2
-	end
 
-	return display
+	return Array.interleave(
+		WidgetUtil.collect(icon, name, icon2),
+		'&nbsp;'
+	)
 end
 
 --- Allows for overriding this functionality
@@ -509,41 +517,15 @@ function Person:displayLocations()
 	end)
 end
 
----@param roles PersonRoleDataExtended[]
+---@param roles RoleData[]
 ---@return string[]
 function Person._getKeysOfRoles(roles)
 	return Array.map(roles, function(roleData)
-		-- With backwards compatibility for old roles, otherwise only key would be needed
-		return roleData.key or roleData.display or roleData.category or ''
+		return roleData.key or ''
 	end)
 end
 
----@param roleKey string
----@return PersonRoleDataExtended?
-function Person._createRoleData(roleKey)
-	if String.isEmpty(roleKey) then return nil end
-
-	local key = roleKey:lower()
-	local roleData = Roles.All[key]
-
-	--- Backwards compatibility for old roles
-	if not roleData then
-		mw.ext.TeamLiquidIntegration.add_category('Pages with invalid role input')
-		local display = String.upperCaseFirst(roleKey)
-		return {
-			display = display,
-			category = display .. 's'
-		}
-	end
-
-	return {
-		display = roleData.display,
-		category = roleData.category,
-		key = key,
-	}
-end
-
----@param roleData PersonRoleData?
+---@param roleData RoleData?
 ---@return string?
 function Person:_displayRole(roleData)
 	if not roleData then return end
@@ -561,7 +543,7 @@ function Person:_createTeam(team, link)
 	end
 	---@cast link -nil
 
-	local teamRaw = mw.ext.TeamTemplate.raw(link)
+	local teamRaw = TeamTemplate.getRawOrNil(link)
 	if teamRaw then
 		link, team = teamRaw.page, teamRaw.name
 	end
@@ -618,7 +600,7 @@ function Person:getCategories(args, birthDisplay, personType, status)
 		table.insert(categories, personType .. 's with unknown birth date')
 	end
 
-	if String.isNotEmpty(team) and not mw.ext.TeamTemplate.teamexists(team) then
+	if String.isNotEmpty(team) and not TeamTemplate.exists(team) then
 		table.insert(categories, 'Players with invalid team')
 	end
 

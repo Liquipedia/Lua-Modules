@@ -5,32 +5,30 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Game = require('Module:Game')
-local Class = require('Module:Class')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
-local Page = require('Module:Page')
-local String = require('Module:StringUtils')
-local Variables = require('Module:Variables')
+
+local Array = Lua.import('Module:Array')
+local Game = Lua.import('Module:Game')
+local Info = Lua.import('Module:Info', {loadData = true})
+local Class = Lua.import('Module:Class')
+local Logic = Lua.import('Module:Logic')
+local Page = Lua.import('Module:Page')
 
 local Injector = Lua.import('Module:Widget/Injector')
 local League = Lua.import('Module:Infobox/League')
 
-local Widgets = require('Module:Widget/All')
+local Widgets = Lua.import('Module:Widget/All')
 local Cell = Widgets.Cell
 local Title = Widgets.Title
 local Center = Widgets.Center
 local Chronology = Widgets.Chronology
-
-local DEFAULT_MODE = 'solo'
 
 ---@class TrackmaniaLeagueInfobox: InfoboxLeague
 local CustomLeague = Class.new(League)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomLeague.run(frame)
 	local league = CustomLeague(frame)
 	league:setWidgetInjector(CustomInjector(league))
@@ -40,42 +38,49 @@ function CustomLeague.run(frame)
 	return league:createInfobox()
 end
 
+---Creates the cell for one of the parsed list arguments, e.g. `Mode` or `Styles`
+---@param name string
+---@param values string[]
+---@return Renderable?
+function CustomLeague:_createListCell(name, values)
+	if Logic.isEmpty(values) then
+		return nil
+	end
+
+	return Cell{name = name .. (#values > 1 and 's' or ''), children = values}
+end
+
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 
-	if id == 'sponsors' then
-		local partners = self.caller:getAllArgsForBase(args, 'partner')
-		table.insert(widgets, Cell{
-			name = 'Partner' .. (#partners > 1 and 's' or ''),
-			content = Array.map(partners, Page.makeInternalLink)
-		})
-	elseif id == 'gamesettings' then
+	if id == 'gamesettings' then
 		local games = self.caller:getAllArgsForBase(args, 'game')
 		table.insert(widgets, Cell{
 			name = 'Game' .. (#games > 1 and 's' or ''),
-			content = Array.map(games,
+			children = Array.map(games,
 					function(game)
-						local info = Game.raw{game = game}
-						if not info then
+						local gameInfo = Game.raw{game = game}
+						if not gameInfo then
 							return 'Unknown game, check Module:Info.'
 						end
-						return Page.makeInternalLink(info.name, info.link)
+						return Page.makeInternalLink(gameInfo.name, gameInfo.link)
 					end)
 		})
-	elseif id == 'customcontent' then
-		table.insert(widgets, Title{children = String.isNotEmpty(args.team_number) and 'Teams' or 'Players'})
-		table.insert(widgets, Cell{
-			name = 'Number of Teams',
-			content = {args.team_number}
-		})
-		table.insert(widgets, Cell{
-			name = 'Number of Players',
-			content = {args.player_number}
-		})
 
+		local data = self.caller.data
+		Array.appendWith(widgets,
+			self.caller:_createListCell('Mode', data.modes),
+			self.caller:_createListCell('Style', data.styles)
+		)
+	elseif id == 'custom' then
+		Array.appendWith(widgets,
+			Cell{name = 'Number of Players', children = {args.player_number}},
+			Cell{name = 'Number of Teams', children = {args.team_number}}
+		)
+	elseif id == 'customcontent' then
 		local maps = self.caller:getAllArgsForBase(args, 'map')
 		if #maps > 0 then
 			table.insert(widgets, Title{children = 'Maps'})
@@ -93,11 +98,13 @@ end
 
 ---@param args table
 function CustomLeague:customParseArguments(args)
-	self.data.mode = Logic.emptyOr(
-		args.mode,
-		(String.isNotEmpty(args.team_number) and 'team' or nil),
-		DEFAULT_MODE
-	)
+	self.data.modes = Array.map(self:getAllArgsForBase(self.args, 'mode'),
+		function(input) return Info.modes[string.lower(input)] end)
+	self.data.mode = self.data.modes[1] or self.data.mode
+
+	self.data.styles = Array.map(self:getAllArgsForBase(self.args, 'style'),
+		function(input) return Info.styles[string.lower(input)] end)
+
 	self.data.publishertier = self.data.publishertier or Array.any(self:getAllArgsForBase(args, 'organizer'),
 		function(organizer)
 			return organizer:find('Nadeo', 1, true) or organizer:find('Ubisoft', 1, true)
@@ -105,61 +112,52 @@ function CustomLeague:customParseArguments(args)
 end
 
 ---@param args table
-function CustomLeague:defineCustomPageVariables(args)
-	-- legacy variables, to be removed
-	Variables.varDefine('tournament_tier', self.data.liquipediatier)
-	Variables.varDefine('tournament_tier_type', self.data.liquipediatiertype)
-
-	Variables.varDefine('tournament_sdate', self.data.startDate)
-	Variables.varDefine('tournament_edate', self.data.endDate)
-	Variables.varDefine('tournament_date', self.data.endDate)
-	Variables.varDefine('date', self.data.endDate)
-	Variables.varDefine('sdate', self.data.startDate)
-	Variables.varDefine('edate', self.data.endDate)
-end
-
----@param args table
 ---@return string[]
 function CustomLeague:getWikiCategories(args)
 	local categories = Array.map(self:getAllArgsForBase(args, 'game'), function(game)
-		local info = Game.raw{game = game}
+		local gameInfo = Game.raw{game = game}
 
-		return info and (info.link .. ' Competitions') or nil
+		return gameInfo and (gameInfo.link .. ' Competitions') or nil
 	end)
 
-	return Array.append(categories, self.data.publishertier and 'Ubisoft Tournaments' or nil)
+	return Array.append(categories,
+		self.data.publishertier and 'Ubisoft Tournaments' or nil,
+		Logic.isEmpty(self.data.modes) and 'Tournaments without mode' or nil,
+		Logic.isEmpty(self.data.styles) and 'Tournaments without style' or nil
+	)
 end
 
 ---@param lpdbData table
 ---@param args table
 ---@return table
 function CustomLeague:addToLpdb(lpdbData, args)
-	if String.isEmpty(args.tickername) then
-		lpdbData.tickername = args.name
-	end
-
 	lpdbData.maps = table.concat(self:getAllArgsForBase(args, 'map'), ';')
 
 	lpdbData.extradata.circuit = args.circuit
 	lpdbData.extradata.circuittier = args.circuittier
 
-	-- Legacy, can be superseeded by lpdbData.mode
-	lpdbData.extradata.individual = self.data.mode == DEFAULT_MODE
+	if Logic.isNotEmpty(self.data.modes) then
+		lpdbData.extradata.modes = self.data.modes
+	end
+
+	if Logic.isNotEmpty(self.data.styles) then
+		lpdbData.extradata.styles = self.data.styles
+	end
 
 	return lpdbData
 end
 
----@param widgets Widget[]
+---@param widgets Renderable[]
 function CustomLeague:_createCircuitInformation(widgets)
 	local args = self.args
 
 	Array.appendWith(widgets,
 		Cell{
 			name = 'Circuit',
-			content = {self:_createCircuitLink()}
+			children = {self:_createCircuitLink()}
 		},
-		Cell{name = 'Circuit Tier', content = {args.circuittier}},
-		Cell{name = 'Tournament Region', content = {args.region}},
+		Cell{name = 'Circuit Tier', children = {args.circuittier}},
+		Cell{name = 'Tournament Region', children = {args.region}},
 		Chronology{args = {next = args.circuit_next, previous = args.circuit_previous}, showTitle = false}
 	)
 end

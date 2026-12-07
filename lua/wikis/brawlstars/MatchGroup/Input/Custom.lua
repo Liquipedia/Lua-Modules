@@ -27,8 +27,10 @@ local FIRST_PICK_CONVERSION = {
 local DEFAULT_BESTOF_MATCH = 5
 local DEFAULT_BESTOF_MAP = 3
 
--- containers for process helper functions
+---@class BrawlstarsMatchParser: MatchParserInterface
 local MatchFunctions = {}
+
+---@class BrawlstarsMapParser: MapParserInterface
 local MapFunctions = {
 	BREAK_ON_EMPTY = true,
 }
@@ -40,6 +42,24 @@ MatchFunctions.DATE_FALLBACKS = {
 
 local CustomMatchGroupInput = {}
 
+---@param obj table #match or game
+---@param numberOfOpponents integer
+---@return table
+local getBans = function(obj, numberOfOpponents)
+	local getCharacterName = FnUtil.curry(MatchGroupInputUtil.getCharacterName, BrawlerNames)
+
+	local bans = {}
+	for opponentIndex = 1, numberOfOpponents do
+		bans['team' .. opponentIndex] = {}
+		for _, ban in Table.iter.pairsByPrefix(obj, 't' .. opponentIndex .. 'b') do
+			ban = getCharacterName(ban)
+			table.insert(bans['team' .. opponentIndex], ban)
+		end
+	end
+
+	return bans
+end
+
 ---@param match table
 ---@param options table?
 ---@return table
@@ -48,7 +68,7 @@ function CustomMatchGroupInput.processMatch(match, options)
 end
 
 ---@param match table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table[]
 function MatchFunctions.extractMaps(match, opponents)
 	local games = MatchGroupInputUtil.standardProcessMaps(match, opponents, MapFunctions)
@@ -65,9 +85,7 @@ end
 ---@param maps table[]
 ---@return fun(opponentIndex: integer): integer?
 function MatchFunctions.calculateMatchScore(maps)
-	return function(opponentIndex)
-		return MatchGroupInputUtil.computeMatchScoreFromMapWinners(maps, opponentIndex)
-	end
+	return FnUtil.curry(MatchGroupInputUtil.computeMatchScoreFromMapWinners, maps)
 end
 
 ---@param bestofInput string|integer?
@@ -80,11 +98,13 @@ end
 
 ---@param match table
 ---@param games table[]
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table
 function MatchFunctions.getExtraData(match, games, opponents)
 	return {
+		mapveto = MatchGroupInputUtil.getMapVeto(match),
 		mvp = MatchGroupInputUtil.readMvp(match, opponents),
+		globalbans = getBans(match, #opponents),
 	}
 end
 
@@ -102,32 +122,31 @@ end
 
 ---@param match table
 ---@param map table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table
 function MapFunctions.getExtraData(match, map, opponents)
+	---@type table<string, any>
 	local extradata = {
 		bestof = map.bestof,
 		maptype = map.maptype,
-		firstpick = FIRST_PICK_CONVERSION[string.lower(map.firstpick or '')]
+		firstpick = FIRST_PICK_CONVERSION[string.lower(map.firstpick or '')],
 	}
 
-	local bans = {}
 	local getCharacterName = FnUtil.curry(MatchGroupInputUtil.getCharacterName, BrawlerNames)
 	for opponentIndex = 1, #opponents do
-		bans['team' .. opponentIndex] = {}
-		for _, ban in Table.iter.pairsByPrefix(map, 't' .. opponentIndex .. 'b') do
-			ban = getCharacterName(ban)
-			table.insert(bans['team' .. opponentIndex], ban)
+		for _, ban, idx in Table.iter.pairsByPrefix(map, 't' .. opponentIndex .. 'b') do
+			extradata['team' .. opponentIndex .. 'ban' .. idx] = getCharacterName(ban)
+		end
+		for _, pick, idx in Table.iter.pairsByPrefix(map, 't' .. opponentIndex .. 'c') do
+			extradata['team' .. opponentIndex .. 'brawler' .. idx] = getCharacterName(pick)
 		end
 	end
-
-	extradata.bans = bans
 
 	return extradata
 end
 
 ---@param map table
----@param opponent table
+---@param opponent MGIParsedOpponent
 ---@param opponentIndex integer
 ---@return table[]
 function MapFunctions.getPlayersOfMapOpponent(map, opponent, opponentIndex)

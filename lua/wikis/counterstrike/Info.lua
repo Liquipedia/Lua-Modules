@@ -130,6 +130,24 @@ local infoData = {
 				playedMatches = 'Matches',
 			},
 		},
+		thisDay = {
+			tiers = {1, 2},
+			excludeTierTypes = {'Qualifier', 'Points', 'Showmatch'},
+		},
+		participants = {
+			defaultPlayerNumber = 5,
+			mergeStaffTabIfOnlyOneStaff = true,
+		},
+		tournamentsListing = {
+			showGameIcon = true,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'roundscore'},
+				group = {'matchscore', 'roundscore'},
+			},
+			overtime = {regulationRounds = 24},
+		},
 	},
 }
 

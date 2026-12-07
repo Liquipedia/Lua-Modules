@@ -27,7 +27,7 @@ local MODES = Lua.import('Module:GameModes', {loadData = true})
 local FORMATS = Lua.import('Module:GameFormats', {loadData = true})
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomLeague.run(frame)
 	local league = CustomLeague(frame)
 	league:setWidgetInjector(CustomInjector(league))
@@ -38,23 +38,23 @@ function CustomLeague.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 
 	if id == 'gamesettings' then
 		return {
-			Cell{name = 'Game version', content = {Game.name{game = args.game}}},
-			Cell{name = 'Game mode', content = {self.caller:_getGameMode()}},
+			Cell{name = 'Game version', children = {Game.name{game = args.game}}},
+			Cell{name = 'Game mode', children = {self.caller:_getGameMode()}},
 		}
 	elseif id == 'customcontent' then
 		if args.player_number then
 			table.insert(widgets, Title{children = 'Players'})
-			table.insert(widgets, Cell{name = 'Number of players', content = {args.player_number}})
+			table.insert(widgets, Cell{name = 'Number of players', children = {args.player_number}})
 		elseif args.team_number then
 			table.insert(widgets, Title{children = 'Teams'})
-			table.insert(widgets, Cell{name = 'Number of teams', content = {args.team_number}})
+			table.insert(widgets, Cell{name = 'Number of teams', children = {args.team_number}})
 		end
 	end
 

@@ -18,12 +18,17 @@ local Builder = Widgets.Builder
 local Cell = Widgets.Cell
 local Title = Widgets.Title
 
----@class ValorantHeroInfobox: CharacterInfobox
+---@class ValorantAgentInfobox: CharacterInfobox
+---@operator call(Frame): ValorantAgentInfobox
 local CustomCharacter = Class.new(Character)
+
+---@class ValorantAgentInfoboxWidgetInjector: WidgetInjector
+---@operator call(ValorantAgentInfobox): ValorantAgentInfoboxWidgetInjector
+---@field caller ValorantAgentInfobox
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomCharacter.run(frame)
 	local character = CustomCharacter(frame)
 	character:setWidgetInjector(CustomInjector(character))
@@ -32,8 +37,8 @@ function CustomCharacter.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 	if id == 'custom' then
@@ -46,13 +51,13 @@ function CustomInjector:parse(id, widgets)
 					return {
 						Cell{
 							name = 'Abilities',
-							content = abilities,
+							children = abilities,
 						}
 					}
 				end
 			},
-			Cell{name = 'Signature Ability', content = {args.signature}},
-			Cell{name = 'Ultimate', content = {args.ultimate}}
+			Cell{name = 'Signature Ability', children = {args.signature}},
+			Cell{name = 'Ultimate', children = {args.ultimate}}
 		)
 	end
 

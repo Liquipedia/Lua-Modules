@@ -103,6 +103,16 @@ return {
 			hideOrg = true,
 			hideOverview = true,
 		},
+		infoboxPlayer = {
+			automatedHistory = {
+				storeFromWikiCode = true,
+			},
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
+		},
 	},
-	opponentLibrary = 'Opponent/Custom',
 }

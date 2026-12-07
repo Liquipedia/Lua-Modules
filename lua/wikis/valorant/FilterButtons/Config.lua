@@ -8,8 +8,8 @@
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
+local FilterButtonsUtil = Lua.import('Module:FilterButtons/Util')
 local Table = Lua.import('Module:Table')
-local Tier = Lua.import('Module:Tier/Utils')
 
 local Config = {}
 
@@ -22,12 +22,14 @@ local REGION_TO_SUPERREGION = {
 	['CIS'] = 'EMEA',
 	['Levant'] = 'EMEA',
 	['Africa'] = 'EMEA',
+	['North Africa'] = 'EMEA',
 	['Korea'] = 'Pacific',
 	['China'] = 'CN',
 	['North America'] = 'Americas',
 	['Latin America North'] = 'Americas',
 	['Latin America South'] = 'Americas',
 	['Brazil'] = 'Americas',
+	['Asia-Pacific'] = 'Pacific',
 	['Taiwan'] = 'Pacific',
 	['Hong Kong'] = 'Pacific',
 	['Thailand'] = 'Pacific',
@@ -39,6 +41,7 @@ local REGION_TO_SUPERREGION = {
 	['Southeast Asia'] = 'Pacific',
 	['Asia'] = 'Pacific',
 	['India'] = 'Pacific',
+	['Indonesia'] = 'Pacific',
 	['Other'] = 'Other',
 }
 
@@ -50,19 +53,8 @@ end)
 
 ---@type FilterButtonCategory[]
 Config.categories = {
-	{
-		name = 'liquipediatier',
-		property = 'liquipediaTier',
-		load = function(category)
-			category.items = {}
-			for _, tier in Tier.iterate('tiers') do
-				table.insert(category.items, tier.value)
-			end
-		end,
+	FilterButtonsUtil.tierCategory{
 		defaultItems = { '1', '2', '3' },
-		transform = function(tier)
-			return Tier.toName(tier)
-		end,
 		expandKey = 'region',
 	},
 	{

@@ -8,29 +8,51 @@
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
-local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
-local FnUtil = require('Module:FnUtil')
+local Logic = Lua.import('Module:Logic')
+local Table = Lua.import('Module:Table')
+
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
+
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
-local WidgetUtil = Lua.import('Module:Widget/Util')
+local IconImage = Lua.import('Module:Widget/Image/Icon/Image')
 
 local ROUND_ICONS = {
-	atk = '[[File:R6S Para Bellum atk logo.png|14px|link=]]',
-	def = '[[File:R6S Para Bellum def logo.png|14px|link=]]',
-	otatk = '[[File:R6S Para Bellum atk logo ot rounds.png|11px|link=]]',
-	otdef = '[[File:R6S Para Bellum def logo ot rounds.png|11px|link=]]',
+	atk = IconImage{
+		imageLight = 'R6S Para Bellum atk logo.png',
+		size = '14px',
+	},
+	def = IconImage{
+		imageLight = 'R6S Para Bellum def logo.png',
+		size = '14px',
+	},
+	otatk = IconImage{
+		imageLight = 'R6S Para Bellum atk logo ot rounds.png',
+		size = '11px',
+	},
+	otdef = IconImage{
+		imageLight = 'R6S Para Bellum def logo ot rounds.png',
+		size = '11px',
+	},
 }
 
+---@class RainbowsixMatchSummary: CustomMatchSummaryInterface
 local CustomMatchSummary = {}
 
+---@class RainbowsixMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+local GameRowComponentProps = {
+	createGameOverview = MatchSummaryWidgets.GameRow.mapDisplay,
+}
+
+local RainbowsixMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+
 ---@param args table
----@return Html
+---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
-	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, {width = '360px'})
+	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
 end
 
 ---@param match MatchGroupUtilMatch
----@return MatchSummaryBody
+---@return VNode[]
 function CustomMatchSummary.createBody(match)
 
 	local characterBansData = Array.map(match.games, function(game)
@@ -41,86 +63,65 @@ function CustomMatchSummary.createBody(match)
 		}
 	end)
 
-	return MatchSummaryWidgets.Body{children = WidgetUtil.collect(
-		Array.map(match.games, FnUtil.curry(CustomMatchSummary.createGame, match.date)),
+	return {
+		MatchSummaryWidgets.GamesContainer{
+			children = Array.map(match.games, function (game, gameIndex)
+				if Logic.isEmpty(game.map) then
+					return
+				end
+				return RainbowsixMatchSummaryGameRow{game = game, gameIndex = gameIndex}
+			end)
+		},
 		MatchSummaryWidgets.Mvp(match.extradata.mvp),
 		MatchSummaryWidgets.MapVeto(MatchSummary.preProcessMapVeto(match.extradata.mapveto, {game = match.game})),
 		MatchSummaryWidgets.CharacterBanTable{bans = characterBansData, date = match.date}
-	)}
+	}
 end
 
----@param date string
+---@private
 ---@param game MatchGroupUtilGame
----@param gameIndex integer
----@return Widget?
-function CustomMatchSummary.createGame(date, game, gameIndex)
-	if not game.map then
-		return
-	end
+---@param opponentIndex integer
+---@return table[]
+function GameRowComponentProps._makePartialScores(game, opponentIndex)
 	local extradata = game.extradata or {}
+	local halves = extradata['t' .. opponentIndex .. 'halfs']
 
-	local function scoreDisplay(oppIdx)
-		return DisplayHelper.MapScore(game.opponents[oppIdx], game.status)
-	end
+	---@type table
+	local firstSides = Table.mapValues(
+		extradata.t1firstside or {},
+		function (side)
+			if opponentIndex == 1 then
+				return side
+			end
+			return GameRowComponentProps._getOppositeSide(side:lower())
+		end
+	)
+	local firstSide = (firstSides.rt or '')
+	local firstSideOt = (firstSides.ot or '')
+	local oppositeSide = GameRowComponentProps._getOppositeSide(firstSide)
+	local oppositeSideOt = GameRowComponentProps._getOppositeSide(firstSideOt)
+	return {
+		{score = halves[firstSide], icon = ROUND_ICONS[firstSide]},
+		{score = halves[oppositeSide], icon = ROUND_ICONS[oppositeSide]},
+		{score = halves['ot' .. firstSideOt], icon = ROUND_ICONS['ot' .. firstSideOt]},
+		{score = halves['ot' .. oppositeSideOt], icon = ROUND_ICONS['ot' .. oppositeSideOt]},
+	}
+end
 
-	local function makePartialScores(halves, firstSide, firstSideOt)
-		local oppositeSide = CustomMatchSummary._getOppositeSide(firstSide)
-		local oppositeSideOt = CustomMatchSummary._getOppositeSide(firstSideOt)
-		return {
-			{score = halves[firstSide], icon = ROUND_ICONS[firstSide]},
-			{score = halves[oppositeSide], icon = ROUND_ICONS[oppositeSide]},
-			{score = halves['ot' .. firstSideOt], icon = ROUND_ICONS['ot' .. firstSideOt]},
-			{score = halves['ot' .. oppositeSideOt], icon = ROUND_ICONS['ot' .. oppositeSideOt]},
-		}
-	end
-
-	local firstSides = extradata.t1firstside or {}
-	local firstSide = (firstSides.rt or ''):lower()
-	local firstSideOt = (firstSides.ot or ''):lower()
-
-	-- Winner/Loser backgrounds
-	local gameStatusBackground = 'brkts-popup-body-gradient-default'
-	if game.winner == 1 then
-		gameStatusBackground = 'brkts-popup-body-gradient-left'
-	elseif game.winner == 2 then
-		gameStatusBackground = 'brkts-popup-body-gradient-right'
-	elseif game.winner == 0 then
-		gameStatusBackground = 'brkts-popup-body-gradient-draw'
-	end
-
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game', gameStatusBackground},
-		css = {['font-size'] = '85%'},
-		children = WidgetUtil.collect(
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = 1},
-			MatchSummaryWidgets.DetailedScore{
-				score = scoreDisplay(1),
-				flipped = false,
-				partialScores = makePartialScores(
-					extradata.t1halfs or {},
-					firstSide,
-					firstSideOt
-				)
-			},
-			MatchSummaryWidgets.GameCenter{children = DisplayHelper.Map(game), css = {['flex-grow'] = '1'}},
-			MatchSummaryWidgets.DetailedScore{
-				score = scoreDisplay(2),
-				flipped = true,
-				partialScores = makePartialScores(
-					extradata.t2halfs or {},
-					CustomMatchSummary._getOppositeSide(firstSide),
-					CustomMatchSummary._getOppositeSide(firstSideOt)
-				)
-			},
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = 2},
-			MatchSummaryWidgets.GameComment{children = game.comment}
-		)
+---@param props MatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return VNode
+function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
+	local game = props.game
+	return MatchSummaryWidgets.DetailedScore{
+		score = MatchSummaryWidgets.GameRow.scoreDisplay(game, opponentIndex),
+		partialScores = GameRowComponentProps._makePartialScores(game, opponentIndex)
 	}
 end
 
 ---@param side string
 ---@return string
-function CustomMatchSummary._getOppositeSide(side)
+function GameRowComponentProps._getOppositeSide(side)
 	if side == 'atk' then
 		return 'def'
 	elseif side == 'def' then

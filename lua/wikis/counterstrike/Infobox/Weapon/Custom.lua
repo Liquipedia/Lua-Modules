@@ -28,7 +28,7 @@ local CustomWeapon = Class.new(Weapon)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomWeapon.run(frame)
 	local weapon = CustomWeapon(frame)
 	weapon:setWidgetInjector(CustomInjector(weapon))
@@ -37,8 +37,8 @@ function CustomWeapon.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local caller = self.caller
 	local args = caller.args
@@ -46,12 +46,12 @@ function CustomInjector:parse(id, widgets)
 	if id == 'custom' then
 		return WidgetUtil.collect(
 			widgets,
-			Cell{name = 'Recoil control', content = {args['recoil control']}},
-			Cell{name = 'Accurate range', content = {args['accurate range'] and (args['accurate range'] .. 'm') or nil}},
-			Cell{name = 'Penetration power', content = {args['penetration power']}},
-			Cell{name = 'Reload time', content = {args['reload time'] and (args['reload time'] .. 's') or nil}},
-			Cell{name = 'Units per second', content = {args['units per second']}},
-			Cell{name = 'Hotkey', content = {args.hotkey}},
+			Cell{name = 'Recoil control', children = {args['recoil control']}},
+			Cell{name = 'Accurate range', children = {args['accurate range'] and (args['accurate range'] .. 'm') or nil}},
+			Cell{name = 'Penetration power', children = {args['penetration power']}},
+			Cell{name = 'Reload time', children = {args['reload time'] and (args['reload time'] .. 's') or nil}},
+			Cell{name = 'Units per second', children = {args['units per second']}},
+			Cell{name = 'Hotkey', children = {args.hotkey}},
 			caller:_achievementsDisplay()
 		)
 	end
@@ -59,11 +59,11 @@ function CustomInjector:parse(id, widgets)
 	return widgets
 end
 
----@return Widget[]?
+---@return VNode[]?
 function CustomWeapon:_achievementsDisplay()
 	local args = self.args
 	local achievements = Array.mapIndexes(function(index)
-		local prefix = 'achievement'  .. index
+		local prefix = 'achievement' .. index
 		if (not args[prefix]) or (not args[prefix .. 'image']) then return end
 		return WidgetImage{
 			imageLight = args[prefix .. 'image'],

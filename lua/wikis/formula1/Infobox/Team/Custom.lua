@@ -5,18 +5,20 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Class = require('Module:Class')
 local Lua = require('Module:Lua')
-local Table = require('Module:Table')
 
-local OpponentLibraries = Lua.import('Module:OpponentLibraries')
-local OpponentDisplay = OpponentLibraries.OpponentDisplay
+local Array = Lua.import('Module:Array')
+local Class = Lua.import('Module:Class')
+local Logic = Lua.import('Module:Logic')
+local Table = Lua.import('Module:Table')
+local Tier = Lua.import('Module:Tier/Custom')
+
+local OpponentDisplay = Lua.import('Module:OpponentDisplay/Custom')
 
 local Injector = Lua.import('Module:Widget/Injector')
 local Team = Lua.import('Module:Infobox/Team')
 
-local Widgets = require('Module:Widget/All')
+local Widgets = Lua.import('Module:Widget/All')
 local Cell = Widgets.Cell
 local Title = Widgets.Title
 local Center = Widgets.Center
@@ -31,8 +33,8 @@ local STATISTICS = {
 	{key = 'wins', name = 'Wins'},
 	{key = 'podiums', name = 'Podiums'},
 	{key = 'poles', name = 'Pole positions'},
-	{key = 'fastestlaps', name = 'Fastest Laps'},
-	{key = 'points', name = 'Career Points'},
+	{key = 'fastestlaps', name = 'Fastest laps'},
+	{key = 'points', name = 'Total points'},
 	{key = 'firstentry', name = 'First entry'},
 	{key = 'firstwin', name = 'First win'},
 	{key = 'lastwin', name = 'Last win'},
@@ -40,7 +42,7 @@ local STATISTICS = {
 }
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomTeam.run(frame)
 	local team = CustomTeam(frame)
 	team:setWidgetInjector(CustomInjector(team))
@@ -49,8 +51,8 @@ function CustomTeam.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 
@@ -77,14 +79,14 @@ function CustomInjector:parse(id, widgets)
 end
 
 ---@param args table
----@return Widget[]
+---@return VNode[]
 function CustomTeam._statisticsCells(args)
 	if Array.all(STATISTICS, function(statsData) return args[statsData.key] == nil end) then
 		return {}
 	end
 	local widgets = {Title{children = 'Team Statistics'}}
 	Array.forEach(STATISTICS, function(statsData)
-		table.insert(widgets, Cell{name = statsData.name, content = {args[statsData.key]}})
+		table.insert(widgets, Cell{name = statsData.name, children = {args[statsData.key]}})
 	end)
 	return widgets
 end
@@ -97,6 +99,9 @@ function CustomTeam:addToLpdb(lpdbData, args)
 	lpdbData.extradata.previous2 = args.previous2
 	lpdbData.extradata.next = args.next
 	lpdbData.extradata.next2 = args.next2
+	local tier = Tier.toValue(args.tier)
+	assert(tier or Logic.isEmpty(args.tier), 'Invalid tier input: ' .. args.tier)
+	lpdbData.extradata.tier = tier
 
 	return lpdbData
 end

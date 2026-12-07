@@ -10,6 +10,7 @@ local Lua = require('Module:Lua')
 local FnUtil = Lua.import('Module:FnUtil')
 local Logic = Lua.import('Module:Logic')
 local Ordinal = Lua.import('Module:Ordinal')
+local String = Lua.import('Module:StringUtils')
 local Timezone = Lua.import('Module:Timezone')
 local Variables = Lua.import('Module:Variables')
 
@@ -35,6 +36,8 @@ DateExt.defaultYear = '0000'
 
 DateExt.defaultTimezone = 'UTC'
 
+local SECONDS_PER_DAY = 86400
+
 --- Parses a date string into a timestamp, returning the number of seconds since UNIX epoch.
 --- The timezone offset is incorporated into the timestamp, and the timezone is discarded.
 --- If the timezone is not specified, then the date is assumed to be in UTC.
@@ -44,7 +47,8 @@ DateExt.defaultTimezone = 'UTC'
 function DateExt.readTimestamp(dateInput)
 	if type(dateInput) == 'table' then
 		-- in this case we have osdate really being osdateparam
-		return tonumber(os.time(dateInput --[[@as osdateparam]]))
+		---@cast dateInput osdateparam
+		return os.time(dateInput)
 	end
 
 	if Logic.isEmpty(dateInput) then
@@ -58,7 +62,7 @@ function DateExt.readTimestamp(dateInput)
 
 	-- Extracts the '-4:00' out of <abbr data-tz="-4:00" title="Eastern Daylight Time (UTC-4)">EDT</abbr>
 	local tzTemplateOffset = dateInput:match('data%-tz%=[\"\']([%d%-%+%:]+)[\"\']')
-	local datePart = (mw.text.split(dateInput, '<', true)[1])
+	local datePart = String.splitText(dateInput, '<', true)[1]
 		:gsub('-', '')
 		:gsub('T', '')
 	local timestampString = mw.getContentLanguage():formatDate('U', datePart .. (tzTemplateOffset or ''))
@@ -95,15 +99,35 @@ end
 ---@param dateOrTimestamp string|integer|osdate|osdateparam
 ---@param timezoneId string?
 ---@param showTime boolean? #default to true
+---@param format CountdownFormat? #default to 'full'
 ---@return string
-function DateExt.toCountdownArg(dateOrTimestamp, timezoneId, showTime)
+function DateExt.toCountdownArg(dateOrTimestamp, timezoneId, showTime, format)
 	local baseTimestamp = DateExt.readTimestamp(dateOrTimestamp)
+	format = format or 'full'
+
 	if showTime ~= false then
 		local timestamp = baseTimestamp + (Timezone.getOffset{timezone = timezoneId or DateExt.defaultTimezone})
 		local timezoneString = Timezone.getTimezoneString{timezone = timezoneId or DateExt.defaultTimezone}
-		return DateExt.formatTimestamp('F j, Y - H:i', timestamp) .. ' ' .. timezoneString
+
+		local dateFormat
+		if format == 'minimal' then
+			dateFormat = 'H:i'
+		elseif format == 'compact' then
+			local currentYear = DateExt.formatTimestamp('Y', DateExt.getCurrentTimestamp())
+			local dateYear = DateExt.formatTimestamp('Y', timestamp)
+			if currentYear == dateYear then
+				dateFormat = 'M j - H:i'
+			else
+				dateFormat = 'M j, Y - H:i'
+			end
+		else
+			dateFormat = 'F j, Y - H:i'
+		end
+
+		return DateExt.formatTimestamp(dateFormat, timestamp) .. ' ' .. timezoneString
 	end
-	return DateExt.formatTimestamp('F j, Y', baseTimestamp or '') .. ' ' .. DateExt.defaultTimezone
+
+	return DateExt.formatTimestamp('F j, Y', baseTimestamp or '')
 end
 
 --- Truncates the time of day in a date string or timestamp, and returns the date formatted as yyyy-mm-dd.
@@ -140,6 +164,13 @@ function DateExt.getContextualDateOrNow()
 		or os.date('%F') --[[@as string]]
 end
 
+--- Fetches startDate on a tournament page with fallback to now.
+---@return string
+function DateExt.getStartDateOrNow()
+	return Variables.varDefault('tournament_startdate')
+		or os.date('%F') --[[@as string]]
+end
+
 --- Parses a YYYY-MM-DD string into a simplified osdate class
 --- String must start with the YYYY. Text is allowed after after the DD.
 --- YYYY is required, MM and DD are optional. They are assumed to be 1 if not supplied.
@@ -164,7 +195,16 @@ function DateExt.parseIsoDate(str)
 		day = 1
 	end
 	-- create simplified osdate
-	return {year = year, month = month, day = day}
+	return {
+		year = year,
+		month = month,
+		day = day,
+		--[[
+		Lua uses 12 as fallback of hour but we expect hour to be set to 0.
+		See https://github.com/Liquipedia/Lua-Modules/issues/7639
+		]]
+		hour = 0,
+	}
 end
 
 --- Converts a timezone offset (e.g. `+2:00`) to a UTC offset in seconds.
@@ -204,6 +244,66 @@ end
 function DateExt.getMonthOf(date)
 	local timestamp = DateExt.readTimestamp(date) or DateExt.getCurrentTimestamp()
 	return tonumber(DateExt.formatTimestamp('n', timestamp)) --[[@as integer]]
+end
+
+---@param date string|integer|osdateparam?
+---@return integer
+function DateExt.getDayOf(date)
+	local timestamp = DateExt.readTimestamp(date) or DateExt.getCurrentTimestamp()
+	return tonumber(DateExt.formatTimestamp('d', timestamp)) --[[@as integer]]
+end
+
+---@param to string|integer|osdateparam?
+---@param from string|integer|osdateparam?
+---@return integer
+function DateExt.calculateAge(to, from)
+	local age = DateExt.getYearOf(to) - DateExt.getYearOf(from)
+
+	local monthDiff = DateExt.getMonthOf(to) - DateExt.getMonthOf(from)
+	local dayDiff = DateExt.getDayOf(to) - DateExt.getDayOf(from)
+
+	if monthDiff > 0 or (monthDiff == 0 and dayDiff >= 0) then
+		--- birthday passed
+		return age
+	end
+	return age - 1
+end
+
+---@param days number
+---@return number
+---@nodiscard
+function DateExt.daysToSeconds(days)
+	assert(days >= 0, 'Invalid number of days')
+	return days * SECONDS_PER_DAY
+end
+
+---@class DateRecord
+---@field year integer
+---@field month integer?
+---@field day integer?
+---@field timestamp integer?
+
+--- This function parses fuzzy dates into a structured format.
+---@param dateRecord string? # date in the format of `YYYY-MM-DD`, with `-MM-DD` optional.
+---@return DateRecord?
+function DateExt.parseDateRecord(dateRecord)
+	if not dateRecord then
+		return nil
+	end
+	if dateRecord == DateExt.defaultDate then
+		return nil
+	end
+	local year, month, day = dateRecord:match('^(%d%d%d%d)%-?(%d?%d?)%-?(%d?%d?)')
+	year, month, day = tonumber(year), tonumber(month), tonumber(day)
+
+	if not year then
+		return
+	end
+
+	local dt = {year = year, month = month or 12, day = day or 31, hour = 0}
+	local timestamp = os.time(dt)
+
+	return {year = year, month = month, day = day, timestamp = timestamp}
 end
 
 return DateExt

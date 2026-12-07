@@ -22,7 +22,7 @@ local CustomMap = Class.new(Map)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomMap.run(frame)
 	local map = CustomMap(frame)
 	map:setWidgetInjector(CustomInjector(map))
@@ -31,13 +31,13 @@ function CustomMap.run(frame)
 end
 
 ---@param widgetId string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(widgetId, widgets)
 	local args = self.caller.args
 
 	if widgetId == 'custom' then
-		table.insert(widgets, Cell{name = 'Versions', content = {args.versions}})
+		table.insert(widgets, Cell{name = 'Versions', children = {args.versions}})
 	end
 
 	return widgets

@@ -27,7 +27,7 @@ local CustomMap = Class.new(Map)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomMap.run(frame)
 	local map = CustomMap(frame)
 	map:setWidgetInjector(CustomInjector(map))
@@ -44,22 +44,25 @@ function CustomInjector:_getMapSize(size)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 	if id == 'location' and String.isNotEmpty(args.country) then
 		local locationText = String.isNotEmpty(args.city) and args.city or args.country
 		return {
-			Cell{name = 'Location', content = {Flags.Icon{flag = args.country, shouldLink = false} .. '&nbsp;' .. locationText}},
+			Cell{
+				name = 'Location',
+				children = {Flags.Icon{flag = args.country, shouldLink = false} .. '&nbsp;' .. locationText}
+			},
 		}
 	elseif id == 'custom' then
 		return Array.append(
 				widgets,
 				Title{children = 'Other Information'},
-				Cell{name = 'Tank area size', content = {self:_getMapSize(args.tanksize)}},
-				Cell{name = 'Air area size', content = {self:_getMapSize(args.airsize)}},
-				Cell{name = 'Game Modes', content = Logic.nilIfEmpty(self.caller:getGameModes(args))}
+				Cell{name = 'Tank area size', children = {self:_getMapSize(args.tanksize)}},
+				Cell{name = 'Air area size', children = {self:_getMapSize(args.airsize)}},
+				Cell{name = 'Game Modes', children = Logic.nilIfEmpty(self.caller:getGameModes(args))}
 			)
 		end
 		return widgets

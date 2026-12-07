@@ -6,7 +6,7 @@
 --
 
 return {
-	startYear = 1996,
+	startYear = 1991,
 	wikiName = 'fighters',
 	name = 'Fighting Games',
 	defaultGame = 'fighters',
@@ -63,6 +63,32 @@ return {
 				lightMode = 'ABK Ausf Achse Logo.png',
 			},
 		},
+		ah = {
+			abbreviation = 'AH',
+			name = 'Arcana Heart',
+			link = 'Arcana Heart',
+			logo = {
+				darkMode = 'Arcana Heart allmode.png',
+				lightMode = 'Arcana Heart allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Arcana Heart allmode.png',
+				lightMode = 'Arcana Heart allmode.png',
+			},
+		},
+		ah2 = {
+			abbreviation = 'AH2',
+			name = 'Arcana Heart 2',
+			link = 'Arcana Heart 2',
+			logo = {
+				darkMode = 'Arcana Heart 2 allmode.png',
+				lightMode = 'Arcana Heart 2 allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Arcana Heart 2 allmode.png',
+				lightMode = 'Arcana Heart 2 allmode.png',
+			},
+		},
 		ah3 = {
 			abbreviation = 'AH3',
 			name = 'Arcana Heart 3',
@@ -89,6 +115,32 @@ return {
 				lightMode = 'AH3 Xtend Logo.png',
 			},
 		},
+		aadm = {
+			abbreviation = 'AADM',
+			name = 'Aquapazza: Aquaplus Dream Match',
+			link = 'Aquapazza: Aquaplus Dream Match',
+			logo = {
+				darkMode = 'Aquapazza Aquaplus Dream Match allmode.png',
+				lightMode = 'Aquapazza Aquaplus Dream Match allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Aquapazza Aquaplus Dream Match allmode.png',
+				lightMode = 'Aquapazza Aquaplus Dream Match allmode.png',
+			},
+		},
+		al = {
+			abbreviation = 'AL',
+			name = 'Avatar Legends',
+			link = 'Avatar Legends',
+			logo = {
+				darkMode = 'Avatar Legends allmode.png',
+				lightMode = 'Avatar Legends allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Avatar Legends allmode.png',
+				lightMode = 'Avatar Legends allmode.png',
+			},
+		},
 		arms = {
 			abbreviation = 'ARMS',
 			name = 'ARMS',
@@ -100,6 +152,19 @@ return {
 			defaultTeamLogo = {
 				darkMode = 'ARMS default allmode.png',
 				lightMode = 'ARMS default allmode.png',
+			},
+		},
+		aof3 = {
+			abbreviation = 'AOF3',
+			name = 'Art of Fighting 3',
+			link = 'Art of Fighting 3',
+			logo = {
+				darkMode = 'Art of Fighting 3 allmode.png',
+				lightMode = 'Art of Fighting 3 allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Art of Fighting 3 allmode.png',
+				lightMode = 'Art of Fighting 3 allmode.png',
 			},
 		},
 		bbcf = {
@@ -206,6 +271,19 @@ return {
 				lightMode = 'Power Rangers default allmode.png',
 			},
 		},
+		breakers = {
+			abbreviation = 'Breakers',
+			name = 'Breakers',
+			link = 'Breakers',
+			logo = {
+				darkMode = 'Breakers Revenge allmode.png',
+				lightMode = 'Breakers Revenge allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Breakers Revenge allmode.png',
+				lightMode = 'Breakers Revenge allmode.png',
+			},
+		},
 		brex = {
 			abbreviation = 'BREX',
 			name = 'Bloody Roar: Extreme',
@@ -217,6 +295,19 @@ return {
 			defaultTeamLogo = {
 				darkMode = 'Bloody Roar Extreme logo.png',
 				lightMode = 'Bloody Roar Extreme logo.png',
+			},
+		},
+		cfj = {
+			abbreviation = 'CFJ',
+			name = 'Capcom Fighting Jam',
+			link = 'Capcom Fighting Jam',
+			logo = {
+				darkMode = 'Capcom Fighting Jam allmode.png',
+				lightMode = 'Capcom Fighting Jam allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Capcom Fighting Jam allmode.png',
+				lightMode = 'Capcom Fighting Jam allmode.png',
 			},
 		},
 		cotw = {
@@ -323,6 +414,32 @@ return {
 				lightMode = 'DNF Duel Logo.png',
 			},
 		},
+		doa2 = {
+			abbreviation = 'DOA 2',
+			name = 'Dead or Alive 2',
+			link = 'Dead or Alive 2',
+			logo = {
+				darkMode = 'DoA2 allmode.png',
+				lightMode = 'DoA2 allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'DoA2 allmode.png',
+				lightMode = 'DoA2 allmode.png',
+			},
+		},
+		doa3 = {
+			abbreviation = 'DOA 3',
+			name = 'Dead or Alive 3',
+			link = 'Dead or Alive 3',
+			logo = {
+				darkMode = 'DoA3 allmode.png',
+				lightMode = 'DoA3 allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'DoA3 allmode.png',
+				lightMode = 'DoA3 allmode.png',
+			},
+		},
 		doa4 = {
 			abbreviation = 'DOA 4',
 			name = 'Dead or Alive 4',
@@ -373,6 +490,19 @@ return {
 			defaultTeamLogo = {
 				darkMode = 'Eternal Fighter Zero Logo.png',
 				lightMode = 'Eternal Fighter Zero Logo.png',
+			},
+		},
+		fateuc = {
+			abbreviation = 'FateUC',
+			name = 'Fate Unlimited Codes',
+			link = 'Fate Unlimited Codes',
+			logo = {
+				darkMode = 'Fate Unlimited Codes allmode.png',
+				lightMode = 'Fate Unlimited Codes allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Fate Unlimited Codes allmode.png',
+				lightMode = 'Fate Unlimited Codes allmode.png',
 			},
 		},
 		fexl = {
@@ -467,16 +597,29 @@ return {
 			},
 		},
 		gg = {
-			abbreviation = 'gg',
+			abbreviation = 'GG',
 			name = 'Guilty Gear',
-			link = 'Guilty Gear',
+			link = 'Guilty Gear (video game)',
 			logo = {
-				darkMode = 'Guilty Gear logo.png',
-				lightMode = 'Guilty Gear logo.png',
+				darkMode = 'Guilty Gear allmode.png',
+				lightMode = 'Guilty Gear allmode.png',
 			},
 			defaultTeamLogo = {
-				darkMode = 'Guilty Gear logo.png',
-				lightMode = 'Guilty Gear logo.png',
+				darkMode = 'Guilty Gear allmode.png',
+				lightMode = 'Guilty Gear allmode.png',
+			},
+		},
+		ggx = {
+			abbreviation = 'GG X',
+			name = 'Guilty Gear X',
+			link = 'Guilty Gear X',
+			logo = {
+				darkMode = 'Guilty Gear X allmode.png',
+				lightMode = 'Guilty Gear X allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Guilty Gear X allmode.png',
+				lightMode = 'Guilty Gear X allmode.png',
 			},
 		},
 		ggxx = {
@@ -635,6 +778,19 @@ return {
 				lightMode = 'HSFII Logo.png',
 			},
 		},
+		hxhni = {
+			abbreviation = 'HxHNI',
+			name = 'HUNTER×HUNTER NEN×IMPACT',
+			link = 'HUNTER×HUNTER NEN×IMPACT',
+			logo = {
+				darkMode = 'HxHNI allmode.png',
+				lightMode = 'HxHNI allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'HxHNI allmode.png',
+				lightMode = 'HxHNI allmode.png',
+			},
+		},
 		igau = {
 			abbreviation = 'Injustice 1',
 			name = 'Injustice: Gods Among Us',
@@ -659,6 +815,19 @@ return {
 			defaultTeamLogo = {
 				darkMode = 'Injustice 2 default darkmode.png',
 				lightMode = 'Injustice 2 default lightmode.png',
+			},
+		},
+		ivs = {
+			abbreviation = 'IVS',
+			name = 'Invincible VS',
+			link = 'Invincible VS',
+			logo = {
+				darkMode = 'Invincible VS darkmode.png',
+				lightMode = 'Invincible VS lightmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Invincible VS darkmode.png',
+				lightMode = 'Invincible VS lightmode.png',
 			},
 		},
 		ki = {
@@ -726,6 +895,19 @@ return {
 				lightMode = 'Lethal League Blaze default allmode.png',
 			},
 		},
+		kof97 = {
+			abbreviation = 'KOF97',
+			name = 'The King of Fighters 97',
+			link = 'The King of Fighters 97',
+			logo = {
+				darkMode = 'The King of Fighters 97 allmode.png',
+				lightMode = 'The King of Fighters 97 allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'The King of Fighters 97 allmode.png',
+				lightMode = 'The King of Fighters 97 allmode.png',
+			},
+		},
 		kof98 = {
 			abbreviation = 'KOF98',
 			name = 'The King of Fighters 98',
@@ -776,6 +958,58 @@ return {
 			defaultTeamLogo = {
 				darkMode = 'KOF 2002 default allmode.png',
 				lightMode = 'KOF 2002 default allmode.png',
+			},
+		},
+		kof2003 = {
+			abbreviation = 'KOF03',
+			name = 'The King of Fighters 2003',
+			link = 'The King of Fighters 2003',
+			logo = {
+				darkMode = 'KoF2003 allmode.png',
+				lightMode = 'KoF2003 allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'KoF2003 allmode.png',
+				lightMode = 'KoF2003 allmode.png',
+			},
+		},
+		kofnw = {
+			abbreviation = 'KOF NW',
+			name = 'The King of Fighters Neowave',
+			link = 'The King of Fighters Neowave',
+			logo = {
+				darkMode = 'The King of Fighters Neowave allmode.png',
+				lightMode = 'The King of Fighters Neowave allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'The King of Fighters Neowave allmode.png',
+				lightMode = 'The King of Fighters Neowave allmode.png',
+			},
+		},
+		kofxi = {
+			abbreviation = 'KOF XI',
+			name = 'The King of Fighters XI',
+			link = 'The King of Fighters XI',
+			logo = {
+				darkMode = 'The King of Fighters XI allmode.png',
+				lightMode = 'The King of Fighters XI allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'The King of Fighters XI allmode.png',
+				lightMode = 'The King of Fighters XI allmode.png',
+			},
+		},
+		kofxii = {
+			abbreviation = 'KOF XII',
+			name = 'The King of Fighters XII',
+			link = 'The King of Fighters XII',
+			logo = {
+				darkMode = 'The King of Fighters XII allmode.png',
+				lightMode = 'The King of Fighters XII allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'The King of Fighters XII allmode.png',
+				lightMode = 'The King of Fighters XII allmode.png',
 			},
 		},
 		kofxiii = {
@@ -856,6 +1090,19 @@ return {
 				lightMode = 'Million Arthur Arcana Blood Logo.png',
 			},
 		},
+		mbac = {
+			abbreviation = 'MBAC',
+			name = 'Melty Blood: Act Cadenza',
+			link = 'Melty Blood: Act Cadenza',
+			logo = {
+				darkMode = 'Melty Blood Act Cadenza allmode.png',
+				lightMode = 'Melty Blood Act Cadenza allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Melty Blood Act Cadenza allmode.png',
+				lightMode = 'Melty Blood Act Cadenza allmode.png',
+			},
+		},
 		mbaa = {
 			abbreviation = 'MBAA',
 			name = 'Melty Blood: Actress Again',
@@ -893,6 +1140,32 @@ return {
 			defaultTeamLogo = {
 				darkMode = 'Melty Blood Type Lumina Logo.png',
 				lightMode = 'Melty Blood Type Lumina Logo.png',
+			},
+		},
+		mkii = {
+			abbreviation = 'MKII',
+			name = 'Mortal Kombat II',
+			link = 'Mortal Kombat II',
+			logo = {
+				darkMode = 'Mortal Kombat II allmode.png',
+				lightMode = 'Mortal Kombat II allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Mortal Kombat II allmode.png',
+				lightMode = 'Mortal Kombat II allmode.png',
+			},
+		},
+		mk3 = {
+			abbreviation = 'MK3',
+			name = 'Mortal Kombat 3',
+			link = 'Mortal Kombat 3',
+			logo = {
+				darkMode = 'Mortal Kombat 3 default allmode.png',
+				lightMode = 'Mortal Kombat 3 default allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Mortal Kombat 3 default allmode.png',
+				lightMode = 'Mortal Kombat 3 default allmode.png',
 			},
 		},
 		mk9 = {
@@ -997,6 +1270,19 @@ return {
 			defaultTeamLogo = {
 				darkMode = 'MVCI Logo.png',
 				lightMode = 'MVCI Logo.png',
+			},
+		},
+		ngbc = {
+			abbreviation = 'NGBC',
+			name = 'Neo Geo Battle Coliseum',
+			link = 'Neo Geo Battle Coliseum',
+			logo = {
+				darkMode = 'Neo Geo Battle Coliseum allmode.png',
+				lightMode = 'Neo Geo Battle Coliseum allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Neo Geo Battle Coliseum allmode.png',
+				lightMode = 'Neo Geo Battle Coliseum allmode.png',
 			},
 		},
 		p4a = {
@@ -1116,6 +1402,19 @@ return {
 				lightMode = 'Samurai Shodown II Logo.png',
 			},
 		},
+		ssv = {
+			abbreviation = 'SSV',
+			name = 'Samurai Shodown V',
+			link = 'Samurai Shodown V',
+			logo = {
+				darkMode = 'Samurai Shodown V allmode.png',
+				lightMode = 'Samurai Shodown V allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Samurai Shodown V allmode.png',
+				lightMode = 'Samurai Shodown V allmode.png',
+			},
+		},
 		ssvs = {
 			abbreviation = 'SSVS',
 			name = 'Samurai Shodown V Special',
@@ -1127,6 +1426,19 @@ return {
 			defaultTeamLogo = {
 				darkMode = 'Samurai Shodown V Special Logo.png',
 				lightMode = 'Samurai Shodown V Special Logo.png',
+			},
+		},
+		ssvi = {
+			abbreviation = 'SSVI',
+			name = 'Samurai Shodown VI',
+			link = 'Samurai Shodown VI',
+			logo = {
+				darkMode = 'Samurai Shodown VI allmode.png',
+				lightMode = 'Samurai Shodown VI allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Samurai Shodown VI allmode.png',
+				lightMode = 'Samurai Shodown VI allmode.png',
 			},
 		},
 		ss2019 = {
@@ -1142,6 +1454,19 @@ return {
 				lightMode = 'Samurai Shodown 2019 default allmode.png',
 			},
 		},
+		sbx = {
+			abbreviation = 'SBX',
+			name = 'Sengoku Basara X',
+			link = 'Sengoku Basara X',
+			logo = {
+				darkMode = 'Sengoku Basara X allmode.png',
+				lightMode = 'Sengoku Basara X allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Sengoku Basara X allmode.png',
+				lightMode = 'Sengoku Basara X allmode.png',
+			},
+		},
 		scii = {
 			abbreviation = 'SCII',
 			name = 'Soulcalibur II',
@@ -1153,6 +1478,19 @@ return {
 			defaultTeamLogo = {
 				darkMode = 'SCII Logo.png',
 				lightMode = 'SCII Logo.png',
+			},
+		},
+		sciii = {
+			abbreviation = 'SCIII',
+			name = 'Soulcalibur III',
+			link = 'Soulcalibur III',
+			logo = {
+				darkMode = 'SoulCalibur III allmode.png',
+				lightMode = 'SoulCalibur III allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'SoulCalibur III allmode.png',
+				lightMode = 'SoulCalibur III allmode.png',
 			},
 		},
 		sciv = {
@@ -1389,6 +1727,19 @@ return {
 				lightMode = 'SF6 Logo.png',
 			},
 		},
+		t3 = {
+			abbreviation = 'TK3',
+			name = 'Tekken 3',
+			link = 'Tekken 3',
+			logo = {
+				darkMode = 'Tekken 3 allmode.png',
+				lightMode = 'Tekken 3 allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Tekken 3 allmode.png',
+				lightMode = 'Tekken 3 allmode.png',
+			},
+		},
 		t4 = {
 			abbreviation = 'TK4',
 			name = 'Tekken 4',
@@ -1506,6 +1857,19 @@ return {
 				lightMode = 'SFxT Logo.png',
 			},
 		},
+		sfex2 = {
+			abbreviation = 'SFEX2',
+			name = 'Street Fighter EX2',
+			link = 'Street Fighter EX2',
+			logo = {
+				darkMode = 'Street Fighter EX2 allmode.png',
+				lightMode = 'Street Fighter EX2 allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Street Fighter EX2 allmode.png',
+				lightMode = 'Street Fighter EX2 allmode.png',
+			},
+		},
 		tvc = {
 			abbreviation = 'TvC',
 			name = 'Tatsunoko vs. Capcom: Ultimate All-Stars',
@@ -1543,6 +1907,45 @@ return {
 			defaultTeamLogo = {
 				darkMode = 'TH123 Logo.png',
 				lightMode = 'TH123 Logo.png',
+			},
+		},
+		tlb2 = {
+			abbreviation = 'TLB2',
+			name = 'The Last Blade 2',
+			link = 'The Last Blade 2',
+			logo = {
+				darkMode = 'The Last Blade 2 allmode.png',
+				lightMode = 'The Last Blade 2 allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'The Last Blade 2 allmode.png',
+				lightMode = 'The Last Blade 2 allmode.png',
+			},
+		},
+		tokon = {
+			abbreviation = 'Tokon',
+			name = 'MARVEL Tōkon: Fighting Souls',
+			link = 'MARVEL Tokon: Fighting Souls',
+			logo = {
+				darkMode = 'Marvel Tokon allmode.png',
+				lightMode = 'Marvel Tokon allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Marvel Tokon allmode.png',
+				lightMode = 'Marvel Tokon allmode.png',
+			},
+		},
+		vhun = {
+			abbreviation = 'VH',
+			name = 'Vampire Hunter',
+			link = 'Vampire Hunter',
+			logo = {
+				darkMode = 'Vampire Hunter allmode.png',
+				lightMode = 'Vampire Hunter allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Vampire Hunter allmode.png',
+				lightMode = 'Vampire Hunter allmode.png',
 			},
 		},
 		vsav = {
@@ -1675,6 +2078,19 @@ return {
 				lightMode = 'Under Night In-Birth II allmode.png',
 			},
 		},
+		xvsf = {
+			abbreviation = 'XVSF',
+			name = 'X-Men vs. Street Fighter',
+			link = 'X-Men vs. Street Fighter',
+			logo = {
+				darkMode = 'X-Men vs. Street Fighter allmode.png',
+				lightMode = 'X-Men vs. Street Fighter allmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'X-Men vs. Street Fighter allmode.png',
+				lightMode = 'X-Men vs. Street Fighter allmode.png',
+			},
+		},
 		['project l'] = {
 			abbreviation = 'Project L',
 			name = 'Project L',
@@ -1715,6 +2131,19 @@ return {
 			hideOrg = true,
 			hideOverview = true,
 		},
+		infoboxPlayer = {
+			automatedHistory = {
+				storeFromWikiCode = true,
+			},
+		},
+		participants = {
+			syncPlayerTeam = true,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
+		},
 	},
-	opponentLibrary = 'Opponent/Custom',
 }

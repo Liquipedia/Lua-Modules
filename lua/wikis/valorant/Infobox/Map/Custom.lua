@@ -18,13 +18,16 @@ local Widgets = Lua.import('Module:Widget/All')
 local Cell = Widgets.Cell
 
 ---@class ValorantMapInfobox: MapInfobox
+---@operator call(Frame): ValorantMapInfobox
 local CustomMap = Class.new(Map)
+
 ---@class ValorantMapInfoboxWidgetInjector: WidgetInjector
+---@operator call(ValorantMapInfobox): ValorantMapInfoboxWidgetInjector
 ---@field caller ValorantMapInfobox
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomMap.run(frame)
 	local map = CustomMap(frame)
 	map:setWidgetInjector(CustomInjector(map))
@@ -33,8 +36,8 @@ function CustomMap.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 
@@ -42,7 +45,7 @@ function CustomInjector:parse(id, widgets)
 		return {
 			Cell{
 				name = 'Location',
-				content = {
+				children = {
 					args.country and (Flags.Icon{flag = args.country, shouldLink = false} .. '&nbsp;' .. args.country)
 					or nil
 				},
@@ -51,9 +54,9 @@ function CustomInjector:parse(id, widgets)
 	elseif id == 'custom' then
 		Array.appendWith(
 			widgets,
-			Cell{name = 'Bomb Sites', content = {args.bombsites}},
-			Cell{name = 'Teleporters', content = {args.teleporters}},
-			Cell{name = 'Game Mode', content = self.caller:getGameModes(args)}
+			Cell{name = 'Bomb Sites', children = {args.bombsites}},
+			Cell{name = 'Teleporters', children = {args.teleporters}},
+			Cell{name = 'Game Mode', children = self.caller:getGameModes(args)}
 		)
 	end
 	return widgets

@@ -5,9 +5,10 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Class = require('Module:Class')
 local Lua = require('Module:Lua')
-local Region = require('Module:Region')
+
+local Class = Lua.import('Module:Class')
+local Region = Lua.import('Module:Region')
 
 local Team = Lua.import('Module:Infobox/Team')
 
@@ -15,7 +16,7 @@ local Team = Lua.import('Module:Infobox/Team')
 local CustomTeam = Class.new(Team)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomTeam.run(frame)
 	local team = CustomTeam(frame)
 

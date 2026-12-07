@@ -19,8 +19,7 @@ local Table = Lua.import('Module:Table')
 local Variables = Lua.import('Module:Variables')
 
 local MatchGroupInputUtil = Lua.import('Module:MatchGroup/Input/Util')
-local OpponentLibraries = Lua.import('Module:OpponentLibraries')
-local Opponent = OpponentLibraries.Opponent
+local Opponent = Lua.import('Module:Opponent/Custom')
 
 local ASSUME_FINISHED_AFTER = MatchGroupInputUtil.ASSUME_FINISHED_AFTER
 local NOW = os.time()
@@ -30,22 +29,29 @@ local MODE_MIXED = 'mixed'
 local MODE_FFA = 'FFA'
 
 local StarcraftMatchGroupInput = {}
+
+---@class StarcraftMatchParser: MatchParserInterface
 local MatchFunctions = {
 	OPPONENT_CONFIG = {
 		resolveRedirect = true,
 		pagifyTeamNames = true,
 	},
 }
+
+---@class StarcraftMapParser: MapParserInterface
 local MapFunctions = {
-	ADD_SUB_GROUP = true,
 	BREAK_ON_EMPTY = true,
 }
+
+---@class StarcraftFfaMatchParser: FfaMatchParserInterface
 local FfaMatchFunctions = {
 	OPPONENT_CONFIG = {
 		resolveRedirect = true,
 		pagifyTeamNames = true,
 	},
 }
+
+---@class StarcraftFfaMapParser: FfaMapParserInterface
 local FfaMapFunctions = {}
 
 ---@param match table
@@ -90,14 +96,14 @@ function MatchFunctions.adjustOpponent(opponent, opponentIndex)
 end
 
 ---@param match table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table[]
 function MatchFunctions.extractMaps(match, opponents)
 	return MatchGroupInputUtil.standardProcessMaps(match, opponents, MapFunctions)
 end
 
 ---@param maps table[]
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return fun(opponentIndex: integer): integer?
 function MatchFunctions.calculateMatchScore(maps, opponents)
 	return function(opponentIndex)
@@ -119,13 +125,13 @@ function MatchFunctions.getOpponentExtradata(opponent)
 	}
 end
 
----@param player table
+---@param player MGIParsedPlayer
 ---@return string
 function MatchFunctions.getPlayerFaction(player)
 	return Faction.read(player.extradata.faction) or Faction.defaultFaction
 end
 
----@param opponents {type: OpponentType}
+---@param opponents MGIParsedOpponent[]
 ---@return string
 function MatchFunctions.getMode(opponents)
 	local opponentTypes = Array.map(opponents, Operator.property('type'))
@@ -146,27 +152,27 @@ end
 
 ---@param match table
 ---@param games table[]
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table
 function MatchFunctions.getExtraData(match, games, opponents)
 	local extradata = {
 		ffa = 'false',
+		mod = Variables.varDefault('tournament_mod'),
 	}
 
 	for prefix, vetoMap, vetoIndex in Table.iter.pairsByPrefix(match, 'veto') do
 		MatchFunctions.getVeto(extradata, vetoMap, match, prefix, vetoIndex)
 	end
 
-	Array.forEach(games, function(_, subGroupIndex)
-		extradata['subgroup' .. subGroupIndex .. 'header'] = Logic.nilIfEmpty(match['submatch' .. subGroupIndex .. 'header'])
-	end)
+	-- TODO: Bot away to standard name
+	Table.mergeInto(extradata, MatchGroupInputUtil.readSetHeaders(match, 'submatch'))
 
 	return extradata
 end
 
 ---@param match table
 ---@param opponents table[]
----@return string?
+---@return string?, string?
 function MatchFunctions.getHeadToHeadLink(match, opponents)
 	local showH2H = Logic.readBool(Logic.emptyOr(match.headtohead, Variables.varDefault('headtohead')))
 	Variables.varDefine('headtohead', tostring(showH2H))
@@ -177,12 +183,19 @@ function MatchFunctions.getHeadToHeadLink(match, opponents)
 		return
 	end
 
-	return (tostring(mw.uri.fullUrl('Special:RunQuery/Match_history'))
+	return ((tostring(mw.uri.fullUrl('Special:RunQuery/Match_history'))
 		.. '?pfRunQueryFormName=Match+history&Head_to_head_query%5Bplayer%5D='
 		.. opponents[1].match2players[1].name
 		.. '&Head_to_head_query%5Bopponent%5D='
 		.. opponents[2].match2players[1].name
-		.. '&wpRunQuery=Run+query'):gsub(' ', '_')
+		.. '&wpRunQuery=Run+query'):gsub(' ', '_')),
+		tostring(mw.uri.fullUrl(
+			'Special:RunQuery/H2H',
+			{
+				['player'] = opponents[1].match2players[1].name,
+				['opponent'] = opponents[2].match2players[1].name,
+			}
+		))
 end
 
 ---@param extradata table
@@ -203,7 +216,7 @@ function MapFunctions.getPatch(map)
 end
 
 ---@param map table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@param finishedInput string?
 ---@param winnerInput string?
 ---@return boolean
@@ -253,7 +266,7 @@ function MapFunctions.calculateMapScore(map)
 end
 
 ---@param map table
----@param opponent table
+---@param opponent MGIParsedOpponent
 ---@param opponentIndex integer
 ---@return table[]?
 function MapFunctions.getPlayersOfMapOpponent(map, opponent, opponentIndex)
@@ -266,7 +279,7 @@ function MapFunctions.getPlayersOfMapOpponent(map, opponent, opponentIndex)
 end
 
 ---@param mapInput table
----@param opponent table
+---@param opponent MGIParsedOpponent
 ---@param opponentIndex integer
 ---@return {faction: string?, player: string, position: string, flag: string?}[]
 function MapFunctions.getTeamMapPlayers(mapInput, opponent, opponentIndex)
@@ -294,7 +307,7 @@ function MapFunctions.getTeamMapPlayers(mapInput, opponent, opponentIndex)
 			local faction = isArchon and archonFaction or Faction.read(mapInput[factionKey])
 			return {
 				faction = faction or (playerIdData.extradata or {}).faction or Faction.defaultFaction,
-				player = playerIdData.name or playerInputData.link or playerInputData.name:gsub(' ', '_'),
+				player = (playerIdData.name or playerInputData.link or playerInputData.name):gsub(' ', '_'),
 				flag = Flags.CountryName{flag = playerIdData.flag},
 				position = playerIndex,
 				isarchon = isArchon,
@@ -350,7 +363,7 @@ end
 
 ---@param match table
 ---@param map table # has map.opponents as the games opponents
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return string
 function MapFunctions.getMapMode(match, map, opponents)
 	local playerCounts = Array.map(map.opponents or {}, MapFunctions.getMapOpponentSize)
@@ -375,7 +388,7 @@ FfaMapFunctions.getMapMode = MapFunctions.getMapMode
 
 ---@param match table
 ---@param map table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table
 function MapFunctions.getExtraData(match, map, opponents)
 	local extradata = {
@@ -411,7 +424,7 @@ function MapFunctions.getExtraData(match, map, opponents)
 end
 
 ---@param mapInput table
----@param opponent table
+---@param opponent MGIParsedOpponent
 ---@param opponentIndex integer
 ---@return boolean
 function MapFunctions.isArchon(mapInput, opponent, opponentIndex)
@@ -455,13 +468,13 @@ function FfaMatchFunctions.parseSettings(match, numberOfOpponents)
 	return settings
 end
 
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return string
 function FfaMatchFunctions.getMode(opponents)
 	return MODE_FFA
 end
 
----@param opponent table
+---@param opponent MGIParsedOpponent
 ---@param opponentIndex integer
 ---@param match table
 function FfaMatchFunctions.adjustOpponent(opponent, opponentIndex, match)
@@ -472,7 +485,7 @@ function FfaMatchFunctions.adjustOpponent(opponent, opponentIndex, match)
 	end
 end
 
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@param games table[]
 ---@return fun(opponentIndex: integer): integer?
 function FfaMatchFunctions.calculateMatchScore(opponents, games)
@@ -488,7 +501,7 @@ function FfaMatchFunctions.calculateMatchScore(opponents, games)
 end
 
 ---@param match table
----@param opponents {score: integer?}[]
+---@param opponents MGIParsedOpponent[]
 ---@return boolean
 function FfaMatchFunctions.matchIsFinished(match, opponents)
 	if MatchGroupInputUtil.isNotPlayed(match.winner, match.finished) then
@@ -514,7 +527,7 @@ function FfaMatchFunctions.matchIsFinished(match, opponents)
 	return FfaMatchFunctions.placementHasBeenSet(opponents)
 end
 
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return boolean
 function FfaMatchFunctions.placementHasBeenSet(opponents)
 	return Array.all(opponents, function(opponent) return Logic.isNumeric(opponent.placement) end)
@@ -522,7 +535,7 @@ end
 
 ---@param match table
 ---@param games table[]
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@param settings table
 ---@return table
 function FfaMatchFunctions.getExtraData(match, games, opponents, settings)
@@ -534,7 +547,7 @@ function FfaMatchFunctions.getExtraData(match, games, opponents, settings)
 end
 
 ---@param match table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@param scoreSettings table
 ---@return table[]
 function FfaMatchFunctions.extractMaps(match, opponents, scoreSettings)
@@ -573,7 +586,7 @@ end
 
 ---@param match table
 ---@param map table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table
 function FfaMapFunctions.getExtraData(match, map, opponents)
 	return {
@@ -583,7 +596,7 @@ function FfaMapFunctions.getExtraData(match, map, opponents)
 end
 
 ---@param map table
----@param matchOpponent table
+---@param matchOpponent MGIParsedOpponent
 ---@param opponentIndex integer
 ---@return table
 function FfaMapFunctions.readMapOpponent(map, matchOpponent, opponentIndex)

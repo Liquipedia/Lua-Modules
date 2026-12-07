@@ -23,7 +23,7 @@ local CustomEffect = Class.new(Effect)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomEffect.run(frame)
 	local effect = CustomEffect(frame)
 	effect:setWidgetInjector(CustomInjector(effect))
@@ -32,16 +32,16 @@ function CustomEffect.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 	if id == 'custom' then
 		return {
 			Title{children = 'Hero Power Information'},
-			Cell{name = 'Class', content = {args.class}, options = {makeLink = true}},
-			Cell{name = 'Hero', content = {args.hero}, options = {makeLink = true}},
-			Cell{name = 'Playable', content = {args.playable}},
+			Cell{name = 'Class', children = {args.class}, options = {makeLink = true}},
+			Cell{name = 'Hero', children = {args.hero}, options = {makeLink = true}},
+			Cell{name = 'Playable', children = {args.playable}},
 		}
 	end
 

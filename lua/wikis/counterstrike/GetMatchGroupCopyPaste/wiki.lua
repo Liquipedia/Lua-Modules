@@ -5,11 +5,12 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Class = require('Module:Class')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
-local String = require('Module:StringUtils')
+
+local Array = Lua.import('Module:Array')
+local Class = Lua.import('Module:Class')
+local Logic = Lua.import('Module:Logic')
+local String = Lua.import('Module:StringUtils')
 
 local BaseCopyPaste = Lua.import('Module:GetMatchGroupCopyPaste/wiki/Base')
 local Opponent = Lua.import('Module:Opponent')
@@ -46,7 +47,7 @@ function WikiCopyPaste.getMatchCode(bestof, mode, index, opponents, args)
 
 	local lines = {
 		'{{Match',
-		INDENT .. table.concat(Array.map(Array.range(1, opponents), function(opponentIndex)
+		INDENT .. table.concat(Array.mapRange(1, opponents, function(opponentIndex)
 			return '|opponent' .. opponentIndex .. '=' .. WikiCopyPaste._getOpponent(mode, showScore)
 		end)),
 		INDENT .. '|date= |finished=',
@@ -113,7 +114,7 @@ end
 ---@return table
 function WikiCopyPaste.getStart(template, id, modus, args)
 	args.namedMatchParams = false
-	args.headersUpTop = Logic.readBool(Logic.emptyOr(args.headersUpTop, true))
+	args.headersUpTop = Logic.nilOr(Logic.readBoolOrNil(args.headersUpTop), true)
 
 	local start = '{{' .. WikiCopyPaste.getMatchGroupTypeCopyPaste(modus, template) .. '|id=' .. id
 

@@ -12,10 +12,10 @@ local Class = Lua.import('Module:Class')
 local Game = Lua.import('Module:Game')
 local Logic = Lua.import('Module:Logic')
 
-local Injector = Lua.import('Module:Infobox/Widget/Injector')
+local Injector = Lua.import('Module:Widget/Injector')
 local Map = Lua.import('Module:Infobox/Map')
 
-local Widgets = Lua.import('Module:Infobox/Widget/All')
+local Widgets = Lua.import('Module:Widget/All')
 local Center = Widgets.Center
 local Cell = Widgets.Cell
 local Title = Widgets.Title
@@ -31,7 +31,7 @@ local CustomMap = Class.new(Map)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomMap.run(frame)
 	local map = CustomMap(frame)
 	map:setWidgetInjector(CustomInjector(map))
@@ -53,8 +53,8 @@ function CustomMap:getWikiCategories(args)
 end
 
 ---@param widgetId string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(widgetId, widgets)
 	local caller = self.caller
 	local args = caller.args
@@ -62,16 +62,16 @@ function CustomInjector:parse(widgetId, widgets)
 	if widgetId == 'custom' then
 		return WidgetUtil.collect(
 			widgets,
-			Cell{name = 'Scenario', content = {args.scenario}},
-			Cell{name = 'Terrorists', content = {args.t}},
-			Cell{name = 'Counter Terrorists', content = {args.ct}},
+			Cell{name = 'Scenario', children = {args.scenario}},
+			Cell{name = 'Terrorists', children = {args.t}},
+			Cell{name = 'Counter Terrorists', children = {args.ct}},
 			caller:_getAchievements()
 		)
 	end
 	return widgets
 end
 
----@return Widget[]
+---@return VNode[]
 function CustomMap:_getAchievements()
 	local args = self.args
 	local achievements = Array.mapIndexes(function(index)

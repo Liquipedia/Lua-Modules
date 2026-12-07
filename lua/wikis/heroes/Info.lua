@@ -37,6 +37,15 @@ return {
 			matchWidth = 190,
 			sortCasters = true,
 		},
+		participants = {
+			defaultPlayerNumber = 5,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
+		},
 	},
 	defaultRoundPrecision = 0,
 }

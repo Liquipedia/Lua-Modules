@@ -44,7 +44,7 @@ local VALID_GSL_GROUP_STYLES = {
 
 ---@param match table
 function MatchGroupInput._applyTournamentVarsToMaps(match)
-	for _, map in ipairs(MatchGroupUtil.normalizeSubtype(match, 'map')) do
+	for _, map in ipairs(MatchGroupInputUtil.normalizeSubtype(match, 'map')) do
 		Table.mergeInto(map, MatchGroupInputUtil.getTournamentContext(map, match))
 	end
 end
@@ -138,7 +138,7 @@ function MatchGroupInput.readMatchpage(bracketId, matchId, matchInput)
 		if not tournamentPage then return end
 
 		local HiddenDataBox = Lua.import('Module:HiddenDataBox/Custom')
-		local HdbProps = Table.merge({parent = tournamentPage}, matchArgs)
+		local HdbProps = Table.merge({parent = tournamentPage, suppressMatchTicker = true}, matchArgs)
 		HdbProps.date = nil
 		HiddenDataBox.run(HdbProps)
 	end
@@ -148,6 +148,9 @@ function MatchGroupInput.readMatchpage(bracketId, matchId, matchInput)
 	matchArgs.bracketid = bracketId
 	matchArgs.matchid = matchId
 	local match = MatchGroupInput._processMatch(matchArgs, {isMatchPage = true})
+	-- TODO: this repeats half of MatchGroupInputUtil.getStandaloneId, which builds the same
+	-- 'MATCH_<bracketid>_<matchid>' scheme. Change one and standalone match lookups silently
+	-- stop matching, so the two should share a single definition.
 	match.bracketid = 'MATCH_' .. match.bracketid
 	return {match}
 end
@@ -159,15 +162,15 @@ end
 ---@return string[]?
 function MatchGroupInput.readBracket(bracketId, args, options)
 	local warnings = {}
-	local templateId = args[1]
-	assert(templateId, 'argument \'1\' (templateId) is empty')
+	local bracketType = args[1]
+	assert(bracketType, 'argument \'1\' (bracketType) is empty')
 
 	local bracketDatasById = Logic.try(function()
-		return MatchGroupInput._fetchBracketDatas(templateId, bracketId)
+		return MatchGroupInput._fetchBracketDatas(bracketType, bracketId)
 	end)
 		:catch(function(error)
 			if String.endsWith(error.message, 'does not exist') then
-				table.insert(warnings, error.message .. ' (Maybe [[Template:' .. templateId .. ']] needs to be purged?)')
+				table.insert(warnings, error.message .. ' (Maybe [[Template:' .. bracketType .. ']] needs to be purged?)')
 				return {}
 			else
 				error(error.message)
@@ -195,7 +198,8 @@ function MatchGroupInput.readBracket(bracketId, args, options)
 
 		matchArgs.bracketid = bracketId
 		matchArgs.matchid = matchId
-		local match = Logic.wrapTryOrLog(MatchGroupInput._processMatch)(matchArgs)
+		local match = Logic.wrapTryOrLog(MatchGroupInput._processMatch)(matchArgs) or
+			{matchid = matchId, bracketid = bracketId}
 
 		-- Add more fields to bracket data
 		local bracketData = bracketDatasById[matchId]
@@ -239,7 +243,7 @@ function MatchGroupInput.readBracket(bracketId, args, options)
 		bracketData.bracketreset = bracketData.bracketreset or ''
 
 		if not bracketData.loweredges then
-			local opponents = MatchGroupUtil.normalizeSubtype(match, 'opponent')
+			local opponents = MatchGroupInputUtil.normalizeSubtype(match, 'opponent')
 			bracketData.loweredges = Array.map(
 				MatchGroupUtil.autoAssignLowerEdges(#bracketData.lowerMatchIds, #opponents),
 				MatchGroupUtil.indexTableToRecord
@@ -277,22 +281,26 @@ function MatchGroupInput._readQualifiedHeader(bracketData, args, matchKey)
 end
 
 -- Retrieve bracket data from the template generated bracket on commons
----@param templateId string
+---@param bracketType string
 ---@param bracketId string
 ---@return table<string, table>
-function MatchGroupInput._fetchBracketDatas(templateId, bracketId)
-	local matches = mw.ext.Brackets.getCommonsBracketTemplate(templateId)
+function MatchGroupInput._fetchBracketDatas(bracketType, bracketId)
+	local matches = mw.ext.Brackets.getCommonsBracketTemplate(bracketType)
 	assert(type(matches) == 'table')
-	assert(#matches ~= 0, 'Template ' .. templateId .. ' does not exist')
+	assert(#matches ~= 0, 'Template ' .. bracketType .. ' does not exist')
 
 	local function replaceBracketId(matchId)
+		if String.isEmpty(matchId) then
+			return nil
+		end
+		---@cast matchId -nil
 		local _, baseMatchId = MatchGroupUtil.splitMatchId(matchId)
 		return (bracketId or '') .. '_' .. baseMatchId
 	end
 
 	-- Convert 0 based array to 1 based array
 	local function shiftArrayIndex(elems)
-		return Array.extend(elems[0], elems)
+		return Array.extend(Table.extract(elems, 0), elems)
 	end
 
 	return Table.map(matches, function(_, match)
@@ -304,12 +312,12 @@ function MatchGroupInput._fetchBracketDatas(templateId, bracketId)
 		bracketData.lowerMatchIds = bracketData.lowerMatchIds and shiftArrayIndex(bracketData.lowerMatchIds)
 
 		-- Rewrite bracket name of match IDs
-		bracketData.bracketreset = String.nilIfEmpty(bracketData.bracketreset) and replaceBracketId(bracketData.bracketreset)
+		bracketData.bracketreset = replaceBracketId(bracketData.bracketreset)
 		bracketData.lowerMatchIds = bracketData.lowerMatchIds and Array.map(bracketData.lowerMatchIds, replaceBracketId)
-		bracketData.thirdplace = String.nilIfEmpty(bracketData.thirdplace) and replaceBracketId(bracketData.thirdplace)
-		bracketData.tolower = String.nilIfEmpty(bracketData.tolower) and replaceBracketId(bracketData.tolower)
-		bracketData.toupper = String.nilIfEmpty(bracketData.toupper) and replaceBracketId(bracketData.toupper)
-		bracketData.upperMatchId = bracketData.upperMatchId and replaceBracketId(bracketData.upperMatchId)
+		bracketData.thirdplace = replaceBracketId(bracketData.thirdplace)
+		bracketData.tolower = replaceBracketId(bracketData.tolower)
+		bracketData.toupper = replaceBracketId(bracketData.toupper)
+		bracketData.upperMatchId = replaceBracketId(bracketData.upperMatchId)
 
 		-- Remove/convert deprecated fields
 		bracketData.lowerMatchIds = bracketData.lowerMatchIds or MatchGroupUtil.computeLowerMatchIdsFromLegacy(bracketData)

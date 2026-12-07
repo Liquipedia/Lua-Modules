@@ -13,34 +13,33 @@ local MatchTicker = Lua.import('Module:MatchTicker/Custom')
 local Page = Lua.import('Module:Page')
 local PlayerIntroduction = Lua.import('Module:PlayerIntroduction/Custom')
 local String = Lua.import('Module:StringUtils')
-local Team = Lua.import('Module:Team')
-local TeamHistoryAuto = Lua.import('Module:TeamHistoryAuto')
+local TeamTemplate = Lua.import('Module:TeamTemplate')
 local Template = Lua.import('Module:Template')
 
 local Injector = Lua.import('Module:Widget/Injector')
 local Player = Lua.import('Module:Infobox/Person')
+local UpcomingTournaments = Lua.import('Module:Infobox/Extension/UpcomingTournaments')
 
 local Widgets = Lua.import('Module:Widget/All')
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
+local Html = Lua.import('Module:Widget/Html')
 local Cell = Widgets.Cell
-local UpcomingTournaments = Lua.import('Module:Widget/Infobox/UpcomingTournaments')
+local WidgetUtil = Lua.import('Module:Widget/Util')
 
+---@class LeagueoflegendsInfoboxPlayer: InfoboxPerson
+---@operator call(Frame): LeagueoflegendsInfoboxPlayer
 local CustomPlayer = Class.new(Player)
+
+---@class LeagueoflegendsInfoboxPlayerWidgetInjector: WidgetInjector
+---@operator call(LeagueoflegendsInfoboxPlayer): LeagueoflegendsInfoboxPlayerWidgetInjector
+---@field caller LeagueoflegendsInfoboxPlayer
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomPlayer.run(frame)
 	local player = CustomPlayer(frame)
 	local args = player.args
 	player:setWidgetInjector(CustomInjector(player))
-
-	args.history = String.nilIfEmpty(args.history) or TeamHistoryAuto.results{
-		hiderole = true,
-		iconModule = 'Module:PositionIcon/data',
-		addlpdbdata = true,
-	}
-	args.autoTeam = true
 
 	local builtInfobox = player:createInfobox()
 
@@ -70,14 +69,15 @@ function CustomPlayer.run(frame)
 		}
 	end
 
-	return mw.html.create()
-		:node(builtInfobox)
-		:node(autoPlayerIntro)
+	return Html.Fragment{children = {
+		builtInfobox,
+		autoPlayerIntro,
+	}}
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local caller = self.caller
 	local args = caller.args
@@ -89,13 +89,13 @@ function CustomInjector:parse(id, widgets)
 		end
 
 		return {
-			Cell{name = 'Status', content = {Page.makeInternalLink({onlyIfExists = true},
+			Cell{name = 'Status', children = {Page.makeInternalLink({onlyIfExists = true},
 						status) or status}},
 		}
 	elseif id == 'history' then
 		table.insert(widgets, Cell{
 			name = 'Retired',
-			content = {args.retired}
+			children = {args.retired}
 		})
 	end
 	return widgets
@@ -114,23 +114,26 @@ function CustomPlayer:adjustLPDB(lpdbData, args)
 	lpdbData.region = Template.safeExpand(mw.getCurrentFrame(), 'Player region', {args.country})
 
 	if String.isNotEmpty(args.team2) then
-		lpdbData.extradata.team2 = mw.ext.TeamTemplate.raw(args.team2).page
+		lpdbData.extradata.team2 = TeamTemplate.getPageName(args.team2)
 	end
 
 	return lpdbData
 end
 
----@return Widget?
+---@return Renderable?
 function CustomPlayer:createBottomContent()
 	if self:shouldStoreData(self.args) and String.isNotEmpty(self.args.team) then
-		local teamPage = Team.page(mw.getCurrentFrame(),self.args.team)
-		return HtmlWidgets.Fragment{
-			children = {
-				MatchTicker.participant{team = teamPage},
-				UpcomingTournaments{name = teamPage}
-			}
+		local teamPage = TeamTemplate.getPageName(self.args.team)
+		---@cast teamPage -nil
+
+		return Html.Fragment{
+			children = WidgetUtil.collect(
+				MatchTicker.player{recentLimit = 3},
+				UpcomingTournaments.team{name = teamPage}
+			)
 		}
 	end
 end
+
 
 return CustomPlayer

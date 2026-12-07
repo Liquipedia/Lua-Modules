@@ -115,5 +115,20 @@ return {
 			matchWidth = 180,
 			sortCasters = true,
 		},
+		infoboxPlayer = {
+			autoTeam = true,
+			automatedHistory = {
+				mode = 'merge',
+			},
+		},
+		participants = {
+			defaultPlayerNumber = 4,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
+		},
 	},
 }

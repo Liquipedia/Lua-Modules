@@ -7,13 +7,12 @@
 
 local Lua = require('Module:Lua')
 
-local DateExt = Lua.import('Module:Date/Ext')
-local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
+local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
 local RatingsDisplay = Lua.import('Module:Ratings/Display')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
+local TournamentsTicker = Lua.import('Module:Widget/MainPage/TournamentsTicker')
 
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
-local Div = HtmlWidgets.Div
+local Html = Lua.import('Module:Widget/Html')
+local Div = Html.Div
 local MatchTicker = Lua.import('Module:Widget/MainPage/MatchTicker')
 local ThisDayWidgets = Lua.import('Module:Widget/MainPage/ThisDay')
 local TransfersList = Lua.import('Module:Widget/MainPage/TransfersList')
@@ -24,29 +23,24 @@ local CONTENT = {
 		heading = 'The Game',
 		body = '{{Liquipedia:The Game}}',
 		padding = true,
-		boxid = 1503,
+		boxid = MainPageLayoutUtil.BoxId.USEFUL_ARTICLES,
 	},
 	wantToHelp = {
 		heading = 'Want To Help?',
 		body = WantToHelp{},
 		padding = true,
-		boxid = 1504,
+		boxid = MainPageLayoutUtil.BoxId.WANT_TO_HELP,
 	},
 	transfers = {
 		heading = 'Transfers',
-		body = TransfersList{
-			transferPortal = 'Transfers',
-			transferPage = 'Player Transfers/' .. os.date('%Y') .. '/' ..
-				DateExt.quarterOf{ ordinalSuffix = true } .. ' Quarter',
-			rumours = true
-		},
-		boxid = 1509,
+		body = TransfersList{rumours = true},
+		boxid = MainPageLayoutUtil.BoxId.TRANSFERS,
 	},
 	thisDay = {
 		heading = ThisDayWidgets.Title(),
 		body = ThisDayWidgets.Content(),
 		padding = true,
-		boxid = 1510,
+		boxid = MainPageLayoutUtil.BoxId.THIS_DAY,
 	},
 	rlcsEvents = {
 		noPanel = true,
@@ -58,26 +52,35 @@ local CONTENT = {
 	},
 	rating = {
 		heading = 'Liquipedia Rating',
-		body = RatingsDisplay.graph{id = 'rating'},
-	},
-	filterButtons = {
-		noPanel = true,
-		body = Div{
-			css = { width = '100%', ['margin-bottom'] = '8px' },
-			children = { FilterButtonsWidget() }
+		boxid = 1520,
+		body = Html.Fragment{
+			children = {
+				RatingsDisplay.graph{id = 'rating'},
+				Div{
+					css = { ['text-align'] = 'center' },
+					children = Html.I{children = '[[Portal:Rating#The Rating|See the full ranking]]' }
+				}
+			}
 		}
 	},
 	matches = {
-		heading = 'Matches',
-		body = MatchTicker{},
-		padding = true,
-		boxid = 1507,
+		noPanel = true,
+		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
+		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
 	},
 	tournaments = {
-		heading = 'Tournaments',
-		body = TournamentsTicker{},
-		padding = true,
-		boxid = 1508,
+		noPanel = true,
+		body = TournamentsTicker{
+			--- 1 week as threshold by default
+			upcomingDays = 7,
+			completedDays = 7,
+			--- Special thresholds for higher tier events
+			modifierTier1 = 14,
+			modifierTier2 = 7,
+			modifierTier3 = 3,
+			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
+		},
+		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
 }
 
@@ -91,7 +94,7 @@ return {
 	title = 'Rocket League',
 	navigation = {
 		{
-			file = 'RLCS Worlds 2024 LAN Michal Konkol zen.jpg',
+			file = 'RLCS 2026 World Championship Aleksander Jachimiak Zach.jpg',
 			title = 'Players',
 			link = 'Portal:Players',
 			count = {
@@ -100,7 +103,7 @@ return {
 			},
 		},
 		{
-			file = 'RLCS Worlds 2024 Media Day Rachel Mathews Team BDS.jpg',
+			file = 'RLCS World Championship 2026 Aleks Jachimiak Team Falcons Prize Giving.jpg',
 			title = 'Teams',
 			link = 'Portal:Teams',
 			count = {
@@ -109,7 +112,7 @@ return {
 			},
 		},
 		{
-			file = 'RLCS Season 8 Trophy.jpg',
+			file = 'RLCS World Championship 2026 Aleks Jachimiak Grand Final Introduction.jpg',
 			title = 'Tournaments',
 			link = 'Portal:Tournaments',
 			count = {
@@ -118,12 +121,12 @@ return {
 			},
 		},
 		{
-			file = 'RLCS Worlds 2024 LAN Michal Konkol Bachi.jpg',
+			file = 'RLCS World Championship 2026 Aleks Jachimiak Analyst Desk Top View.jpg',
 			title = 'Statistics',
 			link = 'Portal:Statistics',
 		},
 		{
-			file = 'RLCS Copenhagen Major 2024 LAN Adela Sznajder itachi.jpg',
+			file = 'Vatira Esports World Cup 2026 Rocket League.jpg',
 			title = 'Transfers',
 			link = 'Portal:Transfers',
 			count = {
@@ -139,8 +142,18 @@ return {
 	},
 	layouts = {
 		main = {
+			{ -- Top
+				size = 12,
+				children = {
+					{
+						mobileOrder = 3,
+						noPanel = true,
+						content = CONTENT.matches,
+					},
+				},
+			},
 			{ -- Left
-				size = 6,
+				sizes = {xxl = 6, xxxl = 6},
 				children = {
 					{
 						mobileOrder = 1,
@@ -151,55 +164,28 @@ return {
 						content = CONTENT.specialEvent,
 					},
 					{
-						mobileOrder = 4,
+						mobileOrder = 6,
 						content = CONTENT.transfers,
 					},
 					{
-						mobileOrder = 7,
+						mobileOrder = 9,
 						content = CONTENT.wantToHelp,
 					},
 				}
 			},
 			{ -- Right
-				size = 6,
+				sizes = {xxl = 6, xxxl = 6},
 				children = {
 					{
-						mobileOrder = 3,
-						children = {
-							{
-								children = {
-									{
-										noPanel = true,
-										content = CONTENT.filterButtons,
-									},
-								},
-							},
-							{
-								size = 6,
-								children = {
-									{
-										noPanel = true,
-										content = CONTENT.matches,
-									},
-								},
-							},
-							{
-								size = 6,
-								children = {
-									{
-										noPanel = true,
-										content = CONTENT.tournaments,
-									},
-								},
-							},
-						},
+						mobileOrder = 5,
+						content = CONTENT.tournaments,
 					},
 					{
-						mobileOrder = 5,
+						mobileOrder = 7,
 						content = CONTENT.rating,
 					},
 					{
-						mobileOrder = 6,
+						mobileOrder = 8,
 						content = CONTENT.thisDay,
 					},
 				},
@@ -207,7 +193,7 @@ return {
 			{
 				children = {
 					{
-						mobileOrder = 8,
+						mobileOrder = 10,
 						content = CONTENT.theGame,
 					}
 				},

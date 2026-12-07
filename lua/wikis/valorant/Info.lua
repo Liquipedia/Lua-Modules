@@ -50,5 +50,21 @@ return {
 				playedMatches = 'Matches',
 			},
 		},
+		infoboxPlayer = {
+			autoTeam = true,
+			automatedHistory = {
+				mode = 'automatic',
+			},
+		},
+		participants = {
+			defaultPlayerNumber = 5,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
+			overtime = {regulationRounds = 24},
+		},
 	},
 }

@@ -5,21 +5,22 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Abbreviation = require('Module:Abbreviation')
-local Array = require('Module:Array')
-local Class = require('Module:Class')
-local Currency = require('Module:Currency')
-local Game = require('Module:Game')
-local Json = require('Module:Json')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
-local Page = require('Module:Page')
-local Variables = require('Module:Variables')
+
+local Abbreviation = Lua.import('Module:Abbreviation')
+local Array = Lua.import('Module:Array')
+local Class = Lua.import('Module:Class')
+local Currency = Lua.import('Module:Currency')
+local Game = Lua.import('Module:Game')
+local Json = Lua.import('Module:Json')
+local Logic = Lua.import('Module:Logic')
+local Page = Lua.import('Module:Page')
+local Variables = Lua.import('Module:Variables')
 
 local Injector = Lua.import('Module:Widget/Injector')
 local League = Lua.import('Module:Infobox/League')
 
-local Widgets = require('Module:Widget/All')
+local Widgets = Lua.import('Module:Widget/All')
 local Cell = Widgets.Cell
 local Title = Widgets.Title
 local Chronology = Widgets.Chronology
@@ -34,7 +35,7 @@ local CustomLeague = Class.new(League)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomLeague.run(frame)
 	local league = CustomLeague(frame)
 	league:setWidgetInjector(CustomInjector(league))
@@ -47,8 +48,13 @@ function CustomLeague.run(frame)
 	-- Auto Icon
 	local seriesIconLight, seriesIconDark = CustomLeague.getIconFromSeries(args.series)
 	args.circuitIconLight, args.circuitIconDark = CustomLeague.getIconFromSeries(args.circuit)
-	args.icon = args.icon or seriesIconLight or args.circuitIconLight
-	args.icondark = args.icondark or seriesIconDark or args.circuitIconDark
+	local icons = Logic.emptyOr(
+		{args.icon, args.icondark},
+		{seriesIconLight, seriesIconDark},
+		{args.circuitIconLight, args.circuitIconDark}
+	)
+	---@cast icons -nil
+	args.icon, args.icondark = icons[1], icons[2]
 	args.display_series_icon_from_manual_input = MANUAL_SERIES_ICON
 
 	-- Normalize name
@@ -135,15 +141,15 @@ function CustomLeague:displayPrizePool(args, endDate)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 
 	if id == 'custom' then
 		Array.appendWith(widgets,
-			Cell{name = 'Number of Players', content = {args.player_number}},
-			Cell{name = 'Number of Teams', content = {args.team_number}}
+			Cell{name = 'Number of Players', children = {args.player_number}},
+			Cell{name = 'Number of Teams', children = {args.team_number}}
 		)
 	elseif id == 'customcontent' then
 		if args.circuit or args.points or args.circuit_next or args.circuit_previous then
@@ -155,12 +161,12 @@ function CustomInjector:parse(id, widgets)
 		end
 	elseif id == 'gamesettings' then
 		return {
-			Cell{name = 'Game', content = {Page.makeInternalLink(
+			Cell{name = 'Game', children = {Page.makeInternalLink(
 				{onlyIfExists = true},
 				Game.name{game = args.game},
 				Game.link{game = args.game}
 			) or Game.name{game = args.game}}},
-			Cell{name = 'Version', content = {args.version}},
+			Cell{name = 'Version', children = {args.version}},
 		}
 	end
 	return widgets
@@ -304,7 +310,7 @@ function CustomLeague._cleanPrizeValue(value)
 	return value
 end
 
----@param widgets Widget[]
+---@param widgets Renderable[]
 ---@param circuitIndex string|number?
 function CustomLeague:_createCircuitInformation(widgets, circuitIndex)
 	local args = self.args
@@ -320,11 +326,11 @@ function CustomLeague:_createCircuitInformation(widgets, circuitIndex)
 	Array.appendWith(widgets,
 		Cell{
 			name = 'Circuit',
-			content = {self:_createCircuitLink(circuitIndex)}
+			children = {self:_createCircuitLink(circuitIndex)}
 		},
-		Cell{name = 'Circuit Tier', content = {circuitArgs.tier}},
-		Cell{name = 'Tournament Region', content = {circuitArgs.region}},
-		Cell{name = 'Points', content = {circuitArgs.points}},
+		Cell{name = 'Circuit Tier', children = {circuitArgs.tier}},
+		Cell{name = 'Tournament Region', children = {circuitArgs.region}},
+		Cell{name = 'Points', children = {circuitArgs.points}},
 		Chronology{args = circuitArgs, showTitle = false}
 	)
 end
@@ -338,7 +344,7 @@ function CustomLeague:_createCircuitLink(circuitIndex)
 		displayManualIcons = true,
 		series = args['circuit' .. circuitIndex],
 		abbreviation = args['circuit' .. circuitIndex .. 'abbr'],
-	}, self.data['circuitIconDisplay' .. circuitIndex])
+	}, self.data['circuitIconDisplay' .. circuitIndex] --[[@as string?]])
 end
 
 return CustomLeague

@@ -15,28 +15,37 @@ local Logic = Lua.import('Module:Logic')
 local Namespace = Lua.import('Module:Namespace')
 local Page = Lua.import('Module:Page')
 local String = Lua.import('Module:StringUtils')
-local Template = Lua.import('Module:Template')
 local YearsActive = Lua.import('Module:YearsActive')
 
 local Flags = Lua.import('Module:Flags')
+local Html = Lua.import('Module:Widget/Html')
 local Injector = Lua.import('Module:Widget/Injector')
+local MatchTicker = Lua.import('Module:MatchTicker/Custom')
 local Player = Lua.import('Module:Infobox/Person')
+local UpcomingTournaments = Lua.import('Module:Infobox/Extension/UpcomingTournaments')
 
 local Widgets = Lua.import('Module:Widget/All')
 local Cell = Widgets.Cell
 local Title = Widgets.Title
 local Center = Widgets.Center
+local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local BANNED = Lua.import('Module:Banned', {loadData = true})
 
 local SIZE_HERO = '44x25px'
 local CONVERSION_PLAYER_ID_TO_STEAM = 61197960265728
 
+---@class Dota2InfoboxPlayer: InfoboxPerson
+---@operator call(Frame): Dota2InfoboxPlayer
+---@field basePageName string
 local CustomPlayer = Class.new(Player)
+
+---@class Dota2InfoboxPlayerWidgetInjector: WidgetInjector
+---@field caller Dota2InfoboxPlayer
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomPlayer.run(frame)
 	local player = CustomPlayer(frame)
 	player:setWidgetInjector(CustomInjector(player))
@@ -46,7 +55,7 @@ function CustomPlayer.run(frame)
 	player.args.dotabuff = player.args.playerid
 	player.args.stratz = player.args.playerid
 	if Logic.isNumeric(player.args.playerid) then
-		player.args.steamalternative = '765' .. (tonumber(player.args.playerid) + CONVERSION_PLAYER_ID_TO_STEAM)
+		player.args.steamID64 = '765' .. (tonumber(player.args.playerid) + CONVERSION_PLAYER_ID_TO_STEAM)
 	end
 
 	player.args.informationType = player.args.informationType or 'Player'
@@ -59,8 +68,8 @@ function CustomPlayer.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local caller = self.caller
 	local args = caller.args
@@ -70,7 +79,7 @@ function CustomInjector:parse(id, widgets)
 			return CharacterIcon.Icon{character = HeroNames[hero:lower()], size = SIZE_HERO}
 		end)
 		return {
-			Cell{name = 'Signature Hero', content = {table.concat(icons, '&nbsp;')}}
+			Cell{name = 'Signature Hero', children = {table.concat(icons, '&nbsp;')}}
 		}
 	elseif id == 'status' then
 		local statusContents = caller:_getStatusContents()
@@ -88,12 +97,12 @@ function CustomInjector:parse(id, widgets)
 		end
 
 		return {
-			Cell{name = 'Status', content = statusContents},
-			Cell{name = 'Years Active (Player)', content = {yearsActive}},
-			Cell{name = 'Years Active (Org)', content = {yearsActiveOrg}},
-			Cell{name = 'Years Active (Coach)', content = {args.years_active_coach}},
-			Cell{name = 'Years Active (Analyst)', content = {args.years_active_analyst}},
-			Cell{name = 'Years Active (Talent)', content = {args.years_active_talent}},
+			Cell{name = 'Status', children = statusContents},
+			Cell{name = 'Years Active (Player)', children = {yearsActive}},
+			Cell{name = 'Years Active (Org)', children = {yearsActiveOrg}},
+			Cell{name = 'Years Active (Coach)', children = {args.years_active_coach}},
+			Cell{name = 'Years Active (Analyst)', children = {args.years_active_analyst}},
+			Cell{name = 'Years Active (Talent)', children = {args.years_active_talent}},
 		}
 	elseif id == 'history' then
 		if not String.isEmpty(args.history_iwo) then
@@ -131,15 +140,16 @@ function CustomPlayer:adjustLPDB(lpdbData, args, personType)
 	return lpdbData
 end
 
----@return string?
+---@return Renderable?
 function CustomPlayer:createBottomContent()
-	if Namespace.isMain() then
-		return tostring(Template.safeExpand(
-			mw.getCurrentFrame(), 'Upcoming_and_ongoing_matches_of_player', {player = self.basePageName})
-			.. '<br>' .. Template.safeExpand(
-			mw.getCurrentFrame(), 'Upcoming_and_ongoing_tournaments_of_player', {player = self.basePageName})
-		)
+	if not Namespace.isMain() then
+		return
 	end
+
+	return Html.Fragment{children = WidgetUtil.collect(
+		MatchTicker.player(),
+		UpcomingTournaments.player{name = self.basePageName}
+	)}
 end
 
 ---@return string[]

@@ -5,84 +5,71 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Icon = require('Module:Icon')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
-local Operator = require('Module:Operator')
 
+local Array = Lua.import('Module:Array')
+local Operator = Lua.import('Module:Operator')
+
+local IconFa = Lua.import('Module:Widget/Image/Icon/Fontawesome')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local MAX_NUM_BANS = 6
 local ICONS = {
-	amber = Icon.makeIcon{iconName = 'amberhand', color = 'deadlock-amberhand-text', size = 'initial'},
-	sapphire = Icon.makeIcon{iconName = 'sapphireflame', color = 'deadlock-sapphireflame-text', size = 'initial'},
+	amber = IconFa{iconName = 'amberhand', color = 'deadlock-amberhand-text', size = 'initial'},
+	sapphire = IconFa{iconName = 'sapphireflame', color = 'deadlock-sapphireflame-text', size = 'initial'},
+}
+local STATUS_NOT_PLAYED = 'notplayed'
+
+---@class DeadlockMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+local GameRowComponentProps = {
+	createGameOverview = MatchSummaryWidgets.GameRow.lengthDisplay,
 }
 
-local CustomMatchSummary = {}
+local DeadlockMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+
+---@class DeadlockCustomMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = DeadlockMatchSummaryGameRow,
+}
 
 ---@param args table
----@return Html
+---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
-	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, {width = '440px', teamStyle = 'bracket'})
-end
-
----@param match MatchGroupUtilMatch
----@return MatchSummaryBody
-function CustomMatchSummary.createBody(match)
-	local characterBansData = MatchSummary.buildCharacterBanData(match.games, MAX_NUM_BANS)
-
-	return MatchSummaryWidgets.Body{children = WidgetUtil.collect(
-		Array.map(match.games, CustomMatchSummary._createGame),
-		MatchSummaryWidgets.CharacterBanTable{bans = characterBansData, date = match.date}
-	)}
-end
-
----@param players table[]
----@return table
-function CustomMatchSummary._getHeroesForOpponent(players)
-	return Array.map(players or {}, Operator.property('character'))
+	local options = {width = '480px', teamStyle = 'bracket', maxBans = MAX_NUM_BANS}
+	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, options)
 end
 
 ---@param game MatchGroupUtilGame
----@param gameIndex integer
----@return MatchSummaryRow
-function CustomMatchSummary._createGame(game, gameIndex)
-	local extradata = game.extradata or {}
-
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game'},
-		css = {['font-size'] = '80%', padding = '4px'},
-		children = WidgetUtil.collect(
-			CustomMatchSummary._createIcon(ICONS[extradata.team1side]),
-			MatchSummaryWidgets.Characters{
-				characters = CustomMatchSummary._getHeroesForOpponent(game.opponents[1].players),
-				flipped = false,
-			},
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = 1},
-			MatchSummaryWidgets.GameCenter{children = Logic.nilIfEmpty(game.length) or ('Game ' .. gameIndex)},
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = 2},
-			MatchSummaryWidgets.Characters{
-				characters = CustomMatchSummary._getHeroesForOpponent(game.opponents[2].players),
-				flipped = true,
-			},
-			CustomMatchSummary._createIcon(ICONS[extradata.team2side]),
-			MatchSummaryWidgets.GameComment{children = game.comment}
-		)
-	}
+---@return boolean
+function CustomMatchSummary.gameFilter(game)
+	return game.status ~= STATUS_NOT_PLAYED
 end
 
----@param icon string
----@return Html
-function CustomMatchSummary._createIcon(icon)
-	return mw.html.create('div')
-		:addClass('brkts-popup-spaced')
-		:css('line-height', '17px')
-		:css('margin-left', '1%')
-		:css('margin-right', '1%')
-		:wikitext(icon)
+---@param game MatchGroupUtilGame
+---@param opponentIndex integer
+---@return string[]
+function GameRowComponentProps._getHeroesForOpponent(game, opponentIndex)
+	local opponent = game.opponents[opponentIndex]
+	return Array.map(opponent.players or {}, Operator.property('character'))
+end
+
+---@param props MatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return VNode[]
+function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
+	local game = props.game
+	local extradata = game.extradata or {}
+
+	return WidgetUtil.collect(
+		ICONS[extradata['team' .. opponentIndex .. 'side']],
+		MatchSummaryWidgets.Characters{
+			characters = GameRowComponentProps._getHeroesForOpponent(game, opponentIndex),
+			flipped = opponentIndex == 2,
+			hideOnMobile = true,
+		}
+	)
 end
 
 return CustomMatchSummary

@@ -18,7 +18,7 @@ local Logic = Lua.import('Module:Logic')
 local Injector = Lua.import('Module:Widget/Injector')
 local League = Lua.import('Module:Infobox/League')
 
-local Widgets = Lua.import('Module:Widget/All')
+local Widgets = Lua.import('Module:Widget/Infobox/All')
 local Cell = Widgets.Cell
 local Title = Widgets.Title
 local Center = Widgets.Center
@@ -35,7 +35,7 @@ local BLIZZARD_TIERS = {
 }
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomLeague.run(frame)
 	local league = CustomLeague(frame)
 	league:setWidgetInjector(CustomInjector(league))
@@ -49,17 +49,17 @@ function CustomLeague:customParseArguments(args)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local caller = self.caller
 	local args = caller.args
 
 	if id == 'custom' then
 		Array.appendWith(widgets,
-		Cell{name = 'Teams', content = {args.team_number}},
-		Cell{name = 'Game', content = {Game.text{game = args.game}}},
-		Cell{name = 'Players', content = {args.player_number}}
+		Cell{name = 'Teams', children = {args.team_number}},
+		Cell{name = 'Game', children = {Game.text{game = args.game}}},
+		Cell{name = 'Players', children = {args.player_number}}
 	)
 	elseif id == 'customcontent' then
 		if String.isNotEmpty(args.map1) then
@@ -76,7 +76,7 @@ function CustomInjector:parse(id, widgets)
 			table.insert(widgets,
 				Cell{
 					name = 'Blizzard Tier',
-					content = {'[['..BLIZZARD_TIERS[caller.data.publishertier]..']]'},
+					children = {'[['..BLIZZARD_TIERS[caller.data.publishertier]..']]'},
 					classes = {'valvepremier-highlighted'}
 				}
 			)
@@ -132,15 +132,6 @@ function CustomLeague:getWikiCategories(args)
 	end
 
 	return categories
-end
-
----@param content Html|string|number|nil
----@return Html
-function CustomLeague:_createNoWrappingSpan(content)
-	local span = mw.html.create('span')
-		:css('white-space', 'nowrap')
-		:node(content)
-	return span
 end
 
 return CustomLeague

@@ -5,11 +5,12 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Arguments = require('Module:Arguments')
-local Class = require('Module:Class')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
-local Variables = require('Module:Variables')
+
+local Arguments = Lua.import('Module:Arguments')
+local Class = Lua.import('Module:Class')
+local Logic = Lua.import('Module:Logic')
+local Variables = Lua.import('Module:Variables')
 
 local PrizePool = Lua.import('Module:PrizePool')
 
@@ -65,7 +66,7 @@ function CustomPrizePool.calculateWeight(prizeMoney, tier, place, tournamentType
 
 	local placementFactor = tonumber(place)
 	local prizeMoneyToCalculate = prizeMoney or 0
-	if place == 'w' or place == 'd' or place == 'q' then
+	if place == 'w' or place == 'd' then
 		prizeMoneyToCalculate = prizeMoneyToCalculate == 0 and 0.1 or 2
 		placementFactor = 1
 	end

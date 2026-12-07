@@ -5,10 +5,11 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Class = require('Module:Class')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
+
+local Array = Lua.import('Module:Array')
+local Class = Lua.import('Module:Class')
+local Logic = Lua.import('Module:Logic')
 
 local BaseCopyPaste = Lua.import('Module:GetMatchGroupCopyPaste/wiki/Base')
 
@@ -73,7 +74,7 @@ function WikiCopyPaste.getMatchCode(bestof, mode, index, opponents, args)
 		buildListLine(matchLinks, 1),
 		casters and (INDENT .. '|caster1=|caster2=') or nil,
 		mvps and (INDENT .. '|mvp=') or nil,
-		Array.map(Array.range(1, opponents), function(opponentIndex)
+		Array.mapRange(1, opponents, function(opponentIndex)
 			return INDENT .. '|opponent' .. opponentIndex .. '=' .. WikiCopyPaste.getOpponent(mode, showScore)
 		end)
 	)
@@ -102,7 +103,7 @@ function WikiCopyPaste.getMatchCode(bestof, mode, index, opponents, args)
 	end
 
 	local operatorBanParams = function(opponentIndex)
-		return INDENT .. INDENT .. table.concat(Array.map(Array.range(1, numberOfOperatorBans), function(banIndex)
+		return INDENT .. INDENT .. table.concat(Array.mapRange(1, numberOfOperatorBans, function(banIndex)
 			return '|t' .. opponentIndex .. 'ban' .. banIndex .. '='
 		end))
 	end

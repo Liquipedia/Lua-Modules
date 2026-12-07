@@ -34,6 +34,18 @@ return {
 		match2 = {
 			status = 1,
 		},
+		infoboxPlayer = {
+			autoTeam = true,
+		},
+		participants = {
+			defaultPlayerNumber = 4,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
+		},
 	},
 	defaultRoundPrecision = 0,
 }

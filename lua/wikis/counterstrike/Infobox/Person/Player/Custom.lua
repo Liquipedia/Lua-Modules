@@ -11,7 +11,6 @@ local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
 local Page = Lua.import('Module:Page')
 local String = Lua.import('Module:StringUtils')
-local Table = Lua.import('Module:Table')
 
 local Game = Lua.import('Module:Game')
 local Injector = Lua.import('Module:Widget/Injector')
@@ -26,17 +25,12 @@ local CustomPlayer = Class.new(Player)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomPlayer.run(frame)
 	local player = CustomPlayer(frame)
 	player:setWidgetInjector(CustomInjector(player))
 
 	player.args.history = player.args.team_history
-
-	for steamKey, steamInput, steamIndex in Table.iter.pairsByPrefix(player.args, 'steam', {requireIndex = false}) do
-		player.args['steamalternative' .. steamIndex] = steamInput
-		player.args[steamKey] = nil
-	end
 
 	player.args.informationType = player.args.informationType or 'Player'
 
@@ -50,8 +44,8 @@ function CustomPlayer.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local caller = self.caller
 	local args = caller.args
@@ -60,19 +54,19 @@ function CustomInjector:parse(id, widgets)
 		return {
 			Cell {
 				name = 'Games',
-				content = Array.map(caller.gamesList, function (gameIdentifier)
+				children = Array.map(caller.gamesList, function (gameIdentifier)
 						return Game.text{game = gameIdentifier}
 					end)
 			}
 		}
 	elseif id == 'status' then
 		return {
-			Cell{name = 'Status', content = caller:_getStatusContents(args)},
-			Cell{name = 'Years Active (Player)', content = {args.years_active}},
-			Cell{name = 'Years Active (Org)', content = {args.years_active_manage}},
-			Cell{name = 'Years Active (Coach)', content = {args.years_active_coach}},
-			Cell{name = 'Years Active (Analyst)', content = {args.years_active_analyst}},
-			Cell{name = 'Years Active (Talent)', content = {args.years_active_talent}},
+			Cell{name = 'Status', children = caller:_getStatusContents(args)},
+			Cell{name = 'Years Active (Player)', children = {args.years_active}},
+			Cell{name = 'Years Active (Org)', children = {args.years_active_manage}},
+			Cell{name = 'Years Active (Coach)', children = {args.years_active_coach}},
+			Cell{name = 'Years Active (Analyst)', children = {args.years_active_analyst}},
+			Cell{name = 'Years Active (Talent)', children = {args.years_active_talent}},
 		}
 	elseif id == 'region' then
 		return {}

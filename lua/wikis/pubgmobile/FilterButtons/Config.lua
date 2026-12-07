@@ -5,40 +5,35 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Tier = require('Module:Tier/Utils')
+local Lua = require('Module:Lua')
+
+local FilterButtonsUtil = Lua.import('Module:FilterButtons/Util')
+local Game = Lua.import('Module:Game')
+local Html = Lua.import('Module:Widget/Html')
+
 local Config = {}
 
 ---@type FilterButtonCategory[]
 Config.categories = {
-	{
-		name = 'liquipediatier',
-		property = 'liquipediaTier',
-		load = function(category)
-			category.items = {}
-			for _, tier in Tier.iterate('tiers') do
-				table.insert(category.items, tier.value)
-			end
-		end,
+	FilterButtonsUtil.tierCategory{
 		defaultItems = {'1', '2', '3'},
-		transform = function(tier)
-			return Tier.toName(tier)
-		end,
-		expandKey = "liquipediatiertype",
+		expandKey = "game",
 	},
 	{
-		name = 'liquipediatiertype',
-		property = 'liquipediaTierType',
+		name = 'game',
+		property = 'game',
+		items = {'pubgm', 'gfp', 'bgmi'},
 		expandable = true,
-		load = function(category)
-			category.items = {}
-			for _, tiertype in Tier.iterate('tierTypes') do
-				table.insert(category.items, Tier.toIdentifier(tiertype.value))
-			end
-		end,
-		transform = function(tiertype)
-			return select(2, Tier.toName(1, tiertype))
-		end,
-	},
+		transform = function(game)
+			return Html.Fragment{
+				children = {
+					Game.icon{game = game, noSpan = true, noLink = true, size = '20x20px'},
+					'&nbsp;',
+					Game.text{game = game, noLink = true, useAbbreviation = true},
+				}
+			}
+		end
+	}
 }
 
 return Config

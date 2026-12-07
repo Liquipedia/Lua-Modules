@@ -5,17 +5,18 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Abbreviation = require('Module:Abbreviation')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
-local String = require('Module:StringUtils')
-local Table = require('Module:Table')
+
+local Abbreviation = Lua.import('Module:Abbreviation')
+local Logic = Lua.import('Module:Logic')
+local String = Lua.import('Module:StringUtils')
+local Table = Lua.import('Module:Table')
 
 local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
+local Html = Lua.import('Module:Widget/Html')
 
 local NO_CHECK = '[[File:NoCheck.png|link=]]'
 local TIMEOUT = '[[File:Cooldown_Clock.png|14x14px|link=]]'
@@ -23,16 +24,15 @@ local TIMEOUT = '[[File:Cooldown_Clock.png|14x14px|link=]]'
 local CustomMatchSummary = {}
 
 ---@param args table
----@return Html
+---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
 end
 
----@param date string
 ---@param game MatchGroupUtilGame
 ---@param gameIndex integer
----@return Widget?
-function CustomMatchSummary.createGame(date, game, gameIndex)
+---@return Renderable?
+function CustomMatchSummary.createGame(game, gameIndex)
 	if not game.map then
 		return
 	end
@@ -46,7 +46,7 @@ function CustomMatchSummary.createGame(date, game, gameIndex)
 	end
 
 	local header = String.isNotEmpty(game.header) and {
-		HtmlWidgets.Div{
+		Html.Div{
 			children = game.header,
 			css = {
 				['font-weight'] = 'bold',
@@ -54,6 +54,7 @@ function CustomMatchSummary.createGame(date, game, gameIndex)
 				margin = 'auto'
 			}
 		},
+		MatchSummaryWidgets.Break{}
 	} or nil
 
 	local comments = WidgetUtil.collect(
@@ -80,13 +81,14 @@ function CustomMatchSummary.createGame(date, game, gameIndex)
 end
 
 ---@param timeout table?
----@return Widget[]?
+---@return Renderable[]?
 function CustomMatchSummary._timeoutDisplay(timeout)
 	if not timeout then
 		return nil
 	end
 	local timeouts = timeout
 	return {
+		MatchSummaryWidgets.Break{},
 		CustomMatchSummary._iconDisplay(TIMEOUT, Table.includes(timeouts, 1)),
 		MatchSummaryWidgets.GameCenter{children = 'Timeout'},
 		CustomMatchSummary._iconDisplay(TIMEOUT, Table.includes(timeouts, 2)),

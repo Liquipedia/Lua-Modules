@@ -12,13 +12,16 @@ local Class = Lua.import('Module:Class')
 local CharacterIcon = Lua.import('Module:CharacterIcon')
 local CharacterNames = Lua.import('Module:CharacterNames', {loadData = true})
 local GameAppearances = Lua.import('Module:GetGameAppearances')
-local MatchTicker = Lua.import('Module:MatchTicker/Custom')
 local String = Lua.import('Module:StringUtils')
-local Team = Lua.import('Module:Team')
+local TeamTemplate = Lua.import('Module:TeamTemplate')
 local Template = Lua.import('Module:Template')
 
+local Html = Lua.import('Module:Widget/Html')
 local Injector = Lua.import('Module:Widget/Injector')
+local MatchTicker = Lua.import('Module:MatchTicker/Custom')
 local Player = Lua.import('Module:Infobox/Person')
+local UpcomingTournaments = Lua.import('Module:Infobox/Extension/UpcomingTournaments')
+local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local Widgets = Lua.import('Module:Widget/All')
 local Cell = Widgets.Cell
@@ -27,11 +30,16 @@ local Center = Widgets.Center
 local SIZE_HERO = '25x25px'
 local MAX_NUMBER_OF_SIGNATURE_HEROES = 3
 
+---@class OverwatchInfoboxPlayer: InfoboxPerson
+---@operator call(Frame): OverwatchInfoboxPlayer
 local CustomPlayer = Class.new(Player)
+
+---@class OverwatchInfoboxPlayerWidgetInjector: WidgetInjector
+---@field caller OverwatchInfoboxPlayer
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomPlayer.run(frame)
 	local player = CustomPlayer(frame)
 	player:setWidgetInjector(CustomInjector(player))
@@ -40,8 +48,8 @@ function CustomPlayer.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local caller = self.caller
 	local args = caller.args
@@ -55,18 +63,18 @@ function CustomInjector:parse(id, widgets)
 		Array.appendWith(widgets,
 			Cell{
 				name = #heroIcons > 1 and 'Signature Heroes' or 'Signature Hero',
-				content = {table.concat(heroIcons, '&nbsp;')},
+				children = {table.concat(heroIcons, '&nbsp;')},
 			},
 			Cell{
 				name = 'Game Appearances',
-				content = GameAppearances.player({player = caller.pagename})
+				children = GameAppearances.player({player = caller.pagename})
 			}
 		)
 	elseif id == 'history' then
 		if args.nationalteams then
 			table.insert(widgets, 1, Center{children = {args.nationalteams}})
 		end
-		table.insert(widgets, Cell{name = 'Retired', content = {args.retired}})
+		table.insert(widgets, Cell{name = 'Retired', children = {args.retired}})
 	end
 	return widgets
 end
@@ -86,24 +94,22 @@ function CustomPlayer:adjustLPDB(lpdbData, args)
 	lpdbData.region = Template.safeExpand(mw.getCurrentFrame(), 'Player region', {args.country})
 
 	if String.isNotEmpty(args.team2) then
-		lpdbData.extradata.team2 = mw.ext.TeamTemplate.raw(args.team2).page
+		lpdbData.extradata.team2 = TeamTemplate.getPageName(args.team2)
 	end
 
 	return lpdbData
 end
 
----@return string?
+---@return Renderable?
 function CustomPlayer:createBottomContent()
 	if self:shouldStoreData(self.args) and String.isNotEmpty(self.args.team) then
-		local teamPage = Team.page(mw.getCurrentFrame(), self.args.team)
-		local team2Page = String.isNotEmpty(self.args.team2) and Team.page(mw.getCurrentFrame(), self.args.team2) or nil
-		return
-			tostring(MatchTicker.player{recentLimit = 3}) ..
-			Template.safeExpand(
-				mw.getCurrentFrame(),
-				'Upcoming and ongoing tournaments of',
-				{team = teamPage}, {team2 = team2Page}
-			)
+		local teamPage = TeamTemplate.getPageName(self.args.team)
+		local team2Page = String.isNotEmpty(self.args.team2) and TeamTemplate.getPageName(self.args.team2) or nil
+
+		return Html.Fragment{children = WidgetUtil.collect(
+			MatchTicker.player{recentLimit = 3},
+			UpcomingTournaments.team{name = {teamPage, team2Page}}
+		)}
 	end
 end
 

@@ -4,18 +4,18 @@
 --
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
-local Array = require('Module:Array')
-local DateExt = require('Module:Date/Ext')
-local Faction = require('Module:Faction')
-local Game = require('Module:Game')
-local Json = require('Module:Json')
-local Logic = require('Module:Logic')
+
 local Lua = require('Module:Lua')
-local Operator = require('Module:Operator')
-local Page = require('Module:Page')
-local String = require('Module:StringUtils')
-local Table = require('Module:Table')
-local Variables = require('Module:Variables')
+
+local Array = Lua.import('Module:Array')
+local Faction = Lua.import('Module:Faction')
+local FnUtil = Lua.import('Module:FnUtil')
+local Json = Lua.import('Module:Json')
+local Logic = Lua.import('Module:Logic')
+local Operator = Lua.import('Module:Operator')
+local String = Lua.import('Module:StringUtils')
+local Table = Lua.import('Module:Table')
+local Variables = Lua.import('Module:Variables')
 
 local MatchGroupInputUtil = Lua.import('Module:MatchGroup/Input/Util')
 local Opponent = Lua.import('Module:Opponent')
@@ -26,18 +26,23 @@ local OPPONENT_CONFIG = {
 	pagifyTeamNames = true,
 }
 
+---@class AoEMatchParser: MatchParserInterface
 local MatchFunctions = {
 	OPPONENT_CONFIG = OPPONENT_CONFIG,
 }
+
+---@class AoEMapParser: MapParserInterface
 local MapFunctions = {
 	BREAK_ON_EMPTY = true,
 	INHERIT_MAP_DATES = true,
 }
 
-local FffMatchFunctions = {
+---@class AoEFfaMatchParser: FfaMatchParserInterface
+local FfaMatchFunctions = {
 	OPPONENT_CONFIG = OPPONENT_CONFIG,
 }
----@type FfaMapParserInterface
+
+---@class AoEFfaMapParser: FfaMapParserInterface
 local FfaMapFunctions = {}
 
 ---@param match table
@@ -47,71 +52,13 @@ function CustomMatchGroupInput.processMatch(match, options)
 	Table.mergeInto(match, MatchGroupInputUtil.getTournamentContext(match))
 	match.game, match.mapsInfo = MatchFunctions.getGameAndMapsFromTournament(match)
 
-	return MatchGroupInputUtil.standardProcessMatch(match, MatchFunctions, FffMatchFunctions)
+	return MatchGroupInputUtil.standardProcessMatch(match, MatchFunctions, FfaMatchFunctions)
 end
 
 --- Normal 2-opponent Match
 
 ---@param match table
----@param opponentIndex integer
----@param options readOpponentOptions
----@return table?
-function MatchFunctions.readOpponent(match, opponentIndex, options)
-	options = options or {}
-	local opponentInput = Json.parseIfString(Table.extract(match, 'opponent' .. opponentIndex))
-	if not opponentInput then
-		return opponentIndex <= 2 and MatchGroupInputUtil.mergeRecordWithOpponent({}, Opponent.blank()) or nil
-	end
-
-	local opponent = Opponent.readOpponentArgs(opponentInput)
-	if Opponent.isBye(opponent) then
-		local byeOpponent = Opponent.blank()
-		byeOpponent.name = 'BYE'
-		return MatchGroupInputUtil.mergeRecordWithOpponent({}, byeOpponent)
-	end
-
-	---@type number|string?
-	local resolveDate = match.timestamp
-	-- If date is default date, resolve using tournament dates instead
-	-- default date indicates that the match is missing a date
-	-- In order to get correct child team template, we will use an approximately date and not the default date
-	if resolveDate == DateExt.defaultTimestamp then
-		resolveDate = DateExt.getContextualDate()
-	end
-
-	Opponent.resolve(opponent, resolveDate, {syncPlayer = true})
-
-	local substitutions
-	if opponent.type == Opponent.team then
-		local manualPlayersInput = MatchGroupInputUtil.extractManualPlayersInput(match, opponentIndex, opponentInput)
-		substitutions = manualPlayersInput.substitutions
-		-- Change compared to commons MatchGroupInputUtil.readOpponent
-		local template = mw.ext.TeamTemplate.raw(opponent.template or '') or {}
-		opponent.players = MatchGroupInputUtil.readPlayersOfTeam(
-			template.page or '',
-			manualPlayersInput,
-			options,
-			{timestamp = match.timestamp, timezoneOffset = match.timezoneOffset}
-		)
-	end
-
-	Array.forEach(opponent.players or {}, function(player)
-		player.pageName = Page.pageifyLink(player.pageName)
-	end)
-
-	local record = MatchGroupInputUtil.mergeRecordWithOpponent(opponentInput, opponent, substitutions)
-
-	-- no need to pagify non opponent names as for literals it is irrelevant
-	-- and for party opponents it comes down to pagifying player names
-	if options.pagifyTeamNames and opponent.type == Opponent.team then
-		record.name = Page.pageifyLink(record.name)
-	end
-
-	return record
-end
-
----@param match table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table[]
 function MatchFunctions.extractMaps(match, opponents)
 	return MatchGroupInputUtil.standardProcessMaps(match, opponents, MapFunctions)
@@ -130,7 +77,7 @@ function MatchFunctions.getBestOf(bestofInput, maps)
 	return bestof
 end
 
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return string
 function MatchFunctions.getMode(opponents)
 	return Opponent.toLegacyMode(opponents[1].type, opponents[2].type)
@@ -168,14 +115,12 @@ end
 ---@param maps table[]
 ---@return fun(opponentIndex: integer): integer
 function MatchFunctions.calculateMatchScore(maps)
-	return function(opponentIndex)
-		return MatchGroupInputUtil.computeMatchScoreFromMapWinners(maps, opponentIndex)
-	end
+	return FnUtil.curry(MatchGroupInputUtil.computeMatchScoreFromMapWinners, maps)
 end
 
 ---@param match table
 ---@param opponents table[]
----@return string?
+---@return string?, string?
 function MatchFunctions.getHeadToHeadLink(match, opponents)
 	if opponents[1].type ~= Opponent.solo or opponents[2].type ~= Opponent.solo then
 		return
@@ -193,7 +138,14 @@ function MatchFunctions.getHeadToHeadLink(match, opponents)
 
 	return tostring(mw.uri.fullUrl('Special:RunQuery/Match_history')) ..
 		'?pfRunQueryFormName=Match+history&Head_to_head_query%5Bplayer%5D=' ..player1 ..
-		'&Head_to_head_query%5Bopponent%5D=' .. player2 .. '&wpRunQuery=Run+query'
+		'&Head_to_head_query%5Bopponent%5D=' .. player2 .. '&wpRunQuery=Run+query',
+		tostring(mw.uri.fullUrl(
+			'Special:RunQuery/H2H',
+			{
+				['player'] = player1,
+				['opponent'] = player2,
+			}
+		))
 end
 
 ---@param map table
@@ -223,7 +175,7 @@ function MapFunctions.getMapName(map, mapIndex, match)
 end
 
 ---@param map table
----@param opponent table
+---@param opponent MGIParsedOpponent
 ---@param opponentIndex integer
 ---@return {civ: string?, flag: string?, displayName: string?, pageName: string?}[]
 function MapFunctions.getPlayersOfMapOpponent(map, opponent, opponentIndex)
@@ -250,7 +202,7 @@ function MapFunctions.getPlayersOfMapOpponent(map, opponent, opponentIndex)
 		end,
 		function(playerIndex, playerIdData, playerInputData)
 			local civ = Logic.emptyOr(civs[playerIndex], Faction.defaultFaction)
-			civ = Faction.read(civ, {game = Game.abbreviation{game = map.game}:lower()})
+			civ = Faction.read(civ, {game = map.game})
 			return {
 				civ = civ,
 				displayName = playerIdData.displayname or playerInputData.name,
@@ -277,7 +229,7 @@ end
 
 ---@param match table
 ---@param map table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table
 function MapFunctions.getExtraData(match, map, opponents)
 	return {
@@ -295,17 +247,17 @@ end
 --- FFA Match
 
 ---@param match table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@param scoreSettings table
 ---@return table[]
-function FffMatchFunctions.extractMaps(match, opponents, scoreSettings)
+function FfaMatchFunctions.extractMaps(match, opponents, scoreSettings)
 	return MatchGroupInputUtil.standardProcessFfaMaps(match, opponents, scoreSettings, FfaMapFunctions)
 end
 
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@param maps table[]
 ---@return fun(opponentIndex: integer): integer?
-function FffMatchFunctions.calculateMatchScore(opponents, maps)
+function FfaMatchFunctions.calculateMatchScore(opponents, maps)
 	return function(opponentIndex)
 		return Array.reduce(Array.map(maps, function(map)
 			return map.opponents[opponentIndex].score or 0
@@ -315,10 +267,10 @@ end
 
 ---@param match table
 ---@param games table[]
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@param settings table
 ---@return table
-function FffMatchFunctions.getExtraData(match, games, opponents, settings)
+function FfaMatchFunctions.getExtraData(match, games, opponents, settings)
 	return {
 		placementinfo = settings.placementInfo,
 		settings = settings.settings,
@@ -329,7 +281,7 @@ FfaMapFunctions.getMapName = MapFunctions.getMapName
 FfaMapFunctions.getGame = MapFunctions.getGame
 
 ---@param map table
----@param opponent table
+---@param opponent MGIParsedOpponent
 ---@param opponentMapInput table
 ---@return {civ: string?, flag: string?, displayName: string?, pageName: string?}[]
 function FfaMapFunctions.getPlayersOfMapOpponent(map, opponent, opponentMapInput)
@@ -345,7 +297,7 @@ function FfaMapFunctions.getPlayersOfMapOpponent(map, opponent, opponentMapInput
 		end,
 		function(playerIndex, playerIdData, playerInputData)
 			local faction = Logic.emptyOr(factions[playerIndex], Faction.defaultFaction)
-			faction = Faction.read(faction, {game = Game.abbreviation{game = map.game}:lower()})
+			faction = Faction.read(faction, {game = map.game})
 			return {
 				faction = faction,
 			}

@@ -20,10 +20,10 @@ local Breakdown = Widgets.Breakdown
 local Cell = Widgets.Cell
 local Center = Widgets.Center
 local Title = Widgets.Title
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
+local Html = Lua.import('Module:Widget/Html')
 local Link = Lua.import('Module:Widget/Basic/Link')
 local WidgetUtil = Lua.import('Module:Widget/Util')
-local Image = require('Module:Widget/Image/Icon/Image')
+local Image = Lua.import('Module:Widget/Image/Icon/Image')
 
 local CRAFT_DATA = {
 	common = {cost = '40 (Gold: 400)', value = '5 (Gold: 50)'},
@@ -39,7 +39,7 @@ local CustomUnit = Class.new(Unit)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Widget
+---@return VNode
 function CustomUnit.run(frame)
 	local unit = CustomUnit(frame)
 	unit.args.informationType = 'Card'
@@ -49,8 +49,8 @@ function CustomUnit.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local caller = self.caller
 	local args = caller.args
@@ -59,7 +59,7 @@ function CustomInjector:parse(id, widgets)
 		local hasAttributes = Logic.isNotEmpty(args.cost) or Logic.isNotEmpty(args.attack) or Logic.isNotEmpty(args.hp)
 
 		---@param input string?
-		---@return Widget?
+		---@return VNode?
 		local makePatch = function(input)
 			if not input then return end
 			return Link{
@@ -71,18 +71,18 @@ function CustomInjector:parse(id, widgets)
 		---@param image string
 		---@param link string
 		---@param value string?
-		---@return Widget
+		---@return VNode
 		local makeAttribute = function(image, link, value)
 			-- returning Fragment is needed to have placeholders where necessary
-			if not value then return HtmlWidgets.Fragment{} end
-			return HtmlWidgets.Fragment{children = {
-				Image{size = 'x32px', alignment = 'text-top', link = link, imageLight = image},
-				HtmlWidgets.Br{},
+			if not value then return Html.Fragment{} end
+			return Html.Fragment{children = {
+				Image{size = 'x32px', verticalAlignment = 'text-top', link = link, imageLight = image},
+				Html.Br{},
 				value,
 			}}
 		end
 
-		---@return Widget?
+		---@return VNode[]?
 		local makeCraftable = function()
 			if Logic.readBoolOrNil(args.craftable) == false or string.lower(args.set or '') ~= 'expert' then
 				return

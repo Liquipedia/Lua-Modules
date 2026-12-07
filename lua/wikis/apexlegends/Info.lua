@@ -20,8 +20,8 @@ return {
 				lightMode = 'Apex Legends default lightmode.png',
 			},
 			defaultTeamLogo = {
-				darkMode = 'Apex Legends default darkmode.png',
-				lightMode = 'Apex Legends default lightmode.png',
+				darkMode = 'Apex Legends darkmode.png',
+				lightMode = 'Apex Legends lightmode.png',
 			},
 		},
 	},
@@ -34,9 +34,22 @@ return {
 		match2 = {
 			status = 1,
 		},
+		defaultMaxPlayersPerPlacement = 20,
 		teamRosterNavbox = {
 			hidePlayedMatches = true,
 			excludeStreamers = true,
+		},
+		infoboxPlayer = {
+			autoTeam = true,
+		},
+		participants = {
+			defaultPlayerNumber = 3,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
 		},
 	},
 	defaultRoundPrecision = 0,

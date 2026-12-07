@@ -48,5 +48,21 @@ return {
 			status = 2,
 			matchWidth = 180,
 		},
+		defaultMaxPlayersPerPlacement = 12,
+		infoboxPlayer = {
+			automatedHistory = {
+				mode = 'manualPrio',
+				storeFromWikiCode = true,
+			},
+		},
+		participants = {
+			defaultPlayerNumber = 5,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
+		},
 	},
 }

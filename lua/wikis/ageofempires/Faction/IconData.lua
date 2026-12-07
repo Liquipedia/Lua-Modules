@@ -109,6 +109,9 @@ local byFactionAoE2 = {
 	cumans = {
 		icon = 'File:Cumans AoE2 icon.png'
 	},
+	danes = {
+		icon = 'File:Danes AoE2 icon.png'
+	},
 	dravidians = {
 		icon = 'File:Dravidians AoE2 icon.png'
 	},
@@ -160,6 +163,9 @@ local byFactionAoE2 = {
 	lithuanians = {
 		icon = 'File:Lithuanians AoE2 icon.png'
 	},
+	macedonians = {
+		icon = 'File:Macedonians AoE2 icon.png'
+	},
 	magyars = {
 		icon = 'File:Magyars AoE2 icon.png'
 	},
@@ -169,11 +175,17 @@ local byFactionAoE2 = {
 	malians = {
 		icon = 'File:Malians AoE2 icon.png'
 	},
+	mapuche = {
+		icon = 'File:Mapuche AoE2 icon.png'
+	},
 	maya = {
 		icon = 'File:Mayans AoE2 icon.png'
 	},
 	mongols = {
 		icon = 'File:Mongols AoE2 icon.png'
+	},
+	muisca = {
+		icon = 'File:Muisca AoE2 icon.png'
 	},
 	persians = {
 		icon = 'File:Persians AoE2 icon.png'
@@ -184,11 +196,17 @@ local byFactionAoE2 = {
 	portuguese = {
 		icon = 'File:Portuguese AoE2 icon.png'
 	},
+	puru = {
+		icon = 'File:Puru AoE2 icon.png'
+	},
 	romans = {
 		icon = 'File:Romans AoE2 icon.png'
 	},
 	saracens = {
 		icon = 'File:Saracens AoE2 icon.png'
+	},
+	saxons = {
+		icon = 'File:Saxons AoE2 icon.png'
 	},
 	shu = {
 		icon = 'File:Shu AoE2 icon.png'
@@ -211,8 +229,17 @@ local byFactionAoE2 = {
 	teutons = {
 		icon = 'File:Teutons AoE2 icon.png'
 	},
+	thracians = {
+		icon = 'File:Thracians AoE2 icon.png'
+	},
 	turks = {
 		icon = 'File:Turks AoE2 icon.png'
+	},
+	tupi = {
+		icon = 'File:Tupi AoE2 icon.png'
+	},
+	varangians = {
+		icon = 'File:Varangians AoE2 icon.png'
 	},
 	vietnamese = {
 		icon = 'File:Vietnamese AoE2 icon.png'
@@ -240,6 +267,9 @@ local byFactionAoE3 = {
 	},
 	chinese = {
 		icon = 'File:Chinese AoE3 icon.png',
+	},
+	danes = {
+		icon = 'File:Danes AoE3 icon.png',
 	},
 	dutch = {
 		icon = 'File:Dutch AoE3 icon.png',
@@ -282,6 +312,9 @@ local byFactionAoE3 = {
 	},
 	ottomans = {
 		icon = 'File:Ottomans AoE3 icon.png',
+	},
+	poles = {
+		icon = 'File:Poles AoE3 icon.png',
 	},
 	portuguese = {
 		icon = 'File:Portuguese AoE3 icon.png',
@@ -329,6 +362,9 @@ local byFactionAoE4 = {
 	french = {
 		icon = 'File:French AoE4 Icon.png',
 	},
+	goldenhorde = {
+		icon = 'File:Golden Horde AoE4 Icon.png',
+	},
 	holyromanempire = {
 		icon = 'File:HRE AoE4 Icon.png',
 	},
@@ -341,8 +377,14 @@ local byFactionAoE4 = {
 	jeannedarc = {
 		icon = 'File:Jeanne d\'Arc AoE4 Icon.png',
 	},
+	jindynasty = {
+		icon = 'File:Jin AoE4 Icon.png',
+	},
 	knightstemplar = {
 		icon = 'File:Knights Templar AoE4 Icon.png',
+	},
+	macedoniandynasty = {
+		icon = 'File:Macedonian AoE4 Icon.png',
 	},
 	malians = {
 		icon = 'File:Malians AoE4 Icon.png',
@@ -359,6 +401,18 @@ local byFactionAoE4 = {
 	rus = {
 		icon = 'File:Rus AoE4 Icon.png',
 	},
+	scots = {
+		icon = 'File:Scots AoE4 Icon.png',
+	},
+	sengokudaimyo = {
+		icon = 'File:Sengoku AoE4 Icon.png',
+	},
+	tughlaqdynasty = {
+		icon = 'File:Tughlaq AoE4 Icon.png',
+	},
+	vikings = {
+		icon = 'File:Vikings AoE4 Icon.png',
+	},
 	zhuxislegacy = {
 		icon = 'File:Zhu Xi\'s Legacy AoE4 Icon.png',
 	},
@@ -369,20 +423,32 @@ local byFactionAoE4 = {
 }
 
 local byFactionAoM = {
-	chinese = {
-		icon = 'File:Chinese AoM R icon.png',
-	},
-	greeks = {
-		icon = 'File:Greek AoM R icon.png',
-	},
 	atlanteans = {
 		icon = 'File:Atlantean AoM R icon.png',
+	},
+	aztecs = {
+		icon = 'File:Aztecs AoM R icon.png',
+	},
+	chinese = {
+		icon = 'File:Chinese AoM R icon.png',
 	},
 	egyptians = {
 		icon = 'File:Egyptian AoM R icon.png',
 	},
+	greeks = {
+		icon = 'File:Greek AoM R icon.png',
+	},
+	japanese = {
+		icon = 'File:Japanese AoM R icon.png',
+	},
 	norse = {
 		icon = 'File:Norse AoM R icon.png',
+	},
+	amaterasu = {
+		icon = 'File:Amaterasu AoM R icon.png',
+	},
+	demeter = {
+		icon = 'File:Demeter AoM R icon.png',
 	},
 	fuxi = {
 		icon = 'File:Fuxi AoM R icon.png',
@@ -395,6 +461,9 @@ local byFactionAoM = {
 	},
 	hades = {
 		icon = 'File:Hades AoM R icon.png',
+	},
+	huitzilopochtli = {
+		icon = 'File:Huitzilopochtli AoM R icon.png',
 	},
 	isis = {
 		icon = 'File:Isis AoM R icon.png',
@@ -417,6 +486,9 @@ local byFactionAoM = {
 	poseidon = {
 		icon = 'File:Poseidon AoM R icon.png',
 	},
+	quetzalcoatl = {
+		icon = 'File:Quetzalcoatl AoM R icon.png',
+	},
 	ra = {
 		icon = 'File:Ra AoM R icon.png',
 	},
@@ -426,20 +498,20 @@ local byFactionAoM = {
 	shennong = {
 		icon = 'File:Shennong AoM R icon.png',
 	},
+	susanoo = {
+		icon = 'File:Susanoo AoM R icon.png',
+	},
+	tezcatlipoca = {
+		icon = 'File:Tezcatlipoca AoM R icon.png',
+	},
 	thor = {
 		icon = 'File:Thor AoM R icon.png',
 	},
+	tsukuyomi = {
+		icon = 'File:Tsukuyomi AoM R icon.png',
+	},
 	zeus = {
 		icon = 'File:Zeus AoM R icon.png',
-	},
-	quetzalcoatl = {
-		icon = 'File:Quetzalcoatl AoM icon.png',
-	},
-	huitzilopochtli = {
-		icon = 'File:Huitzilopochtli AoM icon.png',
-	},
-	tezcatlipoca = {
-		icon = 'File:Tezcatlipoca AoM icon.png',
 	},
 
 	unknown = {
@@ -481,11 +553,11 @@ local byFactionAoEO = {
 
 return {
 	byFaction = {
-		aoe1 = byFactionAoE1,
-		aoe2 = byFactionAoE2,
-		aoe3 = byFactionAoE3,
-		aoe4 = byFactionAoE4,
-		aom = byFactionAoM,
-		aoeo = byFactionAoEO,
+		['Age of Empires I'] = byFactionAoE1,
+		['Age of Empires II'] = byFactionAoE2,
+		['Age of Empires III'] = byFactionAoE3,
+		['Age of Empires IV'] = byFactionAoE4,
+		['Age of Mythology'] = byFactionAoM,
+		['Age of Empires Online'] = byFactionAoEO,
 	},
 }

@@ -5,15 +5,16 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Class = require('Module:Class')
 local Lua = require('Module:Lua')
+
+local Class = Lua.import('Module:Class')
 
 local Patch = Lua.import('Module:Infobox/Patch')
 
 local CustomPatch = Class.new()
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomPatch.run(frame)
 	local patch = Patch(frame)
 	patch.args.informationType = 'Version'

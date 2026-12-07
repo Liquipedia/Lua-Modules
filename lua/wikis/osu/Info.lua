@@ -49,6 +49,18 @@ return {
 			matchWidth = 180,
 			sortCasters = true,
 		},
+		defaultMaxPlayersPerPlacement = 20,
+		infoboxPlayer = {
+			automatedHistory = {
+				mode = 'automatic',
+			},
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
+		},
 	},
 	defaultRoundPrecision = 0,
 }

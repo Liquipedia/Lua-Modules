@@ -5,20 +5,22 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Class = require('Module:Class')
-local CosmeticIcon = require('Module:Cosmetic')
-local DateExt = require('Module:Date/Ext')
-local Json = require('Module:Json')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
-local String = require('Module:StringUtils')
-local Template = require('Module:Template')
+
+local Array = Lua.import('Module:Array')
+local Class = Lua.import('Module:Class')
+local CosmeticIcon = Lua.import('Module:Cosmetic')
+local DateExt = Lua.import('Module:Date/Ext')
+local Json = Lua.import('Module:Json')
+local Logic = Lua.import('Module:Logic')
+local String = Lua.import('Module:StringUtils')
+local Template = Lua.import('Module:Template')
 
 local Injector = Lua.import('Module:Widget/Injector')
 local Cosmetic = Lua.import('Module:Infobox/Cosmetic')
 
-local Widgets = require('Module:Widget/All')
+local Widgets = Lua.import('Module:Widget/All')
+local Html = Lua.import('Module:Widget/Html')
 local Builder = Widgets.Builder
 local Cell = Widgets.Cell
 local Center = Widgets.Center
@@ -30,30 +32,32 @@ local SpecialCategories = {
 	['Mastery'] = 'Mastery',
 	['Kinetic'] = 'Kinetic',
 	['Essence'] = 'Essence',
-	['Immortal Treasure I'] = 'Immortal Treasure',
-	['Trust of the Benefactor 20'] = 'Trust of the Benefactor',
-	['Treasure of the Crimson Witness 20'] = 'Crimson Witness',
+	['Immortal Treasure'] = 'Immortal Treasure',
+	['Trust of the Benefactor'] = 'Trust of the Benefactor',
 	['Baby Roshan'] = 'Baby Roshan',
+	['Baby R\'shan'] = 'Baby Roshan',
+	['Effigy Block'] = 'Effigy Block',
 }
 
 ---@class Dota2CosmeticInfobox: CosmeticInfobox
+---@operator call(Frame): Dota2CosmeticInfobox
 local CustomCosmetic = Class.new(Cosmetic)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomCosmetic.run(frame)
 	local cosmetic = CustomCosmetic(frame)
 	cosmetic:setWidgetInjector(CustomInjector(cosmetic))
 	cosmetic.args.subHeader = cosmetic.args.prefab
 	cosmetic.args.imageText = 'ID: ' .. (cosmetic.args.defindex or 'N/A')
 
-	return mw.html.create():node(cosmetic:createInfobox()):node(cosmetic:_createIntroText())
+	return Html.Fragment{children = {cosmetic:createInfobox(), cosmetic:_createIntroText()}}
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 
@@ -62,8 +66,8 @@ function CustomInjector:parse(id, widgets)
 		Array.appendWith(widgets,
 			Cell{
 				options = {columns = args.hero and 3 or 10, suppressColon = true},
-				name = args.hero and Template.expandTemplate(mw.getCurrentFrame(), 'Hero entry', {args.hero}) or ' ',
-				content = {
+				name = args.hero and Template.expandTemplate(mw.getCurrentFrame(), 'Hero entry', {args.hero, 'x'}) or ' ',
+				children = {
 					'<b>Rarity:</b> ' .. Template.safeExpand(mw.getCurrentFrame(), 'Raritylink', {args.rarity}),
 					args.slot and ('<b>Slot:</b> ' .. slotText) or nil,
 				}
@@ -72,11 +76,11 @@ function CustomInjector:parse(id, widgets)
 				CustomCosmetic._buyNow(Logic.readBool(args.marketable or true), args.defindex)
 			}},
 			Title{children = 'Extra Information'},
-			Cell{name = 'Created By', content =
+			Cell{name = 'Created By', children =
 				(args.creator == 'Valve' and {Template.safeExpand(mw.getCurrentFrame(), 'Valve icon')})
 				or self.caller:getAllArgsForBase(args, 'creator')
 			},
-			Cell{name = 'Released', content = {
+			Cell{name = 'Released', children = {
 				Template.expandTemplate(mw.getCurrentFrame(), 'Patch link', {args.releasedate})
 			}},
 			Builder{builder = function()
@@ -87,7 +91,7 @@ function CustomInjector:parse(id, widgets)
 					name = 'Expired'
 				end
 				return {
-					Cell{name = name, content = {
+					Cell{name = name, children = {
 						DateExt.formatTimestamp('j F Y', ts)
 					}}
 				}
@@ -95,7 +99,7 @@ function CustomInjector:parse(id, widgets)
 			Builder{builder = function()
 				local orgins = Array.parseCommaSeparatedString(args.availability or 'Unavailable')
 				return {
-					Cell{name = #orgins == 1 and 'Origin' or 'Origins', content = orgins}
+					Cell{name = #orgins == 1 and 'Origin' or 'Origins', children = orgins}
 				}
 			end},
 			Center{children = {args.description}},
@@ -117,7 +121,7 @@ end
 
 ---@param setName string?
 ---@param manualItems string[]?
----@return Widget[]?
+---@return VNode[]?
 function CustomCosmetic._displaySet(setName, manualItems)
 	local setItems = CustomCosmetic._createSet(setName, manualItems)
 	if not setItems then
@@ -157,9 +161,10 @@ function CustomCosmetic._buyNow(marketable, defindex)
 	local link
 
 	if marketable and defindex then
-		link = 'http://steamcommunity.com/market/search/?q=appid:570+prop_def_index:'.. defindex
+		link = 'https://steamcommunity.com/market/search/?q=appid:570+prop_def_index:'.. defindex
 	elseif marketable then
-		link = 'http://steamcommunity.com/market/search/?q=appid:570+' .. (mw.title.getCurrentTitle().fullText:gsub(' ', '_'))
+		link = 'https://steamcommunity.com/market/search/?q=appid:570+'
+			.. (mw.title.getCurrentTitle().fullText:gsub(' ', '_'))
 	else
 		return
 	end
@@ -211,12 +216,36 @@ function CustomCosmetic:_createIntroText()
 		output:node(CosmeticIcon._main{item, '130px'})
 	end
 
+	local thirdSet = CustomCosmetic._createSet(self.args.setname3)
+
+	if not thirdSet then
+		return output
+	end
+
+	output:newline():wikitext('Also part of the following set:'):newline()
+	output:node(CosmeticIcon._main{args.setname3, '170px'})
+	for _, item in ipairs(thirdSet) do
+		output:node(CosmeticIcon._main{item, '130px'})
+	end
+
+	local fourthSet = CustomCosmetic._createSet(self.args.setname4)
+
+	if not fourthSet then
+		return output
+	end
+
+	output:newline():wikitext('Also part of the following set:'):newline()
+	output:node(CosmeticIcon._main{args.setname4, '170px'})
+	for _, item in ipairs(fourthSet) do
+		output:node(CosmeticIcon._main{item, '130px'})
+	end
+
 	return output
 end
 
 function CustomCosmetic._getLpdbCategory(name)
 	for key, value in pairs(SpecialCategories) do
-		if string.find(key, name) then
+		if string.find(name, key) then
 			return value
 		end
 	end
@@ -243,6 +272,8 @@ function CustomCosmetic:setLpdbData(args)
 			marketlock = args.marketlock or '',
 			setname = args.setname or '',
 			setname2 = args.setname2 or '',
+			setname3 = args.setname3 or '',
+			setname4 = args.setname4 or '',
 			setitems = self:getAllArgsForBase(args, 'setitem'),
 			releasedate = args.releasedate or '',
 			expiredate = args.expiredate or '',

@@ -52,6 +52,16 @@ return {
 		transfers = {
 			showTeamName = true,
 		},
+		participants = {
+			defaultPlayerNumber = 3,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
+			roundName = 'Goal',
+		},
 	},
 	opponentDisplayLibrary = 'OpponentDisplay/Custom',
 }

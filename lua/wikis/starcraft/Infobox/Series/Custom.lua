@@ -24,13 +24,16 @@ local Series = Lua.import('Module:Infobox/Series')
 local Widgets = Lua.import('Module:Widget/All')
 local Cell = Widgets.Cell
 
+---@class StarcraftSeriesInfoboxWidgetInjector: WidgetInjector
+---@field caller StarcraftSeriesInfobox
 local CustomInjector = Class.new(Injector)
 
 ---@class StarcraftSeriesInfobox: SeriesInfobox
+---@operator call(Frame): StarcraftSeriesInfobox
 local CustomSeries = Class.new(Series)
 
 ---@param frame Frame
----@return string
+---@return VNode
 function CustomSeries.run(frame)
 	local series = CustomSeries(frame)
 	series:setWidgetInjector(CustomInjector(series))
@@ -44,22 +47,22 @@ function CustomSeries.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 
 	if id == 'totalprizepool' then
 		if Logic.readBoolOrNil(args.prizepooltot) == false then return {} end
 		return {
-			Cell{name = 'Cumulative Prize Pool', content = {self.caller:_displaySeriesPrizepools()}},
+			Cell{name = 'Cumulative Prize Pool', children = {self.caller:_displaySeriesPrizepools()}},
 		}
 	elseif id == 'custom' then
 		Array.appendWith(widgets,
-			Cell{name = 'Patch', content = {self.caller:_getPatch()}},
-			Cell{name = 'Server', content = {args.server}},
-			Cell{name = 'Type', content = {args.type}},
-			Cell{name = 'Format', content = {args.format}}
+			Cell{name = 'Patch', children = {self.caller:_getPatch()}},
+			Cell{name = 'Server', children = {args.server}},
+			Cell{name = 'Type', children = {args.type}},
+			Cell{name = 'Format', children = {args.format}}
 		)
 	end
 

@@ -5,28 +5,36 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Class = require('Module:Class')
-local Game = require('Module:Game')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
-local Math = require('Module:MathUtil')
-local String = require('Module:StringUtils')
-local Tier = require('Module:Tier/Custom')
-local Variables = require('Module:Variables')
+
+local Array = Lua.import('Module:Array')
+local Class = Lua.import('Module:Class')
+local Game = Lua.import('Module:Game')
+local Logic = Lua.import('Module:Logic')
+local Math = Lua.import('Module:MathUtil')
+local String = Lua.import('Module:StringUtils')
+local Tier = Lua.import('Module:Tier/Custom')
+local Variables = Lua.import('Module:Variables')
 
 local Injector = Lua.import('Module:Widget/Injector')
 local League = Lua.import('Module:Infobox/League')
 local ReferenceCleaner = Lua.import('Module:ReferenceCleaner')
 
-local Widgets = require('Module:Widget/All')
+local Widgets = Lua.import('Module:Widget/Infobox/All')
 local Cell = Widgets.Cell
 local Title = Widgets.Title
 local Center = Widgets.Center
+local NoWrap = Widgets.NoWrap
 
 ---@class RocketleagueLeagueInfobox: InfoboxLeague
+---@operator call(Frame): RocketleagueLeagueInfobox
 local CustomLeague = Class.new(League)
+
+---@class RocketleagueLeagueInfoboxWidgetInjector: WidgetInjector
+---@operator call(RocketleagueLeagueInfobox): RocketleagueLeagueInfoboxWidgetInjector
+---@field caller RocketleagueLeagueInfobox
 local CustomInjector = Class.new(Injector)
+
 local NotabilityCalculator = {}
 
 local SERIES_RLCS = 'Rocket League Championship Series'
@@ -37,7 +45,7 @@ local MISC_TIER = -1
 local H2H_TIER_THRESHOLD = 5
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomLeague.run(frame)
 	local league = CustomLeague(frame)
 	league:setWidgetInjector(CustomInjector(league))
@@ -46,45 +54,41 @@ function CustomLeague.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 
 	if id == 'custom' then
 		Array.appendWith(widgets,
-			Cell{name = 'Mode', content = {args.mode}},
-			Cell{name = 'Game', content = {Game.text{game = args.game}}},
-			Cell{name = 'Misc Mode', content = {args.miscmode}}
+			Cell{name = 'Mode', children = {args.mode}},
+			Cell{name = 'Game', children = {Game.text{game = args.game}}},
+			Cell{name = 'Misc Mode', children = {args.miscmode}}
 		)
 	elseif id == 'customcontent' then
 		if not String.isEmpty(args.map1) then
-			local maps = {self.caller:_makeInternalLink(args.map1)}
-			local index = 2
+			local maps = {}
+			local index = 1
 
 			while not String.isEmpty(args['map' .. index]) do
-				table.insert(maps, '&nbsp;• ' ..
-					tostring(self.caller:_createNoWrappingSpan(
-						self.caller:_makeInternalLink(args['map' .. index])
-					))
-				)
+				table.insert(maps, NoWrap{children = self.caller:_makeInternalLink(args['map' .. index])})
 				index = index + 1
 			end
 			table.insert(widgets, Title{children = 'Maps'})
-			table.insert(widgets, Center{children = maps})
+			table.insert(widgets, Center{children = Array.interleave(maps, '&nbsp;• ')})
 		end
 
 		if not String.isEmpty(args.team_number) then
 			table.insert(widgets, Title{children = 'Teams'})
 			table.insert(widgets, Cell{
 				name = 'Number of teams',
-				content = {args.team_number}
+				children = {args.team_number}
 			})
 		elseif not String.isEmpty(args.player_number) then
 			table.insert(widgets, Title{children = 'Players'})
 			table.insert(widgets, Cell{
 				name = 'Number of players',
-				content = {args.player_number}
+				children = {args.player_number}
 			})
 		end
 	end
@@ -195,15 +199,6 @@ function CustomLeague:_concatArgs(args, base)
 	return table.concat(foundArgs, ';')
 end
 
----@param content Html|string|number|nil
----@return Html
-function CustomLeague:_createNoWrappingSpan(content)
-	local span = mw.html.create('span')
-	span:css('white-space', 'nowrap')
-		:node(content)
-	return span
-end
-
 ---@param content string
 ---@return string
 function CustomLeague:_makeInternalLink(content)
@@ -290,6 +285,5 @@ function NotabilityCalculator._getPlacements(pagename)
 		query = 'participant, participantflag, mode'
 	})
 end
-
 
 return CustomLeague

@@ -7,11 +7,12 @@
 
 local MatchLegacy = {}
 
-local Json = require('Module:Json')
 local Lua = require('Module:Lua')
-local Opponent = require('Module:Opponent')
-local String = require('Module:StringUtils')
-local Table = require('Module:Table')
+
+local Json = Lua.import('Module:Json')
+local Opponent = Lua.import('Module:Opponent')
+local String = Lua.import('Module:StringUtils')
+local Table = Lua.import('Module:Table')
 
 local MatchLegacyUtil = Lua.import('Module:MatchGroup/Legacy/Util')
 
@@ -39,7 +40,7 @@ function MatchLegacy.convertParameters(match2)
 
 		match[prefix .. 'score'] = (tonumber(opponent.score) or 0) >= 0 and opponent.score or 0
 
-		if opponent.type == Opponent.tem then
+		if opponent.type == Opponent.team then
 			match[prefix] = String.isNotEmpty(opponent.name) and opponent.name:gsub('_', ' ') or 'TBD'
 			return
 		end

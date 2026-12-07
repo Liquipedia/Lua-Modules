@@ -14,28 +14,37 @@ local Table = Lua.import('Module:Table')
 local VodLink = Lua.import('Module:VodLink')
 
 local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
+
+local Html = Lua.import('Module:Widget/Html')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
+---@class CounterstrikeCustomMatchSummary: CustomMatchSummaryInterface
 local CustomMatchSummary = {}
 
+---@class CounterstrikeMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+local GameRowComponentProps = {
+	createGameOverview = MatchSummaryWidgets.GameRow.mapDisplay,
+}
+
+local CounterstrikeMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+
 ---@param args table
----@return Html
+---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
 end
 
 ---@param match MatchGroupUtilMatch
----@param footer MatchSummaryFooter
----@return MatchSummaryFooter
-function CustomMatchSummary.addToFooter(match, footer)
+---@return Renderable
+function CustomMatchSummary.createFooter(match)
 	local vods = {}
 	local secondVods = {}
 	if Logic.isNotEmpty(match.links.vod2) then
 		for _, vod2 in ipairs(match.links.vod2) do
 			local link, gameIndex = unpack(vod2)
-			secondVods[gameIndex] = Array.map(mw.text.split(link, ','), String.trim)
+			secondVods[gameIndex] = Array.parseCommaSeparatedString(link)
 		end
 		match.links.vod2 = nil
 	end
@@ -45,37 +54,43 @@ function CustomMatchSummary.addToFooter(match, footer)
 		end
 	end
 
-	if not Table.isEmpty(vods) or not Table.isEmpty(match.links) or not Logic.isEmpty(match.vod) then
+	if Table.isNotEmpty(vods) or Table.isNotEmpty(match.links) or Logic.isNotEmpty(match.vod) then
 		return CustomMatchSummary._createFooter(match, vods, secondVods)
 	end
 
-	return footer
+	return MatchSummary.createDefaultFooter(match)
 end
 
 ---@param match MatchGroupUtilMatch
----@return MatchSummaryBody
+---@return VNode[]
 function CustomMatchSummary.createBody(match)
 	if Logic.isNotEmpty(match.extradata.status) then
 		match.stream = {rawdatetime = true}
 	end
-	local matchStatusText
-	if match.extradata.status then
-		matchStatusText = '<b>Match ' .. mw.getContentLanguage():ucfirst(match.extradata.status) .. '</b>'
-	end
-	return MatchSummaryWidgets.Body{children = WidgetUtil.collect(
-		Array.map(match.games, CustomMatchSummary._createMap),
+	local matchStatusText = match.extradata.status and Html.B{children = {
+		'Match ',
+		String.upperCaseFirst(match.extradata.status)
+	}} or nil
+	return WidgetUtil.collect(
+		MatchSummaryWidgets.GamesContainer{
+			children = Array.map(match.games, function (game, gameIndex)
+				if Logic.isEmpty(game.map) then
+					return
+				end
+				return CounterstrikeMatchSummaryGameRow{game = game, gameIndex = gameIndex}
+			end)
+		},
 		MatchSummaryWidgets.MapVeto(MatchSummary.preProcessMapVeto(match.extradata.mapveto, {game = match.game})),
-		MatchSummaryWidgets.MatchComment{children = matchStatusText} or nil
-	)}
+		MatchSummaryWidgets.MatchComment{children = {matchStatusText}} or nil
+	)
 end
 
 ---@param match MatchGroupUtilMatch
 ---@param vods table<integer, string>
 ---@param secondVods table<integer, table>
----@return MatchSummaryFooter
+---@return Renderable
 function CustomMatchSummary._createFooter(match, vods, secondVods)
-	local footer = MatchSummary.Footer()
-
+	local elements = {}
 	local separator = '<b>·</b>'
 
 	local function addFooterLink(icon, iconDark, url, label, index)
@@ -86,12 +101,7 @@ function CustomMatchSummary._createFooter(match, vods, secondVods)
 			label = label .. ' for Game ' .. index
 		end
 
-		icon = 'File:' .. icon
-		if iconDark then
-			iconDark = 'File:' .. iconDark
-		end
-
-		footer:addLink(url, icon, iconDark, label)
+		table.insert(elements, DisplayHelper.makeLinkDisplay(url, icon, iconDark, label))
 	end
 
 	local function addVodLink(gamenum, vod, part)
@@ -105,7 +115,7 @@ function CustomMatchSummary._createFooter(match, vods, secondVods)
 					htext = 'Watch VOD (part ' .. part .. ')'
 				end
 			end
-			footer:addElement(VodLink.display{
+			table.insert(elements, VodLink.display{
 				gamenum = gamenum,
 				vod = vod,
 				htext = htext
@@ -117,8 +127,8 @@ function CustomMatchSummary._createFooter(match, vods, secondVods)
 	if Table.isNotEmpty(secondVods[0]) then
 		addVodLink(nil, match.vod, 1)
 		Array.forEach(secondVods[0], function(vodlink, vodindex)
-				addVodLink(nil, vodlink, vodindex + 1)
-			end)
+			addVodLink(nil, vodlink, vodindex + 1)
+		end)
 	else
 		addVodLink(nil, match.vod, nil)
 	end
@@ -135,12 +145,12 @@ function CustomMatchSummary._createFooter(match, vods, secondVods)
 		end
 	end
 
-	if Table.isNotEmpty(match.links) then
-		if Logic.isNotEmpty(vods) or match.vod then
-			footer:addElement(separator)
-		end
-	else
-		return footer
+	if Table.isEmpty(match.links) then
+		return MatchSummaryWidgets.Footer{children = elements}
+	end
+
+	if Table.isNotEmpty(elements) then
+		table.insert(elements, separator)
 	end
 
 	--- Platforms is used to keep the order of the links in footer
@@ -150,87 +160,60 @@ function CustomMatchSummary._createFooter(match, vods, secondVods)
 	local insertDotNext = false
 	local iconsInserted = 0
 
-	for _, platform in ipairs(platforms) do
-		if Logic.isNotEmpty(platform) then
-			local link = links[platform.name]
-			if link then
-				if insertDotNext then
-					insertDotNext = false
-					iconsInserted = 0
-					footer:addElement(separator)
-				end
+	Array.forEach(platforms, function(platform)
+		if Logic.isEmpty(platform) then
+			insertDotNext = iconsInserted > 0 and true or false
+			return
+		end
+		local link = links[platform.name]
+		if not link then
+			return
+		end
 
-				local icon = platform.icon
-				local iconDark = platform.iconDark
-				local label = platform.label
-				local addGameLabel = platform.isMapStats and match.bestof and match.bestof > 1
+		if insertDotNext then
+			insertDotNext = false
+			iconsInserted = 0
+			table.insert(elements, separator)
+		end
 
-				for _, val in ipairs(link) do
-					addFooterLink(icon, iconDark, val[1], label, addGameLabel and val[2] or 0)
-					iconsInserted = iconsInserted + 1
-				end
+		local icon = platform.icon
+		local iconDark = platform.iconDark
+		local label = platform.label
+		local addGameLabel = platform.isMapStats and match.bestof and match.bestof > 1
 
-				if platform.stats then
-					for _, site in ipairs(platform.stats) do
-						if links[site] then
-							footer:addElement(separator)
-							break
-						end
-					end
+		Array.forEach(link, function(val)
+			addFooterLink(icon, iconDark, val[1], label, addGameLabel and val[2] or 0)
+			iconsInserted = iconsInserted + 1
+		end)
+
+		if platform.stats then
+			for _, site in ipairs(platform.stats) do
+				if links[site] then
+					table.insert(elements, separator)
+					break
 				end
 			end
-		else
-			insertDotNext = iconsInserted > 0 and true or false
 		end
-	end
+	end)
 
-	return footer
+	return MatchSummaryWidgets.Footer{children = elements}
 end
 
----@param game MatchGroupUtilGame
----@return Widget?
-function CustomMatchSummary._createMap(game)
-	if not game.map then
-		return
-	end
+---@param props MatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return VNode
+function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
+	local game = props.game
 
-	local function score(oppIdx)
-		return DisplayHelper.MapScore(game.opponents[oppIdx], game.status)
-	end
+	local sides = game.extradata['t' .. opponentIndex .. 'sides']
+	local halfs = game.extradata['t' .. opponentIndex .. 'halfs']
+	local scores = Array.map(sides, function (side, sideIndex)
+		return {style = side and ('brkts-cs-score-color-'.. side) or nil, score = halfs[sideIndex]}
+	end)
 
-	-- Teams scores
-	local extradata = game.extradata or {}
-	local t1sides = extradata.t1sides or {}
-	local t2sides = extradata.t2sides or {}
-	local t1halfs = extradata.t1halfs or {}
-	local t2halfs = extradata.t2halfs or {}
-
-	local team1Scores = {}
-	local team2Scores = {}
-	for sideIndex in ipairs(t1sides) do
-		local side1, side2 = t1sides[sideIndex], t2sides[sideIndex]
-		local score1, score2 = t1halfs[sideIndex], t2halfs[sideIndex]
-		table.insert(team1Scores, {style = side1 and ('brkts-cs-score-color-'.. side1) or nil, score = score1})
-		table.insert(team2Scores, {style = side2 and ('brkts-cs-score-color-'.. side2) or nil, score = score2})
-	end
-
-	local mapInfo = {
-		mapDisplayName = game.map,
-		map = game.game and (game.map .. '/' .. game.game) or game.map,
-		status = game.status,
-	}
-
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game'},
-		css = {['font-size'] = '85%'},
-		children = WidgetUtil.collect(
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = 1},
-			MatchSummaryWidgets.DetailedScore{score = score(1), partialScores = team1Scores, flipped = false},
-			MatchSummaryWidgets.GameCenter{children = DisplayHelper.Map(mapInfo), css = {['flex-grow'] = '1'}},
-			MatchSummaryWidgets.DetailedScore{score = score(2), partialScores = team2Scores, flipped = true},
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = 2},
-			MatchSummaryWidgets.GameComment{children = game.comment}
-		)
+	return MatchSummaryWidgets.DetailedScore{
+		score = MatchSummaryWidgets.GameRow.scoreDisplay(game, opponentIndex),
+		partialScores = scores,
 	}
 end
 

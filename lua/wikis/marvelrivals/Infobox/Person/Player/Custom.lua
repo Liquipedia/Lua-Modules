@@ -5,33 +5,41 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Class = require('Module:Class')
 local Lua = require('Module:Lua')
-local Region = require('Module:Region')
-local String = require('Module:StringUtils')
-local Table = require('Module:Table')
-local Team = require('Module:Team')
-local Template = require('Module:Template')
+
+local Array = Lua.import('Module:Array')
+local Class = Lua.import('Module:Class')
+local Region = Lua.import('Module:Region')
+local String = Lua.import('Module:StringUtils')
+local Table = Lua.import('Module:Table')
+local TeamTemplate = Lua.import('Module:TeamTemplate')
 
 local CharacterIcon = Lua.import('Module:CharacterIcon')
 local CharacterNames = Lua.import('Module:HeroNames')
+local Html = Lua.import('Module:Widget/Html')
 local Injector = Lua.import('Module:Widget/Injector')
-local Player = Lua.import('Module:Infobox/Person')
 local MatchTicker = Lua.import('Module:MatchTicker/Custom')
+local Player = Lua.import('Module:Infobox/Person')
+local UpcomingTournaments = Lua.import('Module:Infobox/Extension/UpcomingTournaments')
 
 local Widgets = Lua.import('Module:Widget/All')
 local Cell = Widgets.Cell
+local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local SIZE_HERO = '25x25px'
 local MAX_NUMBER_OF_SIGNATURE_HEROES = 3
 
----@class MarvelRivalsInfoboxPlayer: Person
+---@class MarvelRivalsInfoboxPlayer: InfoboxPerson
+---@operator call(Frame): MarvelRivalsInfoboxPlayer
 local CustomPlayer = Class.new(Player)
+
+---@class MarvelRivalsInfoboxPlayerWidgetInjector: WidgetInjector
+---@operator call(MarvelRivalsInfoboxPlayer): MarvelRivalsInfoboxPlayerWidgetInjector
+---@field caller MarvelRivalsInfoboxPlayer
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomPlayer.run(frame)
 	local player = CustomPlayer(frame)
 	player:setWidgetInjector(CustomInjector(player))
@@ -40,8 +48,8 @@ function CustomPlayer.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local caller = self.caller
 	local args = caller.args
@@ -55,11 +63,12 @@ function CustomInjector:parse(id, widgets)
 		Array.appendWith(widgets,
 			Cell{
 				name = #heroIcons > 1 and 'Signature Heroes' or 'Signature Hero',
-				content = {table.concat(heroIcons, '&nbsp;')},
+				children = {table.concat(heroIcons, '&nbsp;')},
 			}
 		)
+	elseif id == 'region' then
+		return {}
 	end
-
 	return widgets
 end
 
@@ -81,12 +90,19 @@ function CustomPlayer:adjustLPDB(lpdbData, args, personType)
 	return lpdbData
 end
 
----@return string?
+---@return Renderable?
 function CustomPlayer:createBottomContent()
-	if String.isEmpty(self.args.team) or not self:shouldStoreData(self.args) then return end
-	local teamPage = Team.page(mw.getCurrentFrame(), self.args.team)
-	return tostring(MatchTicker.player{recentLimit = 3}) ..
-		Template.safeExpand(mw.getCurrentFrame(), 'Upcoming and ongoing tournaments of', {team = teamPage})
+	if String.isEmpty(self.args.team) or not self:shouldStoreData(self.args) then
+		return
+	end
+
+	local teamPage = TeamTemplate.getPageName(self.args.team)
+	---@cast teamPage -nil
+
+	return Html.Fragment{children = WidgetUtil.collect(
+		MatchTicker.player{recentLimit = 3},
+		UpcomingTournaments.team{name = teamPage}
+	)}
 end
 
 return CustomPlayer

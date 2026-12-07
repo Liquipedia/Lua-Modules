@@ -5,38 +5,36 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Abbreviation = require('Module:Abbreviation')
-local Array = require('Module:Array')
-local CharacterIcon = require('Module:CharacterIcon')
-local FnUtil = require('Module:FnUtil')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
-local Operator = require('Module:Operator')
+
+local Abbreviation = Lua.import('Module:Abbreviation')
+local Array = Lua.import('Module:Array')
+local CharacterIcon = Lua.import('Module:CharacterIcon')
+local FnUtil = Lua.import('Module:FnUtil')
+local Logic = Lua.import('Module:Logic')
+local Operator = Lua.import('Module:Operator')
 
 local MatchGroupInputUtil = Lua.import('Module:MatchGroup/Input/Util')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
-local OpponentLibraries = require('Module:OpponentLibraries')
-local Opponent = OpponentLibraries.Opponent
-local OpponentDisplay = OpponentLibraries.OpponentDisplay
+local Opponent = Lua.import('Module:Opponent/Custom')
+local OpponentDisplay = Lua.import('Module:OpponentDisplay/Custom')
 
 local NUM_CARDS_PER_PLAYER = 8
-local CARD_COLOR_1 = 'blue'
-local CARD_COLOR_2 = 'red'
 local DEFAULT_CARD = 'default'
 
 local CustomMatchSummary = {}
 
 ---@param args table
----@return Html
+---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
-	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, {width = '360px'})
+	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
 end
 
 ---@param match MatchGroupUtilMatch
----@return MatchSummaryBody
+---@return Renderable[]
 function CustomMatchSummary.createBody(match)
 	local isTeamGame = Array.any(match.opponents, function(opponent) return opponent.type == Opponent.team end)
 	local games
@@ -48,22 +46,22 @@ function CustomMatchSummary.createBody(match)
 		end)
 	end
 
-	return MatchSummaryWidgets.Body{children = WidgetUtil.collect(
+	return WidgetUtil.collect(
 		games,
 		MatchSummaryWidgets.Mvp(match.extradata.mvp)
-	)}
+	)
 end
 
 ---@param game MatchGroupUtilGame
 ---@param gameIndex integer
 ---@param date string
----@return Widget
+---@return Renderable
 function CustomMatchSummary._createGame(game, gameIndex, date)
 	local cardData = Array.map(game.opponents, function(opponent)
 		return Array.map(opponent.players or {}, function(player)
 			if Logic.isDeepEmpty(player) then return end
 			local playerCards = player.cards or {}
-			local cards = Array.map(Array.range(1, NUM_CARDS_PER_PLAYER), function(idx)
+			local cards = Array.mapRange(1, NUM_CARDS_PER_PLAYER, function(idx)
 				return playerCards[idx] or DEFAULT_CARD end)
 			---@cast cards table
 			cards.tower = playerCards.tower
@@ -73,7 +71,6 @@ function CustomMatchSummary._createGame(game, gameIndex, date)
 
 	return MatchSummaryWidgets.Row{
 		classes = {'brkts-popup-body-game'},
-		css = {['font-size'] = '90%', padding = '4px'},
 		children = WidgetUtil.collect(
 			CustomMatchSummary._opponentCardsDisplay{
 				data = cardData[1],
@@ -94,7 +91,7 @@ function CustomMatchSummary._createGame(game, gameIndex, date)
 end
 
 ---@param match MatchGroupUtilMatch
----@return Widget[]
+---@return Renderable[]
 function CustomMatchSummary._createTeamMatchBody(match)
 	local _, subMatches = Array.groupBy(match.games, Operator.property('subgroup'))
 	subMatches = Array.map(subMatches, function(subMatch)
@@ -118,7 +115,7 @@ end
 ---@param subMatchIndex integer
 function CustomMatchSummary._getSubMatchOpponentsAndPlayers(match, subMatch, subMatchIndex)
 	subMatch.players = CustomMatchSummary._fetchPlayersForSubmatch(subMatchIndex, subMatch, match)
-	subMatch.opponents = Array.map(Array.range(1, #subMatch.players), function(opponentIndex)
+	subMatch.opponents = Array.mapRange(1, #subMatch.players, function(opponentIndex)
 		local score, status = MatchGroupInputUtil.computeOpponentScore(
 			{opponentIndex = opponentIndex},
 			FnUtil.curry(CustomMatchSummary.computeSubMatchScore, subMatch.games)
@@ -171,7 +168,7 @@ function CustomMatchSummary._fetchPlayersForSubmatch(subMatchIndex, subMatch, ma
 		end)
 		local indexes = Logic.nilIfEmpty(Array.extractKeys(hash))
 		local maxIndex = indexes and math.max(unpack(Array.extractKeys(hash))) or 0
-		return Array.map(Array.range(1, maxIndex), function(playerIndex)
+		return Array.mapRange(1, maxIndex, function(playerIndex)
 			local matchPlayer = match.opponents[opponentIndex].players[playerIndex]
 			return hash[playerIndex] and (matchPlayer or hash[playerIndex]) or nil
 		end)
@@ -182,7 +179,7 @@ end
 ---@param subMatchIndex integer
 ---@param subMatch table
 ---@param extradata table
----@return Widget
+---@return Renderable
 function CustomMatchSummary._createSubMatch(players, subMatchIndex, subMatch, extradata)
 	-- Add submatch header
 	local header
@@ -206,7 +203,7 @@ function CustomMatchSummary._createSubMatch(players, subMatchIndex, subMatch, ex
 		:css('text-align', 'right')
 		:css('width', '40%')
 		:node(OpponentDisplay.BlockPlayers{
-			opponent = {players = players[1]},
+			opponent = {players = players[1], type = 'solo', extradata = {}},
 			overflow = 'ellipsis',
 			showLink = true,
 			flip = true,
@@ -233,7 +230,7 @@ function CustomMatchSummary._createSubMatch(players, subMatchIndex, subMatch, ex
 		:css('text-align', 'left')
 		:css('width', '40%')
 		:node(OpponentDisplay.BlockPlayers{
-			opponent = {players = players[2]},
+			opponent = {players = players[2], type = 'solo', extradata = {}},
 			overflow = 'ellipsis',
 			showLink = true,
 			flip = false,
@@ -257,8 +254,6 @@ function CustomMatchSummary._opponentCardsDisplay(args)
 	local flip = args.flip
 	local date = args.date
 
-	local color = flip and CARD_COLOR_2 or CARD_COLOR_1
-
 	local sideWrapper = mw.html.create('div')
 		:css('display', 'flex')
 		:css('flex-direction', 'column')
@@ -276,7 +271,6 @@ function CustomMatchSummary._opponentCardsDisplay(args)
 		local cardDisplays = {}
 		for _, card in ipairs(cardData) do
 			table.insert(cardDisplays, mw.html.create('div')
-				:addClass('brkts-popup-side-color-' .. color)
 				:addClass('brkts-champion-icon')
 				:node(CharacterIcon.Icon{
 					character = card,
@@ -305,7 +299,6 @@ function CustomMatchSummary._opponentCardsDisplay(args)
 			local towerCardDisplay = mw.html.create('div')
 					:addClass('brkts-popup-body-element-thumbs')
 					:tag('div')
-						:addClass('brkts-popup-side-color-' .. color)
 						:addClass('brkts-champion-icon')
 						:node(CharacterIcon.Icon{
 							character = cardData.tower,

@@ -14,12 +14,22 @@ local Flags = Lua.import('Module:Flags')
 local FnUtil = Lua.import('Module:FnUtil')
 local Json = Lua.import('Module:Json')
 local Logic = Lua.import('Module:Logic')
+local Namespace = Lua.import('Module:Namespace')
 local Operator = Lua.import('Module:Operator')
 local Page = Lua.import('Module:Page')
 local PageVariableNamespace = Lua.import('Module:PageVariableNamespace')
 local Streams = Lua.import('Module:Links/Stream')
 local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
+local TeamTemplate = Lua.import('Module:TeamTemplate')
+local Tournament = Lua.import('Module:Tournament')
+
+local Condition = Lua.import('Module:Condition')
+local ConditionTree = Condition.Tree
+local ConditionNode = Condition.Node
+local Comparator = Condition.Comparator
+local BooleanOperator = Condition.BooleanOperator
+local ColumnName = Condition.ColumnName
 
 local Info = Lua.import('Module:Info', {loadData = true})
 local Links = Lua.import('Module:Links')
@@ -27,8 +37,7 @@ local Links = Lua.import('Module:Links')
 local MatchGroupUtil = Lua.import('Module:MatchGroup/Util')
 local PlayerExt = Lua.import('Module:Player/Ext/Custom')
 
-local OpponentLibraries = Lua.import('Module:OpponentLibraries')
-local Opponent = OpponentLibraries.Opponent
+local Opponent = Lua.import('Module:Opponent/Custom')
 
 local globalVars = PageVariableNamespace{cached = true}
 
@@ -54,6 +63,13 @@ local MatchGroupInputUtil = {}
 ---@field match2players MGIParsedPlayer[]
 ---@field startingpoints number?
 ---@field extradata table
+
+---@class MGIParsedDate
+---@field date string
+---@field dateexact boolean
+---@field timestamp integer
+---@field timezoneId string?
+---@field timezoneOffset string?
 
 local NOT_PLAYED_INPUTS = {
 	'skip',
@@ -89,14 +105,14 @@ MatchGroupInputUtil.WINNER_DRAW = 0
 
 local ASSUME_FINISHED_AFTER = {
 	EXACT = 30800,
-	ESTIMATE = 86400,
+	ESTIMATE = DateExt.daysToSeconds(1),
 }
 MatchGroupInputUtil.ASSUME_FINISHED_AFTER = ASSUME_FINISHED_AFTER
 
 local NOW = os.time()
 local contentLanguage = mw.getContentLanguage()
 
----@class MatchGroupMvpPlayer
+---@class MatchGroupMvpPlayer: MGIParsedPlayer
 ---@field displayname string
 ---@field name string
 ---@field comment string?
@@ -114,10 +130,12 @@ local contentLanguage = mw.getContentLanguage()
 ---@field player standardPlayer?
 ---@field games string[]
 ---@field reason string?
+---@field references table[]?
+---@field hideComment boolean
 
 ---@param dateString string?
 ---@param dateFallbacks string[]?
----@return {date: string, dateexact: boolean, timestamp: integer, timezoneId: string?, timezoneOffset: string?}
+---@return MGIParsedDate
 function MatchGroupInputUtil.readDate(dateString, dateFallbacks)
 	if dateString then
 		-- Extracts the '-4:00' out of <abbr data-tz="-4:00" title="Eastern Daylight Time (UTC-4)">EDT</abbr>
@@ -168,7 +186,10 @@ end
 ---@return match2[]
 MatchGroupInputUtil.fetchStandaloneMatchGroup = FnUtil.memoize(function(bracketId)
 	return mw.ext.LiquipediaDB.lpdb('match2', {
-		conditions = '[[namespace::130]] AND [[match2bracketid::' .. bracketId .. ']]',
+		conditions = tostring(ConditionTree(BooleanOperator.all):add{
+			ConditionNode(ColumnName('namespace'), Comparator.eq, Namespace.matchNamespaceId()),
+			ConditionNode(ColumnName('match2bracketid'), Comparator.eq, bracketId)
+		}),
 		limit = 5000,
 	})
 end)
@@ -221,8 +242,9 @@ function MatchGroupInputUtil.readOpponent(match, opponentIndex, options)
 	if opponent.type == Opponent.team then
 		local manualPlayersInput = MatchGroupInputUtil.extractManualPlayersInput(match, opponentIndex, opponentInput)
 		substitutions = manualPlayersInput.substitutions
+		local template = TeamTemplate.getRawOrNil(opponent.template) or {}
 		opponent.players = MatchGroupInputUtil.readPlayersOfTeam(
-			Opponent.toName(opponent) or '',
+			template.historicaltemplate or template.templatename or '',
 			manualPlayersInput,
 			options,
 			{timestamp = match.timestamp, timezoneOffset = match.timezoneOffset}
@@ -252,7 +274,7 @@ The opponent struct is retrieved programmatically via Module:Opponent, by using 
 Using the team template extension, the opponent struct is standardised and not user input dependant, unlike the record.
 ]]
 ---@param record table
----@param opponent standardOpponent|StarcraftStandardOpponent|StormgateStandardOpponent|WarcraftStandardOpponent
+---@param opponent standardOpponent|StarcraftStandardOpponent
 ---@param substitutions MatchGroupInputSubstituteInformation[]?
 ---@return MGIParsedOpponent
 function MatchGroupInputUtil.mergeRecordWithOpponent(record, opponent, substitutions)
@@ -288,30 +310,31 @@ end
 ---@nodiscard
 function MatchGroupInputUtil.getTournamentContext(obj, parent)
 	parent = parent or {}
+	local tournamentContext = Tournament.partialTournamentFromContext()
 	local vars = {}
-	vars.game = Logic.emptyOr(obj.game, parent.game, globalVars:get('tournament_game'))
-	vars.icon = Logic.emptyOr(obj.icon, parent.icon, globalVars:get('tournament_icon'))
-	vars.icondark = Logic.emptyOr(obj.iconDark, parent.icondark, globalVars:get('tournament_icondark'))
+	vars.game = Logic.emptyOr(obj.game, parent.game, tournamentContext.game)
+	vars.icon = Logic.emptyOr(obj.icon, parent.icon, tournamentContext.icon)
+	vars.icondark = Logic.emptyOr(obj.iconDark, parent.icondark, tournamentContext.iconDark)
 	vars.liquipediatier = Logic.emptyOr(
 		obj.liquipediatier,
 		parent.liquipediatier,
-		globalVars:get('tournament_liquipediatier')
+		tournamentContext.liquipediaTier
 	)
 	vars.liquipediatiertype = Logic.emptyOr(
 		obj.liquipediatiertype,
 		parent.liquipediatiertype,
-		globalVars:get('tournament_liquipediatiertype')
+		tournamentContext.liquipediaTierType
 	)
 	vars.publishertier = Logic.emptyOr(
 		obj.publishertier,
 		parent.publishertier,
-		globalVars:get('tournament_publishertier')
+		tournamentContext.publisherTier
 	)
-	vars.series = Logic.emptyOr(obj.series, parent.series, globalVars:get('tournament_series'))
-	vars.shortname = Logic.emptyOr(obj.shortname, parent.shortname, globalVars:get('tournament_shortname'))
-	vars.tickername = Logic.emptyOr(obj.tickername, parent.tickername, globalVars:get('tournament_tickername'))
-	vars.tournament = Logic.emptyOr(obj.tournament, parent.tournament, globalVars:get('tournament_name'))
-	vars.type = Logic.emptyOr(obj.type, parent.type, globalVars:get('tournament_type'))
+	vars.series = Logic.emptyOr(obj.series, parent.series, tournamentContext.series)
+	vars.shortname = Logic.emptyOr(obj.shortname, parent.shortname, tournamentContext.shortName)
+	vars.tickername = Logic.emptyOr(obj.tickername, parent.tickername, tournamentContext.tickerName)
+	vars.tournament = Logic.emptyOr(obj.tournament, parent.tournament, tournamentContext.fullName)
+	vars.type = Logic.emptyOr(obj.type, parent.type, tournamentContext.type)
 	vars.patch = Logic.emptyOr(obj.patch, parent.patch, globalVars:get('tournament_patch'))
 	vars.date = Logic.emptyOr(obj.date, parent.date)
 	vars.mode = Logic.emptyOr(obj.mode, parent.mode)
@@ -320,7 +343,7 @@ function MatchGroupInputUtil.getTournamentContext(obj, parent)
 end
 
 ---@param match table
----@param opponents? table[]
+---@param opponents? MGIParsedOpponent[]
 ---@return {players: MatchGroupMvpPlayer[], points: integer}?
 function MatchGroupInputUtil.readMvp(match, opponents)
 	if not match.mvp then return end
@@ -330,7 +353,7 @@ function MatchGroupInputUtil.readMvp(match, opponents)
 	local players = mw.text.split(match.mvp, ',')
 
 	-- parse the players to get their information
-	opponents = Logic.isNotDeepEmpty(opponents) and opponents or MatchGroupUtil.normalizeSubtype(match, 'opponent')
+	opponents = Logic.isNotDeepEmpty(opponents) and opponents or MatchGroupInputUtil.normalizeSubtype(match, 'opponent')
 	local parsedPlayers = Array.map(players, function(player, playerIndex)
 		local link = mw.ext.TeamLiquidIntegration.resolve_redirect(mw.text.split(player, '|')[1]):gsub(' ', '_')
 		for _, opponent in ipairs(opponents) do
@@ -389,6 +412,8 @@ function MatchGroupInputUtil.extractManualPlayersInput(match, opponentIndex, opp
 			player = makeStandardPlayer(substitution.out),
 			games = Logic.nilIfEmpty(Array.parseCommaSeparatedString(substitution.games, ';')),
 			reason = substitution.reason,
+			references = substitution.references,
+			hideComment = Logic.readBoolOrNil(substitution.hideComment),
 		}
 	end)
 
@@ -459,12 +484,6 @@ function MatchGroupInputUtil.readPlayersOfTeam(teamName, manualPlayersInput, opt
 	local playerIndex = 1
 	local varPrefix = teamName .. '_p' .. playerIndex
 	local name = globalVars:get(varPrefix)
-	-- if we do not find a player for the teamName try to find them for the teamName with underscores
-	if not name then
-		teamName = teamName:gsub(' ', '_')
-		varPrefix = teamName .. '_p' .. playerIndex
-		name = globalVars:get(varPrefix)
-	end
 
 	while name do
 		if options.maxNumPlayers and (playersIndex >= options.maxNumPlayers) then break end
@@ -534,7 +553,9 @@ function MatchGroupInputUtil._getCasterInformation(name, flag, displayName)
 	displayName = Logic.emptyOr(displayName, globalVars:get(name .. 'dn'))
 
 	if String.isEmpty(flag) or String.isEmpty(displayName) then
-		local parent = globalVars:get('tournament_parent') or mw.title.getCurrentTitle().text
+		local tournamentContext = Tournament.partialTournamentFromContext()
+
+		local parent = tournamentContext.pageName or mw.title.getCurrentTitle().text
 		local pageName = mw.ext.TeamLiquidIntegration.resolve_redirect(name):gsub(' ', '_')
 		local data = mw.ext.LiquipediaDB.lpdb('broadcasters', {
 			conditions = '[[page::' .. pageName .. ']] AND [[parent::' .. parent .. ']]',
@@ -622,7 +643,7 @@ end
 
 ---@param status string
 ---@param winnerInput integer|string|nil
----@param opponents {score: number, status: string, placement: integer?}[]
+---@param opponents MGIParsedOpponent[]
 ---@return integer? # Winner
 function MatchGroupInputUtil.getWinner(status, winnerInput, opponents)
 	if status == MatchGroupInputUtil.MATCH_STATUS.NOT_PLAYED then
@@ -642,7 +663,7 @@ end
 
 ---Find the opponent with placement 1
 ---If multiple opponents share this placement, the first one is returned
----@param opponents {placement: integer?}[]
+---@param opponents MGIParsedOpponent[]
 ---@return integer?
 function MatchGroupInputUtil.findOpponentWithFirstPlace(opponents)
 	local firstPlace = Array.indexOf(opponents, function(opponent)
@@ -746,7 +767,7 @@ function MatchGroupInputUtil.isNotPlayedInput(input)
 	return Table.includes(NOT_PLAYED_INPUTS, input)
 end
 
----@param opponents {status: string, score: number?}[]
+---@param opponents MGIParsedOpponent[]
 ---@param winnerInput integer|string|nil
 ---@return boolean
 function MatchGroupInputUtil.isDraw(opponents, winnerInput)
@@ -765,14 +786,14 @@ function MatchGroupInputUtil.isDraw(opponents, winnerInput)
 end
 
 -- Check if any opponent has a none-standard status
----@param opponents {status: string}[]
+---@param opponents MGIParsedOpponent[]
 ---@return boolean
 function MatchGroupInputUtil.hasSpecialStatus(opponents)
 	return Array.any(opponents, function (opponent)
-			return opponent.status and opponent.status ~= MatchGroupInputUtil.STATUS.SCORE end)
+			return opponent.status ~= nil and opponent.status ~= MatchGroupInputUtil.STATUS.SCORE end)
 end
 
----@param opponents {status: string?}[]
+---@param opponents MGIParsedOpponent[]
 ---@param status string
 ---@return integer
 function MatchGroupInputUtil._opponentWithStatus(opponents, status)
@@ -780,14 +801,14 @@ function MatchGroupInputUtil._opponentWithStatus(opponents, status)
 end
 
 -- function to check for Normal Scores
----@param opponents {status: string?}[]
+---@param opponents MGIParsedOpponent[]
 ---@return boolean
 function MatchGroupInputUtil.hasScore(opponents)
 	return MatchGroupInputUtil._opponentWithStatus(opponents, MatchGroupInputUtil.STATUS.SCORE) ~= 0
 end
 
 -- Get the winner when letter results (W/L etc)
----@param opponents {status: string?}[]
+---@param opponents MGIParsedOpponent[]
 ---@return integer
 function MatchGroupInputUtil.getDefaultWinner(opponents)
 	local idx = MatchGroupInputUtil._opponentWithStatus(opponents, MatchGroupInputUtil.STATUS.DEFAULT_WIN)
@@ -817,7 +838,7 @@ end
 
 ---@param match table
 ---@param maps table[]
----@param opponents {score: integer?}[]
+---@param opponents MGIParsedOpponent[]
 ---@return boolean
 function MatchGroupInputUtil.matchIsFinished(match, maps, opponents)
 	if MatchGroupInputUtil.isNotPlayed(match.winner, match.finished) then
@@ -852,10 +873,9 @@ function MatchGroupInputUtil.matchIsFinished(match, maps, opponents)
 	end
 
 	local bestof = match.bestof
-	if not bestof then
+	if not bestof or bestof == 0 then
 		return false
 	end
-	-- TODO: Investigate if bestof = 0 needs to be handled
 
 	return MatchGroupInputUtil.majorityHasBeenWon(bestof, opponents)
 end
@@ -926,21 +946,33 @@ end
 ---@param playerLink string?
 ---@return integer?
 function MatchGroupInputUtil.findPlayerId(players, playerInput, playerLink)
-	if Logic.isEmpty(playerInput) and Logic.isEmpty(playerLink) then
+	local inputIsEmpty = String.isEmpty(playerInput)
+	local linkIsEmpty = String.isEmpty(playerLink)
+
+	if inputIsEmpty and linkIsEmpty then
 		return
 	end
 
-	local playerLinks = Array.map(players, Operator.property('name'))
-	local playerIndex = Array.indexOf(playerLinks, FnUtil.curry(Operator.eq, playerLink))
+	local playerIndex = 0
+
+	if not linkIsEmpty then
+		playerIndex = Array.indexOf(players, function (player)
+			return player.name == playerLink
+		end)
+	end
 	if playerIndex > 0 then
 		return playerIndex
 	end
 
-	local playerDisplayNames = Array.map(players, Operator.property('displayname'))
-	playerIndex = Array.indexOf(playerDisplayNames, FnUtil.curry(Operator.eq, playerInput))
+	if not inputIsEmpty then
+		playerIndex = Array.indexOf(players, function (player)
+			return player.displayname == playerInput
+		end)
+	end
 	if playerIndex > 0 then
 		return playerIndex
 	end
+	mw.ext.TeamLiquidIntegration.add_category('Pages with unknown player input in matches')
 	mw.log('Player with id ' .. playerInput .. ' not found in opponent data')
 end
 
@@ -1024,6 +1056,9 @@ end
 ---@param standaloneMatch table
 ---@return table
 function MatchGroupInputUtil.mergeStandaloneIntoMatch(match, standaloneMatch)
+	---@param input table
+	---@return table
+	---@overload fun(input: string): table?
 	local function ensureTable(input)
 		if type(input) == 'table' then
 			return input
@@ -1057,24 +1092,18 @@ function MatchGroupInputUtil.mergeStandaloneIntoMatch(match, standaloneMatch)
 	return match
 end
 
----@alias readDateFunction fun(match: table): {
----date: string,
----dateexact: boolean,
----timestamp: integer,
----timezoneId: string?,
----timezoneOffset:string?,
----}
+---@alias readDateFunction fun(match: table): MGIParsedDate
 
 ---@class MatchParserInterface
----@field extractMaps fun(match: table, opponents: table[], mapProps: any?): table[]
+---@field extractMaps fun(match: table, opponents: MGIParsedOpponent[], mapProps: any?): table[]
 ---@field getBestOf fun(bestOfInput: string|integer|nil, maps: table[]): integer?
 ---@field switchToFfa? fun(match: table, opponents: table[]): boolean
----@field calculateMatchScore? fun(maps: table[], opponents: table[]): fun(opponentIndex: integer): integer?
+---@field calculateMatchScore? fun(maps: table[], opponents: MGIParsedOpponent[]): fun(opponentIndex: integer): integer?
 ---@field removeUnsetMaps? fun(maps: table[]): table[]
----@field getExtraData? fun(match: table, games: table[], opponents: table[]): table?
+---@field getExtraData? fun(match: table, games: table[], opponents: MGIParsedOpponent[]): table?
 ---@field adjustOpponent? fun(opponent: MGIParsedOpponent, opponentIndex: integer)
 ---@field getLinks? fun(match: table, games: table[]): table
----@field getHeadToHeadLink? fun(match: table, opponents: table[]): string?
+---@field getHeadToHeadLink? fun(match: table, opponents: MGIParsedOpponent[]): string?, string?
 ---@field getPatch? fun(match: table, games: table[]): string?
 ---@field readDate? readDateFunction
 ---@field getMode? fun(opponents: table[]): string
@@ -1097,11 +1126,10 @@ end
 --- - getExtraData(match, games, opponents): table?
 --- - adjustOpponent(opponent, opponentIndex)
 --- - getLinks(match, games): table?
---- - getHeadToHeadLink(match, opponents): string?
+--- - getHeadToHeadLink(match, opponents): string?, string?
 --- - getPatch(match, games): string?
 --- - readDate(match): table
 --- - getMode(opponents): string?
---- - readOpponent(match, opponentIndex, opponentConfig): MGIParsedOpponent
 ---
 --- Additionally, the Parser may have the following properties:
 --- - DEFAULT_MODE: string
@@ -1119,9 +1147,8 @@ function MatchGroupInputUtil.standardProcessMatch(match, Parser, FfaParser, mapP
 	local dateProps = MatchGroupInputUtil.getMatchDate(Parser, matchInput)
 	Table.mergeInto(match, dateProps)
 
-	local readOpponent = Parser.readOpponent or MatchGroupInputUtil.readOpponent
 	local opponents = Array.mapIndexes(function(opponentIndex)
-		local opponent = readOpponent(match, opponentIndex, Parser.OPPONENT_CONFIG)
+		local opponent = MatchGroupInputUtil.readOpponent(match, opponentIndex, Parser.OPPONENT_CONFIG)
 		if opponent and Parser.adjustOpponent then
 			Parser.adjustOpponent(opponent, opponentIndex)
 		end
@@ -1142,7 +1169,9 @@ function MatchGroupInputUtil.standardProcessMatch(match, Parser, FfaParser, mapP
 
 	match.links = Parser.getLinks and Parser.getLinks(match, games) or MatchGroupInputUtil.getLinks(match)
 	if Parser.getHeadToHeadLink then
-		match.links.headtohead = Parser.getHeadToHeadLink(match, opponents)
+		local h2hLinkMediawiki, h2hLinkLighthouse = Parser.getHeadToHeadLink(match, opponents)
+		match.links.headtohead = h2hLinkMediawiki
+		match.links.headtohead_lh = h2hLinkLighthouse
 	end
 
 	local autoScoreFunction = (Parser.calculateMatchScore and MatchGroupInputUtil.canUseAutoScore(match, games))
@@ -1160,15 +1189,17 @@ function MatchGroupInputUtil.standardProcessMatch(match, Parser, FfaParser, mapP
 	match.finished = MatchGroupInputUtil.matchIsFinished(match, games, opponents)
 
 	if match.finished then
-		match.status = MatchGroupInputUtil.getMatchStatus(matchInput.winner, matchInput.finished, opponents)
+		match.status = MatchGroupInputUtil.getMatchStatus(matchInput.winner, matchInput.finished --[[@as string?]], opponents)
 		match.winner = MatchGroupInputUtil.getWinner(match.status, matchInput.winner, opponents)
 		Array.forEach(opponents, function(opponent, opponentIndex)
 			opponent.placement = MatchGroupInputUtil.placementFromWinner(match.status, match.winner, opponentIndex)
 		end)
 	end
 
+	local tournamentContext = Tournament.partialTournamentFromContext()
+
 	match.mode = Parser.getMode and Parser.getMode(opponents)
-		or Logic.emptyOr(match.mode, globalVars:get('tournament_mode'), Parser.DEFAULT_MODE)
+		or Logic.emptyOr(match.mode, tournamentContext.mode, Parser.DEFAULT_MODE)
 	if Parser.getPatch then
 		match.patch = Parser.getPatch(match, games)
 	end
@@ -1177,6 +1208,7 @@ function MatchGroupInputUtil.standardProcessMatch(match, Parser, FfaParser, mapP
 	match.stream = Streams.processStreams(match)
 	match.extradata = Table.merge(
 		{casters = MatchGroupInputUtil.readCasters(match, {sortCasters = Info.config.match2.sortCasters})},
+		MatchGroupInputUtil.readSetHeaders(matchInput),
 		Parser.getExtraData and Parser.getExtraData(match, games, opponents) or {}
 	)
 
@@ -1188,19 +1220,19 @@ end
 
 ---@class MapParserInterface
 ---@field calculateMapScore? fun(map: table): fun(opponentIndex: integer): integer?
----@field getExtraData? fun(match: table, game: table, opponents: table[]): table?
+---@field getExtraData? fun(match: table, game: table, opponents: MGIParsedOpponent[]): table?
 ---@field getLength? fun(map: table): string
 ---@field getMap? fun(mapInput: table): table
 ---@field getMapName? fun(game: table, mapIndex: integer, match: table): string?, string?
----@field getMapMode? fun(match: table, game: table, opponents: table[]): string?
----@field getPlayersOfMapOpponent? fun(game: table, opponent:table, opponentIndex: integer): table[]
+---@field getMapMode? fun(match: table, game: table, opponents: MGIParsedOpponent[]): string?
+---@field getPlayersOfMapOpponent? fun(game: table, opponent:MGIParsedOpponent, opponentIndex: integer): table[]
 ---@field getPatch? fun(game: table): string?
----@field mapIsFinished? fun(map: table, opponents: table[], finishedInput: string?, winnerInput: string?): boolean
+---@field mapIsFinished? fun(map: table, opponents: MGIParsedOpponent[],
+---finishedInput: string?, winnerInput: string?): boolean
 ---@field extendMapOpponent? fun(map: table, opponentIndex: integer): table
 ---@field getMapBestOf? fun(map: table): integer?
 ---@field computeOpponentScore? fun(props: table, autoScore?: fun(opponentIndex: integer):integer?): integer?, string?
 ---@field getGame? fun(match: table, map:table): string?
----@field ADD_SUB_GROUP? boolean
 ---@field BREAK_ON_EMPTY? boolean
 ---@field INHERIT_MAP_DATES? boolean
 
@@ -1222,15 +1254,14 @@ end
 --- - getGame(match, map): string?
 ---
 --- Additionally, the Parser may have the following properties:
---- - ADD_SUB_GROUP boolean?
 --- - BREAK_ON_EMPTY boolean?
 ---@param match table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@param Parser MapParserInterface
----@return table
+---@return table[]
 function MatchGroupInputUtil.standardProcessMaps(match, opponents, Parser)
 	local maps = {}
-	local subGroup = 0
+	local nextSubGroup = 1
 	local lastDate = match.date
 
 	for key, mapInput, mapIndex in Table.iter.pairsByPrefix(match, 'map', {requireIndex = true}) do
@@ -1249,10 +1280,8 @@ function MatchGroupInputUtil.standardProcessMaps(match, opponents, Parser)
 
 		Table.mergeInto(map, MatchGroupInputUtil.readDate(dateToUse))
 
-		if Parser.ADD_SUB_GROUP then
-			subGroup = tonumber(map.subgroup) or (subGroup + 1)
-			map.subgroup = subGroup
-		end
+		map.subgroup = tonumber(map.set) or tonumber(map.subgroup) or nextSubGroup
+		nextSubGroup = map.subgroup + 1
 
 		if Parser.getMapName then
 			map.map, map.mapDisplayName = Parser.getMapName(map, mapIndex, match)
@@ -1323,16 +1352,16 @@ function MatchGroupInputUtil.standardProcessMaps(match, opponents, Parser)
 end
 
 ---@class FfaMatchParserInterface
----@field extractMaps fun(match: table, opponents: table[], mapProps: any?): table[]
+---@field extractMaps fun(match: table, opponents: MGIParsedOpponent[], mapProps: any?): table[]
 ---@field parseSettings? fun(match: table, opponentCount: integer): table
----@field calculateMatchScore? fun(maps: table[], opponents: table[]): fun(opponentIndex: integer): integer?
----@field getExtraData? fun(match: table, games: table[], opponents: table[], settings: table): table?
----@field getMode? fun(opponents: table[]): string
+---@field calculateMatchScore? fun(opponents: MGIParsedOpponent[], maps: table[]): fun(opponentIndex: integer): integer?
+---@field getExtraData? fun(match: table, games: table[], opponents: MGIParsedOpponent[], settings: table): table?
+---@field getMode? fun(opponents: MGIParsedOpponent[]): string
 ---@field readDate? readDateFunction
----@field adjustOpponent? fun(opponent: table[], opponentIndex: integer, match: table)
----@field matchIsFinished? fun(match: table, opponents: table[]): boolean
----@field getMatchWinner? fun(status: string, winnerInput: integer|string|nil, opponents: table[]): integer?
----@field extendOpponentIfFinished? fun(match: table, opponent:table)
+---@field adjustOpponent? fun(opponent: MGIParsedOpponent[], opponentIndex: integer, match: table)
+---@field matchIsFinished? fun(match: table, opponents: MGIParsedOpponent[]): boolean
+---@field getMatchWinner? fun(status: string, winnerInput: integer|string|nil, opponents: MGIParsedOpponent[]): integer?
+---@field extendOpponentIfFinished? fun(match: table, opponent: MGIParsedOpponent)
 ---@field DEFAULT_MODE? string
 ---@field DATE_FALLBACKS? string[]
 ---@field OPPONENT_CONFIG? readOpponentOptions
@@ -1344,7 +1373,7 @@ end
 ---
 --- It may optionally have the following functions:
 --- - parseSettings(match, opponentCount): table
---- - calculateMatchScore(maps, opponents): fun(opponentIndex): integer?
+--- - calculateMatchScore(opponents, maps): fun(opponentIndex): integer?
 --- - getExtraData(match, games, opponents, settings): table?
 --- - getMode(opponents): string?
 --- - readDate(match): table
@@ -1415,8 +1444,10 @@ function MatchGroupInputUtil.standardProcessFfaMatch(match, Parser, mapProps)
 		end
 	end
 
+	local tournamentContext = Tournament.partialTournamentFromContext()
+
 	match.mode = Parser.getMode and Parser.getMode(opponents)
-		or Logic.emptyOr(match.mode, globalVars:get('tournament_mode'), Parser.DEFAULT_MODE)
+		or Logic.emptyOr(match.mode, tournamentContext.mode, Parser.DEFAULT_MODE)
 	Table.mergeInto(match, MatchGroupInputUtil.getTournamentContext(match))
 
 	match.stream = Streams.processStreams(match)
@@ -1438,10 +1469,10 @@ end
 ---@class FfaMapParserInterface
 ---@field getMapName? fun(game: table, mapIndex: integer, match: table): string?, string?
 ---@field getPatch? fun(game: table): string?
----@field getPlayersOfMapOpponent? fun(game: table, opponent:table, opponentIndex: integer): table[]
----@field getMapMode? fun(match: table, game: table, opponents: table[]): string?
----@field getExtraData? fun(match: table, game: table, opponents: table[]): table?
----@field readMapOpponent? fun(map: table, matchOpponent: table, opponentIndex: integer): table
+---@field getPlayersOfMapOpponent? fun(game: table, opponent: MGIParsedOpponent, opponentIndex: integer): table[]
+---@field getMapMode? fun(match: table, game: table, opponents: MGIParsedOpponent[]): string?
+---@field getExtraData? fun(match: table, game: table, opponents: MGIParsedOpponent[]): table?
+---@field readMapOpponent? fun(map: table, matchOpponent: MGIParsedOpponent, opponentIndex: integer): table
 ---@field getMapWinner? fun(status: string?, winnerInput: integer|string?, mapOpponents: table[]): integer?
 ---@field mapIsFinished? fun(match: table, map: table): boolean
 ---@field getGame? fun(match: table, map:table): string?
@@ -1458,10 +1489,10 @@ end
 --- - getPlayersOfMapOpponent(map, opponent, opponentMapInput): table[]?
 ---
 ---@param match table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@param scoreSettings table
 ---@param Parser FfaMapParserInterface
----@return table
+---@return table[]
 function MatchGroupInputUtil.standardProcessFfaMaps(match, opponents, scoreSettings, Parser)
 	local maps = {}
 	for key, map, mapIndex in Table.iter.pairsByPrefix(match, 'map', {requireIndex = true}) do
@@ -1521,7 +1552,7 @@ function MatchGroupInputUtil.standardProcessFfaMaps(match, opponents, scoreSetti
 	return maps
 end
 
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return integer[]
 function MatchGroupInputUtil.calculatePlacementOfOpponents(opponents)
 
@@ -1612,7 +1643,7 @@ function MatchGroupInputUtil.parseSettings(match, opponentCount)
 	end)
 
 	-- Info per Placement
-	local placementInfo = Array.map(Array.range(1, opponentCount), function(index)
+	local placementInfo = Array.mapRange(1, opponentCount, function(index)
 		return {
 			placement = index,
 			killPoints = tonumber(match['p' .. index .. '_kill']) or tonumber(match.p_kill),
@@ -1694,7 +1725,7 @@ end
 
 ---@param matchParser {readDate?: readDateFunction, DATE_FALLBACKS?: string[]}
 ---@param matchInput table
----@return {date: string, dateexact: boolean, timestamp: integer, timezoneId: string?, timezoneOffset: string?}
+---@return MGIParsedDate
 function MatchGroupInputUtil.getMatchDate(matchParser, matchInput)
 	local defaultDateParser = function(record)
 		return MatchGroupInputUtil.readDate(record.date, matchParser.DATE_FALLBACKS)
@@ -1726,6 +1757,60 @@ function MatchGroupInputUtil.getMatchDate(matchParser, matchInput)
 	end
 
 	return earliestGameDateStruct
+end
+
+---Get subtypes (opponent, map) as a list
+---@param match table
+---@param type 'opponent'|'map'
+---@return any[]
+function MatchGroupInputUtil.normalizeSubtype(match, type)
+	local listNames
+	if type == 'opponent' then
+		listNames = {'match2opponents', 'opponents'}
+	elseif type == 'map' then
+		listNames = {'match2games', 'games'}
+	else
+		error('Invalid subtype: ' .. type)
+	end
+	for _, listName in ipairs(listNames) do
+		if match[listName] then
+			return match[listName]
+		end
+	end
+
+	return {}
+end
+
+---@param bracketid string?
+---@param matchid string?
+---@return string?
+function MatchGroupInputUtil.getStandaloneId(bracketid, matchid)
+	if not matchid or not bracketid then
+		return nil
+	end
+	return 'MATCH_' .. bracketid .. '_' .. matchid
+end
+
+---Reads the headers of sets within a match.
+---@param args table<string, any>
+---@param prefix string?
+---@return table<string, string>
+function MatchGroupInputUtil.readSetHeaders(args, prefix)
+	-- Temporary during migration from custom input to default 'set' prefix, hence code duplicate
+	if prefix then
+		local setHeaders = Table.filterByKey(args, function(key) return key:match(prefix .. '%d+header') end)
+		if Logic.isNotEmpty(setHeaders) then
+			return Table.map(setHeaders, function(key, value)
+				return 'subgroup' .. (key:sub(#prefix + 1)), value
+			end)
+		end
+	end
+
+	local defaultPrefix = 'set'
+	local setHeaders = Table.filterByKey(args, function(key) return key:match(defaultPrefix .. '%d+header') end)
+	return Table.map(setHeaders, function(key, value)
+		return 'subgroup' .. (key:sub(#defaultPrefix + 1)), value
+	end)
 end
 
 return MatchGroupInputUtil

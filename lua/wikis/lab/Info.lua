@@ -32,8 +32,14 @@ return {
 			allowManual = false,
 		},
 		match2 = {
-			status = 0,
+			status = 2,
 			matchWidth = 180,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
 		},
 	},
 }

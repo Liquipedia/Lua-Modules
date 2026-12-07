@@ -15,9 +15,15 @@ local Logic = Lua.import('Module:Logic')
 local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
 
+local Renderer = Lua.import('Module:Widget/Renderer')
+
+--[[
+DEPRECATED
+
+DO NOT EXTEND THIS CLASS. USE `Module:Widget/Component` INSTEAD.
+]]
 ---@class Widget: BaseClass
 ---@operator call(table): self
----@field context Widget[]
 ---@field props table<string, any>
 local Widget = Class.new(function(self, props)
 	self.props = Table.deepMerge(Table.deepCopy(self.defaultProps), props)
@@ -25,8 +31,6 @@ local Widget = Class.new(function(self, props)
 	if not Array.isArray(self.props.children) then
 		self.props.children = {self.props.children}
 	end
-
-	self.context = {} -- Populated by the parent
 end)
 
 Widget.defaultProps = {}
@@ -38,7 +42,7 @@ function Widget:assertExistsAndCopy(value)
 	return assert(String.nilIfEmpty(value), 'Tried to set a nil value to a mandatory property')
 end
 
----@return (string|Widget|Html|nil)[]|(string|Widget|Html|nil)
+---@return Renderable|Renderable[]?
 function Widget:render()
 	error('A Widget must override the render() function!')
 end
@@ -46,23 +50,7 @@ end
 ---@return string
 function Widget:tryMake()
 	local function renderComponent()
-		local ret = self:render()
-		if not Array.isArray(ret) then
-			ret = {ret}
-		end
-		---@cast ret (string|Widget|Html|nil)[]
-
-		return table.concat(Array.map(ret, function(val)
-			if Class.instanceOf(val, Widget) then
-				---@cast val Widget
-				val.context = self:_nextContext()
-				return val:tryMake()
-			end
-			if val ~= nil then
-				return tostring(val)
-			end
-			return nil
-		end))
+		return Renderer.render(self:render())
 	end
 
 	return Logic.tryOrElseLog(
@@ -72,29 +60,10 @@ function Widget:tryMake()
 	)
 end
 
----@param widget WidgetContext
----@param default any
----@return any
-function Widget:useContext(widget, default)
-	local context = Array.find(self.context, function(node)
-		return Class.instanceOf(node, widget)
-	end)
-	if context then
-		---@cast context WidgetContext
-		return context:getValue(default)
-	end
-	return default
-end
-
 ---@param error Error
 ---@return string
 function Widget:getDerivedStateFromError(error)
 	return tostring(ErrorDisplay.InlineError(error))
-end
-
----@return Widget[]
-function Widget:_nextContext()
-	return {self, unpack(self.context)}
 end
 
 ---@param error Error

@@ -23,7 +23,7 @@ local CustomMap = Class.new(Map)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomMap.run(frame)
 	local map = CustomMap(frame)
 	map.args.informationType = 'Track'
@@ -33,17 +33,17 @@ function CustomMap.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 
 	if id == 'custom' then
 		return Array.appendWith(widgets,
-			Cell{name = 'Architect', content = {args.type}},
-			Cell{name = 'Opened', content = {args.open}},
-			Cell{name = 'Length', content = {args.length}},
-			Cell{name = 'Turns', content = {args.turns}}
+			Cell{name = 'Architect', children = {args.type}},
+			Cell{name = 'Opened', children = {args.open}},
+			Cell{name = 'Length', children = {args.length}},
+			Cell{name = 'Turns', children = {args.turns}}
 		)
 	end
 

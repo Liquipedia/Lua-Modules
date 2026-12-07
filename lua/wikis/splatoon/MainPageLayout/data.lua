@@ -1,0 +1,165 @@
+---
+-- @Liquipedia
+-- page=Module:MainPageLayout/data
+--
+-- Please see https://github.com/Liquipedia/Lua-Modules to contribute
+--
+
+local Lua = require('Module:Lua')
+
+local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
+
+local TournamentsTicker = Lua.import('Module:Widget/MainPage/TournamentsTicker')
+
+local MatchTicker = Lua.import('Module:Widget/MainPage/MatchTicker')
+local ThisDayWidgets = Lua.import('Module:Widget/MainPage/ThisDay')
+local TransfersList = Lua.import('Module:Widget/MainPage/TransfersList')
+local WantToHelp = Lua.import('Module:Widget/MainPage/WantToHelp')
+
+local CONTENT = {
+	theGame = {
+		heading = 'The Game',
+		body = '{{Liquipedia:The Game}}',
+		padding = true,
+		boxid = MainPageLayoutUtil.BoxId.USEFUL_ARTICLES,
+	},
+	wantToHelp = {
+		heading = 'Want To Help?',
+		body = WantToHelp{},
+		padding = true,
+		boxid = MainPageLayoutUtil.BoxId.WANT_TO_HELP,
+	},
+	transfers = {
+		heading = 'Transfers',
+		body = TransfersList{
+			transferPage = MainPageLayoutUtil.getQuarterlyTransferPage()
+		},
+		boxid = MainPageLayoutUtil.BoxId.TRANSFERS,
+	},
+	thisDay = {
+		heading = ThisDayWidgets.Title(),
+		body = ThisDayWidgets.Content{ birthdayListPage = 'Birthday list' },
+		padding = true,
+		boxid = MainPageLayoutUtil.BoxId.THIS_DAY,
+	},
+	matches = {
+		noPanel = true,
+		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
+		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
+	},
+	tournaments = {
+		noPanel = true,
+		body = TournamentsTicker{
+			upcomingDays = 180,
+			completedDays = 180,
+			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
+		},
+		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
+	},
+}
+
+return {
+	banner = {
+		lightmode = 'Splatoon full default_lightmode.svg',
+		darkmode = 'Splatoon full default_darkmode.svg',
+	},
+	metadesc = 'Comprehensive Splatoon wiki with articles covering everything from weapons, games , maps, ' ..
+		'to strategies, to tournaments, to competitive players and teams.',
+	title = 'Splatoon',
+	navigation = {
+		{
+			file = 'Splatoon Player-Header.jpg',
+			title = 'Players',
+			link = 'Portal:Players',
+			count = {
+				method = 'LPDB',
+				table = 'player',
+			},
+		},
+		{
+			file = 'Splatoon SelfieHero-Header.jpg',
+			title = 'Teams',
+			link = 'Portal:Teams',
+			count = {
+				method = 'LPDB',
+				table = 'team',
+			},
+		},
+		{
+			file = 'Splatoon Transfer-Header.jpg',
+			title = 'Transfers',
+			link = 'Portal:Transfers',
+			count = {
+				method = 'LPDB',
+				table = 'transfer',
+			},
+		},
+		{
+			file = 'Splatoon TournamentsHeader.jpg',
+			title = 'Tournaments',
+			link = 'Portal:Tournaments',
+			count = {
+				method = 'LPDB',
+				table = 'tournament',
+			},
+		},
+		{
+			file = 'S3 Scorch Gorge Promo Render.jpg',
+			title = 'Maps',
+			link = 'Portal:Maps',
+		},
+		{
+			file = 'Splatoon StatisticsHeader.jpg',
+			title = 'Statistics',
+			link = 'Portal:Statistics',
+		},
+	},
+	layouts = {
+		main = {
+			{ -- Top
+				size = 12,
+				children = {
+					{
+						mobileOrder = 1,
+						noPanel = true,
+						content = CONTENT.matches,
+					},
+				},
+			},
+			{ -- Left
+				sizes = {xxl = 6, xxxl = 6},
+				children = {
+					{
+						mobileOrder = 4,
+						content = CONTENT.thisDay,
+					},
+					{
+						mobileOrder = 5,
+						content = CONTENT.transfers,
+					},
+					{
+						mobileOrder = 6,
+						content = CONTENT.wantToHelp,
+					},
+				}
+			},
+			{ -- Right
+				sizes = {xxl = 6, xxxl = 6},
+				children = {
+					{
+						mobileOrder = 3,
+						content = CONTENT.tournaments,
+					},
+				},
+			},
+			{
+				children = {
+					{
+						mobileOrder = 7,
+						content = CONTENT.theGame,
+					},
+				},
+			},
+		},
+	},
+}

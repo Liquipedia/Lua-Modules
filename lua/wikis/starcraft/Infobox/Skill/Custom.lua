@@ -27,7 +27,7 @@ local ENERGY_ICON = '[[File:EnergyIcon.gif|link=Energy]]'
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomSkill.run(frame)
 	local skill = CustomSkill(frame)
 
@@ -39,27 +39,27 @@ function CustomSkill.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 
 	if id == 'custom' then
 		return {
-			Cell{name = 'Area of Effect', content = {args.area}},
-			Cell{name = 'Move Speed', content = {args.movespeed}},
-			Cell{name = 'Researched from', content = {self.caller:getResearchFrom()}},
-			Cell{name = 'Research Cost', content = {self.caller:getResearchCost()}},
-			Cell{name = 'Research Hotkey', content = {self.caller:getResearchHotkey()}},
+			Cell{name = 'Area of Effect', children = {args.area}},
+			Cell{name = 'Move Speed', children = {args.movespeed}},
+			Cell{name = 'Researched from', children = {self.caller:getResearchFrom()}},
+			Cell{name = 'Research Cost', children = {self.caller:getResearchCost()}},
+			Cell{name = 'Research Hotkey', children = {self.caller:getResearchHotkey()}},
 		}
 	elseif id == 'cost' then
-		return {Cell{name = 'Cost', content = {self.caller:getCostDisplay()}}}
+		return {Cell{name = 'Cost', children = {self.caller:getCostDisplay()}}}
 	elseif id == 'hotkey' then
-		return {Cell{name = '[[Shortcuts|Hotkey]]', content = {self.caller:getHotkeys()}}}
+		return {Cell{name = '[[Shortcuts|Hotkey]]', children = {self.caller:getHotkeys()}}}
 	elseif id == 'cooldown' then
-		return {Cell{name = '[[Cooldown]]', content = {args.cooldown}}}
+		return {Cell{name = '[[Cooldown]]', children = {args.cooldown}}}
 	elseif id == 'duration' then
-		return {Cell{name = '[[Game Speed|Duration]]', content = {args.duration}}}
+		return {Cell{name = '[[Game Speed|Duration]]', children = {args.duration}}}
 	end
 
 	return widgets

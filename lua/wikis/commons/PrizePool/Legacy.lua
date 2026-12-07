@@ -18,12 +18,11 @@ local Template = Lua.import('Module:Template')
 local CustomPrizePool = Lua.import('Module:PrizePool/Custom')
 local CustomAwardPrizePool = Lua.import('Module:PrizePool/Award/Custom')
 
-local OpponentLibrary = Lua.import('Module:OpponentLibraries')
-local Opponent = OpponentLibrary.Opponent
+local Opponent = Lua.import('Module:Opponent/Custom')
 
 local LegacyPrizePool = {}
 
-local SPECIAL_PLACES = {dq = 'dq', dnf = 'dnf', dnp = 'dnp', w = 'w', d = 'd', l = 'l', q = 'q'}
+local SPECIAL_PLACES = {dq = 'dq', dnf = 'dnf', dnp = 'dnp', w = 'w', d = 'd', l = 'l'}
 
 local CACHED_DATA = {
 	next = {points = 1, qual = 1, freetext = 1},
@@ -40,7 +39,7 @@ local IS_SOLO = false
 LegacyPrizePool.BASE_CURRENCY = 'USD'
 
 ---@param dependency table<string, function>?
----@return Html
+---@return VNode
 function LegacyPrizePool.run(dependency)
 	local args = Template.retrieveReturnValues('LegacyPrizePool')
 	---@type table
@@ -57,7 +56,7 @@ function LegacyPrizePool.run(dependency)
 	newArgs.syncPlayers = false
 
 	newArgs.prizesummary = (header.prizeinfo and not header.noprize) and true or false
-	newArgs.cutafter = header.cutafter
+	newArgs.collapseafter = header.cutafter
 	newArgs.lpdb_prefix = header.lpdb_prefix
 	newArgs.fillPlaceRange = Logic.readBool(header.fillPlaceRange) or false
 

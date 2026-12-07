@@ -8,23 +8,28 @@
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
-local Class = Lua.import('Module:Class')
-
 local StreamLinks = Lua.import('Module:Links/Stream')
 
-local Widget = Lua.import('Module:Widget')
+local Component = Lua.import('Module:Widget/Component')
 local MatchStream = Lua.import('Module:Widget/Match/Stream')
 
----@class MatchStreamsContainer: Widget
----@operator call(table): MatchStreamsContainer
-local MatchStreamsContainer = Class.new(Widget)
-MatchStreamsContainer.defaultProps = {
-	callToActionLimit = 0,
+---@class MatchStreamsContainerProps
+---@field streams table
+---@field hideCtaText boolean?
+---@field maxStreams integer?
+---@field matchIsLive boolean?
+---@field growButtons boolean?
+---@field buttonSize ButtonSize?
+
+local defaultProps = {
+	matchIsLive = true,
+	buttonSize = 'sm',
 }
 
----@return Widget?
-function MatchStreamsContainer:render()
-	local streams = self.props.streams
+---@param props MatchStreamsContainerProps
+---@return VNode[]?
+local function MatchStreamsContainer(props)
+	local streams = props.streams
 	if not streams then
 		return nil
 	end
@@ -40,15 +45,20 @@ function MatchStreamsContainer:render()
 		return nil
 	end
 
-	local useCallToAction = numberOfStreams <= self.props.callToActionLimit
+	if props.maxStreams and numberOfStreams > props.maxStreams then
+		processedStreams = Array.sub(processedStreams, 1, props.maxStreams)
+	end
 
 	return Array.map(processedStreams, function(stream)
 		return MatchStream{
 			platform = stream.platform,
 			stream = stream.stream,
-			callToAction = useCallToAction,
+			matchIsLive = props.matchIsLive,
+			grow = props.growButtons,
+			buttonSize = props.buttonSize,
+			hideCtaText = props.hideCtaText,
 		}
 	end)
 end
 
-return MatchStreamsContainer
+return Component.component(MatchStreamsContainer, defaultProps)

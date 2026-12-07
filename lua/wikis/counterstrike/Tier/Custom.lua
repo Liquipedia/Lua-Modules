@@ -6,17 +6,20 @@
 --
 
 local Lua = require('Module:Lua')
-local Table = require('Module:Table')
 
+local Table = Lua.import('Module:Table')
 local Tier = Lua.import('Module:Tier/Utils')
 
 local NON_BREAKING_SPACE = '&nbsp;'
+
+---@class CounterstrikeTierTypeRawData: TierRawData
+---@field prioTierType boolean
 
 ---@class CounterstrikeTierUtils: TierUtils
 local TierCustom = Table.copy(Tier)
 
 --- Builds the display for a given (tier, tierType) tuple
----@param tier integer
+---@param tier string|integer
 ---@param tierType string?
 ---@param options table?
 ---@return string?
@@ -24,6 +27,8 @@ function TierCustom.display(tier, tierType, options)
 	local tierData, tierTypeData = Tier.raw(tier, tierType)
 
 	if not tierData then return end
+
+	---@cast tierTypeData CounterstrikeTierTypeRawData
 
 	options = options or {}
 

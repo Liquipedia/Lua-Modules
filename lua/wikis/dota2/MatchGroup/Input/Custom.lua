@@ -11,17 +11,20 @@ local Array = Lua.import('Module:Array')
 local FnUtil = Lua.import('Module:FnUtil')
 local HeroNames = Lua.import('Module:HeroNames', {loadData = true})
 local Logic = Lua.import('Module:Logic')
+local PageVariableNamespace = Lua.import('Module:PageVariableNamespace')
 local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
 local Variables = Lua.import('Module:Variables')
 
 local MatchGroupInputUtil = Lua.import('Module:MatchGroup/Input/Util')
-local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 
-local OpponentLibraries = Lua.import('Module:OpponentLibraries')
-local Opponent = OpponentLibraries.Opponent
+local Opponent = Lua.import('Module:Opponent/Custom')
+
+local globalVars = PageVariableNamespace{cached = true}
 
 local CustomMatchGroupInput = {}
+
+---@class Dota2MatchParser: MatchParserInterface
 local MatchFunctions = {}
 local MapFunctions = {}
 
@@ -38,11 +41,11 @@ MatchFunctions.getBestOf = MatchGroupInputUtil.getBestOf
 ---@field getMap fun(mapInput: table): table
 ---@field getLength fun(map: table): string?
 ---@field getSide fun(map: table, opponentIndex: integer): string?
----@field getObjectives fun(map: table, opponentIndex: integer): string?
+---@field getObjectives fun(map: table, opponentIndex: integer): table?
 ---@field getHeroPicks fun(map: table, opponentIndex: integer): string[]?
 ---@field getHeroBans fun(map: table, opponentIndex: integer): string[]?
----@field getParticipants fun(map: table, opponentIndex: integer): table[]?
----@field getVetoPhase fun(map: table): table?
+---@field getParticipants fun(map: table, opponent: MGIParsedOpponent, opponentIndex: integer): table[]?
+---@field getVetoPhase fun(map: table): table[]?
 
 ---@param match table
 ---@param options? {isMatchPage: boolean?}
@@ -52,7 +55,7 @@ function CustomMatchGroupInput.processMatch(match, options)
 
 	if not options.isMatchPage then
 		-- See if this match has a standalone match (match page), if so use the data from there
-		local standaloneMatchId = MatchGroupUtil.getStandaloneId(match.bracketid, match.matchid)
+		local standaloneMatchId = MatchGroupInputUtil.getStandaloneId(match.bracketid, match.matchid)
 		local standaloneMatch = standaloneMatchId and MatchGroupInputUtil.fetchStandaloneMatch(standaloneMatchId) or nil
 		if standaloneMatch then
 			return MatchGroupInputUtil.mergeStandaloneIntoMatch(match, standaloneMatch)
@@ -69,8 +72,24 @@ function CustomMatchGroupInput.processMatch(match, options)
 	return MatchGroupInputUtil.standardProcessMatch(match, MatchFunctions, nil, MapParser)
 end
 
+---@param opponent MGIParsedOpponent
+---@param opponentIndex integer
+function MatchFunctions.adjustOpponent(opponent, opponentIndex)
+	if opponent.type ~= Opponent.team then
+		return
+	end
+	local prefix = opponent.template .. '_p'
+	Array.forEach(opponent.match2players, function (player, playerIndex)
+		local publisherId = globalVars:get(prefix .. playerIndex .. 'id')
+		if Logic.isNotEmpty(publisherId) then
+			player.extradata = player.extradata or {}
+			player.extradata.publisherId = tonumber(publisherId)
+		end
+	end)
+end
+
 ---@param match table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@param MapParser Dota2MapParserInterface
 ---@return table[]
 function MatchFunctions.extractMaps(match, opponents, MapParser)
@@ -96,9 +115,7 @@ end
 ---@param maps table[]
 ---@return fun(opponentIndex: integer): integer
 function MatchFunctions.calculateMatchScore(maps)
-	return function(opponentIndex)
-		return MatchGroupInputUtil.computeMatchScoreFromMapWinners(maps, opponentIndex)
-	end
+	return FnUtil.curry(MatchGroupInputUtil.computeMatchScoreFromMapWinners, maps)
 end
 
 ---@param match table
@@ -124,8 +141,8 @@ function MatchFunctions.getLinks(match, games)
 end
 
 ---@param match table
----@param opponents table[]
----@return string?
+---@param opponents MGIParsedOpponent[]
+---@return string?, string?
 function MatchFunctions.getHeadToHeadLink(match, opponents)
 	local isTeamGame = Array.all(opponents, function(opponent)
 		return opponent.type == Opponent.team
@@ -139,13 +156,19 @@ function MatchFunctions.getHeadToHeadLink(match, opponents)
 				['Head to head query[opponent]'] = string.gsub(opponents[2].name, ' ', '_'),
 				wpRunQuery = 'Run query'
 			}
+		)), tostring(mw.uri.fullUrl(
+			'Special:RunQuery/H2H',
+			{
+				['player'] = string.gsub(opponents[1].name, ' ', '_'),
+				['opponent'] = string.gsub(opponents[2].name, ' ', '_'),
+			}
 		))
 	end
 end
 
 ---@param match table
 ---@param games table[]
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table
 function MatchFunctions.getExtraData(match, games, opponents)
 	return {
@@ -165,7 +188,7 @@ end
 ---@param MapParser Dota2MapParserInterface
 ---@param match table
 ---@param map table
----@param opponents table[]
+---@param opponents MGIParsedOpponent[]
 ---@return table
 function MapFunctions.getExtraData(MapParser, match, map, opponents)
 	local extraData = {
@@ -206,13 +229,13 @@ end
 
 ---@param MapParser Dota2MapParserInterface
 ---@param map table
----@param opponent table
+---@param opponent MGIParsedOpponent
 ---@param opponentIndex integer
 ---@return table[]
 function MapFunctions.getPlayersOfMapOpponent(MapParser, map, opponent, opponentIndex)
 	local getCharacterName = FnUtil.curry(MatchGroupInputUtil.getCharacterName, HeroNames)
 
-	local participantList = MapParser.getParticipants(map, opponentIndex) or {}
+	local participantList = MapParser.getParticipants(map, opponent, opponentIndex) or {}
 	return MatchGroupInputUtil.parseMapPlayers(
 		opponent.match2players,
 		participantList,

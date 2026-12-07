@@ -5,19 +5,20 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Class = require('Module:Class')
 local Lua = require('Module:Lua')
+
+local Array = Lua.import('Module:Array')
+local Class = Lua.import('Module:Class')
 
 local Injector = Lua.import('Module:Widget/Injector')
 local Cosmetic = Lua.import('Module:Infobox/Cosmetic')
 
-local Widgets = require('Module:Widget/All')
+local Widgets = Lua.import('Module:Widget/All')
 local Builder = Widgets.Builder
 local Cell = Widgets.Cell
 local Center = Widgets.Center
 local Title = Widgets.Title
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
+local Html = Lua.import('Module:Widget/Html')
 local Link = Lua.import('Module:Widget/Basic/Link')
 
 local WEAPON_STYLES = {
@@ -41,11 +42,12 @@ WEAPON_STYLES[7] = WEAPON_STYLES['custom paint job']
 WEAPON_STYLES[8] = WEAPON_STYLES['patina']
 
 ---@class CounterstrikeCosmeticInfobox: CosmeticInfobox
+---@operator call(Frame): CounterstrikeCosmeticInfobox
 local CustomCosmetic = Class.new(Cosmetic)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomCosmetic.run(frame)
 	local cosmetic = CustomCosmetic(frame)
 	local args = cosmetic.args
@@ -63,8 +65,8 @@ function CustomCosmetic.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 
@@ -99,7 +101,7 @@ function CustomInjector:parse(id, widgets)
 					return {Cell{name = 'Souvenir?', children = {'None'}}}
 				end
 				if string.lower(souvenir) == 'yes' or string.lower(souvenir) == 'all' then
-					return {Cell{name = 'Souvenir?', children =  {'Yes, all'}}}
+					return {Cell{name = 'Souvenir?', children = {'Yes, all'}}}
 				elseif string.lower(souvenir) == 'some' then
 					return {Cell{name = 'Souvenir?', children = {'Yes, some'}}}
 				end
@@ -114,14 +116,14 @@ function CustomInjector:parse(id, widgets)
 	return widgets
 end
 
----@return Widget
+---@return VNode
 function CustomCosmetic:_buyNow()
 	local name = self.name:gsub(' ', '_')
 	local link = 'http://steamcommunity.com/market/search/?appid=730&q=' .. name
 	return Link{
 		linktype = 'external',
 		link = link,
-		children = {HtmlWidgets.Span{
+		children = {Html.Span{
 			classes = {'buynow_button', 'buynow_market'},
 			children = {'Buy Now on Market'},
 		}},

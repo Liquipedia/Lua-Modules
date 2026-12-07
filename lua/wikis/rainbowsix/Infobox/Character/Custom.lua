@@ -5,13 +5,14 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Class = require('Module:Class')
-local FnUtil = require('Module:FnUtil')
-local Image = require('Module:Image')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
-local Operator = require('Module:Operator')
+
+local Array = Lua.import('Module:Array')
+local Class = Lua.import('Module:Class')
+local FnUtil = Lua.import('Module:FnUtil')
+local Image = Lua.import('Module:Image')
+local Logic = Lua.import('Module:Logic')
+local Operator = Lua.import('Module:Operator')
 
 local AgeCalculation = Lua.import('Module:AgeCalculation')
 local AutoInlineIcon = Lua.import('Module:AutoInlineIcon')
@@ -23,7 +24,7 @@ local Injector = Lua.import('Module:Widget/Injector')
 local Character = Lua.import('Module:Infobox/Character')
 
 local Widgets = Lua.import('Module:Widget/All')
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
+local Html = Lua.import('Module:Widget/Html')
 local Cell = Widgets.Cell
 local IconFa = Lua.import('Module:Widget/Image/Icon/Fontawesome')
 local IconImageWidget = Lua.import('Module:Widget/Image/Icon/Image')
@@ -32,11 +33,11 @@ local Title = Widgets.Title
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 ---@param label string
----@return Widget
+---@return VNode
 local function createPriceLabel(label)
-	return HtmlWidgets.Sup{
+	return Html.Sup{
 		children = {
-			HtmlWidgets.Span{
+			Html.Span{
 				classes = { 'elm-bg' },
 				css = {
 					['font-family'] = 'monospace',
@@ -114,11 +115,16 @@ local DIFFICULTY_DATA = {
 }
 
 ---@class RainbowsixOperatorInfobox: CharacterInfobox
+---@operator call(Frame): RainbowsixOperatorInfobox
 local CustomCharacter = Class.new(Character)
+
+---@class RainbowsixOperatorInfoboxWidgetInjector: WidgetInjector
+---@operator call(RainbowsixOperatorInfobox): RainbowsixOperatorInfoboxWidgetInjector
+---@field caller RainbowsixOperatorInfobox
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomCharacter.run(frame)
 	local character = CustomCharacter(frame)
 	character:setWidgetInjector(CustomInjector(character))
@@ -127,8 +133,8 @@ function CustomCharacter.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 	if id == 'country' then
@@ -138,7 +144,7 @@ function CustomInjector:parse(id, widgets)
 		})
 
 		return ageCalculationSuccess and {
-			Cell{name = 'Born', content = {age.birth}},
+			Cell{name = 'Born', children = {age.birth}},
 		} or {}
 	elseif id == 'role' then
 		return WidgetUtil.collect(
@@ -148,7 +154,7 @@ function CustomInjector:parse(id, widgets)
 			},
 			Cell{
 				name = 'Operator Role',
-				content = Array.map(
+				children = Array.map(
 					self.caller:getAllArgsForBase(args, 'function'),
 					function (role)
 						return Link{
@@ -163,12 +169,12 @@ function CustomInjector:parse(id, widgets)
 		return {
 			Cell{
 				name = 'Team Rainbow',
-				content = self.caller:_getTeamRainbow(args),
+				children = self.caller:_getTeamRainbow(args),
 				options = { separator = ' ' }
 			},
 			Cell{
 				name = 'Affiliation',
-				content = { args.affiliation }
+				children = { args.affiliation }
 			}
 		}
 	elseif id == 'release' then
@@ -180,12 +186,12 @@ function CustomInjector:parse(id, widgets)
 		return {
 			Cell{
 				name = 'Released',
-				content = WidgetUtil.collect(
+				children = WidgetUtil.collect(
 					Logic.isNotEmpty(patchData) and Link{
 						link = patchData.pageName,
 						children = patchData.displayName
 					} or 'Launch',
-					HtmlWidgets.Small{
+					Html.Small{
 						children = { args.releasedate }
 					}
 				)
@@ -201,7 +207,8 @@ function CustomInjector:parse(id, widgets)
 	return widgets
 end
 
----@return Widget[]
+---@param args table
+---@return Renderable[]
 function CustomCharacter:_getTeam(args)
 	local team = (args.team or ''):lower()
 	if team == 'attack' then
@@ -215,7 +222,8 @@ function CustomCharacter:_getTeam(args)
 	end
 end
 
----@return (Widget|string)[]
+---@param args table
+---@return (VNode|string)[]
 function CustomCharacter:_getTeamRainbow(args)
 	local teamRainbow = (args['team rainbow'] or ''):lower()
 	if teamRainbow == 'wolfguard' then
@@ -235,7 +243,7 @@ end
 
 ---@param teamName string
 ---@param allmode boolean?
----@return (Widget|string)[]
+---@return (VNode|string)[]
 function CustomCharacter:_buildTeamRainbowWidgets(teamName, allmode)
 	return {
 		IconImageWidget{
@@ -248,32 +256,32 @@ function CustomCharacter:_buildTeamRainbowWidgets(teamName, allmode)
 end
 
 ---@param args table<string, any>
----@return Widget[]
+---@return VNode[]
 function CustomCharacter:_getAdditionalInfo(args)
 	return WidgetUtil.collect(
 		Logic.isNotEmpty(args.height) and Cell{
 			name = 'Height',
-			content = { args.height, 'm' },
+			children = { args.height, 'm' },
 			options = { separator = ' ' }
 		} or nil,
 		Logic.isNotEmpty(args.weight) and Cell{
 			name = 'Weight',
-			content = { args.weight, 'kg' },
+			children = { args.weight, 'kg' },
 			options = { separator = ' ' }
 		} or nil,
 		Logic.isNotEmpty(args.voice) and Cell{
 			name = 'Voiced by',
-			content = { args.voice }
+			children = { args.voice }
 		} or nil,
 		self:_getPriceCells(args.renownprice or args.creditprice),
 		Cell{
 			name = 'Has Elite Skin',
-			content = WidgetUtil.collect(
-				HtmlWidgets.Fragment{
+			children = WidgetUtil.collect(
+				Html.Fragment{
 					children = Logic.readBool(args.eliteskin) and {
 						IconFa{ iconName = 'yes', color = 'forest-green-text' },
 						' ',
-						HtmlWidgets.I{
+						Html.I{
 							css = {
 								['padding-left'] = '2px',
 								['vertical-align'] = '-1px'
@@ -283,7 +291,7 @@ function CustomCharacter:_getAdditionalInfo(args)
 					} or {
 						IconFa{ iconName = 'no', color = 'cinnabar-text' },
 						' ',
-						HtmlWidgets.I{
+						Html.I{
 							css = {
 								['padding-left'] = '2px',
 								['vertical-align'] = '-1px'
@@ -292,9 +300,9 @@ function CustomCharacter:_getAdditionalInfo(args)
 						}
 					}
 				},
-				Logic.isNotEmpty(args['eliteskin-date']) and HtmlWidgets.I{
+				Logic.isNotEmpty(args['eliteskin-date']) and Html.I{
 					children = {
-						HtmlWidgets.Small{
+						Html.Small{
 							children = { args['eliteskin-date'] }
 						}
 					}
@@ -303,13 +311,13 @@ function CustomCharacter:_getAdditionalInfo(args)
 		},
 		Cell{
 			name = 'Availability',
-			content = { args.availability }
+			children = { args.availability }
 		}
 	)
 end
 
 ---@param input string
----@return Widget[]|nil
+---@return VNode[]|nil
 function CustomCharacter:_getPriceCells(input)
 	local lowerInput = (input or ''):lower()
 	if (lowerInput == 'launch') then
@@ -317,10 +325,10 @@ function CustomCharacter:_getPriceCells(input)
 		return {
 			Cell{
 				name = 'Renown price',
-				content = WidgetUtil.collect(
+				children = WidgetUtil.collect(
 					'Free',
 					Array.map({ 500, 1000, 1500, 2000 }, function (renownPrice)
-						return HtmlWidgets.Fragment{
+						return Html.Fragment{
 							children = {
 								lang:formatNum(renownPrice),
 								' ',
@@ -328,7 +336,7 @@ function CustomCharacter:_getPriceCells(input)
 							}
 						}
 					end),
-					HtmlWidgets.Fragment{
+					Html.Fragment{
 						children = {
 							'10% off ',
 							SEASON_PASS_LABEL
@@ -350,14 +358,14 @@ end
 
 ---@param currency string
 ---@param price integer
----@return Widget
+---@return VNode
 function CustomCharacter:_getPriceCell(currency, price)
 	local lang = mw.getContentLanguage()
 	return Cell{
 		name = currency .. ' price',
-		content = {
+		children = {
 			lang:formatNum(price),
-			HtmlWidgets.Fragment{
+			Html.Fragment{
 				children = {
 					lang:formatNum(price * 0.9),
 					' ',
@@ -369,7 +377,7 @@ function CustomCharacter:_getPriceCell(currency, price)
 end
 
 ---@param args table<string, any>
----@return Widget[]
+---@return VNode[]
 function CustomCharacter:_getBaseStats(args)
 	return WidgetUtil.collect(
 		Title{ children = 'Base Stats' },
@@ -379,7 +387,7 @@ function CustomCharacter:_getBaseStats(args)
 end
 
 ---@param speed 'slow'|'medium'|'fast'
----@return CellWidget[]
+---@return VNode[]
 function CustomCharacter:_getArmorAndSpeedDisplay(speed)
 	local armorSpeedData = ARMOR_SPEED_DATA[speed]
 	return Logic.isNotEmpty(armorSpeedData) and {
@@ -393,7 +401,7 @@ function CustomCharacter:_getArmorAndSpeedDisplay(speed)
 end
 
 ---@param difficulty string
----@return CellWidget|nil
+---@return VNode?
 function CustomCharacter._generateDifficultyCell(difficulty)
 	local difficultyData = DIFFICULTY_DATA[difficulty]
 	return Logic.isNotEmpty(difficultyData)
@@ -405,17 +413,17 @@ end
 ---@param datatype string
 ---@param value number|string
 ---@param display string
----@return CellWidget
+---@return VNode
 function CustomCharacter._generateStatCell(title, datatype, value, display)
 	return Cell{
 		name = title,
-		content = {
+		children = {
 			Image.display(
-				'R6S operator-rating-' .. datatype .. '-' ..  value .. ' lightmode.png',
-				'R6S operator-rating-' .. datatype .. '-' ..  value .. ' darkmode.png',
+				'R6S operator-rating-' .. datatype .. '-' .. value .. ' lightmode.png',
+				'R6S operator-rating-' .. datatype .. '-' .. value .. ' darkmode.png',
 				{ size = '40x20px', link = '' }
 			),
-			HtmlWidgets.I{
+			Html.I{
 				css = {
 					['padding-left'] = '2px',
 					['vertical-align'] = '-1px'

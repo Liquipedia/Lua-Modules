@@ -5,15 +5,16 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Class = require('Module:Class')
-local Json = require('Module:Json')
 local Lua = require('Module:Lua')
+
+local Array = Lua.import('Module:Array')
+local Class = Lua.import('Module:Class')
+local Json = Lua.import('Module:Json')
 
 local Injector = Lua.import('Module:Widget/Injector')
 local Unit = Lua.import('Module:Infobox/Unit')
 
-local Widgets = require('Module:Widget/All')
+local Widgets = Lua.import('Module:Widget/All')
 local Cell = Widgets.Cell
 local Title = Widgets.Title
 
@@ -22,7 +23,7 @@ local CustomUnit = Class.new(Unit)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomUnit.run(frame)
 	local unit = CustomUnit(frame)
 	unit:setWidgetInjector(CustomInjector(unit))
@@ -31,27 +32,27 @@ function CustomUnit.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 	if id == 'custom' then
 		return Array.append(widgets,
-			Cell{name = 'Pronouns', content = {args.pronouns}},
-			Cell{name = 'House', content = {args.house}},
-			Cell{name = 'Rarity', content = {args.rarity}},
-			Cell{name = 'Quantity', content = {args.quantity}},
-			Cell{name = 'Mana Cost', content = {args.cost}},
-			Cell{name = 'Health', content = {args.health}},
-			Cell{name = 'Movement Speed', content = {args.movement}},
-			Cell{name = 'Sight Range', content = {args.sightrange}},
-			Cell{name = 'Key Words', content = {args.keywords}},
+			Cell{name = 'Pronouns', children = {args.pronouns}},
+			Cell{name = 'House', children = {args.house}},
+			Cell{name = 'Rarity', children = {args.rarity}},
+			Cell{name = 'Quantity', children = {args.quantity}},
+			Cell{name = 'Mana Cost', children = {args.cost}},
+			Cell{name = 'Health', children = {args.health}},
+			Cell{name = 'Movement Speed', children = {args.movement}},
+			Cell{name = 'Sight Range', children = {args.sightrange}},
+			Cell{name = 'Key Words', children = {args.keywords}},
 			Title{children = 'Basic Stats'},
-			Cell{name = 'Healing', content = {args.healing}},
-			Cell{name = 'Mobility', content = {args.mobility}},
-			Cell{name = 'Offense', content = {args.offense}},
-			Cell{name = 'Defense', content = {args.defense}},
-			Cell{name = 'Utility', content = {args.utility}}
+			Cell{name = 'Healing', children = {args.healing}},
+			Cell{name = 'Mobility', children = {args.mobility}},
+			Cell{name = 'Offense', children = {args.offense}},
+			Cell{name = 'Defense', children = {args.defense}},
+			Cell{name = 'Utility', children = {args.utility}}
 		)
 	end
 	return widgets

@@ -17,13 +17,16 @@ local Widgets = Lua.import('Module:Widget/All')
 local Cell = Widgets.Cell
 
 ---@class RocketLeagueMapInfobox: MapInfobox
+---@operator call(Frame): RocketLeagueMapInfobox
 local CustomMap = Class.new(Map)
+
 ---@class RocketLeagueMapInfoboxWidgetInjector: WidgetInjector
+---@operator call(RocketLeagueMapInfobox): RocketLeagueMapInfoboxWidgetInjector
 ---@field caller RocketLeagueMapInfobox
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomMap.run(frame)
 	local map = CustomMap(frame)
 	map:setWidgetInjector(CustomInjector(map))
@@ -32,18 +35,18 @@ function CustomMap.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 
 	if id == 'custom' then
 		Array.appendWith(
 			widgets,
-			Cell{name = 'Layout', content = {args.layout}},
-			Cell{name = 'Versions', content = {args.versions}},
-			Cell{name = 'Playlists', content = {args.playlists}},
-			Cell{name = 'Gamemodes', content = self.caller:getGameModes(args)}
+			Cell{name = 'Layout', children = {args.layout}},
+			Cell{name = 'Versions', children = {args.versions}},
+			Cell{name = 'Playlists', children = {args.playlists}},
+			Cell{name = 'Gamemodes', children = self.caller:getGameModes(args)}
 		)
 	end
 	return widgets

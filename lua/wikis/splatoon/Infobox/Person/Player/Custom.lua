@@ -13,7 +13,6 @@ local WeaponIcon = Lua.import('Module:WeaponIconPlayer')
 local WeaponNames = Lua.import('Module:WeaponNames', {loadData = true})
 local Region = Lua.import('Module:Region')
 local String = Lua.import('Module:StringUtils')
-local TeamHistoryAuto = Lua.import('Module:TeamHistoryAuto')
 
 local Injector = Lua.import('Module:Widget/Injector')
 local Player = Lua.import('Module:Infobox/Person')
@@ -23,24 +22,22 @@ local Cell = Widgets.Cell
 
 local SIZE_WEAPON = '25x25px'
 
----@class SplatoonInfoboxPlayer: Person
+---@class SplatoonInfoboxPlayer: InfoboxPerson
 local CustomPlayer = Class.new(Player)
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomPlayer.run(frame)
 	local player = CustomPlayer(frame)
 	player:setWidgetInjector(CustomInjector(player))
-
-	player.args.history = TeamHistoryAuto.results{convertrole = true}
 
 	return player:createInfobox()
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local caller = self.caller
 	local args = caller.args
@@ -62,7 +59,7 @@ function CustomInjector:parse(id, widgets)
 
 		table.insert(widgets, Cell{
 			name = #weaponIcons > 1 and 'Signature Weapons' or 'Signature Weapon',
-			content = {table.concat(weaponIcons, '&nbsp;')}
+			children = {table.concat(weaponIcons, '&nbsp;')}
 		})
 	elseif id == 'region' then return {}
 	end

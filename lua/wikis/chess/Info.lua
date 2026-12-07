@@ -37,6 +37,19 @@ return {
 				lightMode = 'Chess default lightmode.png',
 			},
 		},
+		bughouse = {
+			abbreviation = 'Bughouse',
+			name = 'Bughouse',
+			link = 'Bughouse',
+			logo = {
+				darkMode = 'Chess default darkmode.png',
+				lightMode = 'Chess default lightmode.png',
+			},
+			defaultTeamLogo = {
+				darkMode = 'Chess default darkmode.png',
+				lightMode = 'Chess default lightmode.png',
+			},
+		},
 	},
 	config = {
 		squads = {
@@ -47,6 +60,18 @@ return {
 		match2 = {
 			status = 2,
 			matchWidth = 180,
+		},
+		infoboxPlayer = {
+			autoTeam = true,
+			automatedHistory = {
+				mode = 'automatic',
+			},
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'points'},
+				group = {'matchscore', 'points'},
+			},
 		},
 	},
 	defaultRoundPrecision = 0,

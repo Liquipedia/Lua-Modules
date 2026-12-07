@@ -11,7 +11,7 @@ local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
 local DateExt = Lua.import('Module:Date/Ext')
 local Faction = Lua.import('Module:Faction')
-local Info = Lua.import('Module:Info')
+local Info = Lua.import('Module:Info', {loadData = true})
 local Json = Lua.import('Module:Json')
 local Logic = Lua.import('Module:Logic')
 local Lpdb = Lua.import('Module:Lpdb')
@@ -36,6 +36,7 @@ local ConditionNode = Condition.Node
 local Comparator = Condition.Comparator
 local BooleanOperator = Condition.BooleanOperator
 local ColumnName = Condition.ColumnName
+local ConditionUtil = Condition.Util
 
 local CURRENT_YEAR = tonumber(os.date('%Y'))
 local ALLOWED_PLACES = {'1', '2', '3', '4', '3-4'}
@@ -51,22 +52,27 @@ local BOT_INFORMATION_TYPE = 'Bot'
 -- race stuff
 local AVAILABLE_RACES = Array.append(Faction.knownFactions, 'total')
 
----@class StarcraftInfoboxPlayer: Person
+---@class StarcraftInfoboxPlayer: InfoboxPerson
+---@operator call(Frame): StarcraftInfoboxPlayer
 ---@field achievements placement[]
 ---@field awardAchievements placement[]
 local CustomPlayer = Class.new(Player)
+
+---@class StarcraftInfoboxPlayerWidgetInjector: WidgetInjector
+---@operator call(StarcraftInfoboxPlayer): StarcraftInfoboxPlayerWidgetInjector
+---@field caller StarcraftInfoboxPlayer
 local CustomInjector = Class.new(Injector)
 
 ---@param frame Frame
----@return Html
+---@return VNode
 function CustomPlayer.run(frame)
 	local player = CustomPlayer(frame)
 	player:setWidgetInjector(CustomInjector(player))
 
 	player.args.achievements = Achievements.player{noTemplate = true, baseConditions = {
-		'[[liquipediatiertype::]]',
-		'([[liquipediatier::1]] OR [[liquipediatier::2]])',
-		'[[placement::1]]',
+		ConditionNode(ColumnName('liquipediatiertype'), Comparator.eq, ''),
+		ConditionUtil.anyOf(ColumnName('liquipediatier'), {1, 2}),
+		ConditionNode(ColumnName('placement'), Comparator.eq, 1),
 	}}
 
 	player.achievements = {}
@@ -78,14 +84,12 @@ end
 ---@param args table
 ---@return boolean
 function CustomPlayer:shouldStoreData(args)
-	return Namespace.isMain() and
-		not Logic.readBool(Variables.varDefault('disable_LPDB_storage'))
-		and args.informationType ~= BOT_INFORMATION_TYPE
+	return Namespace.isMain() and Lpdb.isStorageEnabled() and args.informationType ~= BOT_INFORMATION_TYPE
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 
@@ -95,7 +99,7 @@ function CustomInjector:parse(id, widgets)
 		return {
 			Cell{
 				name = 'Race',
-				content = {CustomPlayer._getRaceDisplay(args.race)}
+				children = {CustomPlayer._getRaceDisplay(args.race or args.faction)}
 			}
 		}
 	elseif id == 'role' then return {}
@@ -104,26 +108,26 @@ function CustomInjector:parse(id, widgets)
 		id == 'history' and
 		string.match(args.retired or '', '%d%d%d%d')
 	then
-		table.insert(widgets, Cell{name = 'Retired', content = {args.retired}})
+		table.insert(widgets, Cell{name = 'Retired', children = {args.retired}})
 	end
 	return widgets
 end
 
 ---@param args table
----@return Widget[]
+---@return VNode[]
 function CustomPlayer:_addCustomCells(args)
 	if args.informationType == BOT_INFORMATION_TYPE then
 		return {
-			Cell{name = 'Programmer', content = {args.programmer}},
-			Cell{name = 'Affiliation', content = {args.affiliation}},
-			Cell{name = 'Bot Version', content = {args.botversion}},
-			Cell{name = 'BWAPI Version', content = {args.bwapiversion}},
-			Cell{name = 'Language', content = {args.language}},
-			Cell{name = 'Wrapper', content = {args.wrapper}},
-			Cell{name = 'Terrain Analysis', content = {args.terrain_analysis}},
-			Cell{name = 'AI Techniques', content = {args.aitechniques}},
-			Cell{name = 'Framework', content = {args.framework}},
-			Cell{name = 'Strategies', content = {args.strategies}},
+			Cell{name = 'Programmer', children = {args.programmer}},
+			Cell{name = 'Affiliation', children = {args.affiliation}},
+			Cell{name = 'Bot Version', children = {args.botversion}},
+			Cell{name = 'BWAPI Version', children = {args.bwapiversion}},
+			Cell{name = 'Language', children = {args.language}},
+			Cell{name = 'Wrapper', children = {args.wrapper}},
+			Cell{name = 'Terrain Analysis', children = {args.terrain_analysis}},
+			Cell{name = 'AI Techniques', children = {args.aitechniques}},
+			Cell{name = 'Framework', children = {args.framework}},
+			Cell{name = 'Strategies', children = {args.strategies}},
 		}
 	end
 
@@ -132,24 +136,25 @@ function CustomPlayer:_addCustomCells(args)
 		and Namespace.isMain() and self:_getMatchupData() or nil
 
 	local currentYearEarnings = self.earningsPerYear[CURRENT_YEAR]
+	local currentYearEarningsDisplay
 	if currentYearEarnings then
 		currentYearEarnings = Math.round(currentYearEarnings)
-		currentYearEarnings = '$' .. mw.getContentLanguage():formatNum(currentYearEarnings)
+		currentYearEarningsDisplay = '$' .. mw.getContentLanguage():formatNum(currentYearEarnings)
 	end
 
 	return {
 		Cell{
 			name = 'Approx. Winnings ' .. CURRENT_YEAR,
-			content = {currentYearEarnings}
+			children = {currentYearEarningsDisplay}
 		},
-		Cell{name = 'Years active', content = {yearsActive}}
+		Cell{name = 'Years active', children = {yearsActive}}
 	}
 end
 
 ---@param args table
 ---@return string
 function CustomPlayer:nameDisplay(args)
-	local factions = Faction.readMultiFaction(args.race or Faction.defaultFaction, {alias = false})
+	local factions = Faction.readMultiFaction(args.race or args.faction or Faction.defaultFaction, {alias = false})
 
 	local raceIcons = table.concat(Array.map(factions, function(faction)
 		return Faction.Icon{faction = faction, size = 'medium'}
@@ -177,7 +182,7 @@ end
 function CustomPlayer:adjustLPDB(lpdbData, args, personType)
 	local extradata = lpdbData.extradata or {}
 
-	local factions = Faction.readMultiFaction(args.race, {alias = false})
+	local factions = Faction.readMultiFaction(args.race or args.faction, {alias = false})
 
 	extradata.race = factions[1]
 	extradata.faction = Faction.toName(factions[1])
@@ -353,7 +358,7 @@ function CustomPlayer:calculateEarnings(args)
 	local player = self.pagename
 	local playerWithUnderScores = player:gsub(' ', '_')
 	local playerConditions = ConditionTree(BooleanOperator.any)
-	for playerIndex = 1, Info.maximumNumberOfPlayersInPlacements do
+	for playerIndex = 1, Info.config.defaultMaxPlayersPerPlacement do
 		playerConditions:add{
 			ConditionNode(ColumnName('opponentplayers_p' .. playerIndex), Comparator.eq, player),
 			ConditionNode(ColumnName('opponentplayers_p' .. playerIndex), Comparator.eq, playerWithUnderScores),
@@ -518,7 +523,7 @@ function CustomPlayer:getWikiCategories(categories)
 		table.insert(categories, 'Foreign Players')
 	end
 
-	for _, faction in pairs(Faction.readMultiFaction(args.race, {alias = false})) do
+	for _, faction in pairs(Faction.readMultiFaction(args.race or args.faction, {alias = false})) do
 		table.insert(categories, Faction.toName(faction) .. ' Players')
 	end
 

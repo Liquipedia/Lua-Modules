@@ -9,345 +9,313 @@ local Lua = require('Module:Lua')
 
 local Abbreviation = Lua.import('Module:Abbreviation')
 local Array = Lua.import('Module:Array')
-local Class = Lua.import('Module:Class')
 local FnUtil = Lua.import('Module:FnUtil')
 local Logic = Lua.import('Module:Logic')
-local String = Lua.import('Module:StringUtils')
-local Table = Lua.import('Module:Table')
+local Map = Lua.import('Module:Map')
 local VodLink = Lua.import('Module:VodLink')
 
 local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
-local Links = Lua.import('Module:Links')
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
+local DropdownContainer = Lua.import('Module:Widget/Basic/Dropdown/Container')
+local DropdownItem = Lua.import('Module:Widget/Basic/Dropdown/Item')
+local Html = Lua.import('Module:Widget/Html')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local MatchHeader = Lua.import('Module:Widget/Match/Header')
 local MatchCountdown = Lua.import('Module:Widget/Match/Countdown')
 local MatchButtonBar = Lua.import('Module:Widget/Match/ButtonBar')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
-local MATCH_LINK_PRIORITY = Lua.import('Module:Links/MatchPriorityGroups', {loadData = true})
 local TBD = Abbreviation.make{text = 'TBD', title = 'To Be Determined'}
 
----@class MatchSummaryFooter
----@operator call: MatchSummaryFooter
----@field root Html
----@field inner Html
----@field elements (Widget|Html|string|number)[]
-local Footer = Class.new(
-	function(self)
-		self.root = mw.html.create('div')
-			:addClass('brkts-popup-footer')
-		self.inner = mw.html.create('div')
-			:addClass('brkts-popup-spaced vodlink')
-		self.elements = {}
-	end
-)
+---@class CustomMatchSummaryInterface
+---@field createBody? fun(match: MatchGroupUtilMatch): Renderable|Renderable[] @deprecated
+---@field createGames? fun(match: MatchGroupUtilMatch): Renderable|Renderable[] @deprecated (but better than createBody)
+---@field createGame? fun(game: table, gameIndex: integer): Renderable|Renderable[] @deprecated
+---@field GameRow? Component<MatchSummaryGameRowProps>
+---@field buildGameRowProps? fun(
+---match: MatchGroupUtilMatch, game: MatchGroupUtilGame, gameIndex: integer): T: MatchSummaryGameRowProps
+---@field GameDetail? fun(game: MatchGroupUtilGame, index: integer): Renderable?
+---@field gameFilter? fun(game: MatchGroupUtilGame): boolean
+---@field createFooter? fun(match: MatchGroupUtilMatch): Renderable|Renderable[]
 
----@param element Widget|Html|string|number|nil
----@return MatchSummaryFooter
-function Footer:addElement(element)
-	table.insert(self.elements, element)
-	return self
-end
-
----@param link string
----@param icon string
----@param iconDark string?
----@param text string
----@return MatchSummaryFooter
-function Footer:addLink(link, icon, iconDark, text)
-	local content
-	if String.isEmpty(iconDark) then
-		content = '[[' .. icon .. '|link=' .. link .. '|32px|' .. text .. '|alt=' .. link .. ']]'
-	else
-		---@cast iconDark -nil
-		content = '[[' .. icon .. '|link=' .. link .. '|32px|' .. text .. '|alt=' .. link .. '|class=show-when-light-mode]]'
-			.. '[[' .. iconDark .. '|link=' .. link .. '|32px|' .. text .. '|alt=' .. link .. '|class=show-when-dark-mode]]'
-	end
-
-	table.insert(self.elements, content)
-	return self
-end
-
----@param links table<string, string|table>
----@return MatchSummaryFooter
-function Footer:addLinks(links)
-	local processLink = function(linkType, link)
-		local currentLinkData = Links.getMatchIconData(linkType)
-		if not currentLinkData then
-			mw.log('Unknown link: ' .. linkType)
-		elseif type(link) == 'table' then
-			for gameIdx, gameLink in Table.iter.spairs(link) do
-				local newText = currentLinkData.text .. ' on Game ' .. gameIdx
-				self:addLink(gameLink, currentLinkData.icon, currentLinkData.iconDark, newText)
-			end
-		else
-			self:addLink(link, currentLinkData.icon, currentLinkData.iconDark, currentLinkData.text)
-		end
-	end
-
-	local processedLinks = {}
-	Array.forEach(MATCH_LINK_PRIORITY, function(linkType)
-		for linkKey, link in Table.iter.pairsByPrefix(links, linkType, {requireIndex = false}) do
-			processLink(linkKey, link)
-			processedLinks[linkKey] = true
-		end
-	end)
-
-	for linkKey, link in Table.iter.spairs(links) do
-	    -- Handle links not already processed via priority list
-		if not processedLinks[linkKey] then
-			processLink(linkKey, link)
-		end
-	end
-
-	return self
-end
-
----@return Html?
-function Footer:create()
-	if Table.isEmpty(self.elements) then
-		return
-	end
-	for _, element in ipairs(self.elements) do
-		self.inner:node(element)
-	end
-	self.root:node(self.inner)
-	return self.root
-end
-
----@class MatchSummaryMatch
----@operator call: MatchSummaryMatch
----@field root Html
----@field headerElement Widget?
----@field bodyElement Widget?
----@field commentElement Widget?
----@field footerElement Html?
----@field buttonElement Widget?
-local Match = Class.new(
-	function(self)
-		self.root = mw.html.create()
-	end
-)
-
----@param header Widget
----@return MatchSummaryMatch
-function Match:header(header)
-	self.headerElement = header
-	return self
-end
-
----@param body Widget
----@return MatchSummaryMatch
-function Match:body(body)
-	self.bodyElement = body
-	return self
-end
-
----@param comment Widget
----@return MatchSummaryMatch
-function Match:comment(comment)
-	self.commentElement = comment
-	return self
-end
-
----@param footer MatchSummaryFooter
----@return MatchSummaryMatch
-function Match:footer(footer)
-	self.footerElement = footer:create()
-	return self
-end
-
----@param button Widget
----@return MatchSummaryMatch
-function Match:button(button)
-	self.buttonElement = button
-	return self
-end
-
----@return Html
-function Match:create()
-	self.root
-		:node(self.headerElement)
-		:node(self.bodyElement)
-		:node(self.commentElement)
-		:node(self.footerElement)
-		:node(self.buttonElement)
-
-	return self.root
-end
+---@class MatchSummaryOptions
+---@field teamStyle? teamStyle
+---@field width? string|fun(match: MatchGroupUtilMatch): string?
+---@field noScore? boolean
+---@field maxBans? integer
+---@field showDetail? fun(match: MatchGroupUtilMatch): boolean
+---@field mapVetoPreprocessOptions {game: string?, emptyMapDisplay: string?, useLpdb: boolean?}?
 
 ---@class MatchSummary
----@operator call(string?):MatchSummary
----@field Footer MatchSummaryFooter
----@field Match MatchSummaryMatch
----@field matches Html[]?
----@field headerElement Widget?
----@field root Html?
-local MatchSummary = Class.new()
-MatchSummary.Footer = Footer
-MatchSummary.Match = Match
-
----@param width string?
----@return MatchSummary
-function MatchSummary:init(width)
-	self.matches = {}
-	self.root = mw.html.create('div')
-		:addClass('brkts-popup')
-		:css('width', width)
-	return self
-end
-
----@param cssClass string?
----@return MatchSummary
-function MatchSummary:addClass(cssClass)
-	self.root:addClass(cssClass)
-	return self
-end
-
----@param header Widget?
----@return MatchSummary
-function MatchSummary:header(header)
-	self.headerElement = header
-	return self
-end
-
----@param match MatchSummaryMatch?
----@return MatchSummary
-function MatchSummary:addMatch(match)
-	if not match then return self end
-
-	table.insert(self.matches, match:create())
-
-	return self
-end
-
----@return Html
-function MatchSummary:create()
-	self.root:node(self.headerElement)
-
-	for _, match in ipairs(self.matches) do
-		self.root:node(match)
-	end
-
-	return self.root
-end
+local MatchSummary = {}
 
 ---Default header function
----@param match table
----@param options {teamStyle: teamStyle?}?
----@return Widget
-function MatchSummary.createDefaultHeader(match, options)
+---@param match MatchGroupUtilMatch
+---@param options MatchSummaryOptions?
+---@return VNode
+function MatchSummary.createHeader(match, options)
 	options = options or {}
 
-	return HtmlWidgets.Fragment{
-		children = WidgetUtil.collect(
+	return Html.Fragment{
+		children = {
 			MatchCountdown{
 				match = match,
 			},
 			MatchHeader{
 				match = match,
-				teamStyle = options.teamStyle,
+				teamStyle = options.teamStyle or 'dynamic',
 			}
-		)
+		}
 	}
 end
 
 -- Default body function
 ---@param match MatchGroupUtilMatch
----@param createGame fun(date: string, game: table, gameIndex: integer): Widget
----@return Widget
-function MatchSummary.createDefaultBody(match, createGame)
-	return MatchSummaryWidgets.Body{children = WidgetUtil.collect(
-		Array.map(match.games, FnUtil.curry(createGame, match.date)),
+---@param CustomMatchSummary CustomMatchSummaryInterface
+---@param options MatchSummaryOptions?
+---@return Renderable[]
+function MatchSummary.createDefaultBody(match, CustomMatchSummary, options)
+	options = options or {}
+
+	local characterBansData = MatchSummary.buildCharacterBanData(match.games, options.maxBans or 0)
+
+	local createGames = CustomMatchSummary.createGames
+	local createGame = CustomMatchSummary.createGame
+	local GameRow = CustomMatchSummary.GameRow
+	local GameDetail = CustomMatchSummary.GameDetail
+
+	local nodes
+	if GameRow then
+		local sets = match.submatches or {}
+
+		local gameFilterFunction = CustomMatchSummary.gameFilter or function() return true end
+		---@type fun(game: MatchGroupUtilGame, gameIndex: integer): MatchSummaryGameRowProps
+		local gameRowPropsFunction = CustomMatchSummary.buildGameRowProps and FnUtil.curry(
+			CustomMatchSummary.buildGameRowProps, match
+		) or function (game, gameIndex)
+			return {
+				game = game,
+				gameIndex = gameIndex,
+			}
+		end
+
+		-- With one set for all matches, or one game per set, it's redundant to show set level info.
+		if #sets > 1 and #sets < #match.games then
+			nodes = Array.map(sets, function(set)
+				return MatchSummaryWidgets.GamesContainer{
+					gamesSectionName = set.header or ('Set ' .. set.subgroup),
+					gamesSectionResult = MatchSummaryWidgets.SetHeader{set = set},
+					children = Array.map(set.games, function(game, gameIndex)
+						if not gameFilterFunction(game) then
+							return
+						end
+						return GameRow(gameRowPropsFunction(game, gameIndex))
+					end)
+				}
+			end)
+		else
+			nodes = MatchSummaryWidgets.GamesContainer{
+				children = Array.map(match.games, function(game, gameIndex)
+					if not gameFilterFunction(game) then
+						return
+					end
+					return GameRow(gameRowPropsFunction(game, gameIndex))
+				end)
+			}
+		end
+	elseif createGames then
+		nodes = createGames(match)
+	elseif createGame then
+		nodes = Array.map(match.games, createGame)
+	end
+
+	nodes = MatchSummary._createBodyWithDetail(match, nodes, GameDetail, options)
+
+	return WidgetUtil.collect(
+		nodes,
 		MatchSummaryWidgets.Mvp(match.extradata.mvp),
-		MatchSummaryWidgets.MapVeto(MatchSummary.preProcessMapVeto(match.extradata.mapveto, {game = match.game}))
-	)}
+		MatchSummaryWidgets.MapVeto(MatchSummary.preProcessMapVeto(
+			match.extradata.mapveto, options.mapVetoPreprocessOptions or {game = match.game}
+		)),
+		MatchSummaryWidgets.CharacterBanTable{bans = characterBansData, date = match.date}
+	)
+end
+
+---@private
+---@param match MatchGroupUtilMatch
+---@param overview? Renderable|Renderable[]
+---@param gameDetail? fun(game: MatchGroupUtilGame, index: integer): Renderable?
+---@param options MatchSummaryOptions
+---@return Renderable|Renderable[]?
+function MatchSummary._createBodyWithDetail(match, overview, gameDetail, options)
+	if gameDetail == nil then
+		return overview
+	end
+
+	local showDetail = options.showDetail or function () return true end
+
+	if not showDetail(match) then
+		return overview
+	end
+
+	---@type VNode[]
+	local dropdownLabels = {
+		Html.Div{
+			attributes = {['data-toggle-area-content'] = 1},
+			children = 'Overview',
+		}
+	}
+	---@type VNode[]
+	local dropdownItems = {
+		DropdownItem{
+			classes = {'toggle-area-button'},
+			attributes = {['data-toggle-area-btn'] = 1},
+			children = 'Overview'
+		}
+	}
+
+	---@type VNode[]
+	local children = {
+		Html.Div{
+			attributes = {['data-toggle-area-content'] = 1},
+			children = overview,
+		},
+	}
+
+	Array.forEach(match.games, function (game, index)
+		local gameDetailDisplay = gameDetail(game, index)
+		if gameDetailDisplay == nil then
+			return
+		end
+
+		table.insert(dropdownLabels, Html.Div{
+			attributes = {['data-toggle-area-content'] = index + 1},
+			children = {'Game ', index},
+		})
+
+		table.insert(dropdownItems, DropdownItem{
+			classes = {'toggle-area-button'},
+			attributes = {['data-toggle-area-btn'] = index + 1},
+			children = {'Game ', index}
+		})
+
+		table.insert(children, Html.Div{
+			attributes = {['data-toggle-area-content'] = index + 1},
+			children = gameDetailDisplay,
+		})
+	end)
+
+	if #children == 1 then
+		return overview
+	end
+
+	return Html.Div{
+		classes = {'brkts-popup-game-detail-container', 'toggle-area', 'toggle-area-1'},
+		attributes = {['data-toggle-area'] = 1},
+		children = WidgetUtil.collect(
+			Html.Div{
+				classes = {'brkts-popup-game-detail-container-header'},
+				children = {
+					Html.B{
+						children = 'Game details'
+					},
+					DropdownContainer{
+						alignRight = true,
+						variant = 'inline',
+						label = dropdownLabels,
+						children = dropdownItems
+					}
+				}
+			},
+			children
+		)
+	}
 end
 
 ---Default footer function
----@param match table
----@param footer MatchSummaryFooter
----@return MatchSummaryFooter
-function MatchSummary.createDefaultFooter(match, footer)
-	return MatchSummary.addVodsToFooter(match, footer):addLinks(match.links)
+---@param match MatchGroupUtilMatch
+---@return Renderable
+function MatchSummary.createDefaultFooter(match)
+	return MatchSummaryWidgets.Footer{children = WidgetUtil.collect(
+		MatchSummary.makeVodDisplay(match.vod, match.games),
+		DisplayHelper.makeLinksDisplay(match.links)
+	)}
 end
 
----Creates a match footer with vods if vods are set
----@param match table
----@param footer MatchSummaryFooter
----@return MatchSummaryFooter
-function MatchSummary.addVodsToFooter(match, footer)
-	if match.vod then
-		footer:addElement(VodLink.display{
-			vod = match.vod,
+---@param matchVod string?
+---@param games MatchGroupUtilGame[]
+---@return Renderable[]
+function MatchSummary.makeVodDisplay(matchVod, games)
+	local vods = {}
+	if matchVod then
+		table.insert(vods, VodLink.display{
+			vod = matchVod,
 		})
 	end
 
-	Array.forEach(match.games, function(game, gameIndex)
+	Array.forEach(games, function(game, gameIndex)
 		if not game.vod then
 			return
 		end
-		footer:addElement(VodLink.display{
+		table.insert(vods, VodLink.display{
 			gamenum = gameIndex,
 			vod = game.vod,
 		})
 	end)
 
-	return footer
+	return vods
 end
 
 ---Default createMatch function for usage in Custom MatchSummary
 ---@param matchData MatchGroupUtilMatch?
----@param CustomMatchSummary table
----@param options {teamStyle: teamStyle?, noScore: boolean?}?
----@return MatchSummaryMatch?
+---@param CustomMatchSummary CustomMatchSummaryInterface
+---@param options MatchSummaryOptions?
+---@return VNode?
 function MatchSummary.createMatch(matchData, CustomMatchSummary, options)
 	if not matchData then
 		return
 	end
 
-	local match = Match()
-
-	local createHeader = CustomMatchSummary.createHeader or MatchSummary.createDefaultHeader
-	match:header(createHeader(matchData, options))
-
 	local createBody = CustomMatchSummary.createBody or MatchSummary.createDefaultBody
-	match:body(createBody(matchData, CustomMatchSummary.createGame))
+	local createFooter = CustomMatchSummary.createFooter or MatchSummary.createDefaultFooter
 
-	local substituteComment = DisplayHelper.createSubstitutesComment(matchData)
-
-	match:comment(HtmlWidgets.Fragment{
-		children = WidgetUtil.collect(
-			MatchSummaryWidgets.Casters{casters = matchData.extradata.casters},
-			MatchSummaryWidgets.MatchComment{
-				children = WidgetUtil.collect(
-					matchData.comment,
-					substituteComment
-				)
-			}
-		)
-	})
-
-	local createFooter = CustomMatchSummary.addToFooter or MatchSummary.createDefaultFooter
-	match:footer(createFooter(matchData, MatchSummary.Footer()))
-
-	--- Vods are currently part of the footer, so we don't need them here
-	match:button(MatchButtonBar{match = matchData, showVods = false})
-
-	return match
+	return Html.Fragment{children = WidgetUtil.collect(
+		MatchSummary.createHeader(matchData, options),
+		MatchSummaryWidgets.Body{
+			children = WidgetUtil.collect(
+				createBody(matchData, CustomMatchSummary, options),
+				Html.Fragment{
+					children = {
+						MatchSummaryWidgets.Casters{casters = matchData.extradata.casters},
+						MatchSummaryWidgets.MatchComment{
+							children = WidgetUtil.collect(
+								matchData.comment,
+								DisplayHelper.createSubstitutesComment(matchData)
+							)
+						}
+					}
+				},
+				createFooter(matchData)
+			)
+		},
+		MatchButtonBar{match = matchData, showVods = false, variant = 'primary'} -- Vods are in the footer currently
+	)}
 end
 
 ---Default getByMatchId function for usage in Custom MatchSummary
----@param CustomMatchSummary table
+---@param CustomMatchSummary CustomMatchSummaryInterface
 ---@param args table
----@param options {teamStyle:teamStyle?, width: fun(MatchGroupUtilMatch):string?|string?, noScore:boolean?}?
----@return Html
+---@param options MatchSummaryOptions?
+---@return VNode
 function MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, options)
 	assert(
-		(type(CustomMatchSummary.createBody) == 'function' or type(CustomMatchSummary.createGame) == 'function'),
-		'createBody(match) or createGame(date, game, gameIndex) must be implemented in Module:MatchSummary'
+		(
+			type(CustomMatchSummary.createBody) == 'function' or
+			type(CustomMatchSummary.createGame) == 'function' or
+			type(CustomMatchSummary.createGames) == 'function' or
+			CustomMatchSummary.GameRow
+		),
+		'One of createBody or createGame or createGames or GameRow must be implemented in Module:MatchSummary'
 	)
 
 	options = options or {}
@@ -355,47 +323,54 @@ function MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, options)
 	local match, bracketResetMatch = MatchGroupUtil.fetchMatchForBracketDisplay(
 		args.bracketId, args.matchId)
 
-	local width = options.width
+	---@type (fun(match: MatchGroupUtilMatch):string?)|string|integer?
+	local width = args.width or options.width or (args.config or {}).width
 	if type(width) == 'function' then
 		width = width(match)
+	elseif Logic.isNumeric(width) then
+		width = width .. 'px'
 	end
 
-	local matchSummary = MatchSummary():init(width)
-
-	--additional header for when martin adds the the css and buttons for switching between match and reset match
-	--if bracketResetMatch then
-		--local createHeader = CustomMatchSummary.createHeader or MatchSummary.createDefaultHeader
-		--matchSummary:header(createHeader(match, {noScore = true, teamStyle = options.teamStyle}))
-		--here martin can add the buttons for switching between match and reset match
-	--end
-
-	local createMatch = CustomMatchSummary.createMatch or function(matchData)
-		return MatchSummary.createMatch(matchData, CustomMatchSummary, options)
-	end
-	matchSummary:addMatch(createMatch(match))
-	matchSummary:addMatch(createMatch(bracketResetMatch))
-
-	return matchSummary:create()
+	return MatchSummaryWidgets.Container{
+		classes = args.classes,
+		width = width,
+		createMatch = function(matchData)
+			return MatchSummary.createMatch(matchData, CustomMatchSummary, options)
+		end,
+		match = match,
+		resetMatch = bracketResetMatch,
+	}
 end
 
 ---@param mapVetoes table
----@param options {game: string?, emptyMapDisplay: string?}?
----@return {firstVeto: integer?, vetoFormat: string?, vetoRounds: table[]}?
+---@param options {game: string?, emptyMapDisplay: string?, useLpdb: boolean?}?
+---@return MapVetoProps?
 function MatchSummary.preProcessMapVeto(mapVetoes, options)
 	if Logic.isEmpty(mapVetoes) then
 		return
 	end
 
 	options = options or {}
-	local mapInputToDisplay = function(map)
+
+	---@param map string?
+	---@return {name: string, link: string?}
+	local mapInputToDisplay = FnUtil.memoize(function(map)
 		if Logic.isEmpty(map) then
 			return {name = options.emptyMapDisplay or TBD}
+		end
+		---@cast map -nil
+		if options.useLpdb then
+			local mapData = Map.getMapByName(map)
+			if mapData then
+				return {name = mapData.displayName, link = mapData.pageName}
+			end
+			return {name = map}
 		end
 		if options.game then
 			return {name = map, link = map .. '/' .. options.game}
 		end
 		return {name = map, link = map}
-	end
+	end)
 
 	return {
 		firstVeto = tonumber(mapVetoes[1].vetostart),
@@ -412,7 +387,7 @@ end
 
 ---@param games table[]
 ---@param maxNumberOfBans integer
----@return {[1]: string[], [2]: string[], start: integer?}[]
+---@return {[1]: string[], [2]: string[], start: integer?, label: string?}[]
 function MatchSummary.buildCharacterBanData(games, maxNumberOfBans)
 	return Array.map(games, function(game)
 		local extradata = game.extradata or {}
@@ -429,7 +404,7 @@ end
 ---@param maxNumberOfCharacters integer
 ---@return string[]
 function MatchSummary.buildCharacterList(data, prefix, maxNumberOfCharacters)
-	return Array.map(Array.range(1, maxNumberOfCharacters), function(index)
+	return Array.mapRange(1, maxNumberOfCharacters, function(index)
 		return data[prefix .. index]
 	end)
 end

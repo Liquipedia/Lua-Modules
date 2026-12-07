@@ -11,6 +11,7 @@ local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
 local Game = Lua.import('Module:Game')
 local Json = Lua.import('Module:Json')
+local Lpdb = Lua.import('Module:Lpdb')
 local Namespace = Lua.import('Module:Namespace')
 local Page = Lua.import('Module:Page')
 local Table = Lua.import('Module:Table')
@@ -26,18 +27,19 @@ local Center = Widgets.Center
 local Customizable = Widgets.Customizable
 
 ---@class MapInfobox:BasicInfobox
+---@operator call(Frame): MapInfobox
 ---@field creators {page: string, displayName: string}[]
 local Map = Class.new(BasicInfobox)
 
 ---Entry point of map infobox
 ---@param frame Frame
----@return Html
+---@return VNode
 function Map.run(frame)
 	local map = Map(frame)
 	return map:createInfobox()
 end
 
----@return string
+---@return VNode
 function Map:createInfobox()
 	local args = self.args
 
@@ -52,35 +54,35 @@ function Map:createInfobox()
 		},
 		Center{children = {args.caption}},
 		Title{children = (args.informationType or 'Map') .. ' Information'},
-		Cell{name = 'Creator', content = Array.map(self.creators, function (creator)
+		Cell{name = 'Creator', children = Array.map(self.creators, function (creator)
 			return Link{link = creator.page, children = creator.displayName}
 		end)},
 		Customizable{id = 'location', children = {
-			Cell{name = 'Location', content = {args.location}}
+			Cell{name = 'Location', children = {args.location}}
 		}},
 		Customizable{id = 'release', children = {
-			Cell{name = 'Release Date', content = {args.releasedate}},
-			Cell{name = 'Release Patch', content = {args.releasepatch}},
-			Cell{name = 'Updated', content = {args.updated}},
+			Cell{name = 'Release Date', children = {args.releasedate}},
+			Cell{name = 'Release Patch', children = {args.releasepatch}},
+			Cell{name = 'Updated', children = {args.updated}},
 		}},
-		Cell{name = 'Filename', content = {args.filename}},
-		Cell{name = 'Theme', content = {args.theme}},
-		Cell{name = 'Competition Span', content = {args.span}},
-		Cell{name = 'Style', content = {args.style}},
-		Cell{name = 'Size', content = {args.size}},
-		Cell{name = 'Soft Platforms', content = {args.softplatforms}},
+		Cell{name = 'Filename', children = {args.filename}},
+		Cell{name = 'Theme', children = {args.theme}},
+		Cell{name = 'Competition Span', children = {args.span}},
+		Cell{name = 'Style', children = {args.style}},
+		Cell{name = 'Size', children = {args.size}},
+		Cell{name = 'Soft Platforms', children = {args.softplatforms}},
 		Customizable{id = 'custom', children = {}},
 		Center{children = {args.footnotes}},
 	}
 
 	self:bottom(self:createBottomContent())
 
-	if Namespace.isMain() then
+	if Namespace.isMain() and Lpdb.isStorageEnabled() then
 		self:categories('Maps', unpack(self:getWikiCategories(args)))
 		self:_setLpdbData(args)
 	end
 
-	return self:build(widgets)
+	return self:build(widgets, 'Map')
 end
 
 --- Allows for overriding this functionality
@@ -136,8 +138,8 @@ end
 ---@private
 function Map:_readCreators()
 	self.creators = {}
-	for _, creator in Table.iter.pairsByPrefix(self.args, {'creator', 'created-by'}, {requireIndex = false}) do
-		table.insert(self.creators, {page = Page.pageifyLink(creator), displayName = creator})
+	for prefix, creator in Table.iter.pairsByPrefix(self.args, {'creator', 'created-by'}, {requireIndex = false}) do
+		table.insert(self.creators, {page = Page.pageifyLink(self.args[prefix .. 'link'] or creator), displayName = creator})
 	end
 end
 

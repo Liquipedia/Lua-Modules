@@ -6,14 +6,14 @@
 --
 
 local Lua = require('Module:Lua')
-local Variables = require('Module:Variables')
+local Variables = Lua.import('Module:Variables')
 
 local PrizePoolLegacy = Lua.import('Module:PrizePool/Legacy')
 
 local CustomLegacyPrizePool = {}
 
 -- Template entry point
----@return Html
+---@return VNode
 function CustomLegacyPrizePool.run()
 	return PrizePoolLegacy.run(CustomLegacyPrizePool)
 end

@@ -7,98 +7,123 @@
 
 local Lua = require('Module:Lua')
 
-local Class = Lua.import('Module:Class')
-local DateExt = Lua.import('Module:Date/Ext')
-local Info = Lua.import('Module:Info')
+local Array = Lua.import('Module:Array')
+local FnUtil = Lua.import('Module:FnUtil')
 local Logic = Lua.import('Module:Logic')
-local MatchGroupUtil = Lua.import('Module:MatchGroup/Util')
 local StreamLinks = Lua.import('Module:Links/Stream')
-local VodLink = Lua.import('Module:VodLink')
 
 local WidgetUtil = Lua.import('Module:Widget/Util')
-local Widget = Lua.import('Module:Widget')
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
+local Component = Lua.import('Module:Widget/Component')
+local Html = Lua.import('Module:Widget/Html')
 local StreamsContainer = Lua.import('Module:Widget/Match/StreamsContainer')
+local VodsDropdownButton = Lua.import('Module:Widget/Match/VodsDropdownButton')
 local MatchPageButton = Lua.import('Module:Widget/Match/PageButton')
-local Button = Lua.import('Module:Widget/Basic/Button')
-local ImageIcon = Lua.import('Module:Widget/Image/Icon/Image')
-
-local SHOW_STREAMS_WHEN_LESS_THAN_TO_LIVE = 2 * 60 * 60 -- 2 hours in seconds
+local VodButton = Lua.import('Module:Widget/Match/VodButton')
+local Collapsible = Lua.import('Module:Widget/GeneralCollapsible/Default')
+local MatchUtil = Lua.import('Module:Match/Util')
 
 ---@class MatchButtonBarProps
 ---@field match MatchGroupUtilMatch
 ---@field showVods boolean?
+---@field variant? 'primary' | 'secondary'
+---@field buttonSize ButtonSize?
 
----@class MatchButtonBar: Widget
----@operator call(MatchButtonBarProps): MatchButtonBar
----@field props MatchButtonBarProps
-local MatchButtonBar = Class.new(Widget)
-MatchButtonBar.defaultProps = {
+local defaultProps = {
 	showVods = true,
+	variant = 'secondary',
 }
 
----@return Widget?
-function MatchButtonBar:render()
-	local match = self.props.match
+---@param props MatchButtonBarProps
+---@return VNode?
+local function MatchButtonBar(props)
+	local match = props.match
 	if not match then
 		return nil
 	end
-	local matchPhase = MatchGroupUtil.computeMatchPhase(match)
 
-	local displayMatchPage = matchPhase ~= 'upcoming' and Info.config.match2.matchPage
-	local displayVods = matchPhase == 'finished' and self.props.showVods
-	local displayStreams = matchPhase == 'ongoing'
-	-- Show streams also for the last period before going live
-	if matchPhase == 'upcoming' and match.timestamp and
-		os.difftime(match.timestamp, DateExt.getCurrentTimestamp()) < SHOW_STREAMS_WHEN_LESS_THAN_TO_LIVE then
+	local displayVods = match.phase == 'finished' and props.showVods
+	local displayStreams = MatchUtil.shouldShowStreams(match)
 
-		displayStreams = true
-	end
+	local filteredStreams = StreamLinks.filterStreams(match.stream)
+	local numberOfStreams = Array.reduce(
+		Array.extractValues(filteredStreams),
+		function(sum, streams) return sum + #streams end,
+		0
+	)
 
-	---@param vod string?
-	---@param index integer?
-	---@param callToAction boolean
-	---@return Widget?
-	local makeVodButton = function(vod, index, callToAction)
-		if Logic.isEmpty(vod) then
-			return nil
+	local makeVodDTO = function(type, gameOrMatch, number)
+		if Logic.isEmpty(gameOrMatch.vod) then
+			return
 		end
-		---@cast vod -nil
-		return Button{
-			linktype = 'external',
-			title = VodLink.getTitle(index),
-			variant = 'tertiary',
-			link = vod,
-			size = 'sm',
-			grow = callToAction,
-			classes = {'vodlink'},
-			children = {
-				ImageIcon{imageLight = VodLink.getIcon(index)},
-				callToAction and ' ' or nil,
-				callToAction and VodLink.getTitle(index) or nil,
-			},
+		return {
+			vod = gameOrMatch.vod,
+			type = type,
+			number = number,
 		}
 	end
 
-	-- Original Match Id must be used to link match page if it exists.
-	-- It can be different from the matchId when shortened brackets are used.
-	local matchId = match.extradata.originalmatchid or match.matchId
-	local matchPageButton = MatchPageButton{
-		matchId = matchId,
-		hasMatchPage = Logic.isNotEmpty(match.bracketData.matchPage),
-	}
+	---@return {vod: string, type: 'game'|'match', number: integer?}[]
+	local makeVodDTOs = function()
+		local gameVods = Array.map(match.games, FnUtil.curry(makeVodDTO, 'game'))
+		return Logic.nilIfEmpty(gameVods) or {makeVodDTO('match', match)}
+	end
 
-	return HtmlWidgets.Div{
+	local buttonText = 'hide'
+	if (not displayStreams) or (displayStreams and numberOfStreams < 3) then
+		buttonText = 'full'
+	elseif displayStreams and numberOfStreams <= 4 then
+		buttonText = 'short'
+	end
+
+	local vods = makeVodDTOs()
+	local makeDropdownForVods = displayVods and #vods > 1
+	local showInlineVods = displayVods and #vods == 1
+	local standardBar = Html.Div{
 		classes = {'match-info-links'},
 		children = WidgetUtil.collect(
-			displayMatchPage and matchPageButton or nil,
+			MatchPageButton{
+				match = match,
+				buttonType = props.variant,
+				buttonText = buttonText,
+				buttonSize = props.buttonSize,
+			},
 			displayStreams and StreamsContainer{
-				streams = StreamLinks.filterStreams(match.stream),
-				callToActionLimit = displayMatchPage and 0 or 2,
+				streams = filteredStreams,
+				matchIsLive = match.phase == 'ongoing',
+				buttonSize = props.buttonSize,
 			} or nil,
-			displayVods and makeVodButton(match.vod, nil, not displayMatchPage) or nil
+			makeDropdownForVods and VodsDropdownButton{
+				count = #vods,
+				buttonSize = props.buttonSize
+			} or nil,
+			showInlineVods and VodButton{
+				vodLink = vods[1].vod,
+				gameNumber = vods[1].number,
+				buttonSize = props.buttonSize
+			} or nil
 		)
+	}
+
+	if not makeDropdownForVods then
+		return standardBar
+	end
+
+	return Collapsible{
+		titleWidget = standardBar,
+		collapseAreaClasses = {'match-info-vods-area'},
+		classes = {'match-info-links-wrapper'},
+		popoverCollapseArea = true,
+		children = displayVods and Array.map(vods, function(vod)
+			return VodButton{
+				vodLink = vod.vod,
+				gameNumber = vod.number,
+				showText = #vods < 4,
+				variant = 'dropdown',
+				grow = true,
+				buttonSize = props.buttonSize,
+			}
+		end) or nil,
 	}
 end
 
-return MatchButtonBar
+return Component.component(MatchButtonBar, defaultProps)

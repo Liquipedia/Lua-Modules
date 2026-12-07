@@ -49,6 +49,25 @@ return {
 			matchWidth = 190,
 			sortCasters = true,
 		},
+		defaultMaxPlayersPerPlacement = 21,
+		thisDay = {
+			tiers = {1, 2},
+			excludeTierTypes = {'Qualifier', 'Points', 'Showmatch'},
+		},
+		infoboxPlayer = {
+			automatedHistory = {
+				mode = 'automatic',
+			},
+		},
+		participants = {
+			defaultPlayerNumber = 7,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
+		},
 	},
 	defaultRoundPrecision = 0,
 }

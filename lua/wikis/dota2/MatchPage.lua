@@ -5,22 +5,25 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Array = require('Module:Array')
-local Class = require('Module:Class')
-local Logic = require('Module:Logic')
 local Lua = require('Module:Lua')
-local String = require('Module:StringUtils')
-local Table = require('Module:Table')
+
+local Array = Lua.import('Module:Array')
+local Class = Lua.import('Module:Class')
+local Logic = Lua.import('Module:Logic')
+local String = Lua.import('Module:StringUtils')
+local Table = Lua.import('Module:Table')
 
 local BaseMatchPage = Lua.import('Module:MatchPage/Base')
 
+local Label = Lua.import('Module:Widget/Basic/Label')
 local Link = Lua.import('Module:Widget/Basic/Link')
-local HtmlWidgets = Lua.import('Module:Widget/Html/All')
-local Div = HtmlWidgets.Div
+local Html = Lua.import('Module:Widget/Html')
+local Div = Html.Div
 local IconFa = Lua.import('Module:Widget/Image/Icon/Fontawesome')
 local IconImage = Lua.import('Module:Widget/Image/Icon/Image')
 local PlayerDisplay = Lua.import('Module:Widget/Match/Page/PlayerDisplay')
 local PlayerStat = Lua.import('Module:Widget/Match/Page/PlayerStat')
+local PlayerStatContainer = Lua.import('Module:Widget/Match/Page/PlayerStat/Container')
 local StatsList = Lua.import('Module:Widget/Match/Page/StatsList')
 local TeamVeto = Lua.import('Module:Widget/Match/Page/TeamVeto')
 local VetoItem = Lua.import('Module:Widget/Match/Page/VetoItem')
@@ -28,23 +31,18 @@ local VetoRow = Lua.import('Module:Widget/Match/Page/VetoRow')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 ---@class Dota2MatchPage: BaseMatchPage
+---@operator call(MatchGroupUtilMatch): Dota2MatchPage
 local MatchPage = Class.new(BaseMatchPage)
 
 local GOLD_ICON = IconFa{iconName = 'gold', hover = 'Gold'}
 local ITEM_IMAGE_SIZE = '64px'
 local KDA_ICON = IconFa{iconName = 'kda', hover = 'KDA'}
-local SPAN_SLASH = HtmlWidgets.Span{classes = {'slash'}, children = '/'}
+local SPAN_SLASH = Html.Span{classes = {'slash'}, children = '/'}
 
 ---@param props {match: MatchGroupUtilMatch}
----@return Widget
+---@return VNode
 function MatchPage.getByMatchId(props)
 	local matchPage = MatchPage(props.match)
-
-	-- Update the view model with game and team data
-	matchPage:populateGames()
-
-	-- Add more opponent data field
-	matchPage:populateOpponents()
 
 	return matchPage:render()
 end
@@ -52,12 +50,12 @@ end
 function MatchPage:populateGames()
 	Array.forEach(self.games, function(game)
 		game.finished = game.winner ~= nil and game.winner ~= -1
-		game.teams = Array.map(Array.range(1, 2), function(teamIdx)
+		game.teams = Array.mapRange(1, 2, function(teamIdx)
 			local team = {}
 
-			team.scoreDisplay = game.winner == teamIdx and 'winner' or game.finished and 'loser' or '-'
+			team.scoreDisplay = game.winner == teamIdx and 'win' or game.finished and 'loss' or '-'
 			team.side = String.nilIfEmpty(game.extradata['team' .. teamIdx ..'side'])
-			team.players = Array.map(game.opponents[teamIdx].players or {}, function(player)
+			team.players = Array.map(Array.filter(game.opponents[teamIdx].players or {}, Table.isNotEmpty), function(player)
 				local newPlayer = Table.mergeInto(player, {
 					displayName = player.name or player.player,
 					link = player.player,
@@ -92,7 +90,7 @@ function MatchPage:populateGames()
 end
 
 ---@param item {name: string?, image: string?}
----@return Widget
+---@return Renderable
 function MatchPage.makeItemDisplay(item)
 	return IconImage{
 		imageLight = Logic.emptyOr(item.image, 'EmptyIcon itemicon dota2 gameasset.png'),
@@ -103,9 +101,9 @@ function MatchPage.makeItemDisplay(item)
 end
 
 ---@param game MatchPageGame
----@return Widget
+---@return Renderable
 function MatchPage:renderGame(game)
-	return HtmlWidgets.Fragment{
+	return Html.Fragment{
 		children = WidgetUtil.collect(
 			self:_renderDraft(game),
 			self:_renderTeamStats(game),
@@ -116,10 +114,10 @@ end
 
 ---@private
 ---@param game MatchPageGame
----@return Widget[]
+---@return Renderable[]
 function MatchPage:_renderDraft(game)
 	return {
-		HtmlWidgets.H3{children = 'Draft'},
+		Html.H3{children = 'Draft'},
 		Div{
 			classes = {'match-bm-game-veto-wrapper'},
 			children = Array.map(self.opponents, function (opponent, opponentIndex)
@@ -155,20 +153,20 @@ end
 
 ---@private
 ---@param game MatchPageGame
----@return Widget[]
+---@return Renderable[]
 function MatchPage:_renderTeamStats(game)
 	return {
-		HtmlWidgets.H3{children = 'Team Stats'},
+		Html.H3{children = 'Team Stats'},
 		Div{
 			classes = {'match-bm-team-stats'},
 			children = {
 				Div{
 					classes = {'match-bm-team-stats-header'},
 					children = WidgetUtil.collect(
-						HtmlWidgets.H4{
+						Html.H4{
 							classes = {'match-bm-team-stats-header-title'},
 							children = game.finished
-								and self.opponents[game.winner].name .. ' Victory'
+								and self.opponents[game.winner].teamTemplateData.name .. ' Victory'
 								or 'No winner determined yet'
 						},
 						game.length and Div{children = game.length} or nil
@@ -214,7 +212,7 @@ function MatchPage:_renderTeamStats(game)
 									team2Value = game.teams[2].objectives.barracks
 								},
 								{
-									icon = HtmlWidgets.Span{
+									icon = Html.Span{
 										classes = {'liquipedia-custom-icon', 'liquipedia-custom-icon-roshan'}
 									},
 									name = 'Roshans',
@@ -234,9 +232,10 @@ end
 ---@private
 ---@param game MatchPageGame
 ---@param teamIndex integer
----@return Widget
+---@return Renderable
 function MatchPage:_renderStatsTeamDisplay(game, teamIndex)
 	local team = game.teams[teamIndex]
+	local scoreDisplay = team.scoreDisplay
 	return Div{
 		classes = {'match-bm-team-stats-team'},
 		children = {
@@ -248,12 +247,10 @@ function MatchPage:_renderStatsTeamDisplay(game, teamIndex)
 				classes = {'match-bm-team-stats-team-side'},
 				children = team.side
 			},
-			Div{
-				classes = {
-					'match-bm-team-stats-team-state',
-					'state--' .. team.scoreDisplay
-				},
-				children = team.scoreDisplay
+			Label{
+				labelType = 'result-' .. (scoreDisplay == '-' and 'default' or scoreDisplay),
+				classes = {'match-bm-team-stats-team-state'},
+				children = scoreDisplay
 			}
 		}
 	}
@@ -261,10 +258,10 @@ end
 
 ---@private
 ---@param game MatchPageGame
----@return Widget[]
+---@return Renderable[]
 function MatchPage:_renderPlayersPerformance(game)
 	return {
-		HtmlWidgets.H3{children = 'Player Performance'},
+		Html.H3{children = 'Player Performance'},
 		Div{
 			classes = {'match-bm-players-wrapper'},
 			children = {
@@ -278,7 +275,7 @@ end
 ---@private
 ---@param game MatchPageGame
 ---@param teamIndex integer
----@return Widget
+---@return Renderable
 function MatchPage:_renderTeamPerformance(game, teamIndex)
 	return Div{
 		classes = {'match-bm-players-team'},
@@ -298,7 +295,7 @@ end
 ---@param game MatchPageGame
 ---@param teamIndex integer
 ---@param player table
----@return Widget
+---@return Renderable
 function MatchPage:_renderPlayerPerformance(game, teamIndex, player)
 	return Div{
 		classes = {'match-bm-players-player match-bm-players-player--col-3'},
@@ -360,8 +357,8 @@ function MatchPage:_renderPlayerPerformance(game, teamIndex, player)
 					}
 				}
 			},
-			Div{
-				classes = {'match-bm-players-player-stats'},
+			PlayerStatContainer{
+				columns = 5,
 				children = {
 					PlayerStat{
 						title = {KDA_ICON, 'KDA'},
