@@ -17,18 +17,30 @@ class LiquipediaCarousel {
 
 	/**
 	 * Distance in pixels the pointer has to move before a press turns into a drag
+	 *
+	 * @return {number}
 	 */
-	static DRAG_THRESHOLD = 5;
+	static get DRAG_THRESHOLD() {
+		return 5;
+	}
 
 	/**
 	 * Velocity in pixels per millisecond from which the end of a drag counts as a fling
+	 *
+	 * @return {number}
 	 */
-	static FLING_THRESHOLD = 0.3;
+	static get FLING_THRESHOLD() {
+		return 0.3;
+	}
 
 	/**
 	 * A fling comes to rest on the item nearest to where its velocity would carry it in this many milliseconds
+	 *
+	 * @return {number}
 	 */
-	static FLING_DURATION = 300;
+	static get FLING_DURATION() {
+		return 300;
+	}
 
 	static resizeListenerAdded = false;
 
