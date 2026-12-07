@@ -870,7 +870,7 @@ function MatchTable:_displayTournament(match)
 end
 
 ---@param match MatchTableMatch
----@return Renderable[]?
+---@return Renderable|Renderable[]?
 function MatchTable:_displayMatch(match)
 	if not self.config.showResult then
 		return
@@ -911,7 +911,7 @@ function MatchTable:_displayOpponent(opponent, flipped)
 end
 
 ---@param match MatchTableMatch
----@return Html
+---@return VNode[]
 function MatchTable:_displayScore(match)
 	local result = match.result
 	local hasOnlyScores = Array.all({result.opponent, result.vs}, function(opponent)
@@ -957,7 +957,7 @@ function MatchTable:_displayScore(match)
 end
 
 ---@param match MatchTableMatch
----@return Html?
+---@return VNode?
 function MatchTable:_displayVods(match)
 	if not self.config.showVod then return end
 
@@ -969,7 +969,7 @@ function MatchTable:_displayVods(match)
 end
 
 ---@param match MatchTableMatch
----@return Html?
+---@return VNode?
 function MatchTable:_displayMatchPage(match)
 	if not self.config.showMatchPage then return end
 
