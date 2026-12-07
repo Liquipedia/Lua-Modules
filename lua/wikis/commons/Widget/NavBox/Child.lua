@@ -8,8 +8,6 @@
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
-local Class = Lua.import('Module:Class')
-local FnUtil = Lua.import('Module:FnUtil')
 local Image = Lua.import('Module:Image')
 local Json = Lua.import('Module:Json')
 local Logic = Lua.import('Module:Logic')
@@ -23,8 +21,8 @@ local Tr = Html.Tr
 local Th = Html.Th
 local Td = Html.Td
 
+local Component = Lua.import('Module:Widget/Component')
 local NavBoxTitle = Lua.import('Module:Widget/NavBox/Title')
-local Widget = Lua.import('Module:Widget')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local NavBoxList = Lua.import('Module:Widget/NavBox/List')
@@ -55,22 +53,22 @@ local EMPTY_CHILD_ERROR = 'Empty child found'
 ---@field child2 string|NavBoxChildProps?
 ---@field child3 string|NavBoxChildProps? # childX for X >=4 is supported too
 
----@class NavBoxChild: Widget
----@operator call(table): NavBoxChild
----@field props NavBoxChildProps
-local NavBoxChild = Class.new(Widget)
-NavBoxChild.defaultProps = {
-	imagesize = '30px',
-	imagelink = '',
-	imageleftsize = '30px',
-	imageleftlink = '',
-	center = false,
+local NavBoxChild = {
+	defaultProps = {
+		imagesize = '30px',
+		imagelink = '',
+		imageleftsize = '30px',
+		imageleftlink = '',
+		center = false,
+	}
 }
 
----@return Widget?
-function NavBoxChild:render()
-	local props = self.props
+local defaultPropsMT = {__index = NavBoxChild.defaultProps}
 
+---@param props NavBoxChildProps
+---@param context Context?
+---@return VNode?
+function NavBoxChild.render(props, context)
 	assert(Logic.readBool(props.allowEmpty) or props[1] or props.child1, EMPTY_CHILD_ERROR)
 
 	local listElements = Array.mapIndexes(function(index)
@@ -83,7 +81,7 @@ function NavBoxChild:render()
 	end
 
 	local children = Array.mapIndexes(function(rowIndex)
-		return NavBoxChild._getChild(props['child' .. rowIndex])
+		return NavBoxChild._getChild(props['child' .. rowIndex], context)
 	end)
 
 	if props[1] then
@@ -94,13 +92,15 @@ function NavBoxChild:render()
 		})
 	end
 
-	self.rowSpan = #children
-	self.anyHasName = Array.any(children, function(child)
-		return Logic.isNotEmpty(child.name)
-	end)
+	local config = {
+		rowSpan = #children,
+		anyHasName = Array.any(children, function(child)
+			return Logic.isNotEmpty(child.name)
+		end),
+	}
 
 	local colSpan = ((props.imageleft or props.imageleftdark) and 1 or 0)
-		+ (self.anyHasName and 1 or 0)
+		+ (config.anyHasName and 1 or 0)
 		+ 1 -- middle Row is always shown
 		+ ((props.image or props.imagedark) and 1 or 0)
 
@@ -115,14 +115,17 @@ function NavBoxChild:render()
 		},
 		children = WidgetUtil.collect(
 			(props.title or shouldCollapse) and NavBoxTitle(Table.merge(props, {colSpan = colSpan})) or nil,
-			Array.map(children, FnUtil.curry(NavBoxChild._toRow, self))
+			Array.map(children, function (child, childIndex)
+				return NavBoxChild._toRow(props, config, child, childIndex)
+			end)
 		)
 	}
 end
 
 ---@param childProps table|string?
+---@param context Context?
 ---@return {name: string?, mobileName: string?, child: Widget}?
-function NavBoxChild._getChild(childProps)
+function NavBoxChild._getChild(childProps, context)
 	if Logic.isEmpty(childProps) then return end
 	if type(childProps) ~= 'table' then
 		childProps = Json.parseIfTable(childProps)
@@ -130,16 +133,22 @@ function NavBoxChild._getChild(childProps)
 	assert(Logic.isNotEmpty(childProps), EMPTY_CHILD_ERROR)
 	---@cast childProps -nil
 
-	return {name = childProps.name, mobileName = childProps.mobileName, child = NavBoxChild(childProps)}
+	return {
+		name = childProps.name,
+		mobileName = childProps.mobileName,
+		child = NavBoxChild.render(setmetatable(childProps, defaultPropsMT), context)
+	}
 end
 
+---@param props NavBoxChildProps
+---@param config {rowSpan: integer, anyHasName: boolean}
 ---@param child {name: string?, mobileName: string?, child: Widget}
 ---@param childIndex integer
 ---@return Renderable
-function NavBoxChild:_toRow(child, childIndex)
+function NavBoxChild._toRow(props, config, child, childIndex)
 	return Tr{
 		children = WidgetUtil.collect(
-			self:_makeImage(childIndex, true),
+			NavBoxChild._makeImage(props, config, childIndex, true),
 			child.name and Th{
 				classes = {'navbox-group'},
 				children = {
@@ -149,22 +158,22 @@ function NavBoxChild:_toRow(child, childIndex)
 				css = {width = '1%'},
 			} or nil,
 			Td{
-				attributes = {colspan = self.anyHasName and (not child.name) and 2 or nil},
+				attributes = {colspan = config.anyHasName and (not child.name) and 2 or nil},
 				classes = {'navbox-list', 'hlist-group'},
 				css = {padding = 0, width = '100%'},
 				children = {child.child},
 			},
-			self:_makeImage(childIndex, false)
+			NavBoxChild._makeImage(props, config, childIndex, false)
 		)
 	}
 end
 
+---@param props NavBoxChildProps
+---@param config {rowSpan: integer, anyHasName: boolean}
 ---@param childIndex integer
 ---@param isLeft boolean
 ---@return Renderable?
-function NavBoxChild:_makeImage(childIndex, isLeft)
-	local props = self.props
-
+function NavBoxChild._makeImage(props, config, childIndex, isLeft)
 	local prefix = 'image' .. (isLeft and 'left' or '')
 	local lightMode = props[prefix]
 	local darkMode = props[prefix .. 'dark']
@@ -176,7 +185,7 @@ function NavBoxChild:_makeImage(childIndex, isLeft)
 	end
 
 	return Td{
-		attributes = {rowspan = self.rowSpan},
+		attributes = {rowspan = config.rowSpan},
 		classes = {
 			'navbox-image',
 			hideOnMobile and 'mobile-hide' or nil,
@@ -192,4 +201,4 @@ function NavBoxChild:_makeImage(childIndex, isLeft)
 	}
 end
 
-return NavBoxChild
+return Component.component(NavBoxChild.render, NavBoxChild.defaultProps)
