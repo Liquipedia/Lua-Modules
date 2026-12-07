@@ -38,7 +38,7 @@ function StarcraftMatchSummary.getByMatchId(args)
 end
 
 ---@param match StarcraftMatchGroupUtilMatch
----@return Widget[]
+---@return Renderable[]
 function StarcraftMatchSummary.createBody(match)
 	StarcraftMatchSummary.computeOffFactions(match)
 
@@ -79,7 +79,7 @@ function StarcraftMatchSummary.computeMatchOffFactions(match)
 end
 
 ---@param opponent StarcraftStandardOpponent
----@return Widget?
+---@return VNode?
 function StarcraftMatchSummary.advantageOrPenalty(opponent)
 	local extradata = opponent.extradata or {}
 	if not Logic.isNumeric(extradata.advantage) and not Logic.isNumeric(extradata.penalty) then
@@ -161,7 +161,7 @@ function StarcraftMatchSummary.OffFactionIcons(factions)
 end
 
 ---@param submatch StarcraftMatchGroupUtilSubmatch
----@return Widget
+---@return VNode
 function StarcraftMatchSummary.TeamSubmatch(submatch)
 	return MatchSummaryWidgets.Row{
 		classes = {'brkts-popup-body-game'},
@@ -183,7 +183,7 @@ function StarcraftMatchSummary.TeamSubmatch(submatch)
 end
 
 ---@param submatch StarcraftMatchGroupUtilSubmatch
----@return Widget
+---@return VNode
 function StarcraftMatchSummary.TeamSubMatchOpponnetRow(submatch)
 	local opponents = submatch.opponents or {{}, {}}
 

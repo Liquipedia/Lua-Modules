@@ -14,7 +14,7 @@ local Component = Lua.import('Module:Widget/Component')
 local ChronologyDisplay = Lua.import('Module:Widget/Infobox/Chronology')
 
 ---@param props {title: string?, showTitle: boolean?, args: table?}
----@return Widget?
+---@return VNode?
 local function Chronology(props)
 	local args = props.args or {}
 

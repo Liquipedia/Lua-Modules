@@ -21,7 +21,7 @@ local Div = Html.Div
 ---@field defaultValue integer?
 ---@field class string?
 ---@field title fun(value: integer): string
----@field childrenAtValue fun(value: integer): Widget|Widget[]|nil
+---@field childrenAtValue fun(value: integer): Renderable|Renderable[]|nil
 
 ---@param props SliderWidgetParameters
 ---@return HtmlNode
