@@ -20,7 +20,6 @@ local InfoCard = {}
 ---@param args table
 ---@return VNode
 function InfoCard.run(customProps, args)
-
 	---@type {items: Renderable[], info: Renderable|Renderable[], inline: boolean?}[]
 	local datas = Array.map(customProps.dataFields, function(dataField)
 		local prefix = dataField.key
