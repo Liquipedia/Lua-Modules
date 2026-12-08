@@ -7,12 +7,13 @@
 
 local Lua = require('Module:Lua')
 
-local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 
 ---@class CrossfireMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
-local GameRowComponentProps = {}
+local GameRowComponentProps = {
+	createGameOverview = MatchSummaryWidgets.GameRow.mapAndModeDisplay,
+}
 
 local CrossfireMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
 
@@ -31,12 +32,6 @@ end
 ---@return boolean
 function CustomMatchSummary.gameFilter(game)
 	return game.map ~= nil
-end
-
----@param props MatchSummaryGameRowProps
----@return string
-function GameRowComponentProps.createGameOverview(props)
-	return DisplayHelper.MapAndMode(props.game)
 end
 
 ---@param props MatchSummaryGameRowProps
