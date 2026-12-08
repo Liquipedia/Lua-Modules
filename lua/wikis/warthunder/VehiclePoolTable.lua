@@ -31,7 +31,7 @@ local DEFAULT_PER_ROW = 6
 local PLACEHOLDER_IMAGE = 'MapImagePlaceholder.jpg'
 local LPDB_BATCH = 50
 
-local NATIONS = {'us', 'germany', 'ussr', 'britain', 'japan', 'china', 'italy', 'france', 'sweden', 'israel'}
+local AVAILABLE_NATIONS = {'us', 'germany', 'ussr', 'britain', 'japan', 'china', 'italy', 'france', 'sweden', 'israel'}
 
 ---@class WarThunderPoolVehicle
 ---@field unitId string
@@ -79,7 +79,7 @@ function VehiclePoolTable._readPool(name)
 	end
 	local base = VehiclePoolTable._readPool(pool.base)
 	local merged = {}
-	Array.forEach(NATIONS, function(nation)
+	Array.forEach(AVAILABLE_NATIONS, function(nation)
 		merged[nation] = pool[nation] or base[nation]
 	end)
 	return merged
@@ -90,7 +90,7 @@ end
 ---@param pool table
 ---@return {nation: string, vehicles: WarThunderPoolVehicle[]}[]
 function VehiclePoolTable:_readNations(args, pool)
-	local nations = Array.map(NATIONS, function(nation)
+	local nations = Array.map(AVAILABLE_NATIONS, function(nation)
 		-- a nation given on the page replaces the pool's
 		local list = args[nation] or pool[nation]
 		local entries = Array.filter(Array.parseCommaSeparatedString(list), Logic.isNotEmpty)
