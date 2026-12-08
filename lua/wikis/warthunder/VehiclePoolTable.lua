@@ -14,6 +14,7 @@ local Flags = Lua.import('Module:Flags')
 local Json = Lua.import('Module:Json')
 local Logic = Lua.import('Module:Logic')
 local Page = Lua.import('Module:Page')
+local Table = Lua.import('Module:Table')
 
 ---for vehicles that have no page, keyed by unit id
 local VehicleData = Lua.import('Module:VehiclePoolTable/Data', {loadData = true})
@@ -78,11 +79,9 @@ function VehiclePoolTable._readPool(name)
 		return pool
 	end
 	local base = VehiclePoolTable._readPool(pool.base)
-	local merged = {}
-	Array.forEach(AVAILABLE_NATIONS, function(nation)
-		merged[nation] = pool[nation] or base[nation]
+	return Table.map(AVAILABLE_NATIONS, function(index, nation)
+		return nation, pool[nation] or base[nation]
 	end)
-	return merged
 end
 
 ---@private
