@@ -16,9 +16,9 @@ local Logic = Lua.import('Module:Logic')
 local Page = Lua.import('Module:Page')
 
 ---for vehicles that have no page, keyed by unit id
-local VehicleData = Lua.requireIfExists('Module:VehiclePoolTable/Data', {loadData = true}) or {}
+local VehicleData = Lua.import('Module:VehiclePoolTable/Data', {loadData = true})
 ---named pool versions, used with |pool=
-local Pools = Lua.requireIfExists('Module:VehiclePoolTable/Pools', {loadData = true}) or {}
+local Pools = Lua.import('Module:VehiclePoolTable/Pools', {loadData = true})
 
 local Html = Lua.import('Module:Widget/Html')
 local Image = Lua.import('Module:Widget/Image/Icon/Image')
@@ -205,11 +205,11 @@ function VehiclePoolTable:display()
 				},
 			}, perRow)
 		),
-		children = {TableWidgets.TableBody{
+		children = TableWidgets.TableBody{
 			children = Array.flatMap(self.nations, function(group)
 				return self:_nationRows(group, perRow)
 			end),
-		}},
+		},
 		footer = self.config.note,
 	}
 end
@@ -221,9 +221,9 @@ end
 function VehiclePoolTable:_nationRows(group, perRow)
 	local rowCount = math.ceil(#group.vehicles / perRow)
 
-	return Array.map(Array.range(1, rowCount), function(rowIndex)
+	return Array.mapRange(1, rowCount, function(rowIndex)
 		local vehicles = Array.sub(group.vehicles, (rowIndex - 1) * perRow + 1, rowIndex * perRow)
-		local cells = Array.map(Array.range(1, perRow), function(column)
+		local cells = Array.mapRange(1, perRow, function(column)
 			local vehicle = vehicles[column]
 			return TableWidgets.Cell{children = vehicle and self:_vehicleDisplay(vehicle) or nil}
 		end)
