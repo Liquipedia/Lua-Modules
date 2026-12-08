@@ -51,7 +51,7 @@ function CustomInjector:parse(id, widgets)
 	if id == 'cost' then
 		---@param input string?
 		---@param label string
-		---@return Widget?
+		---@return VNode?
 		local costDisplay = function(input, label)
 			if not input then return end
 			return Html.Fragment{children = {

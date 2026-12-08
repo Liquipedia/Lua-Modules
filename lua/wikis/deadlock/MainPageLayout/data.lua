@@ -9,11 +9,8 @@ local Lua = require('Module:Lua')
 
 local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
 
-local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker/List')
+local TournamentsTicker = Lua.import('Module:Widget/MainPage/TournamentsTicker')
 
-local Html = Lua.import('Module:Widget/Html')
-local Div = Html.Div
 local LiquipediaApp = Lua.import('Module:Widget/MainPage/LiquipediaApp')
 local MatchTicker = Lua.import('Module:Widget/MainPage/MatchTicker')
 local ThisDayWidgets = Lua.import('Module:Widget/MainPage/ThisDay')
@@ -72,22 +69,13 @@ local CONTENT = {
 		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
 		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
 	},
-	tournamentsFilter = {
-		noPanel = true,
-		body = Div{
-			css = {['margin-bottom'] = '0.5rem'},
-			children = FilterButtonsWidget()
-		},
-	},
 	tournaments = {
-		heading = 'Tournaments',
+		noPanel = true,
 		body = TournamentsTicker{
 			upcomingDays = 60,
 			completedDays = 20,
-			tierColorScheme = 'top3',
-			variant = 'collapsible',
+			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
-		padding = false,
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
 }
@@ -218,10 +206,6 @@ return {
 			{ -- Right
 				sizes = {xxl = 6, xxxl = 6},
 				children = {
-					{
-						mobileOrder = 3,
-						content = CONTENT.tournamentsFilter,
-					},
 					{
 						mobileOrder = 4,
 						content = CONTENT.tournaments,

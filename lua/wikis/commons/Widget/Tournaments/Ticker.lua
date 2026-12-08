@@ -7,11 +7,12 @@
 
 local Lua = require('Module:Lua')
 
-local I18n = Lua.import('Module:I18n')
+local Array = Lua.import('Module:Array')
 local Logic = Lua.import('Module:Logic')
 
 local Component = Lua.import('Module:Widget/Component')
-local Html = Lua.import('Module:Widget/Html')
+local Container = Lua.import('Module:Widget/Tournaments/Ticker/Container')
+local PhaseCollapsible = Lua.import('Module:Widget/Tournaments/Ticker/PhaseCollapsible')
 local Sublist = Lua.import('Module:Widget/Tournaments/Ticker/Sublist')
 local TickerData = Lua.import('Module:TournamentsTicker/Data')
 
@@ -24,57 +25,33 @@ local defaultProps = {
 	completedDays = 5,
 }
 
+---@type {key: 'ongoing'|'upcoming'|'completed', label: string, collapsed: boolean?}[]
+local PHASES = {
+	{key = 'ongoing', label = 'Ongoing'},
+	{key = 'upcoming', label = 'Upcoming'},
+	{key = 'completed', label = 'Completed', collapsed = true},
+}
+
 ---@param props TournamentsTickerWidgetProps
 ---@return VNode
-local function TournamentsTickerWidget(props)
+local function TournamentsTicker(props)
 	local data = TickerData.get(props)
 	local displayGameIcons = Logic.readBool(props.displayGameIcons)
 
-	---@param title string
-	---@param tournaments StandardTournament[]
-	---@return VNode
-	local function buildSublist(title, tournaments)
-		return Sublist{
-			title = title,
-			tournaments = tournaments,
-			displayGameIcons = displayGameIcons,
-			filterGroupPrefix = props.filterGroupPrefix,
-		}
-	end
-
-	local fallbackElement = Html.Div{
-		attributes = {
-			['data-filter-hideable-group-fallback'] = '',
-		},
-		children = {
-			Html.Div{
-				css = {
-					['margin'] = '1.5rem 0',
-					['font-style'] = 'italic',
-					['text-align'] = 'center',
+	return Container{
+		children = Array.map(PHASES, function(phase)
+			return PhaseCollapsible{
+				label = phase.label,
+				storageKey = 'tournaments-ticker-' .. phase.key,
+				collapsed = phase.collapsed,
+				children = Sublist{
+					tournaments = data[phase.key],
+					displayGameIcons = displayGameIcons,
+					filterGroupPrefix = props.filterGroupPrefix,
 				},
-				children = I18n.translate('tournament-ticker-no-tournaments'),
 			}
-		}
-	}
-
-	return Html.Div{
-		children = {
-			Html.Div{
-				classes = {'tournaments-list'},
-				attributes = {
-					['data-filter-hideable-group'] = '',
-					['data-filter-effect'] = 'fade',
-				},
-				children = {
-					buildSublist('Upcoming', data.upcoming),
-					buildSublist('Ongoing', data.ongoing),
-					buildSublist('Completed', data.completed),
-					fallbackElement
-				}
-			}
-		},
+		end),
 	}
 end
 
-return Component.component(TournamentsTickerWidget, defaultProps)
+return Component.component(TournamentsTicker, defaultProps)

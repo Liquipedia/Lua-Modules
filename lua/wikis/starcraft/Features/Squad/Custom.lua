@@ -17,7 +17,7 @@ local SquadParser = Lua.import('Module:Features/Squad/Lib/Parse')
 local CustomSquad = {}
 
 ---@param frame Frame
----@return Widget
+---@return VNode
 function CustomSquad.run(frame)
 	local args = Arguments.getArgs(frame)
 	local squadData = SquadParser.readWrapperArgs(args)

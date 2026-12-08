@@ -19,7 +19,7 @@ local NON_BREAKING_SPACE = '&nbsp;'
 local TierCustom = Table.copy(Tier)
 
 --- Builds the display for a given (tier, tierType) tuple
----@param tier integer
+---@param tier string|integer
 ---@param tierType string?
 ---@param options table?
 ---@return string?

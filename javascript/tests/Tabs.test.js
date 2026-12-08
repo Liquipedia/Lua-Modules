@@ -34,11 +34,14 @@ describe( 'Tabs module', () => {
 	}
 
 	function createStaticTabsMarkup( items, nestedMarkup = '', includeContent = true ) {
+		const contentMarkup = includeContent ?
+			`<div class="tabs-content" data-tabs-content>${ nestedMarkup }</div>` :
+			nestedMarkup;
 		return `
 			<div data-analytics-name="Navigation tab">
 				<div class="tabs-static" data-tabs-static>
 					${ createTabList( items ) }
-					${ includeContent ? `<div class="tabs-content" data-tabs-content>${ nestedMarkup }</div>` : nestedMarkup }
+					${ contentMarkup }
 				</div>
 			</div>
 		`;
@@ -120,8 +123,9 @@ describe( 'Tabs module', () => {
 
 			const firstNested = topLevelItems[ 0 ].querySelector( 'ul' );
 			expect( firstNested ).not.toBeNull();
-			expect( Array.from( firstNested.children ).map( ( item ) => item.textContent.replace( /\s+/g, ' ' ).trim() ) )
-				.toEqual( [ 'Standings Group A Other', 'Other' ] );
+			const nestedLabels = Array.from( firstNested.children )
+				.map( ( item ) => item.textContent.replace( /\s+/g, ' ' ).trim() );
+			expect( nestedLabels ).toEqual( [ 'Standings Group A Other', 'Other' ] );
 
 			const secondNested = firstNested.children[ 0 ].querySelector( 'ul' );
 			expect( Array.from( secondNested.children ).map( ( item ) => item.textContent.trim() ) )
@@ -179,12 +183,14 @@ describe( 'Tabs module', () => {
 			document.body.innerHTML = `
 				<div class="tabs-dynamic" data-tabs-dynamic>
 					<div class="tabs-nav-wrapper" data-tabs-nav-wrapper>
-						<div class="tabs-scroll-arrow-wrapper tabs-scroll-arrow-wrapper--left" data-tabs-arrow-left></div>
+						<div class="tabs-scroll-arrow-wrapper tabs-scroll-arrow-wrapper--left"
+							data-tabs-arrow-left></div>
 						<ul class="nav-tabs" data-tabs-nav>
 							<li class="tab1 active"><a href="#">Tab 1</a></li>
 							<li class="tab2"><a href="#">Tab 2</a></li>
 						</ul>
-						<div class="tabs-scroll-arrow-wrapper tabs-scroll-arrow-wrapper--right" data-tabs-arrow-right></div>
+						<div class="tabs-scroll-arrow-wrapper tabs-scroll-arrow-wrapper--right"
+							data-tabs-arrow-right></div>
 					</div>
 					<div class="tabs-content" data-tabs-content>
 						<div class="content1 active"></div>
@@ -203,7 +209,8 @@ describe( 'Tabs module', () => {
 			window.dispatchEvent( new HashChangeEvent( 'hashchange' ) );
 
 			expect( document.querySelector( '.tabs-dynamic .tab2' ).classList.contains( 'active' ) ).toBe( true );
-			expect( document.querySelector( '.tabs-static .nav-tabs li.active' ).textContent.trim() ).toBe( 'Static Root' );
+			const activeStaticTab = document.querySelector( '.tabs-static .nav-tabs li.active' );
+			expect( activeStaticTab.textContent.trim() ).toBe( 'Static Root' );
 		} );
 	} );
 } );

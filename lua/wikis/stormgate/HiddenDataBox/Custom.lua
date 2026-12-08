@@ -14,7 +14,7 @@ local BasicHiddenDataBox = Lua.import('Module:HiddenDataBox')
 local CustomHiddenDataBox = {}
 
 ---@param args table
----@return Widget
+---@return VNode
 function CustomHiddenDataBox.run(args)
 	args = args or {}
 	args.game = Game.name{game = args.game}

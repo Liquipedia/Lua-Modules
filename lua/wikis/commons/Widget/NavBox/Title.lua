@@ -7,8 +7,6 @@
 
 local Lua = require('Module:Lua')
 
-local Class = Lua.import('Module:Class')
-
 local Html = Lua.import('Module:Widget/Html')
 local B = Html.B
 local Div = Html.Div
@@ -16,10 +14,10 @@ local Span = Html.Span
 local Tr = Html.Tr
 local Th = Html.Th
 
+local Component = Lua.import('Module:Widget/Component')
 local CollapsibleToggle = Lua.import('Module:Widget/GeneralCollapsible/Toggle')
 local EditButton = Lua.import('Module:Widget/NavBox/EditButton')
 local Link = Lua.import('Module:Widget/Basic/Link')
-local Widget = Lua.import('Module:Widget')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 ---@class NavBoxTitleProps: NavBoxChildProps
@@ -27,23 +25,22 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 ---@field template string?
 ---@field colSpan integer?
 
----@class NavBoxTitle: Widget
----@operator call(table): NavBoxTitle
----@field props NavBoxTitleProps
-local NavBoxTitle = Class.new(Widget)
-NavBoxTitle.defaultProps = {
-	title = 'Click on the "show"/"hide" link on the right to collapse/uncollapse the full list',
+local NavBoxTitle = {
+	defaultProps = {
+		title = 'Click on the "show"/"hide" link on the right to collapse/uncollapse the full list',
+	}
 }
 
----@return Widget
-function NavBoxTitle:render()
-	local titleText = self:_getTitleText()
+---@param props NavBoxTitleProps
+---@return VNode
+function NavBoxTitle.render(props)
+	local titleText = NavBoxTitle._getTitleText(props)
 
-	if self.props.isWrapper then
+	if props.isWrapper then
 		return Div{
 			classes = {'navbox-title'},
 			children = WidgetUtil.collect(
-				EditButton{templateLink = self.props.template},
+				EditButton{templateLink = props.template},
 				B{children = titleText},
 				CollapsibleToggle{css = {float = 'right'}}
 			)
@@ -53,7 +50,7 @@ function NavBoxTitle:render()
 	return Tr{
 		children = {
 			Th{
-				attributes = {colspan = self.props.colSpan},
+				attributes = {colspan = props.colSpan},
 				classes = {'navbox-title'},
 				children = titleText,
 			}
@@ -62,9 +59,9 @@ function NavBoxTitle:render()
 end
 
 ---@private
----@return (string|Widget)[]
-function NavBoxTitle:_getTitleText()
-	local props = self.props
+---@param props NavBoxTitleProps
+---@return Renderable|Renderable[]
+function NavBoxTitle._getTitleText(props)
 	local titleLink = props.titleLink
 	local titleText = titleLink and Link{link = titleLink, children = {props.title}} or props.title
 	local mobileTitle = props.mobileTitle and titleLink and Link{link = titleLink, children = {props.mobileTitle}}
@@ -75,4 +72,4 @@ function NavBoxTitle:_getTitleText()
 	}
 end
 
-return NavBoxTitle
+return Component.component(NavBoxTitle.render, NavBoxTitle.defaultProps)

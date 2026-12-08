@@ -62,7 +62,7 @@ function CustomInjector:parse(id, widgets)
 	return widgets
 end
 
----@return (Widget|string)[]
+---@return (VNode|string)[]
 function CustomExpansion:getMaps()
 	local mapInput = Json.parseIfTable(self.args.maps) or {}
 	local maps = Array.mapIndexes(function(mapIndex)

@@ -10,15 +10,16 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local FilterButtonsUtil = Lua.import('Module:FilterButtons/Util')
 local FnUtil = Lua.import('Module:FnUtil')
+local I18n = Lua.import('Module:I18n')
 local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
-local Tier = Lua.import('Module:Tier/Utils')
 
 local Button = Lua.import('Module:Widget/Basic/Button')
 local Component = Lua.import('Module:Widget/Component')
 local Html = Lua.import('Module:Widget/Html')
 local IconFa = Lua.import('Module:Widget/Image/Icon/Fontawesome')
 local Label = Lua.import('Module:Widget/Basic/Label')
+local TierLabel = Lua.import('Module:Widget/Tournament/TierLabel')
 
 local CLASS_NAME = 'filter-popover'
 -- Items are laid out in columns of at most this many rows
@@ -45,25 +46,6 @@ local FilterButtonsPopover = {
 	}
 }
 
----@param tier string
----@return VNode?
-function FilterButtonsPopover.createTierBadge(tier)
-	local identifier = Tier.toIdentifier(tier)
-	local tierShort = Tier.toShortName(tier)
-	if String.isEmpty(tierShort) then
-		return
-	end
-	local isNumberedTier = type(identifier) == 'number' and identifier >= 1 and identifier <= 5
-	return Label{
-		labelScheme = 'tier',
-		attributes = {
-			['data-tier'] = isNumberedTier and tostring(identifier) or 'misc',
-			['aria-hidden'] = 'true',
-		},
-		children = tierShort,
-	}
-end
-
 ---@param filterGroupPrefix string
 ---@param category FilterButtonCategory
 ---@return VNode
@@ -78,35 +60,29 @@ function FilterButtonsPopover.filterCategory(filterGroupPrefix, category)
 	local title = category.title or DEFAULT_TITLES[category.name] or String.upperCaseFirst(category.name)
 	local isTierCategory = category.name == 'liquipediatier'
 
-	local values = Array.map(category.items, function (item)
-		return itemToPropertyValues(item) or item
+	local items = Array.map(category.items, function (item)
+		local value = itemToPropertyValues(item) or item
+		return FilterButtonsPopover.createItem(
+			value,
+			Table.includes(category.defaultItems, value),
+			transformValueToText(item),
+			isTierCategory and TierLabel{tier = item, attributes = {['aria-hidden'] = 'true'}} or nil
+		)
 	end)
-	local columns = math.ceil(#values / MAX_ROWS)
-
-	local items = Array.map(category.items, function (item, index)
-		local value = values[index]
-		return Html.Div{
-			classes = {CLASS_NAME .. '__item'},
-			attributes = {
-				['data-filter-on'] = value,
-				['data-filter-default'] = tostring(Table.includes(category.defaultItems, value)),
-				role = 'checkbox',
-				-- The checked state, counts and labels are filled in by FilterButtons.js
-				['aria-checked'] = 'false',
-			},
-			children = {
-				Html.Span{
-					classes = {CLASS_NAME .. '__checkbox'},
-					children = IconFa{iconName = 'correct', screenReaderHidden = true},
-				},
-				Html.Span{
-					classes = {CLASS_NAME .. '__item-label'},
-					children = transformValueToText(item),
-				},
-				isTierCategory and FilterButtonsPopover.createTierBadge(item) or nil,
-			},
-		}
-	end)
+	-- Shows only featured items instead of the other options of the category, see FilterButtons.js
+	if category.hasFeatured then
+		table.insert(items, 1, FilterButtonsPopover.createItem(
+			'curated',
+			category.featuredByDefault == true,
+			I18n.translate('filterbuttons-featured'),
+			Label{
+				labelScheme = 'tier',
+				attributes = {['data-tier'] = 'featured', ['aria-hidden'] = 'true'},
+				children = IconFa{iconName = 'featured'},
+			}
+		))
+	end
+	local columns = math.ceil(#items / MAX_ROWS)
 
 	return Html.Div{
 		classes = {
@@ -145,9 +121,39 @@ function FilterButtonsPopover.filterCategory(filterGroupPrefix, category)
 					['data-filter-staged'] = '',
 					['data-filter-effect'] = 'fade',
 					['data-filter-group'] = groupName,
+					['data-filter-default-curated'] = category.featuredByDefault and 'true' or nil,
 				},
 				children = items,
 			},
+		},
+	}
+end
+
+---@param value string
+---@param isDefault boolean
+---@param label Renderable?
+---@param badge Renderable?
+---@return VNode
+function FilterButtonsPopover.createItem(value, isDefault, label, badge)
+	return Html.Div{
+		classes = {CLASS_NAME .. '__item'},
+		attributes = {
+			['data-filter-on'] = value,
+			['data-filter-default'] = tostring(isDefault),
+			role = 'checkbox',
+			-- The checked state, counts and labels are filled in by FilterButtons.js
+			['aria-checked'] = 'false',
+		},
+		children = {
+			Html.Span{
+				classes = {CLASS_NAME .. '__checkbox'},
+				children = IconFa{iconName = 'correct', screenReaderHidden = true},
+			},
+			Html.Span{
+				classes = {CLASS_NAME .. '__item-label'},
+				children = label,
+			},
+			badge,
 		},
 	}
 end

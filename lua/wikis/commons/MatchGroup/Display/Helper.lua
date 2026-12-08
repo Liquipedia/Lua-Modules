@@ -185,7 +185,7 @@ end
 
 ---Creates display components for caster(s).
 ---@param casters {name: string?, displayName: string?, flag: string?}[]
----@return (string|Widget|nil)[]
+---@return (string|VNode|nil)[]
 function DisplayHelper.createCastersDisplay(casters)
 	return Array.map(casters, function(caster)
 		if not caster.name then

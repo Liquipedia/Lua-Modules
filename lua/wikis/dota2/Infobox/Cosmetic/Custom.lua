@@ -121,7 +121,7 @@ end
 
 ---@param setName string?
 ---@param manualItems string[]?
----@return Widget[]?
+---@return VNode[]?
 function CustomCosmetic._displaySet(setName, manualItems)
 	local setItems = CustomCosmetic._createSet(setName, manualItems)
 	if not setItems then

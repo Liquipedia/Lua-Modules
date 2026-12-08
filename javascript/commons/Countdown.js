@@ -165,7 +165,7 @@ class LiquipediaCountdown {
 
 		let html = `<span class="timer-object-countdown-time">${ datestr }</span>`;
 		if ( datestr.length > 0 && this.hasStreams() ) {
-			html += ' - ';
+			html += ' -&nbsp;';
 		}
 		// Keyed by the countdown element, as buildTimerDisplay replaces it with an empty one on every init
 		if ( LiquipediaCountdown.renderedCountdowns.get( countdownElem ) !== html ) {
@@ -193,7 +193,7 @@ class LiquipediaCountdown {
 			};
 		}
 
-		if ( differenceInSeconds <= -43200 || this.finished() ) {
+		if ( this.finished() ) {
 			return {
 				text: '',
 				className: ''

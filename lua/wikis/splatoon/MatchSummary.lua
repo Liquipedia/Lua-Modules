@@ -77,7 +77,7 @@ function CustomMatchSummary.createGame(game, gameIndex)
 end
 
 ---@param props {data: string[], flip: boolean, game: string}
----@return Widget
+---@return VNode
 function CustomMatchSummary._createWeaponsDisplay(props)
 	local weaponIcons = Array.map(props.data, function(weapon)
 		return Html.Div{

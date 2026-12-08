@@ -8,25 +8,13 @@
 local Lua = require('Module:Lua')
 
 local Config = {}
-local Tier = Lua.import('Module:Tier/Utils')
+local FilterButtonsUtil = Lua.import('Module:FilterButtons/Util')
 local Game = Lua.import('Module:Game')
 local Html = Lua.import('Module:Widget/Html')
 
 ---@type FilterButtonCategory[]
 Config.categories = {
-	{
-		name = 'liquipediatier',
-		property = 'liquipediaTier',
-		load = function(category)
-			category.items = {}
-			for _, tier in Tier.iterate('tiers') do
-				table.insert(category.items, tier.value)
-			end
-		end,
-		transform = function(tier)
-			return Tier.toName(tier)
-		end,
-	},
+	FilterButtonsUtil.tierCategory(),
 	{
 		name = 'game',
 		property = 'game',
@@ -37,13 +25,8 @@ Config.categories = {
 			return Html.Fragment{
 				children = {
 					Game.icon{game = game, noSpan = true, noLink = true, size = '20x20px'},
-					Html.Span{
-						classes = {'mobile-hide'},
-						children = {
-							'&nbsp;',
-							Game.text{game = game, noLink = true, useAbbreviation = true},
-						}
-					}
+					'&nbsp;',
+					Game.text{game = game, noLink = true, useAbbreviation = true},
 				}
 			}
 		end

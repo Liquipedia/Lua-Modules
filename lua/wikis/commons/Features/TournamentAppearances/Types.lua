@@ -21,6 +21,7 @@
 ---@field pages string[]
 ---@field series string[]
 ---@field tableMode 'player'|'opponent'
+---@field opponentType OpponentType?
 
 return {
 	DEFAULT_TIERTYPES = {'General', 'School', ''},

@@ -53,6 +53,7 @@
 @use "commons/Placement";
 @use "commons/Prizepooltable";
 @use "commons/QualificationChances";
+@use "commons/QualificationTimelineEvent";
 @use "commons/Quote";
 @use "commons/Selectall";
 @use "commons/Statisticstable";
@@ -65,7 +66,6 @@
 @use "commons/TeamTemplates";
 @use "commons/PanelBox/Heroes";
 @use "commons/Banner";
-@use "commons/Teamcard";
 @use "commons/Techtree";
 @use "commons/TournamentTags";
 @use "commons/Match";

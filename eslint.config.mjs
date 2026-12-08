@@ -45,7 +45,7 @@ export default defineConfig([{
             definedTags: ["jest-environment"],
         }],
 
-        "max-len": ["warn", {
+        "max-len": ["error", {
             code: 120,
         }],
     },

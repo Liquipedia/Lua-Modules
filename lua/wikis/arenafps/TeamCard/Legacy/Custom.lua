@@ -15,7 +15,7 @@ local LegacyTeamCard = Lua.import('Module:TeamCard/Legacy')
 local CustomLegacyTeamCard = {}
 
 -- Template entry point
----@return Widget
+---@return VNode
 function CustomLegacyTeamCard.run()
 	return LegacyTeamCard.run(CustomLegacyTeamCard)
 end
