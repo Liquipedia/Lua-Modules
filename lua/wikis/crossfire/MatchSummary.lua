@@ -10,9 +10,16 @@ local Lua = require('Module:Lua')
 local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
-local WidgetUtil = Lua.import('Module:Widget/Util')
 
-local CustomMatchSummary = {}
+---@class CrossfireMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+local GameRowComponentProps = {}
+
+local CrossfireMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+
+---@class CrossfireMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = CrossfireMatchSummaryGameRow,
+}
 
 ---@param args table
 ---@return Renderable
@@ -21,27 +28,23 @@ function CustomMatchSummary.getByMatchId(args)
 end
 
 ---@param game MatchGroupUtilGame
----@param gameIndex integer
----@return Renderable?
-function CustomMatchSummary.createGame(game, gameIndex)
-	if not game.map then
-		return
-	end
-	local function makeTeamSection(opponentIndex)
-		return {
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = opponentIndex},
-			DisplayHelper.MapScore(game.opponents[opponentIndex], game.status)
-		}
-	end
+---@return boolean
+function CustomMatchSummary.gameFilter(game)
+	return game.map ~= nil
+end
 
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game'},
-		children = WidgetUtil.collect(
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(1)},
-			MatchSummaryWidgets.GameCenter{children = DisplayHelper.MapAndMode(game)},
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(2), flipped = true},
-			MatchSummaryWidgets.GameComment{children = game.comment}
-		)
+---@param props MatchSummaryGameRowProps
+---@return string
+function GameRowComponentProps.createGameOverview(props)
+	return DisplayHelper.MapAndMode(props.game)
+end
+
+---@param props MatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return Renderable[]
+function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
+	return {
+		MatchSummaryWidgets.GameRow.scoreDisplay(props.game, opponentIndex)
 	}
 end
 
