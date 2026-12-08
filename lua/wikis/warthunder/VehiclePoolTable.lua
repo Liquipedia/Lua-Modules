@@ -31,18 +31,7 @@ local DEFAULT_PER_ROW = 6
 local PLACEHOLDER_IMAGE = 'MapImagePlaceholder.jpg'
 local LPDB_BATCH = 50
 
-local NATIONS = {
-	{param = 'us', flag = 'us', name = 'United States'},
-	{param = 'germany', flag = 'de', name = 'Germany'},
-	{param = 'ussr', flag = 'su', name = 'Soviet Union'},
-	{param = 'britain', flag = 'gb', name = 'Great Britain'},
-	{param = 'japan', flag = 'jp', name = 'Japan'},
-	{param = 'china', flag = 'cn', name = 'China'},
-	{param = 'italy', flag = 'it', name = 'Italy'},
-	{param = 'france', flag = 'fr', name = 'France'},
-	{param = 'sweden', flag = 'se', name = 'Sweden'},
-	{param = 'israel', flag = 'il', name = 'Israel'},
-}
+local NATIONS = {'us', 'germany', 'ussr', 'britain', 'japan', 'china', 'italy', 'france', 'sweden', 'israel'}
 
 ---@class WarThunderPoolVehicle
 ---@field unitId string
@@ -55,7 +44,7 @@ local NATIONS = {
 ---@class VehiclePoolTable
 ---@operator call(Frame): VehiclePoolTable
 ---@field config table
----@field nations {nation: table, vehicles: WarThunderPoolVehicle[]}[]
+---@field nations {nation: string, vehicles: WarThunderPoolVehicle[]}[]
 local VehiclePoolTable = Class.new(function(self, frame)
 	local args = Arguments.getArgs(frame)
 	self.config = {
@@ -91,7 +80,7 @@ function VehiclePoolTable._readPool(name)
 	local base = VehiclePoolTable._readPool(pool.base)
 	local merged = {}
 	Array.forEach(NATIONS, function(nation)
-		merged[nation.param] = pool[nation.param] or base[nation.param]
+		merged[nation] = pool[nation] or base[nation]
 	end)
 	return merged
 end
@@ -99,11 +88,11 @@ end
 ---@private
 ---@param args table
 ---@param pool table
----@return {nation: table, vehicles: WarThunderPoolVehicle[]}[]
+---@return {nation: string, vehicles: WarThunderPoolVehicle[]}[]
 function VehiclePoolTable:_readNations(args, pool)
 	local nations = Array.map(NATIONS, function(nation)
 		-- a nation given on the page replaces the pool's
-		local list = args[nation.param] or pool[nation.param]
+		local list = args[nation] or pool[nation]
 		local entries = Array.filter(Array.parseCommaSeparatedString(list), Logic.isNotEmpty)
 		return {
 			nation = nation,
@@ -215,7 +204,7 @@ function VehiclePoolTable:display()
 end
 
 ---@private
----@param group {nation: table, vehicles: WarThunderPoolVehicle[]}
+---@param group {nation: string, vehicles: WarThunderPoolVehicle[]}
 ---@param perRow integer
 ---@return VNode[]
 function VehiclePoolTable:_nationRows(group, perRow)
@@ -232,9 +221,9 @@ function VehiclePoolTable:_nationRows(group, perRow)
 			table.insert(cells, 1, TableWidgets.CellHeader{
 				rowspan = rowCount > 1 and rowCount or nil,
 				children = {
-					Flags.Icon{flag = group.nation.flag, shouldLink = false},
+					Flags.Icon{flag = group.nation, shouldLink = false},
 					' ',
-					group.nation.name,
+					Flags.CountryName{flag = group.nation},
 				},
 			})
 		end
