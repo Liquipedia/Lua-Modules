@@ -17,7 +17,9 @@ local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local MAX_NUM_BANS = 1
 
 ---@class OverwatchMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
-local GameRowComponentProps = {}
+local GameRowComponentProps = {
+	createGameOverview = MatchSummaryWidgets.GameRow.mapAndModeDisplay,
+}
 
 local OverwatchMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
 
@@ -36,12 +38,6 @@ end
 ---@return boolean
 function CustomMatchSummary.gameFilter(game)
 	return Logic.isNotEmpty(game.map)
-end
-
----@param props MatchSummaryGameRowProps
----@return string
-function GameRowComponentProps.createGameOverview(props)
-	return DisplayHelper.MapAndMode(props.game)
 end
 
 ---@param props MatchSummaryGameRowProps
