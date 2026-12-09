@@ -292,10 +292,6 @@
 			height: 12px;
 			width: 30px;
 		}
-
-		> .name {
-			margin-left: -1px;
-		}
 	}
 
 	.hidden-xs {
@@ -324,14 +320,6 @@
 
 .brkts-opponent-win {
 	font-weight: bold;
-
-	.flag + .name {
-		margin-left: -1px;
-	}
-
-	.block-team > .name {
-		margin-left: -1px;
-	}
 }
 
 .brkts-opponent-score-container {
