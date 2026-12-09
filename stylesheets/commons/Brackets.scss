@@ -137,7 +137,7 @@
 
 .brkts-match {
 	display: grid;
-	grid-template-columns: min-content 1fr var( --score-width );
+	grid-template-columns: min-content 1fr min-content;
 	background-color: var( --brackets-background-color, #f2f2f2 );
 	border-radius: 2px;
 	border: 1px solid var( --brackets-border-color, #aaaaaa );
@@ -155,7 +155,7 @@
 	}
 
 	&:has( .race ) {
-		grid-template-columns: min-content min-content 1fr var( --score-width );
+		grid-template-columns: min-content min-content 1fr min-content;
 	}
 }
 
@@ -317,12 +317,19 @@
 	}
 }
 
-.brkts-opponent-score-outer {
+.brkts-opponent-score-container {
+	display: grid;
+	grid-auto-flow: column;
+	grid-template-columns: repeat( auto-fit, var( --score-width ) );
 	background-color: var( --brackets-score-background-color, #ebebeb );
+}
+
+.brkts-opponent-score-outer {
 	border-left: 1px solid var( --brackets-border-color, #aaaaaa );
 	display: flex;
 	place-content: center;
 	place-items: center;
+	width: var( --score-width );
 }
 
 .brkts-opponent-score-inner {
