@@ -70,4 +70,17 @@ return {
 			},
 		},
 	},
+	talent = {
+		-- Observers need 200 points instead of 150
+		thresholds = {discussion = 150, notable = 150},
+		points = {
+			[1] = {offline = 200},
+			[2] = {offline = 200},
+			[3] = {offline = 25, online = 20},
+			[4] = {offline = 13, online = 9},
+			[5] = {offline = 7, online = 5},
+		},
+		tierTypeMultipliers = {monthly = 0.75, weekly = 0.5, qualifier = 0.5, showmatch = 0.5},
+		positionMultipliers = {observer = 0.75},
+	},
 }

@@ -241,3 +241,287 @@ insulate('NotabilityChecker with a maximum age', function()
 		})
 	end)
 end)
+
+---@param defaults table
+---@param props table?
+---@return table
+local function withDefaults(defaults, props)
+	for key, value in pairs(props or {}) do
+		defaults[key] = value
+	end
+	return defaults
+end
+
+---@param props table?
+---@return table
+local function talentTournament(props)
+	return withDefaults({liquipediaTier = '1', type = 'Offline'}, props)
+end
+
+---@param props table?
+---@return table
+local function talentBroadcast(props)
+	return withDefaults({position = 'Commentator', language = 'en', date = '2025-01-01'}, props)
+end
+
+insulate('NotabilityChecker broadcast talent', function()
+	local Array, NotabilityChecker
+
+	setup(function()
+		SetActiveWiki('valorant')
+		Array = require('Module:Array')
+		NotabilityChecker = require('Module:NotabilityChecker')
+	end)
+
+	teardown(function()
+		SetActiveWiki()
+	end)
+
+	---@param broadcast table
+	---@param tournament table?
+	---@return number
+	local function weight(broadcast, tournament)
+		return NotabilityChecker.calculateBroadcastWeight(broadcast, tournament)
+	end
+
+	it('awards points by tier and tournament type', function()
+		assert.are_equal(30, weight(talentBroadcast(), talentTournament()))
+		assert.are_equal(30, weight(talentBroadcast(), talentTournament{type = 'Online'}))
+		assert.are_equal(10, weight(talentBroadcast(), talentTournament{liquipediaTier = '2', type = 'Online'}))
+		assert.are_equal(15, weight(talentBroadcast(), talentTournament{liquipediaTier = '2', type = 'Online/Offline'}))
+	end)
+
+	it('applies tier type and publisher tier multipliers', function()
+		assert.are_equal(15 * 0.25, weight(
+			talentBroadcast(), talentTournament{liquipediaTier = '2', liquipediaTierType = 'Qualifier'}
+		))
+		assert.are_equal(60, weight(talentBroadcast(), talentTournament{publisherTier = 'sponsored'}))
+	end)
+
+	it('scores unknown tiers and missing tournaments as zero', function()
+		assert.are_equal(0, weight(talentBroadcast(), talentTournament{liquipediaTier = '9'}))
+		assert.are_equal(0, weight(talentBroadcast(), nil))
+	end)
+
+	it('counts each tournament once and keeps talent apart from placements', function()
+		local tournaments = {
+			{pagename = 'A', name = 'A', liquipediatier = '1', type = 'Offline', extradata = {}},
+			{pagename = 'B', name = 'B', liquipediatier = '1', type = 'Online', extradata = {}},
+		}
+		local LpdbStub = stub(mw.ext.LiquipediaDB, 'lpdb', function(tableName, parameters)
+			if (parameters.offset or 0) > 0 then
+				return {}
+			end
+			if tableName == 'broadcasters' then
+				return {
+					{parent = 'A', pagename = 'A', position = 'Host', language = 'en', date = '2025-01-01', extradata = {}},
+					{parent = 'A', pagename = 'A', position = 'Commentator', language = 'en', date = '2025-01-01', extradata = {}},
+					{parent = 'B', pagename = 'B', position = 'Host', language = 'en', date = '2024-01-01', extradata = {}},
+				}
+			elseif tableName == 'tournament' then
+				return Array.filter(tournaments, function(record)
+					return parameters.conditions:find('[[pagename::' .. record.pagename .. ']]', 1, true) ~= nil
+				end)
+			end
+			return {}
+		end)
+
+		local output = tostring(NotabilityChecker.run{player1 = 'Caster A'})
+
+		assert.is_truthy(output:find('<b>Broadcast talent weight:</b> 60', 1, true))
+		assert.is_truthy(output:find('<b>Final weight:</b> 0', 1, true))
+		assert.is_truthy(output:find('person is <b>NOT NOTABLE</b>', 1, true))
+		assert.is_truthy(output:find('person is <b>NOTABLE</b> as broadcast talent', 1, true))
+
+		LpdbStub:revert()
+	end)
+end)
+
+insulate('NotabilityChecker broadcast talent positions', function()
+	local NotabilityChecker
+
+	setup(function()
+		SetActiveWiki('rocketleague')
+		NotabilityChecker = require('Module:NotabilityChecker')
+	end)
+
+	teardown(function()
+		SetActiveWiki()
+	end)
+
+	it('applies position multipliers', function()
+		local tournament = talentTournament{liquipediaTier = '3'}
+		assert.are_equal(25, NotabilityChecker.calculateBroadcastWeight(talentBroadcast(), tournament))
+		assert.are_equal(25 * 0.75, NotabilityChecker.calculateBroadcastWeight(
+			talentBroadcast{position = 'Observer'}, tournament
+		))
+	end)
+end)
+
+insulate('NotabilityChecker broadcast talent regions', function()
+	local NotabilityChecker
+
+	setup(function()
+		SetActiveWiki('leagueoflegends')
+		NotabilityChecker = require('Module:NotabilityChecker')
+	end)
+
+	teardown(function()
+		SetActiveWiki()
+	end)
+
+	it('applies region multipliers and remote work', function()
+		assert.are_equal(100, NotabilityChecker.calculateBroadcastWeight(
+			talentBroadcast(), talentTournament{type = 'Online'}
+		))
+		assert.are_equal(200 * 0.6, NotabilityChecker.calculateBroadcastWeight(
+			talentBroadcast(), talentTournament{region = 'North America'}
+		))
+		assert.are_equal(0, NotabilityChecker.calculateBroadcastWeight(
+			talentBroadcast(), talentTournament{liquipediaTierType = 'Showmatch'}
+		))
+	end)
+end)
+
+---@param tournaments table[] tournament records, each also broadcast once by the talent
+---@return table
+local function stubTalentLpdb(tournaments)
+	return stub(mw.ext.LiquipediaDB, 'lpdb', function(tableName, parameters)
+		if (parameters.offset or 0) > 0 then
+			return {}
+		end
+		if tableName == 'broadcasters' then
+			local broadcasts = {}
+			for _, record in ipairs(tournaments) do
+				table.insert(broadcasts, {
+					parent = record.pagename, pagename = record.pagename, position = 'Host', language = '',
+					date = '2025-01-01', extradata = {},
+				})
+			end
+			return broadcasts
+		elseif tableName == 'tournament' then
+			local found = {}
+			for _, record in ipairs(tournaments) do
+				if parameters.conditions:find('[[pagename::' .. record.pagename .. ']]', 1, true) then
+					table.insert(found, record)
+				end
+			end
+			return found
+		end
+		return {}
+	end)
+end
+
+---@param count integer
+---@param props table?
+---@return table[]
+local function talentTournamentRecords(count, props)
+	local records = {}
+	for index = 1, count do
+		table.insert(records, withDefaults({
+			pagename = 'T' .. index, name = 'T' .. index, liquipediatier = '3', type = 'Offline', extradata = {},
+		}, props))
+	end
+	return records
+end
+
+insulate('NotabilityChecker broadcast talent organizers', function()
+	local NotabilityChecker
+
+	setup(function()
+		SetActiveWiki('callofduty')
+		NotabilityChecker = require('Module:NotabilityChecker')
+	end)
+
+	teardown(function()
+		SetActiveWiki()
+	end)
+
+	it('applies the highest organizer multiplier', function()
+		assert.are_equal(50, NotabilityChecker.calculateBroadcastWeight(
+			talentBroadcast(), talentTournament{organizers = {organizer1 = 'Someone', organizer2 = 'Activision'}}
+		))
+		assert.are_equal(25, NotabilityChecker.calculateBroadcastWeight(
+			talentBroadcast(), talentTournament{organizers = {organizer1 = 'Someone'}}
+		))
+	end)
+end)
+
+insulate('NotabilityChecker broadcast talent series', function()
+	local NotabilityChecker
+
+	setup(function()
+		SetActiveWiki('crossfire')
+		NotabilityChecker = require('Module:NotabilityChecker')
+	end)
+
+	teardown(function()
+		SetActiveWiki()
+	end)
+
+	it('applies series multipliers', function()
+		assert.are_equal(50, NotabilityChecker.calculateBroadcastWeight(
+			talentBroadcast(), talentTournament{series = 'CrossFire_Stars'}
+		))
+	end)
+end)
+
+insulate('NotabilityChecker broadcast talent requirements', function()
+	local NotabilityChecker
+
+	setup(function()
+		SetActiveWiki('rematch')
+		NotabilityChecker = require('Module:NotabilityChecker')
+	end)
+
+	teardown(function()
+		SetActiveWiki()
+	end)
+
+	it('is not notable without enough events', function()
+		local LpdbStub = stubTalentLpdb(talentTournamentRecords(5))
+		local output = tostring(NotabilityChecker.run{player1 = 'Caster A'})
+		assert.is_truthy(output:find('<b>Broadcast talent weight:</b> 100', 1, true))
+		assert.is_truthy(output:find('<b>Not met:</b> Events (5/10)', 1, true))
+		assert.is_truthy(output:find('person is <b>NOT NOTABLE</b> as broadcast talent', 1, true))
+		LpdbStub:revert()
+	end)
+
+	it('is notable with enough points and events', function()
+		local LpdbStub = stubTalentLpdb(talentTournamentRecords(10))
+		local output = tostring(NotabilityChecker.run{player1 = 'Caster A'})
+		assert.is_truthy(output:find('<b>Met:</b> Events (10/10)', 1, true))
+		assert.is_truthy(output:find('person is <b>NOTABLE</b> as broadcast talent', 1, true))
+		LpdbStub:revert()
+	end)
+end)
+
+insulate('NotabilityChecker broadcast talent requirements only', function()
+	local NotabilityChecker
+
+	setup(function()
+		SetActiveWiki('ageofempires')
+		NotabilityChecker = require('Module:NotabilityChecker')
+	end)
+
+	teardown(function()
+		SetActiveWiki()
+	end)
+
+	it('is notable when any event count is met', function()
+		local records = talentTournamentRecords(3)
+		local LpdbStub = stubTalentLpdb(records)
+		local output = tostring(NotabilityChecker.run{player1 = 'Caster A'})
+		assert.is_falsy(output:find('Broadcast talent weight', 1, true))
+		assert.is_truthy(output:find('A-Tier or higher events (0/1) or B-Tier or higher events (3/3)', 1, true))
+		assert.is_truthy(output:find('person is <b>NOTABLE</b> as broadcast talent', 1, true))
+		LpdbStub:revert()
+	end)
+
+	it('ignores events below the tier', function()
+		local LpdbStub = stubTalentLpdb(talentTournamentRecords(3, {liquipediatier = '-1'}))
+		local output = tostring(NotabilityChecker.run{player1 = 'Caster A'})
+		assert.is_truthy(output:find('person is <b>NOT NOTABLE</b> as broadcast talent', 1, true))
+		LpdbStub:revert()
+	end)
+end)

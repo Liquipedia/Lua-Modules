@@ -58,4 +58,12 @@ return {
 			},
 		},
 	},
+	talent = {
+		requirements = {
+			{anyOf = {
+				{label = 'A-Tier or higher events', events = 1, tier = 2},
+				{label = 'B-Tier or higher events', events = 3, tier = 3},
+			}},
+		},
+	},
 }

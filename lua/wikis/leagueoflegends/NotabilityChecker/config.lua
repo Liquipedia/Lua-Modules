@@ -57,4 +57,17 @@ return {
 			},
 		},
 	},
+	talent = {
+		-- North America needs 100 points instead of 60; online counts as remote work
+		thresholds = {discussion = 60, notable = 60},
+		points = {
+			[1] = {offline = 200, online = 100},
+			[2] = {offline = 50, online = 25},
+			[3] = {offline = 15, online = 8},
+			[4] = {offline = 5, online = 3},
+			[5] = {offline = 2, online = 1},
+		},
+		tierTypeMultipliers = {weekly = 0.1, monthly = 0.4, qualifier = 0.25, showmatch = 0},
+		regionMultipliers = {['north america'] = 0.6},
+	},
 }

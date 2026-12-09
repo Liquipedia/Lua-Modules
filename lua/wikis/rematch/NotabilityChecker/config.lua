@@ -110,4 +110,22 @@ return {
 			},
 		},
 	},
+	talent = {
+		-- S-Tier and offline A-Tier always allow a page
+		thresholds = {discussion = 100, notable = 100},
+		points = {
+			[1] = {offline = 100},
+			[2] = {offline = 100, online = 25},
+			[3] = {offline = 20, online = 15},
+			[4] = {offline = 11, online = 9},
+			[5] = {offline = 5, online = 1.5},
+		},
+		tierTypeMultipliers = {monthly = 0.25, qualifier = 0.25, showmatch = 0, weekly = 0.05},
+		organizerMultipliers = {sloclap = 1.5},
+		requirements = {
+			{anyOf = {
+				{label = 'Events', events = 10},
+			}},
+		},
+	},
 }
