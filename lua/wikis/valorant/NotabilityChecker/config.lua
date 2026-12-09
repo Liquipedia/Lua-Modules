@@ -49,4 +49,17 @@ return {
 			},
 		},
 	},
+	talent = {
+		thresholds = {discussion = 60, notable = 60},
+		points = {
+			[1] = {offline = 30},
+			[2] = {offline = 15, online = 10},
+			[3] = {offline = 5, online = 4},
+			[4] = {offline = 3, online = 2},
+			[5] = {offline = 1},
+			[-1] = {offline = 1},
+		},
+		tierTypeMultipliers = {qualifier = 0.25, showmatch = 0.25},
+		publisherTierMultipliers = {sponsored = 2},
+	},
 }
