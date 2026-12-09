@@ -136,6 +136,8 @@
 }
 
 .brkts-match {
+	display: grid;
+	grid-template-columns: min-content 1fr var( --score-width );
 	background-color: var( --brackets-background-color, #f2f2f2 );
 	border-radius: 2px;
 	border: 1px solid var( --brackets-border-color, #aaaaaa );
@@ -150,6 +152,10 @@
 			box-shadow: 0 0 2px rgba( 255, 255, 255, 0.5 );
 			border: 1px solid rgba( 255, 255, 255, 0.5 );
 		}
+	}
+
+	&:has( .race ) {
+		grid-template-columns: min-content min-content 1fr var( --score-width );
 	}
 }
 
@@ -188,7 +194,9 @@
 	align-items: stretch;
 	border-bottom: 1px solid var( --brackets-border-color, #aaaaaa );
 	border-top: 1px solid var( --brackets-border-color, #aaaaaa );
-	display: flex;
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
 	font-size: 11px;
 	line-height: 1.55;
 	position: relative;
@@ -212,14 +220,26 @@
 
 	&-left {
 		align-items: center;
-		display: flex;
-		flex: 1 1;
-		min-width: 0;
+		display: grid;
+		grid-column: 1 / -2;
+		grid-template-columns: subgrid;
+		padding-left: 0.25rem;
+		gap: 0.25rem;
 
-		> * {
-			flex: 1 1;
-			margin-left: 4px;
-			min-width: 0;
+		> .block-players-wrapper {
+			display: grid;
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
+
+			> .block-player {
+				display: grid;
+				grid-column: 1 / -1;
+				grid-template-columns: subgrid;
+
+				> * {
+					margin: unset;
+				}
+			}
 		}
 
 		> .block-team {
@@ -298,16 +318,15 @@
 }
 
 .brkts-opponent-score-outer {
-	align-items: center;
 	background-color: var( --brackets-score-background-color, #ebebeb );
 	border-left: 1px solid var( --brackets-border-color, #aaaaaa );
 	display: flex;
-	width: var( --score-width );
+	place-content: center;
+	place-items: center;
 }
 
 .brkts-opponent-score-inner {
-	flex: 1 1;
-	text-align: center;
+	display: contents;
 }
 
 .brkts-cs-score-color-t {
