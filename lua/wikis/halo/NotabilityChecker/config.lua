@@ -51,4 +51,15 @@ return {
 			},
 		},
 	},
+	talent = {
+		-- Points of the 3rd placed team
+		thresholds = {discussion = 600, notable = 800},
+		points = {
+			[1] = {offline = 20000 / 3},
+			[2] = {offline = 2000 / 3},
+			[3] = {offline = 600 / 3},
+			[4] = {offline = 350 / 3},
+		},
+		tierTypeMultipliers = {monthly = 0, weekly = 0, ffa = 0, daily = 0},
+	},
 }

@@ -50,4 +50,16 @@ return {
 			},
 		},
 	},
+	talent = {
+		thresholds = {discussion = 10, notable = 10},
+		points = {
+			[1] = {offline = 4},
+			[2] = {offline = 2},
+			[3] = {offline = 1},
+			[4] = {offline = 0.5},
+			[5] = {offline = 0.5},
+			[-1] = {offline = 0.5},
+		},
+		tierTypeMultipliers = {qualifier = 0.5, showmatch = 0.5},
+	},
 }

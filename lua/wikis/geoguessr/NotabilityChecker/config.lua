@@ -108,4 +108,15 @@ return {
 			},
 		},
 	},
+	talent = {
+		thresholds = {discussion = 25, notable = 25},
+		points = {
+			[1] = {offline = 25},
+			[2] = {offline = 12, online = 8},
+			[3] = {offline = 7, online = 5},
+			[4] = {offline = 3, online = 2},
+			[5] = {offline = 1, online = 1},
+			[-1] = {offline = 1, online = 1},
+		},
+	},
 }

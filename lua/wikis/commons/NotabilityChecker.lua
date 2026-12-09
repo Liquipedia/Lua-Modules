@@ -55,10 +55,21 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 ---@field offline number
 ---@field online number? defaults to `offline`
 
----Multipliers are keyed by lowercase value; `default` applies to unlisted non-empty values
+---@class NotabilityCheckerTalentEventCount
+---@field label string
+---@field events integer
+---@field tier integer? only counts events of this tier or higher
+---@field tierTypes string[]? only counts these tier type identifiers, `general` if none
+---@field publisherTiers string[]? only counts these publisher tiers
+
+---@class NotabilityCheckerTalentRequirement
+---@field anyOf NotabilityCheckerTalentEventCount[]
+
+---Multipliers are keyed by lowercase value with spaces; `default` applies to unlisted non-empty values
 ---@class NotabilityCheckerTalentConfig
----@field thresholds {discussion: number, notable: number}
----@field points table<integer, NotabilityCheckerTalentTierPoints> keyed by tier
+---@field thresholds {discussion: number, notable: number}? only requirements decide if omitted
+---@field points table<integer, NotabilityCheckerTalentTierPoints>? keyed by tier
+---@field requirements NotabilityCheckerTalentRequirement[]? all must be met to be notable
 ---@field applyDateLoss boolean?
 ---@field maxAgeInYears number? ignores older broadcasts
 ---@field tierTypeMultipliers table<string, number>? keyed by tier type identifier
@@ -66,6 +77,8 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 ---@field positionMultipliers table<string, number>?
 ---@field languageMultipliers table<string, number>?
 ---@field regionMultipliers table<string, number>? keyed by tournament region
+---@field organizerMultipliers table<string, number>? the highest of the tournament's organizers applies
+---@field seriesMultipliers table<string, number>?
 
 ---@class NotabilityCheckerConfig
 ---@field thresholds {discussion: number, notable: number}
@@ -116,15 +129,33 @@ function NotabilityChecker.run(args)
 		#talentResults > 0 and Html.H3{children = 'Broadcast Talent Results'} or nil,
 		Array.map(talentResults, Operator.property('display')),
 		Html.H3{children = 'Summary'},
-		NotabilityChecker._summary('Final weight:', weight, Config.thresholds, team and 'team' or 'person', ''),
-		#talentResults > 0 and NotabilityChecker._summary(
-			'Final broadcast talent weight:',
-			NotabilityChecker._averageWeight(talentResults),
-			Config.talent.thresholds,
-			'person',
-			' as broadcast talent'
-		) or nil
+		NotabilityChecker._summary(weight, team and 'team' or 'person'),
+		#talentResults > 0 and NotabilityChecker._talentSummary(talentResults) or nil
 	)}
+end
+
+---@private
+---@param talentResults {weight: number, requirementsMet: boolean}[]
+---@return VNode[]
+function NotabilityChecker._talentSummary(talentResults)
+	local thresholds = Config.talent.thresholds
+	local weight = NotabilityChecker._averageWeight(talentResults)
+	local requirementsMet = Array.all(talentResults, Operator.property('requirementsMet'))
+	local verdict
+	if not requirementsMet then
+		verdict = 'NOT NOTABLE'
+	elseif thresholds then
+		verdict = NotabilityChecker._verdict(weight, thresholds)
+	else
+		verdict = 'NOTABLE'
+	end
+
+	return WidgetUtil.collect(
+		thresholds and Html.P{children = {
+			Html.B{children = 'Final broadcast talent weight:'}, ' ', MathUtil.round(weight, 2),
+		}} or nil,
+		Html.P{children = {'This means this person is ', Html.B{children = verdict}, ' as broadcast talent'}}
+	)
 end
 
 ---@private
@@ -138,21 +169,17 @@ function NotabilityChecker._averageWeight(results)
 end
 
 ---@private
----@param label string
 ---@param weight number
----@param thresholds {discussion: number, notable: number}
 ---@param subject string
----@param suffix string
 ---@return VNode[]
-function NotabilityChecker._summary(label, weight, thresholds, subject, suffix)
+function NotabilityChecker._summary(weight, subject)
 	return {
-		Html.P{children = {Html.B{children = label}, ' ', MathUtil.round(weight, 2)}},
+		Html.P{children = {Html.B{children = 'Final weight:'}, ' ', MathUtil.round(weight, 2)}},
 		Html.P{children = {
 			'This means this ',
 			subject,
 			' is ',
-			Html.B{children = NotabilityChecker._verdict(weight, thresholds)},
-			suffix,
+			Html.B{children = NotabilityChecker._verdict(weight, Config.thresholds)},
 		}},
 	}
 end
@@ -203,10 +230,11 @@ end
 
 ---@private
 ---@param name string
----@return {weight: number, display: VNode}
+---@return {weight: number, requirementsMet: boolean, display: VNode}
 function NotabilityChecker._runForTalent(name)
 	name = mw.ext.TeamLiquidIntegration.resolve_redirect(name)
-	local cutOffDate = NotabilityChecker._cutOffDate(Config.talent.maxAgeInYears)
+	local talent = Config.talent --[[@as NotabilityCheckerTalentConfig]]
+	local cutOffDate = NotabilityChecker._cutOffDate(talent.maxAgeInYears)
 	local broadcasts = NotabilityChecker._queryBroadcasts(name, cutOffDate)
 	local parents = Array.unique(Array.map(broadcasts, Operator.property('parent')))
 	local tournaments = NotabilityChecker._queryTournaments(parents)
@@ -218,9 +246,15 @@ function NotabilityChecker._runForTalent(name)
 		end))
 	end))
 
+	local events = Array.filter(Array.map(parents, function(parent) return tournaments[parent] end), Logic.isNotEmpty)
+	local requirementResults = Array.map(talent.requirements or {}, function(requirement)
+		return NotabilityChecker._checkRequirement(requirement, events)
+	end)
+
 	return {
 		weight = weight,
-		display = Html.Div{children = {
+		requirementsMet = Array.all(requirementResults, Operator.property('met')),
+		display = Html.Div{children = WidgetUtil.collect(
 			GeneralCollapsible{
 				title = 'Broadcasts found featuring ' .. name,
 				shouldCollapse = true,
@@ -230,9 +264,51 @@ function NotabilityChecker._runForTalent(name)
 					displayPartnerLists = false,
 				}:create(),
 			},
-			NotabilityChecker._weightLine(name, 'Broadcast talent weight:', weight),
+			talent.thresholds and NotabilityChecker._weightLine(name, 'Broadcast talent weight:', weight) or nil,
+			#requirementResults > 0 and Html.Ul{children = Array.map(requirementResults, Operator.property('display'))} or nil
+		)},
+	}
+end
+
+---@private
+---@param requirement NotabilityCheckerTalentRequirement
+---@param events StandardTournament[]
+---@return {met: boolean, display: VNode}
+function NotabilityChecker._checkRequirement(requirement, events)
+	local counts = Array.map(requirement.anyOf, function(eventCount)
+		return #Array.filter(events, function(tournament)
+			return NotabilityChecker._countsForRequirement(eventCount, tournament)
+		end)
+	end)
+	local met = Array.any(Array.range(1, #counts), function(index)
+		return counts[index] >= requirement.anyOf[index].events
+	end)
+
+	return {
+		met = met,
+		display = Html.Li{children = {
+			Html.B{children = met and 'Met:' or 'Not met:'},
+			' ',
+			table.concat(Array.map(requirement.anyOf, function(eventCount, index)
+				return eventCount.label .. ' (' .. counts[index] .. '/' .. eventCount.events .. ')'
+			end), ' or '),
 		}},
 	}
+end
+
+---@private
+---@param eventCount NotabilityCheckerTalentEventCount
+---@param tournament StandardTournament
+---@return boolean
+function NotabilityChecker._countsForRequirement(eventCount, tournament)
+	local tier = tonumber(Tier.toIdentifier(tournament.liquipediaTier))
+	local tierType = tostring(Tier.toIdentifier(tournament.liquipediaTierType) or GENERAL_TIER_TYPE)
+	local publisherTier = (tournament.publisherTier or ''):lower()
+	return (not eventCount.tier or (tier ~= nil and tier >= 1 and tier <= eventCount.tier))
+		and (not eventCount.tierTypes or Array.any(eventCount.tierTypes, function(value) return value == tierType end))
+		and (not eventCount.publisherTiers or Array.any(eventCount.publisherTiers, function(value)
+			return value == publisherTier
+		end))
 end
 
 ---@private
@@ -364,7 +440,7 @@ end
 ---@return number
 function NotabilityChecker.calculateBroadcastWeight(broadcast, tournament)
 	local talent = Config.talent --[[@as NotabilityCheckerTalentConfig]]
-	local tierPoints = tournament and talent.points[Tier.toIdentifier(tournament.liquipediaTier)]
+	local tierPoints = tournament and (talent.points or {})[Tier.toIdentifier(tournament.liquipediaTier)]
 	if not tierPoints then
 		return 0
 	end
@@ -378,6 +454,8 @@ function NotabilityChecker.calculateBroadcastWeight(broadcast, tournament)
 		* NotabilityChecker._multiplier(talent.positionMultipliers, broadcast.position)
 		* NotabilityChecker._multiplier(talent.languageMultipliers, broadcast.language)
 		* NotabilityChecker._multiplier(talent.regionMultipliers, region)
+		* NotabilityChecker._multiplier(talent.seriesMultipliers, tournament.series)
+		* NotabilityChecker._organizerMultiplier(talent.organizerMultipliers, tournament.organizers)
 	local dateLoss = talent.applyDateLoss and NotabilityChecker._dateLoss(broadcast.date) or 1
 
 	return points * multiplier / dateLoss
@@ -391,7 +469,30 @@ function NotabilityChecker._multiplier(multipliers, value)
 	if not multipliers or Logic.isEmpty(value) then
 		return 1
 	end
-	return multipliers[tostring(value):lower()] or multipliers.default or 1
+	---@cast value -nil
+	return multipliers[NotabilityChecker._key(value)] or multipliers.default or 1
+end
+
+---@private
+---@param multipliers table<string, number>?
+---@param organizers table<string, string>?
+---@return number
+function NotabilityChecker._organizerMultiplier(multipliers, organizers)
+	if not multipliers then
+		return 1
+	end
+	local keys = Array.map(Array.extractValues(organizers or {}), NotabilityChecker._key)
+	local values = Array.map(Array.filter(keys, function(key) return multipliers[key] ~= nil end), function(key)
+		return multipliers[key]
+	end)
+	return Array.max(values) or 1
+end
+
+---@private
+---@param value string|number
+---@return string
+function NotabilityChecker._key(value)
+	return (tostring(value):lower():gsub('_', ' '))
 end
 
 ---@param placement placement

@@ -83,4 +83,11 @@ return {
 			},
 		},
 	},
+	talent = {
+		requirements = {
+			{anyOf = {
+				{label = 'Events', events = 6},
+			}},
+		},
+	},
 }

@@ -70,4 +70,17 @@ return {
 			},
 		},
 	},
+	talent = {
+		thresholds = {discussion = 50, notable = 50},
+		points = {
+			[1] = {offline = 50},
+			[2] = {offline = 50, online = 25},
+			[3] = {offline = 15},
+			[4] = {offline = 5},
+			[5] = {offline = 1},
+			[-1] = {offline = 1},
+		},
+		languageMultipliers = {default = 0.5, en = 1},
+		tierTypeMultipliers = {qualifier = 0.5},
+	},
 }

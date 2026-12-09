@@ -77,4 +77,21 @@ return {
 			},
 		},
 	},
+	talent = {
+		thresholds = {discussion = 45, notable = 60},
+		points = {
+			[1] = {offline = 30, online = 15},
+			[2] = {offline = 10, online = 7},
+			[3] = {offline = 5, online = 3},
+			[4] = {offline = 3, online = 2},
+			[5] = {offline = 1, online = 1},
+		},
+		languageMultipliers = {default = 0.5, en = 1},
+		tierTypeMultipliers = {monthly = 0.25, qualifier = 0},
+		requirements = {
+			{anyOf = {
+				{label = 'B-Tier or higher events', events = 2, tier = 3},
+			}},
+		},
+	},
 }
