@@ -1100,19 +1100,33 @@ div.brkts-popup-body-element-thumbs {
 	&-row {
 		display: grid;
 		grid-column: 1 / -1;
-		grid-template-columns: subgrid;
 		padding: 0.5rem;
 
-		> :nth-child( 3n + 1 ) {
-			text-align: left;
+		&:not( .decider ) {
+			grid-template-columns: subgrid;
+
+			> :nth-child( 3n + 1 ) {
+				text-align: left;
+			}
+
+			> :nth-child( 3n + 2 ) {
+				text-align: center;
+			}
+
+			> :nth-child( 3n ) {
+				text-align: right;
+			}
 		}
 
-		> :nth-child( 3n + 2 ) {
-			text-align: center;
-		}
+		&.decider {
+			grid-template-columns: repeat( 2, 1fr );
+			align-items: center;
+			justify-content: center;
+			gap: 0.5rem;
 
-		> :nth-child( 3n ) {
-			text-align: right;
+			> :first-child {
+				justify-self: end;
+			}
 		}
 
 		&:nth-child( even ) {
