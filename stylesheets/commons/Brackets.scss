@@ -137,7 +137,7 @@
 
 .brkts-match {
 	display: grid;
-	grid-template-columns: [opponent-start] min-content 1fr [opponent-end score-start] min-content [score-end];
+	grid-template-columns: [opponent-start] min-content [name-start] minmax( 0, 1fr ) [name-end opponent-end score-start] min-content [score-end];
 	background-color: var( --brackets-background-color, #f2f2f2 );
 	border-radius: 2px;
 	border: 1px solid var( --brackets-border-color, #aaaaaa );
@@ -155,7 +155,7 @@
 	}
 
 	&:has( .race ) {
-		grid-template-columns: [opponent-start] min-content min-content 1fr [opponent-end score-start] min-content [score-end];
+		grid-template-columns: [opponent-start] min-content min-content [name-start] minmax( 0, 1fr ) [name-end opponent-end score-start] min-content [score-end];
 	}
 }
 
@@ -239,12 +239,27 @@
 				> * {
 					margin: unset;
 				}
+
+				> .name {
+					grid-column: name;
+				}
 			}
 		}
 
 		> .block-team {
-			gap: 2px;
+			display: grid;
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
+			gap: normal;
 			margin-left: 0;
+
+			> .name {
+				grid-column: name;
+			}
+		}
+
+		> .brkts-opponent-block-literal {
+			grid-column: 1 / -1;
 		}
 	}
 
