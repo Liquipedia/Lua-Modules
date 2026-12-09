@@ -1395,15 +1395,6 @@ div.brkts-popup-body-element-thumbs {
 		}
 	}
 
-	> .team-template-team-icon {
-		display: contents;
-		flex: 0 0;
-
-		@supports not ( display: contents ) {
-			display: block;
-		}
-	}
-
 	&.flipped {
 		flex-direction: row-reverse;
 
