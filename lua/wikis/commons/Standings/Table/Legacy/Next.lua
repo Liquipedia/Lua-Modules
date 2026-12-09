@@ -228,8 +228,6 @@ end
 ---@param tableType 'swiss'|'group'
 ---@return table
 function StandingTableLegacyNext.convertToNewArgs(args, tableType)
-	options = options or {}
-
 	local matchRecords = StandingTableLegacyNext.fetchMatches(args)
 	local matchesByRound, roundCount = StandingTableLegacyNext.groupMatchesByRound(args, matchRecords)
 	local rounds = Table.map(Array.range(1, roundCount), function(roundIndex)
