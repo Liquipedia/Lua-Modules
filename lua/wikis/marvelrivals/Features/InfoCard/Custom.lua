@@ -109,7 +109,7 @@ end
 function CustomInfoCard._makeKey(hotkey)
 	return Html.Span{
 		classes = {'gray-bg', 'infocard-key'},
-		HOTKEY_TO_FILE[hotkey:lower()] or hotkey,
+		children = HOTKEY_TO_FILE[hotkey:lower()] or hotkey,
 	}
 end
 

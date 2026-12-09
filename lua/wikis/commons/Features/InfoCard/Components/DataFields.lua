@@ -27,7 +27,7 @@ local function DataFields(props)
 			['flex-wrap'] = 'wrap',
 			['column-gap'] = '1rem',
 			['row-gap'] = '0.125rem',
-			['font-size'] = '0.8em',
+			['font-size'] = '0.85em',
 			padding = '0.25rem 0.75rem',
 		},
 		children = Array.map(props.dataFields, function(dataField)

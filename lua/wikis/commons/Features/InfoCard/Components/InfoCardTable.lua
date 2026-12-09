@@ -18,17 +18,17 @@ local TableWidgets = Lua.import('Module:Widget/Table2/All')
 ---@return Renderable
 local function InfoCardTable(props)
 	local maxNumberOfValues = Array.max(Array.map(props.datas, function(data)
-		return Array.size(data.value)
+		return #data.value
 	end))
 
 	---@param level integer
-	---@param rowIndex integer
+	---@param data {title: string, value: string[]}
 	---@return VNode
-	local function makeRow(level, rowIndex)
+	local function makeRow(level, data)
 		return TableWidgets.Row{
 			children = {
-				TableWidgets.CellHeader{children = props.datas[rowIndex].title},
-				TableWidgets.Cell{children = props.datas[rowIndex].value[level]},
+				TableWidgets.CellHeader{children = data.title},
+				TableWidgets.Cell{children = data.value[level]},
 			}
 		}
 	end
@@ -37,6 +37,10 @@ local function InfoCardTable(props)
 	---@return VNode
 	local function makeTable(level)
 		return TableWidgets.Table{
+			css = {
+				width = '100%',
+				margin = '0.5rem',
+			},
 			children = TableWidgets.TableBody{
 				children = Array.map(props.datas, FnUtil.curry(makeRow, level))
 			}
