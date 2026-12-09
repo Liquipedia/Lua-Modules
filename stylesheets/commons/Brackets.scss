@@ -136,6 +136,8 @@
 }
 
 .brkts-match {
+	display: grid;
+	grid-template-columns: [opponent-start] min-content [name-start] minmax( 0, 1fr ) [name-end opponent-end score-start] min-content [score-end];
 	background-color: var( --brackets-background-color, #f2f2f2 );
 	border-radius: 2px;
 	border: 1px solid var( --brackets-border-color, #aaaaaa );
@@ -159,7 +161,9 @@
 }
 
 .brkts-bracket .brkts-match-info-icon {
-	left: calc( var( --match-width ) - var( --score-width ) - 8px );
+	// positioned against the score column, so it follows any number of score entries
+	grid-column: score;
+	left: -6px;
 	position: absolute;
 }
 
@@ -188,7 +192,9 @@
 	align-items: stretch;
 	border-bottom: 1px solid var( --brackets-border-color, #aaaaaa );
 	border-top: 1px solid var( --brackets-border-color, #aaaaaa );
-	display: flex;
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
 	font-size: 11px;
 	line-height: 1.55;
 	position: relative;
@@ -212,19 +218,45 @@
 
 	&-left {
 		align-items: center;
-		display: flex;
-		flex: 1 1;
-		min-width: 0;
+		display: grid;
+		grid-column: opponent;
+		grid-template-columns: subgrid;
+		padding-left: 0.25rem;
+		gap: 0.25rem;
 
-		> * {
-			flex: 1 1;
-			margin-left: 4px;
-			min-width: 0;
+		> .block-players-wrapper {
+			display: grid;
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
+
+			> .block-player {
+				display: grid;
+				grid-column: 1 / -1;
+				grid-template-columns: subgrid;
+
+				> * {
+					margin: unset;
+				}
+
+				> .name {
+					grid-column: name;
+				}
+			}
 		}
 
 		> .block-team {
-			gap: 2px;
+			display: grid;
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
 			margin-left: 0;
+
+			> .name {
+				grid-column: name;
+			}
+		}
+
+		> .brkts-opponent-block-literal {
+			grid-column: 1 / -1;
 		}
 	}
 
@@ -237,39 +269,6 @@
 		img,
 		i {
 			align-self: center;
-		}
-	}
-
-	.visible-xs {
-		.team-template-image-icon,
-		.team-template-image-legacy {
-			height: 12px;
-		}
-
-		img {
-			max-height: 12px;
-			max-width: 30px;
-		}
-
-		.team-template-image-icon {
-			height: 12px;
-			width: 30px;
-		}
-
-		> .name {
-			margin-left: -1px;
-		}
-	}
-
-	.hidden-xs {
-		img {
-			max-height: 18px;
-			max-width: 44px;
-		}
-
-		.team-template-image-icon {
-			height: 18px;
-			width: 44px;
 		}
 	}
 
@@ -287,27 +286,21 @@
 
 .brkts-opponent-win {
 	font-weight: bold;
-
-	.flag + .name {
-		margin-left: -1px;
-	}
-
-	.block-team > .name {
-		margin-left: -1px;
-	}
 }
 
-.brkts-opponent-score-outer {
-	align-items: center;
-	background-color: var( --brackets-score-background-color, #ebebeb );
+.brkts-opponent-score {
 	border-left: 1px solid var( --brackets-border-color, #aaaaaa );
 	display: flex;
+	justify-content: center;
+	place-items: center;
 	width: var( --score-width );
-}
 
-.brkts-opponent-score-inner {
-	flex: 1 1;
-	text-align: center;
+	&-container {
+		display: grid;
+		grid-column: score;
+		grid-auto-flow: column;
+		background-color: var( --brackets-score-background-color, #ebebeb );
+	}
 }
 
 .brkts-cs-score-color-t {
@@ -1364,15 +1357,6 @@ div.brkts-popup-body-element-thumbs {
 		}
 	}
 
-	> .team-template-team-icon {
-		display: contents;
-		flex: 0 0;
-
-		@supports not ( display: contents ) {
-			display: block;
-		}
-	}
-
 	&.flipped {
 		flex-direction: row-reverse;
 
@@ -1384,12 +1368,6 @@ div.brkts-popup-body-element-thumbs {
 	&-hide-link {
 		cursor: default;
 		pointer-events: none;
-	}
-
-	@media ( max-width: 767px ) {
-		&.visible-xs {
-			display: flex !important;
-		}
 	}
 }
 
@@ -1567,6 +1545,10 @@ div.brkts-opponent-hover {
 	margin-right: 0;
 }
 
+.brkts-match:has( .race ) {
+	grid-template-columns: [opponent-start] min-content min-content [name-start] minmax( 0, 1fr ) [name-end opponent-end score-start] min-content [score-end];
+}
+
 .starcraft-block-archon {
 	display: flex;
 	align-items: center;
@@ -1587,6 +1569,18 @@ div.brkts-opponent-hover {
 	&-players {
 		flex: 1 1;
 		min-width: 0;
+	}
+
+	// Archons carry .block-players-wrapper, so in brackets they are opponent subgrids too:
+	// faction icon takes the leading track, players take the name track.
+	.brkts-opponent-entry-left > .starcraft-special-archon-block-opponent > & {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+	}
+
+	.brkts-opponent-entry-left & > &-players {
+		grid-column: name;
 	}
 }
 

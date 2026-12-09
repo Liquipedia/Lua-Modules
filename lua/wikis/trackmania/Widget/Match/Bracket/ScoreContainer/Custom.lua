@@ -13,6 +13,7 @@ local Opponent = Lua.import('Module:Opponent/Custom')
 local BracketScoreContainer = Lua.import('Module:Widget/Match/Bracket/ScoreContainer')
 local BracketScoreDisplay = Lua.import('Module:Widget/Match/Bracket/Score')
 local Component = Lua.import('Module:Widget/Component')
+local Html = Lua.import('Module:Widget/Html')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 ---@param props {opponent: standardOpponent}
@@ -45,20 +46,23 @@ local function TrackmaniaBracketScoreContainer(props)
 		return score
 	end
 
-	return WidgetUtil.collect(
-		BracketScoreDisplay{
-			isWinner = extradata.set1win,
-			scoreText = InlineScoreSpecial(1),
-		},
-		(extradata.score2 or opponent.score2) and BracketScoreDisplay{
-			isWinner = extradata.set2win,
-			scoreText = InlineScoreSpecial(2),
-		} or nil,
-		extradata.score3 and BracketScoreDisplay{
-			isWinner = extradata.set3win,
-			scoreText = InlineScoreSpecial(3),
-		} or nil
-	)
+	return Html.Div{
+		classes = {'brkts-opponent-score-container'},
+		children = WidgetUtil.collect(
+			BracketScoreDisplay{
+				isWinner = extradata.set1win,
+				scoreText = InlineScoreSpecial(1),
+			},
+			(extradata.score2 or opponent.score2) and BracketScoreDisplay{
+				isWinner = extradata.set2win,
+				scoreText = InlineScoreSpecial(2),
+			} or nil,
+			extradata.score3 and BracketScoreDisplay{
+				isWinner = extradata.set3win,
+				scoreText = InlineScoreSpecial(3),
+			} or nil
+		)
+	}
 end
 
 return Component.component(TrackmaniaBracketScoreContainer)
