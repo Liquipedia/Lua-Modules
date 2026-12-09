@@ -214,6 +214,22 @@ insulate('NotabilityChecker with a maximum age', function()
 		LpdbStub:revert()
 	end)
 
+	it('displays only the placements it scored', function()
+		local placementQueries = 0
+		local LpdbStub = stub(mw.ext.LiquipediaDB, 'lpdb', function(tableName)
+			if tableName == 'placement' then
+				placementQueries = placementQueries + 1
+			end
+			return {}
+		end)
+
+		NotabilityChecker.run{player1 = 'Player A'}
+
+		assert.are_equal(1, placementQueries)
+
+		LpdbStub:revert()
+	end)
+
 	it('multiplies the prize by the placement and tier factors', function()
 		assert.are_equal(4 * 5 * 1000, NotabilityChecker.calculatePlacementWeight{
 			liquipediatier = '1', liquipediatiertype = '', placement = '1', individualprizemoney = 1000,
