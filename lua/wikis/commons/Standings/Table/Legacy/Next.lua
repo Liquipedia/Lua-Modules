@@ -208,7 +208,6 @@ function StandingTableLegacyNext.convertFromArgs(oldArgs)
 	for key, item in Table.iter.spairs(newArgs, order) do
 		table.insert(code, '\t|' .. key .. '=' .. itemToCode(item))
 	end
-	table.sort(code)
 
 	if tableType == 'swiss' then
 		table.insert(code, 1, '{{SwissStandings')
