@@ -14,7 +14,7 @@ local Html = Lua.import('Module:Widget/Html')
 ---@return VNode
 local function BracketScoreDisplay(props)
 	return Html.Div{
-		classes = {'brkts-opponent-score-outer'},
+		classes = {'brkts-opponent-score'},
 		children = props.isWinner and Html.B{children = props.scoreText} or props.scoreText
 	}
 end

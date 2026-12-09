@@ -293,19 +293,19 @@
 	font-weight: bold;
 }
 
-.brkts-opponent-score-container {
-	display: grid;
-	grid-column: score;
-	grid-auto-flow: column;
-	background-color: var( --brackets-score-background-color, #ebebeb );
-}
-
-.brkts-opponent-score-outer {
+.brkts-opponent-score {
 	border-left: 1px solid var( --brackets-border-color, #aaaaaa );
 	display: flex;
 	place-content: center;
 	place-items: center;
 	width: var( --score-width );
+
+	&-container {
+		display: grid;
+		grid-column: score;
+		grid-auto-flow: column;
+		background-color: var( --brackets-score-background-color, #ebebeb );
+	}
 }
 
 .brkts-cs-score-color-t {
