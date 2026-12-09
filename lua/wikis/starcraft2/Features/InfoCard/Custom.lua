@@ -86,7 +86,7 @@ function CustomInfoCard.run(frame)
 
 	return Controller.run({
 		dataFields = DATA_FIELDS,
-		dataFieldsInline = true,
+		dataFieldsInDescription = true,
 		headerClasses = function()
 			return {Faction.bgClass(args.faction)}
 		end,

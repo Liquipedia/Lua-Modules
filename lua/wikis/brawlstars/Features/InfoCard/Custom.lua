@@ -42,5 +42,6 @@ local DATA_FIELDS = {
 return {
 	run = function(frame) return Controller.run({
 		dataFields = DATA_FIELDS,
+		dataFieldBreaksLine = true,
 	}, Arguments.getArgs(frame)) end,
 }

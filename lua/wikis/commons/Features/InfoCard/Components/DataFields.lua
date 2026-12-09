@@ -28,7 +28,7 @@ local function DataFields(props)
 			['column-gap'] = '1rem',
 			['row-gap'] = '0.125rem',
 			['font-size'] = '0.9em',
-			['margin-bottom'] = '0.25rem',
+			padding = '0.25rem 0.75rem',
 		},
 		children = Array.map(props.dataFields, function(dataField)
 			return Html.Div{

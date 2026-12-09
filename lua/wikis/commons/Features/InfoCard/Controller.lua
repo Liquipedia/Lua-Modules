@@ -13,6 +13,7 @@ local Logic = Lua.import('Module:Logic')
 local Html = Lua.import('Module:Widget/Html')
 
 local Card = Lua.import('Module:Features/InfoCard/Components/Card')
+local Description = Lua.import('Module:Features/InfoCard/Components/Description')
 
 local InfoCard = {}
 
@@ -21,6 +22,8 @@ local InfoCard = {}
 ---@return VNode
 function InfoCard.run(customProps, args)
 	assert(customProps.customHeader or Logic.isNotEmpty(args.name), 'missing name input')
+
+	local dataFields = InfoCard._dataFields(customProps, args)
 
 	return Card{
 		width = args.width or customProps.width or '460px',
@@ -31,20 +34,16 @@ function InfoCard.run(customProps, args)
 		image = args.image,
 		imageDark = args.imageDark,
 		imageSize = args.imageSize or '64x64px',
-		description = customProps.description and customProps.description(args) or {args.description},
+		description = Description{
+			description = args.description,
+			dataFields = customProps.dataFieldsInDescription and dataFields or nil,
+			dataFieldBreaksLine = customProps.dataFieldBreaksLine,
+		},
 		iconsRow = InfoCard._iconsRow(customProps, args),
-		dataFields = InfoCard._dataFields(customProps, args),
+		dataFields = (not customProps.dataFieldsInDescription) and dataFields or nil,
 		table = InfoCard._table(customProps, args),
 		dataFieldBreaksLine = customProps.dataFieldBreaksLine,
 	}
-end
-
----@param customProps InfoCardCustomProps
----@param args table
----@return Renderable[]?
-function InfoCard._iconsRow(customProps, args)
-	--todo
-	return {}
 end
 
 ---@param customProps InfoCardCustomProps
@@ -74,6 +73,14 @@ function InfoCard._dataFields(customProps, args)
 			info = dataField.displayKeyFunction and dataField.displayKeyFunction(args) or dataField.displayKey,
 		}
 	end)
+end
+
+---@param customProps InfoCardCustomProps
+---@param args table
+---@return Renderable[]?
+function InfoCard._iconsRow(customProps, args)
+	--todo
+	return {}
 end
 
 ---@param customProps InfoCardCustomProps
