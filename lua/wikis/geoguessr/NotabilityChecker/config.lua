@@ -97,5 +97,15 @@ return {
 				misc = 0.5,
 			},
 		},
+		[-1] = {
+			ignoreDateLoss = true,
+			points = {
+				general = 0.5,
+				monthly = 0.5,
+				weekly = 0.5,
+				qualifier = 0.5,
+				showmatch = 0.5,
+			},
+		},
 	},
 }
