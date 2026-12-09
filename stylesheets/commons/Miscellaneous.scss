@@ -1860,3 +1860,38 @@ body .fieldBox {
 .generic-border {
 	border: 0.125rem solid var( --clr-border );
 }
+
+// Module:Features/InfoCard/...
+// used on marvelrivals and overwatch
+.infocard-ultimate-type {
+	background-color: var( --ultimate-ability-color, var( --clr-california-40 ) );
+}
+
+.infocard-cooldown {
+	background-color: var( --clr-border );
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	border-radius: 0.25rem;
+	padding: 0.125rem 0.5rem;
+}
+
+.infocard-key {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 6px;
+	margin: 0 1px;
+	font-family: monospace;
+	font-size: 0.9em;
+	font-weight: 900;
+	line-height: 1;
+	letter-spacing: 0.02em;
+	vertical-align: middle;
+	border-style: outset;
+	border-width: 2px;
+	border-radius: 3px;
+}

@@ -62,7 +62,8 @@ local function InfoCardCard(props)
 			},
 			props.iconsRow,
 			DataFields{dataFields = props.dataFields, dataFieldBreaksLine = props.dataFieldBreaksLine},
-			props.table
+			props.table,
+			props.bottom
 		),
 	}
 end

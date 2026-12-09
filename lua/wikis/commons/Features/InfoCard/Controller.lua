@@ -14,6 +14,7 @@ local Html = Lua.import('Module:Widget/Html')
 
 local Card = Lua.import('Module:Features/InfoCard/Components/Card')
 local Description = Lua.import('Module:Features/InfoCard/Components/Description')
+local InfoCardTable = Lua.import('Module:Features/InfoCard/Components/InfoCardTable')
 
 local InfoCard = {}
 
@@ -39,7 +40,7 @@ function InfoCard.run(customProps, args)
 			dataFields = customProps.dataFieldsInDescription and dataFields or nil,
 			dataFieldBreaksLine = customProps.dataFieldBreaksLine,
 		},
-		iconsRow = InfoCard._iconsRow(customProps, args),
+		iconsRow = customProps.iconsRow and customProps.iconsRow(args) or nil,
 		dataFields = (not customProps.dataFieldsInDescription) and dataFields or nil,
 		table = InfoCard._table(customProps, args),
 		dataFieldBreaksLine = customProps.dataFieldBreaksLine,
@@ -78,17 +79,25 @@ end
 ---@param customProps InfoCardCustomProps
 ---@param args table
 ---@return Renderable[]?
-function InfoCard._iconsRow(customProps, args)
-	--todo
-	return {}
-end
-
----@param customProps InfoCardCustomProps
----@param args table
----@return Renderable[]?
 function InfoCard._table(customProps, args)
-	--todo
-	return {}
+	local datas = Array.mapIndexes(function(index)
+		if Logic.isEmpty(args['title' .. index]) or Logic.isEmpty(args['value' .. index]) then
+			return
+		end
+		local value
+		if customProps.valueSeperator then
+			value = Array.parseCommaSeparatedString(args['value' .. index], customProps.valueSeperator)
+		else
+			value = {args['value' .. index]}
+		end
+		return {title = args['title' .. index], value = value}
+	end)
+
+	if Logic.isEmpty(datas) then
+		return
+	end
+
+	return InfoCardTable{datas = datas}
 end
 
 return InfoCard
