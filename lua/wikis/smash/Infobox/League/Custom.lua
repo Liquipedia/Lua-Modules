@@ -69,6 +69,7 @@ function CustomLeague.run(frame)
 	-- Clean numeric inputs
 	args.prizepool = CustomLeague._cleanNumericInput(args.prizepool)
 	args.doublesprizepool = CustomLeague._cleanNumericInput(args.doublesprizepool)
+	args.doublesprizepoolusd = CustomLeague._cleanNumericInput(args.doublesprizepoolusd)
 	args.player_number = CustomLeague._cleanNumericInput(args.player_number)
 	args.doubles_number = CustomLeague._cleanNumericInput(args.doubles_number)
 	args.singlesfee = CustomLeague._cleanNumericInput(args.singlesfee)
