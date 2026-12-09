@@ -7,9 +7,11 @@
 
 local Lua = require('Module:Lua')
 
+local Array = Lua.import('Module:Array')
 local Logic = Lua.import('Module:Logic')
 
-local Card = Lua.import('Module:Features/InfoCard/Components/Card')
+local Html = Lua.import('Module:Widget/Html')
+
 local Card = Lua.import('Module:Features/InfoCard/Components/Card')
 
 local InfoCard = {}
@@ -18,10 +20,7 @@ local InfoCard = {}
 ---@param args table
 ---@return VNode
 function InfoCard.run(customProps, args)
-
-
 	assert(customProps.customHeader or Logic.isNotEmpty(args.name), 'missing name input')
-
 
 	return Card{
 		width = args.width or customProps.width or '460px',
@@ -32,19 +31,12 @@ function InfoCard.run(customProps, args)
 		image = args.image,
 		imageDark = args.imageDark,
 		imageSize = args.imageSize or '64x64px',
-		description = InfoCard._description(customProps, args),
+		description = customProps.description and customProps.description(args) or {args.description},
 		iconsRow = InfoCard._iconsRow(customProps, args),
 		dataFields = InfoCard._dataFields(customProps, args),
 		table = InfoCard._table(customProps, args),
+		dataFieldBreaksLine = customProps.dataFieldBreaksLine,
 	}
-end
-
----@param customProps InfoCardCustomProps
----@param args table
----@return Renderable[]
-function InfoCard._description(customProps, args)
-	--todo add support for ow/mr
-	return {args.description}
 end
 
 ---@param customProps InfoCardCustomProps
@@ -57,10 +49,31 @@ end
 
 ---@param customProps InfoCardCustomProps
 ---@param args table
----@return Renderable[]?
+---@return {items: Renderable[], info: (Renderable|Renderable[])}[]
 function InfoCard._dataFields(customProps, args)
-	--todo
-	return {}
+	return Array.map(customProps.dataFields, function(dataField)
+		local prefix = dataField.key
+		---@type string[]
+		local inputs = Array.mapIndexes(function(index)
+			return args[prefix .. index] or (index == 1 and args[prefix]) or nil
+		end)
+		if Logic.isEmpty(inputs) then
+			return
+		end
+
+		---@type Renderable[]
+		local items = Array.map(inputs, function(input, index)
+			if not dataField.displayItem then
+				return input
+			end
+			return dataField.displayItem(args, input, index)
+		end)
+
+		return {
+			items = Array.interleave(items, customProps.dataFieldBreaksLine and Html.Br{} or ',&nbsp;'),
+			info = dataField.displayKeyFunction and dataField.displayKeyFunction(args) or dataField.displayKey,
+		}
+	end)
 end
 
 ---@param customProps InfoCardCustomProps

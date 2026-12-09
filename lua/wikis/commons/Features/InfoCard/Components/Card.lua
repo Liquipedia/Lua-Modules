@@ -15,6 +15,8 @@ local Image = Lua.import('Module:Widget/Image/Icon/Image')
 local Link = Lua.import('Module:Widget/Basic/Link')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
+local DataFields = Lua.import('Module:Features/InfoCard/Components/DataFields')
+
 ---@param props InfoCardCardProps
 ---@return VNode
 local function InfoCardCard(props)
@@ -29,6 +31,9 @@ local function InfoCardCard(props)
 		children = WidgetUtil.collect(
 			Html.Div{
 				classes = props.headerClasses,
+				css = {
+					padding = '0.5rem 0.75rem',
+				},
 				children = props.customHeader or Html.B{children = (props.link or Page.exists(props.name))
 					and Link{link = props.link or props.name, children = props.name}
 					or props.name},
@@ -56,7 +61,7 @@ local function InfoCardCard(props)
 				}
 			},
 			props.iconsRow,
-			props.dataFields,
+			DataFields{dataFields = props.dataFields, dataFieldBreaksLine = props.dataFieldBreaksLine},
 			props.table
 		),
 	}

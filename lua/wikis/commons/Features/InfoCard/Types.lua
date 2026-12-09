@@ -18,7 +18,8 @@
 ---@field imageSize string?
 ---@field dataFieldsBelowDescription boolean?
 ---@field customHeader? fun(args:table):Renderable[]
----@field dataFieldsInline? boolean
+---@field dataFieldBreaksLine? boolean
+---@field description? fun(args:table): Renderable[]
 
 ---@class InfoCardCardProps
 ---@field width string
@@ -31,5 +32,6 @@
 ---@field imageSize string
 ---@field description Renderable[]
 ---@field iconsRow? Renderable[]
----@field dataFields? Renderable[]
+---@field dataFields {items: Renderable[], info: (Renderable|Renderable[])}[]
 ---@field table? Renderable[]
+---@field dataFieldBreaksLine? boolean
