@@ -24,7 +24,7 @@ function LoLCharacterStats:getSides()
 end
 
 ---@param frame Frame
----@return Widget
+---@return VNode
 function LoLCharacterStats.run(frame)
 	local args = Arguments.getArgs(frame)
 	local stats = LoLCharacterStats(args)

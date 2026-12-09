@@ -158,10 +158,9 @@ describe( 'Countdown module', () => {
 				.toEqual( { text: '', className: '' } );
 		} );
 
-		test( 'shows nothing 12 hours after the timestamp', () => {
-			expect( getResult( { 'data-timestamp': NOW_SECONDS - 43200 } ) )
-				.toEqual( { text: '', className: '' } );
-			expect( getResult( { 'data-timestamp': NOW_SECONDS - 43199 } ).text ).toBe( 'LIVE' );
+		test( 'keeps showing LIVE long after the timestamp until finished', () => {
+			expect( getResult( { 'data-timestamp': NOW_SECONDS - ( 7 * 86400 ) } ) )
+				.toEqual( { text: 'LIVE', className: 'timer-object-countdown-live' } );
 		} );
 	} );
 
@@ -366,7 +365,7 @@ describe( 'Countdown module', () => {
 			await globalThis.liquipedia.countdown.init();
 
 			expect( timer.querySelector( '.timer-object-countdown' ).innerHTML )
-				.toBe( '<span class="timer-object-countdown-time">1m 30s</span> - ' );
+				.toBe( '<span class="timer-object-countdown-time">1m 30s</span> -&nbsp;' );
 		} );
 
 		test( 'marks live countdowns with the live class', async () => {

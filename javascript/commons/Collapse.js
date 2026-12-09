@@ -9,6 +9,7 @@ liquipedia.collapse = {
 				table.classList.add( 'collapsed' );
 			}
 		} );
+		liquipedia.collapse.setupPersistentCollapsibles();
 		liquipedia.collapse.setupCollapsibleButtons();
 		liquipedia.collapse.setupGeneralCollapsibleButtons();
 		liquipedia.collapse.setupClickableRegionCollapsibles();
@@ -103,6 +104,32 @@ liquipedia.collapse = {
 		} );
 	},
 
+	persistentCollapsibles: new WeakSet(),
+
+	// Restores and stores the collapsed state of general-collapsibles that set data-collapsible-storage-key.
+	// Popovers are transient and always start closed, so they are not persisted.
+	setupPersistentCollapsibles: function() {
+		const selector = '#mw-content-text .general-collapsible[data-collapsible-storage-key]' +
+			':not([data-collapsible-popover])';
+		document.querySelectorAll( selector ).forEach( ( collapsible ) => {
+			if ( this.persistentCollapsibles.has( collapsible ) ) {
+				return;
+			}
+			this.persistentCollapsibles.add( collapsible );
+
+			const storageKey = `collapsible-${ collapsible.dataset.collapsibleStorageKey }`;
+			const storedState = liquipedia.storage.get( storageKey );
+			if ( storedState !== null ) {
+				collapsible.classList.toggle( 'collapsed', storedState === 'collapsed' );
+			}
+
+			new MutationObserver( () => {
+				const state = collapsible.classList.contains( 'collapsed' ) ? 'collapsed' : 'expanded';
+				liquipedia.storage.set( storageKey, state );
+			} ).observe( collapsible, { attributes: true, attributeFilter: [ 'class' ] } );
+		} );
+	},
+
 	popoverCount: 0,
 
 	// Tracks element instances rather than using a DOM attribute as marker, as attributes survive
@@ -157,10 +184,18 @@ liquipedia.collapse = {
 			button?.setAttribute( 'popovertarget', area.id );
 		} );
 	},
+	// init() runs again after FilterButtons reloads content; a second listener would undo each toggle.
+	clickRegions: new WeakSet(),
+
 	setupClickableRegionCollapsibles: function() {
 		const regions = document.querySelectorAll( '[data-collapsible-click-region]' );
 
 		regions.forEach( ( region ) => {
+			if ( this.clickRegions.has( region ) ) {
+				return;
+			}
+			this.clickRegions.add( region );
+
 			// Get exclusion selector from attribute, default to interactive elements
 			// (links and buttons, which includes the general-collapsible toggles).
 			// Can pass empty string for "no exclusions" (everything toggles collapse)

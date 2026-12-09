@@ -53,7 +53,7 @@ function CustomInjector:parse(id, widgets)
 	return widgets
 end
 
----@return Widget?
+---@return VNode?
 function CustomPatch:_createGameCell()
 	if Table.isEmpty(self.gameData) then
 		return nil

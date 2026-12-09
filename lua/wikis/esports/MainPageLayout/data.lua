@@ -45,8 +45,6 @@ local CONTENT = {
 		body = TournamentsTicker{
 			upcomingDays = 365,
 			completedDays = 365,
-			tierColorScheme = 'top3',
-			variant = 'collapsible',
 		},
 		padding = false,
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,

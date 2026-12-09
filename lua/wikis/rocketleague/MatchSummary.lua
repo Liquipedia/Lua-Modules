@@ -81,7 +81,7 @@ function CustomMatchSummary.createGame(game, gameIndex)
 end
 
 ---@param timeout table?
----@return Widget[]?
+---@return Renderable[]?
 function CustomMatchSummary._timeoutDisplay(timeout)
 	if not timeout then
 		return nil

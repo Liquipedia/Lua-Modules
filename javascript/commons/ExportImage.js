@@ -45,7 +45,7 @@ const EXPORT_IMAGE_CONFIG = {
 		// Responsive layout is driven by viewport media queries, so exports are
 		// rendered in a frame of this width instead of the reader's window.
 		LAYOUT_WIDTH: 1440,
-		// snapdom clamps its SVG raster to this many pixels per side.
+		// snapdom clamps its raster to this many pixels per side in Safari.
 		MAX_RASTER_SIDE: 16384,
 		// Browsers cap total canvas area well below MAX_RASTER_SIDE squared, so
 		// a near-square export can fail on a side length that looks safe. This is
@@ -97,7 +97,7 @@ const EXPORT_IMAGE_CONFIG = {
 			manualSubtitle: 'Awards'
 		},
 		{
-			selector: '.team-participant__grid, [class*="teamcard-columns"], .participantTable, .rts-team-list',
+			selector: '.team-participant__grid, .participantTable',
 			targetSelector: null,
 			typeName: 'Participants'
 		},
@@ -630,7 +630,6 @@ class ExportLayoutFrame {
 
 			const target = this.replaceContent( frameDocument, element );
 			options.prepareDocument( frameDocument );
-			this.stripHiddenMedia( target );
 			target.style.background = options.backgroundColor;
 
 			await Promise.all( [
@@ -648,15 +647,20 @@ class ExportLayoutFrame {
 			const scale = this.getEffectiveScale(
 				bounds, options.scale, options.measureChrome( bounds.width )
 			);
-			const canvas = await snapdom.toCanvas( target, {
+			const capture = await snapdom( target, {
 				scale: scale,
 				// The fixed scale must not be multiplied by the reader's ratio.
 				dpr: 1,
-				embedFonts: true,
-				// Anything looser keeps stale style maps, which re-render
-				// container-constrained images at their intrinsic size.
-				cache: 'soft'
+				embedFonts: true
 			} );
+			// Rasterising can add warnings too, so check after it.
+			const canvas = await capture.toCanvas();
+
+			// A degraded capture still resolves.
+			if ( capture.warnings.length ) {
+				// eslint-disable-next-line no-console
+				console.warn( 'Export capture degraded:', capture.warnings );
+			}
 
 			return { canvas: canvas, scale: scale };
 		} finally {
@@ -726,47 +730,6 @@ class ExportLayoutFrame {
 		}
 
 		return tracks;
-	}
-
-	// snapdom leaves hidden subtrees out of the capture but still inlines every
-	// image it can find, and a collapsed match list hides hundreds of logos.
-	// Clearing their sources buys that back without removing the nodes, which
-	// would renumber siblings and break the `:nth-child` rules the page matched.
-	stripHiddenMedia( element ) {
-		const view = element.ownerDocument.defaultView;
-		const hidden = [];
-
-		// Collect first: mutating invalidates style, forcing a recalc per read.
-		const collect = ( node ) => {
-			for ( let child = node.firstElementChild; child; child = child.nextElementSibling ) {
-				if ( view.getComputedStyle( child ).display === 'none' ) {
-					hidden.push( child );
-				} else {
-					collect( child );
-				}
-			}
-		};
-
-		collect( element );
-
-		for ( const node of hidden ) {
-			this.clearMediaSources( node );
-		}
-	}
-
-	// Nothing inside a hidden subtree is drawn, so nothing here can be missed.
-	clearMediaSources( element ) {
-		for ( const node of [ element, ...element.querySelectorAll( '*' ) ] ) {
-			if ( node.tagName === 'IMG' || node.tagName === 'SOURCE' ) {
-				// Both, since a bare srcset still resolves through currentSrc.
-				node.removeAttribute( 'src' );
-				node.removeAttribute( 'srcset' );
-			}
-
-			if ( node.style ) {
-				node.style.backgroundImage = 'none';
-			}
-		}
 	}
 
 	replaceContent( frameDocument, element ) {
@@ -850,8 +813,13 @@ class ExportLayoutFrame {
 
 	// A logo is sized by its container with the image itself unconstrained, so
 	// an image still loading measures zero and can collapse the capture.
+	// snapdom skips hidden subtrees, so their images need not load.
 	waitForImages( element ) {
-		const pending = Array.from( element.querySelectorAll( 'img' ), ( image ) => {
+		// Measure before mutating, or each read forces a reflow.
+		const rendered = Array.from( element.querySelectorAll( 'img' ) )
+			.filter( ( image ) => image.getClientRects().length > 0 );
+
+		const pending = rendered.map( ( image ) => {
 			// Cloned lazy images may be outside the frame's viewport.
 			image.setAttribute( 'loading', 'eager' );
 
