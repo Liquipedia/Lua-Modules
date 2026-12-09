@@ -53,7 +53,6 @@ local CONTENT = {
 	matches = {
 		noPanel = true,
 		body = MainPageMatchTicker{
-			filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX,
 			showMatchesPortal = false,
 		},
 		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
@@ -67,7 +66,6 @@ local CONTENT = {
 			modifierTier1 = 55,
 			modifierTier2 = 55,
 			modifierTier3 = 10,
-			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},

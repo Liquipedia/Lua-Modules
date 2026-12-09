@@ -68,7 +68,6 @@ local CONTENT = {
 			upcomingDays = 90,
 			completedDays = 90,
 			heading = Html.Fragment{children = {TROPHY, '&nbsp;F1 & Feeder Series Seasons'}},
-			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},

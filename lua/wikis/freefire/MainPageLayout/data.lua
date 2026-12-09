@@ -49,7 +49,7 @@ local CONTENT = {
 	},
 	matches = {
 		noPanel = true,
-		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
+		body = MatchTicker{},
 		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
 	},
 	tournaments = {
@@ -57,7 +57,6 @@ local CONTENT = {
 		body = TournamentsTicker{
 			upcomingDays = 30,
 			completedDays = 30,
-			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
