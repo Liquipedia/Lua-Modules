@@ -9,6 +9,7 @@ local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
+local Currency = Lua.import('Module:Currency')
 local DateExt = Lua.import('Module:Date/Ext')
 local Info = Lua.import('Module:Info', {loadData = true})
 local Logic = Lua.import('Module:Logic')
@@ -93,7 +94,7 @@ function NotabilityChecker.run(args)
 		#personResults > 0 and Html.H3{children = 'People Results'} or nil,
 		Array.map(personResults, Operator.property('display')),
 		Html.H3{children = 'Summary'},
-		Html.P{children = {Html.B{children = 'Final weight:'}, ' ', MathUtil.round(weight, 2)}},
+		Html.P{children = {Html.B{children = 'Final weight:'}, ' ', Currency.formatMoney(weight, 2)}},
 		Html.P{children = {
 			'This means this ',
 			team and 'team' or 'person',
@@ -146,7 +147,7 @@ function NotabilityChecker._runForOpponent(name, queryType)
 				' ',
 				Html.B{children = 'Weight:'},
 				' ',
-				MathUtil.round(weight, 2),
+				Currency.formatMoney(weight, 2),
 			}},
 		}},
 	}
