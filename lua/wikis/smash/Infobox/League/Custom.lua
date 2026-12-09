@@ -373,7 +373,7 @@ function CustomLeague:_currencyConversion(localPrize, currency, exchangeDate)
 end
 
 --- Removes commas from a string
----@param value string?
+---@param value string|number?
 ---@return string?
 function CustomLeague._cleanNumericInput(value)
 	if Logic.isEmpty(value) then
@@ -381,7 +381,7 @@ function CustomLeague._cleanNumericInput(value)
 	end
 	---@cast value -nil
 
-	return (string.gsub(value, ',', ''))
+	return (string.gsub(tostring(value), ',', ''))
 end
 
 --- @param widgets Renderable[]
