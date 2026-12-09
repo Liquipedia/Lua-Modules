@@ -122,7 +122,7 @@ end
 ---@param options? {defaultTiebreakers: (fun(args: table): string[])?}
 ---@return Renderable
 function StandingTableLegacyNext.build(args, tableType, options)
-	return StandingTable.fromTemplate(StandingTableLegacyNext.convertToNewArgs(args, tableType, options))
+	return StandingTable.fromTemplate(StandingTableLegacyNext.convertToNewArgs(args, tableType))
 end
 
 ---@param frame Frame
