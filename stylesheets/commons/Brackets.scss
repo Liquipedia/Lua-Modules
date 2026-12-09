@@ -153,10 +153,6 @@
 			border: 1px solid rgba( 255, 255, 255, 0.5 );
 		}
 	}
-
-	&:has( .race ) {
-		grid-template-columns: [opponent-start] min-content min-content [name-start] minmax( 0, 1fr ) [name-end opponent-end score-start] min-content [score-end];
-	}
 }
 
 .brkts-br-wrapper.brkts-br-wrapper {
@@ -1547,6 +1543,10 @@ div.brkts-opponent-hover {
 .block-player.flipped > .race {
 	margin-left: 4px;
 	margin-right: 0;
+}
+
+.brkts-match:has( .race ) {
+	grid-template-columns: [opponent-start] min-content min-content [name-start] minmax( 0, 1fr ) [name-end opponent-end score-start] min-content [score-end];
 }
 
 .starcraft-block-archon {
