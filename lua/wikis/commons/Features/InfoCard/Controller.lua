@@ -7,12 +7,10 @@
 
 local Lua = require('Module:Lua')
 
-local Array = Lua.import('Module:Array')
 local Logic = Lua.import('Module:Logic')
 
 local Card = Lua.import('Module:Features/InfoCard/Components/Card')
-local DataDisplay = Lua.import('Module:Features/InfoCard/Components/DataDisplay')
-local Html = Lua.import('Module:Widget/Html')
+local Card = Lua.import('Module:Features/InfoCard/Components/Card')
 
 local InfoCard = {}
 
@@ -20,41 +18,57 @@ local InfoCard = {}
 ---@param args table
 ---@return VNode
 function InfoCard.run(customProps, args)
-	---@type {items: Renderable[], info: Renderable|Renderable[], inline: boolean?}[]
-	local datas = Array.map(customProps.dataFields, function(dataField)
-		local prefix = dataField.key
-		---@type string[]
-		local inputs = Array.mapIndexes(function(index)
-			return args[prefix .. index] or (index == 1 and args[prefix]) or nil
-		end)
-		if Logic.isEmpty(inputs) then
-			return
-		end
 
-		---@type Renderable[]
-		local items = Array.map(inputs, function(input, index)
-			if not dataField.displayItem then
-				return input
-			end
-			return dataField.displayItem(args, input, index)
-		end)
 
-		return {
-			items = Array.interleave(items, dataField.inline and ',&nbsp;' or Html.Br{}),
-			info = dataField.displayKeyFunction and dataField.displayKeyFunction(args) or dataField.displayKey,
-			inline = dataField.inline,
-		}
-	end)
+	assert(customProps.customHeader or Logic.isNotEmpty(args.name), 'missing name input')
+
 
 	return Card{
-		name = assert(args.name, 'missing name input'),
-		link = args.link,
+		width = args.width or customProps.width or '460px',
 		headerClasses = customProps.headerClasses and customProps.headerClasses(args) or {'wiki-backgroundcolor-light'},
-		image = assert(args.image, 'missing image input'),
+		customHeader = customProps.customHeader and customProps.customHeader(args) or nil,
+		name = args.name,
+		link = args.link,
+		image = args.image,
 		imageDark = args.imageDark,
-		description = assert(args.description, 'missing description'),
-		dataDisplay = Array.map(datas, DataDisplay),
+		imageSize = args.imageSize or '64x64px',
+		description = InfoCard._description(customProps, args),
+		iconsRow = InfoCard._iconsRow(customProps, args),
+		dataFields = InfoCard._dataFields(customProps, args),
+		table = InfoCard._table(customProps, args),
 	}
+end
+
+---@param customProps InfoCardCustomProps
+---@param args table
+---@return Renderable[]
+function InfoCard._description(customProps, args)
+	--todo add support for ow/mr
+	return {args.description}
+end
+
+---@param customProps InfoCardCustomProps
+---@param args table
+---@return Renderable[]?
+function InfoCard._iconsRow(customProps, args)
+	--todo
+	return {}
+end
+
+---@param customProps InfoCardCustomProps
+---@param args table
+---@return Renderable[]?
+function InfoCard._dataFields(customProps, args)
+	--todo
+	return {}
+end
+
+---@param customProps InfoCardCustomProps
+---@param args table
+---@return Renderable[]?
+function InfoCard._table(customProps, args)
+	--todo
+	return {}
 end
 
 return InfoCard

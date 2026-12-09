@@ -10,17 +10,26 @@
 ---@field displayKey? (Renderable|Renderable[])
 ---@field displayKeyFunction? fun(args: table):(Renderable|Renderable[])
 ---@field displayItem? fun(args: table, input: string, index: integer):Renderable
----@field inline boolean?
 
 ---@class InfoCardCustomProps
 ---@field dataFields InfoCardDataField[]
 ---@field headerClasses? fun(args:table):string[]
+---@field width string?
+---@field imageSize string?
+---@field dataFieldsBelowDescription boolean?
+---@field customHeader? fun(args:table):Renderable[]
+---@field dataFieldsInline? boolean
 
 ---@class InfoCardCardProps
----@field name string
----@field link? string
+---@field width string
 ---@field headerClasses string[]
----@field image string
+---@field customHeader? Renderable[]
+---@field name? string
+---@field link? string
+---@field image? string
 ---@field imageDark? string
----@field description string
----@field dataDisplay? Renderable[]
+---@field imageSize string
+---@field description Renderable[]
+---@field iconsRow? Renderable[]
+---@field dataFields? Renderable[]
+---@field table? Renderable[]

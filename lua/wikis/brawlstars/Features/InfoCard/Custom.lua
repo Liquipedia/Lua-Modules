@@ -40,5 +40,7 @@ local DATA_FIELDS = {
 }
 
 return {
-	run = function(frame) return Controller.run({dataFields = DATA_FIELDS}, Arguments.getArgs(frame)) end,
+	run = function(frame) return Controller.run({
+		dataFields = DATA_FIELDS,
+	}, Arguments.getArgs(frame)) end,
 }
