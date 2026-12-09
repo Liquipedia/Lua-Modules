@@ -62,7 +62,6 @@ function CustomInjector:parse(id, widgets)
 				children = caller:_getCostDisplay(),
 				classes = {
 					'infobox-header',
-					'wiki-backgroundcolor-light',
 					'infobox-header-2',
 					'infobox-gold'
 				}

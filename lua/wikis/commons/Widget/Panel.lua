@@ -37,7 +37,7 @@ local function Panel(props)
 	local hasToggle = boxId ~= nil
 
 	local heading = Div{
-		classes = { 'panel-box-heading', 'wiki-color-dark', 'wiki-backgroundcolor-light', 'wiki-bordercolor-light' },
+		classes = { 'panel-box-heading', 'wiki-bordercolor-light' },
 		attributes = hasToggle
 			and Table.merge(props.headingAttributes, {['data-collapsible-click-region'] = 'true'})
 			or props.headingAttributes,
@@ -59,7 +59,7 @@ local function Panel(props)
 		not Logic.readBool(props.padding) and 'panel-box-body--no-padding' or nil,
 		props.bodyClass
 	)
-	local panelClasses = WidgetUtil.collect('panel-box', 'wiki-bordercolor-light', props.classes)
+	local panelClasses = WidgetUtil.collect('panel-box', props.classes)
 
 	if hasToggle then
 		return GeneralCollapsible{

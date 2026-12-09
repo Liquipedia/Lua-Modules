@@ -74,7 +74,7 @@ function Header._subHeader(subHeader)
 	return Div{
 		children = {
 			Div{
-				classes = {'infobox-header', 'wiki-backgroundcolor-light', 'infobox-header-2'},
+				classes = {'infobox-header', 'infobox-header-2'},
 				children = {subHeader}
 			}
 		}

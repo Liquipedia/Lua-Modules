@@ -44,7 +44,6 @@ local function WarningBox(props)
 			'ambox-wrapper',
 			'ambox',
 			'wiki-bordercolor-dark',
-			'wiki-backgroundcolor-light',
 			'ambox-red'
 		},
 		children = tbl

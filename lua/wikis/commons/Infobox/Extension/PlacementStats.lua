@@ -56,7 +56,7 @@ function PlacementStats.run(args)
 		children = {
 			Html.Div{
 				children = Html.Div{
-					classes = {'infobox-header', 'wiki-backgroundcolor-light'},
+					classes = {'infobox-header'},
 					children = 'Placement Summary',
 				},
 			},

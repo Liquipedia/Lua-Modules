@@ -35,7 +35,7 @@ function UpcomingTournamentsWidget.render(props)
 		css = {['border-top'] = 'none'},
 		children = {
 			Div{children = Div{
-				classes = {'infobox-header', 'wiki-backgroundcolor-light'},
+				classes = {'infobox-header'},
 				children = 'Upcoming Tournaments'
 			}},
 			UpcomingTournamentsWidget._getTournaments(props.opponentConditions)
