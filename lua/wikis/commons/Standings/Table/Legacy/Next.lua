@@ -132,17 +132,15 @@ function StandingTableLegacyNext.convert(frame)
 end
 
 ---@param oldArgs table
----@param options? {defaultTiebreakers: (fun(args: table): string[])?, extraArgs: table?}
 ---@return Renderable
-function StandingTableLegacyNext.convertFromArgs(oldArgs, options)
+function StandingTableLegacyNext.convertFromArgs(oldArgs)
 	local push = Logic.readBool(oldArgs.push)
 	oldArgs.push = nil
 	local tableType = oldArgs.tableType
 	oldArgs.tableType = nil
 	assert(tableType == 'swiss' or tableType == 'group', 'Invalid or missing tableType')
 
-	local newArgs = StandingTableLegacyNext.convertToNewArgs(oldArgs, tableType, options)
-	Table.mergeInto(newArgs, (options or {}).extraArgs or {})
+	local newArgs = StandingTableLegacyNext.convertToNewArgs(oldArgs, tableType)
 
 	local function itemToCode(tbl)
 		if type(tbl) == 'boolean' then
@@ -229,9 +227,8 @@ end
 
 ---@param args table
 ---@param tableType 'swiss'|'group'
----@param options? {defaultTiebreakers: (fun(args: table): string[])?}
 ---@return table
-function StandingTableLegacyNext.convertToNewArgs(args, tableType, options)
+function StandingTableLegacyNext.convertToNewArgs(args, tableType)
 	options = options or {}
 
 	local matchRecords = StandingTableLegacyNext.fetchMatches(args)
@@ -253,7 +250,7 @@ function StandingTableLegacyNext.convertToNewArgs(args, tableType, options)
 		},
 		rounds,
 		opponents,
-		{tiebreakers = StandingTableLegacyNext.parseTiebreakers(args, options.defaultTiebreakers)}
+		{tiebreakers = StandingTableLegacyNext.parseTiebreakers(args)}
 	)
 end
 
@@ -580,9 +577,8 @@ function StandingTableLegacyNext.parseDefiniteStatuses(args, index, roundCount)
 end
 
 ---@param args table
----@param defaultTiebreakers? (fun(args: table): string[])
 ---@return string[]
-function StandingTableLegacyNext.parseTiebreakers(args, defaultTiebreakers)
+function StandingTableLegacyNext.parseTiebreakers(args)
 	local tiebreakers = {}
 	-- special case where the group is decided by manual tiebreaker inputs
 	-- have to bypass the `mapTiebreaker` call for this special case
@@ -600,7 +596,7 @@ function StandingTableLegacyNext.parseTiebreakers(args, defaultTiebreakers)
 	if #tiebreakers > 0 then
 		return tiebreakers
 	end
-	return (defaultTiebreakers or StandingTableLegacyNext.defaultTiebreakers)(args)
+	return StandingTableLegacyNext.defaultTiebreakers(args)
 end
 
 ---@param args table
