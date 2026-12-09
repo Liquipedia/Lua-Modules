@@ -277,35 +277,6 @@
 		}
 	}
 
-	.visible-xs {
-		.team-template-image-icon,
-		.team-template-image-legacy {
-			height: 12px;
-		}
-
-		img {
-			max-height: 12px;
-			max-width: 30px;
-		}
-
-		.team-template-image-icon {
-			height: 12px;
-			width: 30px;
-		}
-	}
-
-	.hidden-xs {
-		img {
-			max-height: 18px;
-			max-width: 44px;
-		}
-
-		.team-template-image-icon {
-			height: 18px;
-			width: 44px;
-		}
-	}
-
 	.brkts-opponent-block-literal {
 		padding-left: 3px;
 		color: var( --clr-on-background, #373737 );
@@ -1402,12 +1373,6 @@ div.brkts-popup-body-element-thumbs {
 	&-hide-link {
 		cursor: default;
 		pointer-events: none;
-	}
-
-	@media ( max-width: 767px ) {
-		&.visible-xs {
-			display: flex !important;
-		}
 	}
 }
 
