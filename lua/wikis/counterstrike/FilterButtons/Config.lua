@@ -9,6 +9,8 @@ local Lua = require('Module:Lua')
 
 local FilterButtonsUtil = Lua.import('Module:FilterButtons/Util')
 
+local GENERAL_TIER_TYPE = FilterButtonsUtil.GENERAL_TIER_TYPE
+
 local Config = {}
 
 Config.categories = {
@@ -20,9 +22,9 @@ Config.categories = {
 	},
 	FilterButtonsUtil.tierTypeCategory{
 		load = function(category)
-			category.items = {'Online Stage', 'Monthly', 'Weekly', 'Qualifier', 'Showmatch'}
+			category.items = {GENERAL_TIER_TYPE, 'Online Stage', 'Monthly', 'Weekly', 'Qualifier', 'Showmatch'}
 		end,
-		defaultItems = {'Online Stage'},
+		defaultItems = {GENERAL_TIER_TYPE, 'Online Stage'},
 	},
 }
 

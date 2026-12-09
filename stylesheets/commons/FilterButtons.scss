@@ -409,6 +409,13 @@ Author(s): Elysienna, Nadox
 			min-width: 2.75rem;
 		}
 
+		// The skin only dims :disabled, which these <div>s cannot be
+		&.button[ aria-disabled="true" ] {
+			cursor: default;
+			opacity: 0.4;
+			pointer-events: none;
+		}
+
 		&--cancel.button {
 			border: 1px solid var( --filter-popover-cancel-border-color );
 		}
