@@ -105,7 +105,7 @@ insulate('NotabilityChecker', function()
 
 			local output = tostring(NotabilityChecker.run{team = 'Team A', player1 = 'Player B', player2 = 'Player C'})
 
-			assert.is_truthy(output:find('<b>Final weight:</b> 1250', 1, true))
+			assert.is_truthy(output:find('<b>Final weight:</b> 1,250', 1, true))
 			assert.is_truthy(output:find('team is <b>NOTABLE</b>', 1, true))
 			assert.is_truthy(output:find('Tournaments found featuring Player C', 1, true))
 
