@@ -126,6 +126,7 @@ describe('prize pool', function()
 				fillPlaceRange = true,
 				lpdbPrefix = 'abc',
 				playerShare = false,
+				prizePoolVariable = 'tournament_prizepool',
 				prizeSummary = true,
 				resolveRedirect = false,
 				showBaseCurrency = true,

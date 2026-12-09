@@ -272,6 +272,7 @@ function CustomLeague:defineCustomPageVariables(args)
 	Variables.varDefine('doubles_entrants', args.doubles_number)
 	Variables.varDefine('doublesprizepool', args.doublesprizepool)
 	Variables.varDefine('doublesprizepoolusd', args.doublesprizepoolusd)
+	Variables.varDefine('doublesprizepoollocal', args.doublesprizepool)
 	Variables.varDefine('notranked', args.notranked)
 
 	-- Legacy vars
