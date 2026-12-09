@@ -1610,6 +1610,18 @@ div.brkts-opponent-hover {
 		flex: 1 1;
 		min-width: 0;
 	}
+
+	// Archons carry .block-players-wrapper, so in brackets they are opponent subgrids too:
+	// faction icon takes the leading track, players take the name track.
+	.brkts-opponent-entry-left > .starcraft-special-archon-block-opponent > & {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+	}
+
+	.brkts-opponent-entry-left & > &-players {
+		grid-column: name;
+	}
 }
 
 /**
