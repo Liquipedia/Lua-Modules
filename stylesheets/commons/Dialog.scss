@@ -37,11 +37,11 @@ div.general-dialog-container {
 		margin: unset;
 	}
 
-	@media ( max-width: 435px ) {
+	@media ( width < $breakpoint-medium-phone ) {
 		max-height: 80vh;
 	}
 
-	@media ( min-width: 1320px ) {
+	@media ( width >= $breakpoint-large-desktop ) {
 		max-width: calc( min( 2160px, 100vw ) - 320px - 1rem );
 	}
 }
