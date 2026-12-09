@@ -152,3 +152,37 @@ insulate('NotabilityChecker placement ranges', function()
 		assert.are_equal(15, weight{placement = '9', mode = 'ops'})
 	end)
 end)
+
+insulate('NotabilityChecker with a prize factor', function()
+	local NotabilityChecker, Table
+
+	setup(function()
+		SetActiveWiki('warcraft')
+		Table = require('Module:Table')
+		NotabilityChecker = require('Module:NotabilityChecker')
+	end)
+
+	teardown(function()
+		SetActiveWiki()
+	end)
+
+	---@param props table
+	---@return number
+	local function weight(props)
+		return NotabilityChecker.calculatePlacementWeight(Table.merge({
+			liquipediatier = '1',
+			liquipediatiertype = '',
+			placement = '1',
+			date = '2024-01-01',
+			individualprizemoney = 0,
+			extradata = {},
+			mode = '',
+		}, props))
+	end
+
+	it('multiplies by the prize factor', function()
+		assert.are_equal(10, weight{})
+		assert.are_equal(20.5 * 20, weight{individualprizemoney = 500})
+		assert.are_equal(2.5 * 8 * 0.75, weight{individualprizemoney = 50, liquipediatier = '2', placement = '2'})
+	end)
+end)
