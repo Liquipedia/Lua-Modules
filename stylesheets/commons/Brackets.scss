@@ -1307,7 +1307,7 @@ div.brkts-popup-body-element-thumbs {
 
 	> .flag {
 		margin-right: 4px;
-		flex: 0 0;
+		flex: none;
 	}
 }
 
@@ -1559,7 +1559,7 @@ div.brkts-opponent-hover {
 
 .block-player > .race {
 	margin-right: 4px;
-	flex: 0 0;
+	flex: none;
 }
 
 .block-player.flipped > .race {
