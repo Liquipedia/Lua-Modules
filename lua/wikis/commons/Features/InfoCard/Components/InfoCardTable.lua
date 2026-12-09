@@ -58,7 +58,7 @@ local function InfoCardTable(props)
 		defaultValue = 1,
 		id = 'level',
 		title = function(level)
-			return 'Lv ' .. level
+			return 'Level ' .. level
 		end,
 		childrenAtValue = makeTable,
 	}
