@@ -146,14 +146,16 @@ function StandingTableLegacyNext.convertFromArgs(oldArgs)
 	newArgs.tabletype = nil
 	newArgs.overtime = nil
 
-	-- group doesn't import matches, is manual and has only 1 round 
+	-- group doesn't import matches, is manual and has only 1 round,
 	-- hence round1 (especially round.matches) and format is not needed
-	if Logic.readBoolOrNil(oldArgs.import) == false and oldArgs.tiebreaker1 == 'finalTiebreak' and (not newArgs.round2) then
+	local isManual = oldArgs.tiebreaker1 == 'finalTiebreak'
+	if Logic.readBoolOrNil(oldArgs.import) == false and isManual and (not newArgs.round2) then
 		newArgs.round1 = nil
 		newArgs.format = nil
 	end
 
-	-- we want to use Json template instead of using stringified json as wiki code input, hence parse format here if applicable
+	-- we want to use Json template instead of using stringified json as wiki code input,
+	-- hence parse format here if applicable
 	newArgs.format = Json.parseIfTable(newArgs.format) or newArgs.format
 
 	local function itemToCode(tbl)
