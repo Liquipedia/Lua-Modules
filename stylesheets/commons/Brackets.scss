@@ -296,7 +296,7 @@
 .brkts-opponent-score {
 	border-left: 1px solid var( --brackets-border-color, #aaaaaa );
 	display: flex;
-	place-content: center;
+	justify-content: center;
 	place-items: center;
 	width: var( --score-width );
 
