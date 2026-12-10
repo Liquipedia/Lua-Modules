@@ -51,6 +51,7 @@ local PortalPlayers = Class.new(function(self, args) self:init(args) end)
 ---@field queryOnlyByRegion boolean
 ---@field showLocalizedName boolean
 ---@field additionalConditions string?
+---@field striped boolean?
 
 ---Init function for PortalPlayers
 ---@param args portalPlayerArgs
@@ -236,6 +237,7 @@ function PortalPlayers:buildCountryTable(args)
 	return TableWidgets.Table{
 		css = {width = self.width},
 		tableClasses = {'collapsible', not isPlayer and 'collapsed' or nil},
+		striped = Logic.readBoolOrNil(self.args.striped),
 		columns = self:columns(),
 		children = {
 			self:header(args),
