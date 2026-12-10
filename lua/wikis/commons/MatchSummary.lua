@@ -10,16 +10,16 @@ local Lua = require('Module:Lua')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 
----@class WarThunderMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+---@class CommonsMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
 local GameRowComponentProps = {
 	createGameOverview = MatchSummaryWidgets.GameRow.mapDisplay,
 }
 
-local WarThunderMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+local CommonsMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
 
----@class WarThunderMatchSummary: CustomMatchSummaryInterface
+---@class CommonsMatchSummary: CustomMatchSummaryInterface
 local CustomMatchSummary = {
-	GameRow = WarThunderMatchSummaryGameRow,
+	GameRow = CommonsMatchSummaryGameRow,
 }
 
 ---@param args table

@@ -15,21 +15,21 @@ local MatchGroupInputUtil = Lua.import('Module:MatchGroup/Input/Util')
 
 local CustomMatchGroupInput = {}
 
----@class TarkovArenaMatchParser: MatchParserInterface
+---@class CommonsMatchParser: MatchParserInterface
 local MatchFunctions = {
 	DEFAULT_MODE = 'team',
 	getBestOf = MatchGroupInputUtil.getBestOf,
 }
 
----@class TarkovArenaMapParser: MapParserInterface
+---@class CommonsMapParser: MapParserInterface
 local MapFunctions = {}
 
----@class TarkovArenaFfaMatchParser: FfaMatchParserInterface
+---@class CommonsFfaMatchParser: FfaMatchParserInterface
 local FfaMatchFunctions = {
 	DEFAULT_MODE = 'team',
 }
 
----@class TarkovArenaFfaMapParser: FfaMapParserInterface
+---@class CommonsFfaMapParser: FfaMapParserInterface
 local FfaMapFunctions = {}
 
 ---@param match table
