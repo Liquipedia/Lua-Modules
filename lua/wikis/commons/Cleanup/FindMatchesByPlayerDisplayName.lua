@@ -1,6 +1,6 @@
 ---
 -- @Liquipedia
--- page=Module:FindMatchesByPlayerDisplayName
+-- page=Module:Cleanup/FindMatchesByPlayerDisplayName
 --
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
