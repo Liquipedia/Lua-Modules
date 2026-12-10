@@ -7,15 +7,38 @@
 
 local Lua = require('Module:Lua')
 
+local FnUtil = Lua.import('Module:FnUtil')
+
+-- Every #invoke only needs a single statistic, so the modules are only imported once their function is used.
 return {
-	gameEarningsChart = Lua.lazyExport('Module:PortalStatistics/GameEarningsChart', 'gameEarningsChart'),
-	modeEarningsChart = Lua.lazyExport('Module:PortalStatistics/ModeEarningsChart', 'modeEarningsChart'),
-	topEarningsChart = Lua.lazyExport('Module:PortalStatistics/TopEarningsChart', 'topEarningsChart'),
-	coverageStatistics = Lua.lazyExport('Module:PortalStatistics/CoverageStatistics', 'coverageStatistics'),
-	coverageMatchTable = Lua.lazyExport('Module:PortalStatistics/CoverageMatchTable', 'coverageMatchTable'),
-	coverageTournamentTable = Lua.lazyExport('Module:PortalStatistics/CoverageTournamentTable', 'coverageTournamentTable'),
-	prizepoolBreakdown = Lua.lazyExport('Module:PortalStatistics/PrizepoolBreakdown', 'prizepoolBreakdown'),
-	pieChartBreakdown = Lua.lazyExport('Module:PortalStatistics/PieChartBreakdown', 'pieChartBreakdown'),
-	earningsTable = Lua.lazyExport('Module:PortalStatistics/EarningsTable', 'earningsTable'),
-	playerAgeTable = Lua.lazyExport('Module:PortalStatistics/PlayerAgeTable', 'playerAgeTable'),
+	gameEarningsChart = FnUtil.lazilyDefineFunction(function()
+		return Lua.import('Module:PortalStatistics/GameEarningsChart').gameEarningsChart
+	end),
+	modeEarningsChart = FnUtil.lazilyDefineFunction(function()
+		return Lua.import('Module:PortalStatistics/ModeEarningsChart').modeEarningsChart
+	end),
+	topEarningsChart = FnUtil.lazilyDefineFunction(function()
+		return Lua.import('Module:PortalStatistics/TopEarningsChart').topEarningsChart
+	end),
+	coverageStatistics = FnUtil.lazilyDefineFunction(function()
+		return Lua.import('Module:PortalStatistics/CoverageStatistics').coverageStatistics
+	end),
+	coverageMatchTable = FnUtil.lazilyDefineFunction(function()
+		return Lua.import('Module:PortalStatistics/CoverageMatchTable').coverageMatchTable
+	end),
+	coverageTournamentTable = FnUtil.lazilyDefineFunction(function()
+		return Lua.import('Module:PortalStatistics/CoverageTournamentTable').coverageTournamentTable
+	end),
+	prizepoolBreakdown = FnUtil.lazilyDefineFunction(function()
+		return Lua.import('Module:PortalStatistics/PrizepoolBreakdown').prizepoolBreakdown
+	end),
+	pieChartBreakdown = FnUtil.lazilyDefineFunction(function()
+		return Lua.import('Module:PortalStatistics/PieChartBreakdown').pieChartBreakdown
+	end),
+	earningsTable = FnUtil.lazilyDefineFunction(function()
+		return Lua.import('Module:PortalStatistics/EarningsTable').earningsTable
+	end),
+	playerAgeTable = FnUtil.lazilyDefineFunction(function()
+		return Lua.import('Module:PortalStatistics/PlayerAgeTable').playerAgeTable
+	end),
 }
