@@ -17,7 +17,7 @@ local Table = Lua.import('Module:Table')
 local TeamTemplate = Lua.import('Module:TeamTemplate')
 
 local AgeCalculation = Lua.import('Module:AgeCalculation')
-local PortalPlayers = Lua.import('Module:PortalPlayers/Iamen')
+local PortalPlayers = Lua.import('Module:PortalPlayers')
 
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
