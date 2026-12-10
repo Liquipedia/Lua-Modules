@@ -77,5 +77,21 @@ insulate('Trackmania match2', function()
 			assert.is_nil(processed.extradata.placementinfo)
 			assert.are_equal(1, #processed.games)
 		end)
+
+		it('marks the configured number of top opponents as winners', function()
+			local processed = CustomMatchGroupInput.processMatch{
+				date = '2024-01-01',
+				winners = 2,
+				opponent1 = {type = 'solo', name = 'Player1', score = 4},
+				opponent2 = {type = 'solo', name = 'Player2', score = 3},
+				opponent3 = {type = 'solo', name = 'Player3', score = 2},
+				opponent4 = {type = 'solo', name = 'Player4', score = 1},
+			}
+
+			assert.are_equal(2, processed.extradata.winners)
+			assert.is_true(processed.opponents[1].extradata.advances)
+			assert.is_true(processed.opponents[2].extradata.advances)
+			assert.is_nil(processed.opponents[3].extradata.advances)
+		end)
 	end)
 end)
