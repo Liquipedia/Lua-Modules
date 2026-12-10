@@ -9,7 +9,7 @@
 	position: relative;
 	border-radius: 0.5rem;
 
-	@media ( min-width: 768px ) {
+	@media ( width >= $breakpoint-tablet ) {
 		.wiki-ageofempires & {
 			@include banner-background( "b/bc/Age_of_Empires_4_Order_of_the_Dragon_banner.png" );
 		}
@@ -315,7 +315,7 @@
 		}
 	}
 
-	@media ( min-width: 768px ) {
+	@media ( width >= $breakpoint-tablet ) {
 		box-shadow: 0 0.0625rem 0.25rem 0 rgba( 0, 0, 0, 0.12 );
 		height: 8.875rem;
 		flex-direction: row;
@@ -343,11 +343,11 @@
 		img {
 			width: auto;
 
-			@media ( max-width: 767px ) {
+			@media ( width < $breakpoint-tablet ) {
 				max-height: 2.375rem;
 			}
 
-			@media ( min-width: 768px ) {
+			@media ( width >= $breakpoint-tablet ) {
 				max-height: 3.25rem;
 			}
 		}
@@ -356,7 +356,7 @@
 			display: none;
 
 			.theme--light & {
-				@media ( max-width: 767px ) {
+				@media ( width < $breakpoint-tablet ) {
 					display: block;
 				}
 			}
@@ -366,7 +366,7 @@
 			display: block;
 
 			.theme--light & {
-				@media ( max-width: 767px ) {
+				@media ( width < $breakpoint-tablet ) {
 					display: none;
 				}
 			}

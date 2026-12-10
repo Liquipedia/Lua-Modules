@@ -51,8 +51,8 @@ function CustomUnit.run(frame)
 	return unit:createInfobox()
 end
 
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomUnit:addCustomCells(widgets)
 	local args = self.args
 

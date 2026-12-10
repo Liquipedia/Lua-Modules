@@ -19,7 +19,7 @@ local FORMER_FLAG_OFFSET = 5
 local CustomLegacyTeamCard = {}
 
 -- Template entry point
----@return Widget
+---@return VNode
 function CustomLegacyTeamCard.run()
 	return LegacyTeamCard.run(CustomLegacyTeamCard)
 end

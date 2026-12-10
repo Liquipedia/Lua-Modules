@@ -2,12 +2,16 @@
 Template(s): All Infoboxes
 Author(s): FO-nTTaX
 *******************************************************************************/
-.theme--light {
-	--infobox-header-background-color: var( --clr-wiki-primary-container );
-}
+.fo-nttax-infobox-wrapper,
+.fo-nttax-infobox-adbox,
+.fo-nttax-infobox {
+	.theme--light & {
+		--infobox-header-background-color: var( --clr-wiki-primary-container, var( --clr-wiki-theme-90 ) );
+	}
 
-.theme--dark {
-	--infobox-header-background-color: var( --clr-wiki-theme-20 );
+	.theme--dark & {
+		--infobox-header-background-color: var( --clr-wiki-theme-20 );
+	}
 }
 
 $infobox-width: 336px;
@@ -15,7 +19,7 @@ $infobox-margin: 10px;
 $infobox-padding: 10px;
 
 .fo-nttax-infobox-container {
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		display: flex;
 		flex-wrap: wrap;
 	}
@@ -27,7 +31,7 @@ $infobox-padding: 10px;
 	margin: $infobox-margin 0 $infobox-margin $infobox-margin;
 	font-size: 0.8125rem;
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		order: 2;
 		width: 100%;
 		margin-left: 0;
@@ -43,7 +47,7 @@ $infobox-padding: 10px;
 		font-weight: bold;
 		text-align: center;
 		font-size: 155%;
-		background-color: var( --infobox-header-background-color, var( --wiki-color-light ) );
+		background-color: var( --infobox-header-background-color );
 
 		&-2 {
 			font-size: 130%;
@@ -115,11 +119,11 @@ $infobox-padding: 10px;
 .fo-nttax-infobox-topcontent {
 	width: 100%;
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		order: 1;
 	}
 
-	@media ( min-width: 601px ) {
+	@media ( width >= $breakpoint-large-phone ) {
 		width: calc( 100% - $infobox-width - $infobox-margin );
 	}
 }
@@ -129,11 +133,11 @@ $infobox-padding: 10px;
 	min-height: 292px;
 	padding-top: $infobox-padding;
 	padding-bottom: 30px;
-	border-bottom: 2px solid var( --infobox-header-background-color, var( --wiki-color-light ) );
+	border-bottom: 2px solid var( --infobox-header-background-color );
 	overflow: hidden;
 	text-align: center;
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		width: 100%;
 	}
 
@@ -146,12 +150,12 @@ $infobox-padding: 10px;
 	width: $infobox-width;
 	padding-top: $infobox-padding;
 	padding-bottom: $infobox-padding;
-	border-top: 2px solid var( --infobox-header-background-color, var( --wiki-color-light ) );
-	border-bottom: 2px solid var( --infobox-header-background-color, var( --wiki-color-light ) );
+	border-top: 2px solid var( --infobox-header-background-color );
+	border-bottom: 2px solid var( --infobox-header-background-color );
 	display: flex;
 	flex-flow: column nowrap;
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		width: 100%;
 	}
 
@@ -337,7 +341,7 @@ Author(s): salle, Ricci
 	width: $infobox-width;
 	white-space: nowrap;
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		width: 100%;
 	}
 }
@@ -451,7 +455,7 @@ Author(s): FO-nTTaX
 .infobox-upcoming-ongoing-matches {
 	width: 100%;
 
-	@media ( min-width: 601px ) {
+	@media ( width >= $breakpoint-large-phone ) {
 		float: right;
 		clear: right;
 		max-width: 300px;

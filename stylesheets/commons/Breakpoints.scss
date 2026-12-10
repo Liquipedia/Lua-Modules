@@ -1,0 +1,15 @@
+/*
+ Shared screen-width breakpoints, each value is the first width of its tier.
+ Must be loaded before every other stylesheet in Special:ResourceLoaderArticles.
+*/
+
+// Extra small phone: below $breakpoint-small-phone
+$breakpoint-small-phone: 360px;
+$breakpoint-medium-phone: 436px;
+$breakpoint-large-phone: 576px;
+$breakpoint-tablet: 768px;
+$breakpoint-small-desktop: 1024px;
+$breakpoint-medium-desktop: 1440px;
+$breakpoint-large-desktop: 1560px;
+$breakpoint-xl-desktop: 1920px;
+$breakpoint-xxl-desktop: 2160px;

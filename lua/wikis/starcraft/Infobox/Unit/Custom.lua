@@ -95,8 +95,8 @@ function CustomInjector:parse(id, widgets)
 	return widgets
 end
 
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomUnit:getCustomCells(widgets)
 	local args = self.args
 	local contentWithBonus = function(key, bonusNumber)

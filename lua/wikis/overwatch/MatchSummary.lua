@@ -17,7 +17,9 @@ local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local MAX_NUM_BANS = 1
 
 ---@class OverwatchMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
-local GameRowComponentProps = {}
+local GameRowComponentProps = {
+	createGameOverview = MatchSummaryWidgets.GameRow.mapAndModeDisplay,
+}
 
 local OverwatchMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
 
@@ -39,12 +41,6 @@ function CustomMatchSummary.gameFilter(game)
 end
 
 ---@param props MatchSummaryGameRowProps
----@return string
-function GameRowComponentProps.createGameOverview(props)
-	return DisplayHelper.MapAndMode(props.game)
-end
-
----@param props MatchSummaryGameRowProps
 ---@param opponentIndex integer
 ---@return Renderable
 function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
@@ -52,7 +48,7 @@ function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
 	local opponentCopy = Table.deepCopy(game.opponents[opponentIndex])
 	if opponentCopy.score and game.mode == 'Push' then
 		---@diagnostic disable-next-line: assign-type-mismatch
-		opponentCopy.score = opponentCopy.score .. 'm'
+		opponentCopy.score = string.format('%.2f', opponentCopy.score) .. 'm'
 	end
 
 	return DisplayHelper.MapScore(opponentCopy, game.status)

@@ -31,7 +31,7 @@ local VALID_VARIANTS = {
 ---Creates static tabs.
 ---Entry point of Template:Tabs static
 ---@param args table?
----@return Widget?
+---@return VNode?
 function Tabs.static(args)
 	args = args or {}
 
@@ -94,7 +94,7 @@ end
 ---Creates dynamic tabs.
 ---Entry point of Template:Tabs dynamic
 ---@param args table
----@return Widget|string?
+---@return VNode|string?
 function Tabs.dynamic(args)
 	args = args or {}
 
@@ -267,8 +267,8 @@ function Tabs._setThis(tabArgs)
 	tabArgs[this].this = true
 end
 
----@param navTabs Widget
----@return Widget
+---@param navTabs Renderable
+---@return VNode
 function Tabs._buildNavWrapper(navTabs)
 	return Html.Div{
 		classes = {'tabs-nav-wrapper'},
@@ -319,7 +319,7 @@ end
 ---@param hybridTabs boolean
 ---@param noPadding boolean
 ---@param children table?
----@return Widget|string
+---@return VNode|string
 function Tabs._buildContentDiv(hasContent, hybridTabs, noPadding, children)
 	if hasContent then
 		return Html.Div{
@@ -344,7 +344,7 @@ end
 
 ---@param tab {name: string?, link: string?, content: string|Html?, tabs: string|Html?, this: boolean}
 ---@param showHeader boolean
----@return Widget
+---@return VNode
 function Tabs._single(tab, showHeader)
 	return Html.Fragment{
 		children = WidgetUtil.collect(

@@ -10,14 +10,12 @@ local Lua = require('Module:Lua')
 local DateExt = Lua.import('Module:Date/Ext')
 local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
 
-local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
 local Html = Lua.import('Module:Widget/Html')
-local Div = Html.Div
 local IconFa = Lua.import('Module:Widget/Image/Icon/Fontawesome')
 local ThisDayWidgets = Lua.import('Module:Widget/MainPage/ThisDay')
 local TransfersList = Lua.import('Module:Widget/MainPage/TransfersList')
 local WantToHelp = Lua.import('Module:Widget/MainPage/WantToHelp')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker/List')
+local TournamentsTicker = Lua.import('Module:Widget/MainPage/TournamentsTicker')
 
 local ONGOING_SERIES = IconFa{
 	iconName = 'ongoing_series',
@@ -64,22 +62,15 @@ local CONTENT = {
 		padding = true,
 		boxid = MainPageLayoutUtil.BoxId.SPECIAL_EVENTS
 	},
-	filterButtons = {
-		noPanel = true,
-		body = Div{
-			css = { width = '100%', ['margin-bottom'] = '8px' },
-			children = { FilterButtonsWidget() }
-		},
-	},
 	tournaments = {
-		heading = Html.Fragment{children = {TROPHY, '&nbsp;F1 & Feeder Series Seasons'}},
+		noPanel = true,
 		body = TournamentsTicker{
 			upcomingDays = 90,
 			completedDays = 90,
-			variant = 'collapsible',
+			heading = Html.Fragment{children = {TROPHY, '&nbsp;F1 & Feeder Series Seasons'}},
+			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
-		padding = false,
-		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER
+		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
 	seasonOverview = {
 		heading =Html.Fragment{children = {TROPHY, '&nbsp;Current Season Overview'}},
@@ -190,7 +181,7 @@ return {
 	layouts = {
 		main = {
 			{ -- Left
-				sizes = {xxl = 5, xxxl = 6},
+				sizes = {xxl = 6, xxxl = 6},
 				children = {
 					{
 						mobileOrder = 1,
@@ -211,7 +202,7 @@ return {
 				}
 			},
 			{ -- Right
-				sizes = {xxl = 7, xxxl = 6},
+				sizes = {xxl = 6, xxxl = 6},
 				children = {
 					{
 						mobileOrder = 2,
@@ -220,10 +211,6 @@ return {
 					{
 						mobileOrder = 3,
 						content = CONTENT.previousRace,
-					},
-					{
-						mobileOrder = 4,
-						content = CONTENT.filterButtons,
 					},
 					{
 						mobileOrder = 5,

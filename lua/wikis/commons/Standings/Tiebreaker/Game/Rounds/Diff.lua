@@ -15,6 +15,8 @@ local TiebreakerInterface = Lua.import('Module:Standings/Tiebreaker/Interface')
 ---@class TiebreakerRoundDiff : StandingsTiebreaker
 local TiebreakerRoundDiff = Class.new(TiebreakerInterface)
 
+TiebreakerRoundDiff.readsGames = true
+
 ---@param state TiebreakerOpponent[]
 ---@param opponent TiebreakerOpponent
 ---@return integer
@@ -27,7 +29,7 @@ end
 
 ---@return string
 function TiebreakerRoundDiff:headerTitle()
-	return 'RD'
+	return TiebreakerRoundUtil.titles().diff
 end
 
 ---@param state TiebreakerOpponent[]
