@@ -11,11 +11,11 @@ local Arguments = Lua.import('Module:Arguments')
 local Array = Lua.import('Module:Array')
 local DateExt = Lua.import('Module:Date/Ext')
 local Faction = Lua.import('Module:Faction')
-local MatchupDisplay = Lua.import('Module:FactionStatistics/MatchupDisplay')
 local FnUtil = Lua.import('Module:FnUtil')
 local Game = Lua.import('Module:Game')
 local Logic = Lua.import('Module:Logic')
 local Lpdb = Lua.import('Module:Lpdb')
+local MathUtil = Lua.import('Module:MathUtil')
 local Operator = Lua.import('Module:Operator')
 local Page = Lua.import('Module:Page')
 local Table = Lua.import('Module:Table')
@@ -32,6 +32,8 @@ local Link = Lua.import('Module:Widget/Basic/Link')
 local Html = Lua.import('Module:Widget/Html')
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
+
+local MatchupDisplay = Lua.import('Module:Features/FactionStatistics/Components/MatchupDisplay')
 
 local DEFAULT_MAP_NAME = 'Unknown'
 local SUM_ABBR = Html.Abbr{title = 'Sum of', children = 'Σ'}
@@ -406,12 +408,12 @@ function MapStatistics._row(matchUps, mapData)
 			TableWidgets.Cell{
 				children = makeMapCell()
 			},
-			TableWidgets.Cell{children = MatchupDisplay.dashIfZero(mapData.total)},
+			TableWidgets.Cell{children = MathUtil.dashIfZero(mapData.total)},
 			Array.flatMap(matchUps.vs, function(key)
-				return MatchupDisplay.display(mapData.vs[key])
+				return MatchupDisplay(mapData.vs[key])
 			end),
 			Array.map(matchUps.mirrors, function(faction)
-				return TableWidgets.Cell{children = MatchupDisplay.dashIfZero(mapData.mirrors[faction])}
+				return TableWidgets.Cell{children = MathUtil.dashIfZero(mapData.mirrors[faction])}
 			end)
 		)
 	}
