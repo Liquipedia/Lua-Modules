@@ -55,15 +55,14 @@ function UpcomingTournaments.player(args)
 	local prefix = args.prefix or 'p'
 	local defaultMaxPlayersPerPlacement = Info.config.defaultMaxPlayersPerPlacement or 10
 
-	local conditions = ConditionTree(BooleanOperator.any):add(Array.map(
-		Array.range(1, defaultMaxPlayersPerPlacement),
-		function (playerIndex)
+	local conditions = ConditionTree(BooleanOperator.any):add(
+		Array.mapRange(1, defaultMaxPlayersPerPlacement, function (playerIndex)
 			return ConditionUtil.anyOf(
 				ColumnName(prefix .. playerIndex, 'opponentplayers'),
-				{args.name, args.name:gsub(' ', '_')}
+				{args.name, (args.name:gsub(' ', '_'))}
 			)
-		end
-	))
+		end)
+	)
 
 	return UpcomingTournamentsWidget{
 		opponentConditions = conditions

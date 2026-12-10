@@ -1,0 +1,81 @@
+---
+-- @Liquipedia
+-- page=Module:FilterButtons/Util
+--
+-- Please see https://github.com/Liquipedia/Lua-Modules to contribute
+--
+
+local Lua = require('Module:Lua')
+
+local Array = Lua.import('Module:Array')
+local FnUtil = Lua.import('Module:FnUtil')
+local Logic = Lua.import('Module:Logic')
+local Table = Lua.import('Module:Table')
+local Tier = Lua.import('Module:Tier/Custom')
+
+local FilterButtonsUtil = {}
+
+---A filter category on tiers
+---@param overrides table? fields replacing the defaults
+---@return FilterButtonCategory
+function FilterButtonsUtil.tierCategory(overrides)
+	return Table.mergeInto({
+		name = 'liquipediatier',
+		property = 'liquipediaTier',
+		load = function(category)
+			category.items = {}
+			for _, tier in Tier.iterate('tiers') do
+				table.insert(category.items, tier.value)
+			end
+		end,
+		transform = function(tier)
+			return Tier.toName(tier)
+		end,
+	}, overrides)
+end
+
+---A filter category on tier types
+---@param overrides table? fields replacing the defaults
+---@return FilterButtonCategory
+function FilterButtonsUtil.tierTypeCategory(overrides)
+	return Table.mergeInto({
+		name = 'liquipediatiertype',
+		property = 'liquipediaTierType',
+		expandable = true,
+		load = function(category)
+			category.items = {}
+			for _, tierType in Tier.iterate('tierTypes') do
+				table.insert(category.items, tierType.value)
+			end
+		end,
+		transform = function(tierType)
+			return select(2, Tier.toName(1, tierType))
+		end,
+	}, overrides)
+end
+
+---Fills in the items and default items of a filter category
+---@param category FilterButtonCategory
+function FilterButtonsUtil.loadCategory(category)
+	-- categories are shared module data mutated below; load once even if rendered multiple times
+	if category.loaded then
+		return
+	end
+
+	if category.load then
+		category.load(category)
+	end
+
+	if category.order then
+		Array.orderInPlaceBy(category.items, category.order)
+	end
+
+	local itemToPropertyValues = category.itemToPropertyValues or FnUtil.identity
+	category.defaultItems = Array.map(
+		Logic.emptyOr(category.defaultItems, category.items) --[[ @as string[] ]],
+		itemToPropertyValues
+	)
+	category.loaded = true
+end
+
+return FilterButtonsUtil

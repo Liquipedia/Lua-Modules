@@ -6,6 +6,8 @@ import time
 
 import requests
 
+from dotenv import load_dotenv
+
 __all__ = [
     "HEADER",
     "SLEEP_DURATION",
@@ -15,13 +17,17 @@ __all__ = [
     "write_to_github_summary_file",
 ]
 
+# Must run before any module-level os.getenv
+load_dotenv()
+
 GITHUB_STEP_SUMMARY_FILE = os.getenv("GITHUB_STEP_SUMMARY")
-USER_AGENT = f"GitHub Autodeploy Bot/2.1.0 ({os.getenv('WIKI_UA_EMAIL')})"
+USER_AGENT = f"GitHub Autodeploy Bot/2.1.1 ({os.getenv('WIKI_UA_EMAIL')})"
 
 HEADER = {
     "User-Agent": USER_AGENT,
-    "accept": "application/json",
+    "Accept": "application/json",
     "Accept-Encoding": "gzip",
+    "Content-Type": "application/x-www-form-urlencoded",
 }
 SLEEP_DURATION = 4
 

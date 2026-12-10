@@ -5,70 +5,73 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local CustomMatchSummary = {}
-
 local Lua = require('Module:Lua')
 
-local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 local Logic = Lua.import('Module:Logic')
 
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
-local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
+
 local IconImage = Lua.import('Module:Widget/Image/Icon/Image')
+local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
+---@class ArtifactMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+local GameRowComponentProps = {}
+
+local ArtifactMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+
+---@class ArtifactMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = ArtifactMatchSummaryGameRow,
+}
+
 ---@param args table
----@return Widget
+---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, {width = '420px', teamStyle = 'bracket'})
 end
 
----@param date string
 ---@param game MatchGroupUtilGame
----@param gameIndex integer
----@return Widget?
-function CustomMatchSummary.createGame(date, game, gameIndex)
+---@param opponentIndex integer
+---@return table
+function CustomMatchSummary._getPlayer(game, opponentIndex)
+	return ((game.opponents[opponentIndex] or {}).players or {})[1] or {}
+end
+
+---@param game MatchGroupUtilGame
+---@return boolean
+function CustomMatchSummary.gameFilter(game)
 	local characterData = {
-		(((game.opponents[1] or {}).players or {})[1] or {}).characters,
-		(((game.opponents[2] or {}).players or {})[1] or {}).characters,
+		CustomMatchSummary._getPlayer(game, 1).characters,
+		CustomMatchSummary._getPlayer(game, 2).characters,
 	}
-
 	local deckData = {
-		(((game.opponents[1] or {}).players or {})[1] or {}).deck,
-		(((game.opponents[2] or {}).players or {})[1] or {}).deck,
+		CustomMatchSummary._getPlayer(game, 1).deck,
+		CustomMatchSummary._getPlayer(game, 2).deck,
 	}
+	return Logic.isNotEmpty(game.winner) or Logic.isNotEmpty(characterData) or Logic.isNotEmpty(deckData)
+end
 
-	if Logic.isEmpty(game.winner) and Logic.isEmpty(characterData) and Logic.isEmpty(deckData) then
-		return nil
-	end
+---@param props MatchSummaryGameRowProps
+---@return string
+function GameRowComponentProps.createGameOverview(props)
+	return 'Game ' .. props.gameIndex
+end
 
-	local function makeTeamSection(opponentIndex)
-		local flipped = opponentIndex == 2
-		return {
-			MatchSummaryWidgets.Characters{characters = characterData[opponentIndex], flipped = flipped},
-			deckData[opponentIndex] and IconImage{
-				imageLight = 'Deck_icon.svg',
-				link = 'Special:ArtifactDeck/' .. deckData[opponentIndex],
-			} or nil
-		}
-	end
-
-	local scoreOfOpponnent = function(opponentIndex)
-		return DisplayHelper.MapScore(game.opponents[opponentIndex], game.status)
-	end
-
-	local scoreDisplay = (scoreOfOpponnent(1) or '') .. '&nbsp;-&nbsp;' .. (scoreOfOpponnent(2) or '')
-
-
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game'},
-		children = WidgetUtil.collect(
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(1)},
-			MatchSummaryWidgets.GameCenter{children = scoreDisplay},
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(2), flipped = true},
-			MatchSummaryWidgets.GameComment{children = game.comment}
-		)
-	}
+---@param props MatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return Renderable[]
+function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
+	local game = props.game
+	local player = CustomMatchSummary._getPlayer(game, opponentIndex)
+	return WidgetUtil.collect(
+		MatchSummaryWidgets.Characters{characters = player.characters, flipped = opponentIndex == 2},
+		player.deck and IconImage{
+			imageLight = 'Deck_icon.svg',
+			link = 'Special:ArtifactDeck/' .. player.deck,
+		} or nil,
+		MatchSummaryWidgets.GameRow.scoreDisplay(game, opponentIndex)
+	)
 end
 
 return CustomMatchSummary

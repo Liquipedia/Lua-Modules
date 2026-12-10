@@ -36,20 +36,21 @@ local function MatchSummaryMapVetoRound(props)
 
 	local vetoLabel = VetoLabel{vetoType = vetoType}
 
-	local children
 	if vetoType == 'decider' then
-		children = {
-			Html.Div{
-				children = vetoLabel
-			},
-			Html.Div{
-				children = displayMap(props.map1)
-			},
-			Html.Div{
-				children = vetoLabel
-			},
+		return Html.Div{
+			classes = {'brkts-popup-veto-row', 'decider'},
+			children = {
+				Html.Div{
+					children = vetoLabel
+				},
+				Html.Div{
+					children = displayMap(props.map1)
+				},
+			}
 		}
-	else
+	end
+	return Html.Div{
+		classes = {'brkts-popup-veto-row'},
 		children = {
 			Html.Div{
 				children = displayMap(props.map1)
@@ -61,9 +62,7 @@ local function MatchSummaryMapVetoRound(props)
 				children = displayMap(props.map2)
 			},
 		}
-	end
-
-	return Html.Div{classes = {'brkts-popup-veto-row'}, children = children}
+	}
 end
 
 return Component.component(MatchSummaryMapVetoRound)

@@ -7,60 +7,66 @@
 
 local Lua = require('Module:Lua')
 
-local Class = Lua.import('Module:Class')
 local VodLink = Lua.import('Module:VodLink')
 
-local Widget = Lua.import('Module:Widget')
+local Component = Lua.import('Module:Widget/Component')
 local Html = Lua.import('Module:Widget/Html')
 local Button = Lua.import('Module:Widget/Basic/Button')
 local ImageIcon = Lua.import('Module:Widget/Image/Icon/Image')
 local Icon = Lua.import('Module:Widget/Image/Icon/Fontawesome')
 local Span = Html.Span
 
----@class VodsDropdownButton: Widget
----@operator call(table): VodsDropdownButton
-local VodsDropdownButton = Class.new(Widget)
+---@class VodsDropdownButtonProps
+---@field count integer?
+---@field css? HtmlStyleProps
+---@field attributes? table<string, string|number?>
+---@field buttonSize? ButtonSize
 
----@return Widget?
-function VodsDropdownButton:render()
-	local vodCount = self.props.count
+---@param props VodsDropdownButtonProps
+---@return VNode?
+local function VodsDropdownButton(props)
+	local vodCount = props.count
 	if not vodCount then
 		return
 	end
 
-	local showButton = Button{
-		classes = {'general-collapsible-expand-button'},
-		children = Span{
+	---@param iconName string
+	---@return VNode
+	local function buildContent(iconName)
+		return Span{
 			children = {
 				ImageIcon{imageLight = VodLink.getIcon()},
-				' ',
-				'(' .. vodCount .. ')',
-				' ',
-				Icon{iconName = 'expand'},
+				-- Hidden on its own by match tickers hiding the series length
+				Span{
+					classes = {'vods-dropdown-button-count'},
+					children = {
+						' ',
+						'(' .. vodCount .. ')',
+						' ',
+						Icon{iconName = iconName},
+					},
+				},
 			},
-		},
-		size = 'sm',
+		}
+	end
+
+	local showButton = Button{
+		classes = {'general-collapsible-expand-button'},
+		children = buildContent('expand'),
+		size = props.buttonSize,
 		variant = 'secondary',
 	}
 	local hideButton = Button{
 		classes = {'general-collapsible-collapse-button', 'button--active'},
-		children = Span{
-			children = {
-				ImageIcon{imageLight = VodLink.getIcon()},
-				' ',
-				'(' .. vodCount .. ')',
-				' ',
-				Icon{iconName = 'collapse'},
-			},
-		},
-		size = 'sm',
+		children = buildContent('collapse'),
+		size = props.buttonSize,
 		variant = 'secondary',
 	}
 
 	return Span{
 		classes = {'general-collapsible-default-toggle'},
-		css = self.props.css,
-		attributes = self.props.attributes,
+		css = props.css,
+		attributes = props.attributes,
 		children = {
 			showButton,
 			hideButton,
@@ -68,4 +74,4 @@ function VodsDropdownButton:render()
 	}
 end
 
-return VodsDropdownButton
+return Component.component(VodsDropdownButton, {buttonSize = 'sm'})

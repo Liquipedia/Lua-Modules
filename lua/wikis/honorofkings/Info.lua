@@ -77,6 +77,7 @@ return {
 			matchWidthMobile = 110,
 			matchWidth = 190,
 		},
+		defaultMaxPlayersPerPlacement = 12,
 		transfers = {
 			showTeamName = true,
 		},
@@ -89,6 +90,12 @@ return {
 		},
 		participants = {
 			defaultPlayerNumber = 5,
+		},
+		standings = {
+			alwaysShowStats = {
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
+			},
 		},
 	},
 }

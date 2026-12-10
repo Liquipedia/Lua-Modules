@@ -19,6 +19,11 @@ window.mw = window.mw || {
 	user: {
 		isAnon: function () {
 			return false;
+		},
+		options: {
+			get: function () {
+				return null;
+			}
 		}
 	},
 	loader: {
@@ -44,9 +49,12 @@ window.mw = window.mw || {
 const jsModules = [
 	'UseStrict',
 	'Core',
+	'Storage',
+	'HideResults',
 	'Analytics',
 	'BattleRoyale',
 	'Bracket',
+	'Brackets',
 	'Carousel',
 	'Collapse',
 	'Commons_mainpage',
@@ -60,8 +68,8 @@ const jsModules = [
 	'FilterButtons',
 	'Liquipedia_links',
 	'Mainpage',
+	'MatchTicker',
 	'Miscellaneous',
-	'PanelBoxCollapsible',
 	'Prizepooltable',
 	'RankingTable',
 	'Selectall',

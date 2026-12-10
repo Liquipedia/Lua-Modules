@@ -11,45 +11,46 @@ local Array = Lua.import('Module:Array')
 local Logic = Lua.import('Module:Logic')
 local Operator = Lua.import('Module:Operator')
 
-local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
-local CustomMatchSummary = {}
+---@class WorldOfWarcraftMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+local GameRowComponentProps = {}
+
+local WorldOfWarcraftMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+
+---@class WorldOfWarcraftMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = WorldOfWarcraftMatchSummaryGameRow,
+}
 
 ---@param args table
----@return Widget
+---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, {width = '400px', teamStyle = 'bracket'})
 end
 
----@param date string
----@param game MatchGroupUtilGame
----@param gameIndex integer
----@return Widget?
-function CustomMatchSummary.createGame(date, game, gameIndex)
-	local function makeTeamSection(opponentIndex)
-		local flipped = opponentIndex == 2
-		local characters = Array.map((game.opponents[opponentIndex] or {}).players or {}, Operator.property('character'))
-		return {
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = opponentIndex},
-			MatchSummaryWidgets.Characters{characters = characters, flipped = flipped},
-		}
-	end
+---@param props MatchSummaryGameRowProps
+---@return Renderable[]
+function GameRowComponentProps.createGameOverview(props)
+	local game = props.game
+	local damp = (game.extradata or {}).damp
+	return WidgetUtil.collect(
+		Logic.nilIfEmpty(game.length),
+		MatchSummaryWidgets.GameRow.mapDisplay(props),
+		damp and '(' .. damp .. ')' or nil
+	)
+end
 
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game'},
-		children = WidgetUtil.collect(
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(1)},
-			MatchSummaryWidgets.GameCenter{children = WidgetUtil.collect(
-				Logic.nilIfEmpty(game.length),
-				DisplayHelper.Map(game),
-				game.extradata.damp and '('.. game.extradata.damp ..')' or nil
-			)},
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(2), flipped = true},
-			MatchSummaryWidgets.GameComment{children = game.comment}
-		)
+---@param props MatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return Renderable
+function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
+	local players = (props.game.opponents[opponentIndex] or {}).players or {}
+	return MatchSummaryWidgets.Characters{
+		characters = Array.map(players, Operator.property('character')),
+		flipped = opponentIndex == 2,
 	}
 end
 

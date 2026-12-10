@@ -214,7 +214,6 @@ ul.nav-tabs li.game-none,
 
 .gray-bg-alt,
 .matchlistdate,
-.fo-nttax-infobox > div:nth-child( 2n ),
 .bracket-popup-wrapper .bracket-popup,
 .bracket-popup-wrapper .bracket-popup .bracket-popup-footer,
 .grouptable-start-date {
@@ -226,7 +225,6 @@ ul.nav-tabs li.game-none,
 .bg-p2,
 .bg-neutral,
 .grouptable-start-date,
-.fo-nttax-infobox > div:nth-child( 2n+1 ),
 .bracket-popup-wrapper .bracket-popup .bracket-popup-header,
 .bracket-popup-wrapper .bracket-popup .bracket-popup-body .bracket-popup-body-match:nth-of-type( 2n ) {
 	background-color: var( --clr-moon-background-color, #eeeeee );
@@ -878,6 +876,28 @@ ul.nav-tabs li.game-wiiu,
 
 .icon--copper {
 	color: #cc7800;
+}
+
+/* Tournament tier colors */
+
+:root {
+	--tournament-tier-1-color: #ef6532;
+	--tournament-tier-2-color: #2563eb;
+	--tournament-tier-4-color: #525252;
+}
+
+.theme--light {
+	--tournament-tier-3-color: #3a3a3a;
+	--tournament-tier-5-color: #757575;
+	--tournament-tier-misc-color: #757575;
+	--tournament-tier-misc-border-color: #757575;
+}
+
+.theme--dark {
+	--tournament-tier-3-color: #757575;
+	--tournament-tier-5-color: #3a3a3a;
+	--tournament-tier-misc-color: #ffffff;
+	--tournament-tier-misc-border-color: transparent;
 }
 
 /* Standings position / placement colors */

@@ -7,39 +7,22 @@
 
 local Lua = require('Module:Lua')
 
-local Tier = Lua.import('Module:Tier/Utils')
+local FilterButtonsUtil = Lua.import('Module:FilterButtons/Util')
 
 local Config = {}
 
 Config.categories = {
-	{
-		name = 'liquipediatier',
-		property = 'liquipediaTier',
-		load = function(category)
-			category.items = {}
-			for _, tier in Tier.iterate('tiers') do
-				table.insert(category.items, tier.value)
-			end
-		end,
+	FilterButtonsUtil.tierCategory{
 		defaultItems = {'curated'},
-		transform = function(tier)
-			return Tier.toName(tier)
-		end,
 		hasFeatured = true,
 		featuredByDefault = true,
 		expandKey = "liquipediatiertype",
 	},
-	{
-		name = 'liquipediatiertype',
-		property = 'liquipediaTierType',
-		expandable = true,
+	FilterButtonsUtil.tierTypeCategory{
 		load = function(category)
-			category.items = {'onlinestage', 'monthly', 'weekly', 'qualifier', 'showmatch'}
+			category.items = {'Online Stage', 'Monthly', 'Weekly', 'Qualifier', 'Showmatch'}
 		end,
-		defaultItems = {'onlinestage'},
-		transform = function(tiertype)
-			return select(2, Tier.toName(1, tiertype))
-		end,
+		defaultItems = {'Online Stage'},
 	},
 }
 

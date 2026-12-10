@@ -1,5 +1,5 @@
 .ranking-table {
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		font-size: 0.875rem;
 	}
 
@@ -9,23 +9,25 @@
 		font-weight: normal;
 		gap: 0.5rem;
 
-		@media ( max-width: 768px ) {
+		@media ( width < $breakpoint-tablet ) {
 			flex-direction: column;
-		}
-
-		&-text {
-			display: flex;
-			flex-direction: column;
-
-			@media ( max-width: 768px ) {
-				flex-direction: row;
-				justify-content: space-between;
-			}
 		}
 
 		> div {
 			display: flex;
 			justify-content: space-between;
+			align-items: center;
+		}
+
+		&-multiline {
+			flex-direction: column;
+			justify-content: normal;
+			align-items: normal;
+
+			@media ( width < $breakpoint-tablet ) {
+				flex-direction: row;
+				justify-content: space-between;
+			}
 		}
 
 		&-logo-container {
@@ -52,7 +54,7 @@
 		}
 
 		&--overfive {
-			@media ( max-width: 768px ) {
+			@media ( width < $breakpoint-tablet ) {
 				display: none;
 			}
 		}
@@ -106,7 +108,7 @@
 	}
 
 	// Hide region on mobile due to limited horizontal space
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		[ data-ranking-table-cell="region" ] {
 			display: none;
 		}
@@ -119,36 +121,6 @@
 		[ data-ranking-table-cell="region" ] {
 			display: none;
 		}
-
-		& > select.ranking-table__select {
-			.theme--light & {
-				border-color: var( --clr-on-surface-light-primary-16 );
-				background-color: var( --clr-on-surface-light-primary-8 );
-			}
-
-			.theme--dark & {
-				border-color: var( --clr-on-surface-dark-primary-16 );
-				background-color: var( --clr-on-surface-dark-primary-8 );
-			}
-		}
-	}
-
-	&__select-container {
-		margin-bottom: 1rem;
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-	}
-
-	&__patch-label {
-		.theme--light & {
-			color: var( --clr-secondary-16 );
-		}
-
-		.theme--dark & {
-			color: #ffffff;
-		}
-		opacity: 0.7;
 	}
 
 	&__footer-button {

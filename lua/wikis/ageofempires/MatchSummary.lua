@@ -9,7 +9,6 @@ local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
 local Faction = Lua.import('Module:Faction')
-local Game = Lua.import('Module:Game')
 local Logic = Lua.import('Module:Logic')
 local MapMode = Lua.import('Module:MapMode')
 local Operator = Lua.import('Module:Operator')
@@ -22,9 +21,6 @@ local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local PlayerDisplay = Lua.import('Module:Player/Display')
 
----@class AoECustomMatchSummary: CustomMatchSummaryInterface
-local CustomMatchSummary = {}
-
 ---@class AoEMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
 local GameRowComponentProps = {}
 
@@ -36,6 +32,11 @@ local GameRowComponentProps = {}
 local AoEMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(
 	GameRowComponentProps, {allowWrappingInOverview = true}
 )
+
+---@class AoECustomMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = AoEMatchSummaryGameRow,
+}
 
 ---@param args table
 ---@return Renderable
@@ -52,21 +53,25 @@ function CustomMatchSummary._determineWidth(match)
 	return CustomMatchSummary._isSolo(match) and '350px' or '550px'
 end
 
+---@param game MatchGroupUtilGame
+---@return boolean
+function CustomMatchSummary.gameFilter(game)
+	if game.map or game.winner then
+		return true
+	end
+	return Logic.isNotEmpty(game.status) or not Logic.isDeepEmpty(game.opponents)
+end
+
 ---@param match MatchGroupUtilMatch
----@return VNode
-function CustomMatchSummary.createBody(match)
-	return MatchSummaryWidgets.GamesContainer{
-		children = Array.map(match.games, function (game, gameIndex)
-			if (not game.map) and (not game.winner) and Logic.isEmpty(game.status) and Logic.isDeepEmpty(game.opponents) then
-				return
-			end
-			return AoEMatchSummaryGameRow{
-				game = game,
-				gameIndex = gameIndex,
-				gameData = match.game,
-				soloMode = CustomMatchSummary._isSolo(match)
-			}
-		end)
+---@param game MatchGroupUtilGame
+---@param gameIndex integer
+---@return AoEMatchSummaryGameRowProps
+function CustomMatchSummary.buildGameRowProps(match, game, gameIndex)
+	return {
+		game = game,
+		gameIndex = gameIndex,
+		gameData = match.game,
+		soloMode = CustomMatchSummary._isSolo(match),
 	}
 end
 
@@ -179,12 +184,11 @@ end
 ---@param gameData string?
 ---@return VNode
 function GameRowComponentProps._createFactionIcon(civ, gameData)
-	local normGame = Game.abbreviation{game = gameData}:lower()
 	return Html.Span{
 		classes = {'brkts-champion-icon'},
 		children = Faction.Icon{
 			faction = civ or '',
-			game = normGame,
+			game = gameData,
 			size = 64,
 			showTitle = true,
 			showLink = true,

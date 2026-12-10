@@ -32,13 +32,13 @@ end
 
 ---@protected
 ---@param game CharacterGameTableGame
----@return Widget?
+---@return VNode?
 function CustomCharacterGameTable:getPatchLink(game)
 	return Link{link = 'Version ' .. game.patch, children = game.patch}
 end
 
 ---@param frame Frame
----@return Widget
+---@return VNode
 function CustomCharacterGameTable.results(frame)
 	local args = Arguments.getArgs(frame)
 

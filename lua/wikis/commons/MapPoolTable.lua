@@ -69,7 +69,7 @@ local MapPoolTable = Class.new(function(self, frame)
 end)
 
 ---@param frame Frame
----@return Widget?
+---@return VNode?
 function MapPoolTable.run(frame)
 	return MapPoolTable(frame):display()
 end
@@ -178,7 +178,7 @@ function MapPoolTable:_backFillMap(map)
 	end
 
 	---@param pageName any
-	---@return unknown
+	---@return StandardMapWithIcon
 	local getMapDataFromLookup = function(pageName)
 		local key = pageName
 			:gsub('_', ' ')
@@ -208,7 +208,7 @@ function MapPoolTable:_backFillMap(map)
 	return map
 end
 
----@return Widget?
+---@return VNode?
 function MapPoolTable:display()
 	if Logic.isEmpty(self.mapCategories) then
 		return
@@ -247,7 +247,7 @@ function MapPoolTable:display()
 end
 
 ---@private
----@return Widget
+---@return VNode
 function MapPoolTable:_headerRow()
 	if #self.mapCategories > 1 then
 		return TableWidgets.Row{
@@ -266,7 +266,7 @@ end
 
 ---@private
 ---@param map StandardMapWithIcon|{}
----@return Widget
+---@return VNode
 function MapPoolTable:_displayImage(map)
 	if Logic.isEmpty(map) then
 		return TableWidgets.Cell{}
@@ -282,7 +282,7 @@ end
 
 ---@private
 ---@param map StandardMapWithIcon|{}
----@return Widget
+---@return VNode
 function MapPoolTable:_displayAuthors(map)
 	---@type Renderable[]
 	local authors = Array.mapIndexes(function(authorIndex)
@@ -317,7 +317,7 @@ function MapPoolTable:_displayAuthors(map)
 end
 
 ---@private
----@return Widget[]
+---@return VNode[]
 function MapPoolTable:_normalDisplay()
 	local mapList = self.mapCategories[1].maps
 
@@ -332,12 +332,12 @@ function MapPoolTable:_normalDisplay()
 end
 
 ---@private
----@return Widget[]
+---@return VNode[]
 function MapPoolTable:_categoryDisplay()
 	local maxNumberOfMaps = math.max(unpack(Array.map(self.mapCategories, function(category) return #category.maps end)))
 
 	---@param index any
-	---@return Widget[]
+	---@return VNode[]
 	local makeRows = function(index)
 		local mapList = Array.map(self.mapCategories, function(category)
 			return category.maps[index] or {}
