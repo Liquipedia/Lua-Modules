@@ -34,6 +34,8 @@ local Controller = {}
 ---@return VNode?
 function Controller.mapsStats(frame)
 	local args = Arguments.getArgs(frame)
+	args.map1 = args.map1 or args.map
+	args.tournament1 = args.tournament1 or args.tournament
 
 	local matchUps = MapStatisticsUtil.matchUps()
 
@@ -82,11 +84,11 @@ function Controller.playerStats(frame)
 	---@type FactionStatisticsPlayerStatsDatas
 	local datas = {
 		matchIds = {},
-		byFaction = PlayerStatisticsUtil.newEmptyFactionData()(),
+		byFaction = PlayerStatisticsUtil.newEmptyFactionData(),
 		byType = {online = {w = 0, l = 0}, offline = {w = 0, l = 0}},
 		byBestof = {},
 		byOpponentType = {},
-		byMap = {total = PlayerStatisticsUtil.newEmptyFactionData()()},
+		byMap = {total = PlayerStatisticsUtil.newEmptyFactionData()},
 	}
 
 	PlayerStatisticsApi.getMatchData{
@@ -117,7 +119,7 @@ function Controller.playerStats(frame)
 			Controller._matchesPerFaction(datas.byFaction),
 			Controller._matchesPerType(datas.byType),
 			Controller._matchesPerOpponentType(datas.byOpponentType),
-			Controller.matchesPerBestof(datas.byBestof),
+			Controller._matchesPerBestof(datas.byBestof),
 			PlayerMapTable{
 				data = datas.byMap,
 				order = PlayerStatisticsUtil.getFactionOrder(),

@@ -22,7 +22,7 @@ local function MatchupDisplay(props)
 		if total == 0 then
 			return '-'
 		end
-		local percentage = 100 * props.w / (total)
+		local percentage = props.w / (total)
 		return MathUtil.formatPercentage(percentage, 1)
 	end
 
