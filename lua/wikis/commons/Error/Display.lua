@@ -49,7 +49,7 @@ end
 ---@return Html
 function ErrorDisplay.Box(props)
 	local div = mw.html.create('div'):addClass('navigation-not-searchable ambox-wrapper')
-		:addClass('ambox wiki-bordercolor-dark')
+		:addClass('ambox')
 		:addClass(props.loggedInOnly ~= false and 'show-when-logged-in' or nil)
 		:addClass('ambox-red')
 
