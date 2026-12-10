@@ -144,6 +144,7 @@ $clr-on-silver--dark: #bfd5d9;
 	--clr-border: #{$clr-border--light};
 	--clr-on-gold: #{$clr-on-gold--light};
 	--clr-on-silver: #{$clr-on-silver--light};
+	--clr-wiki-primary-container: var( --clr-wiki-theme-90 );
 }
 
 .theme--dark {
@@ -178,6 +179,7 @@ $clr-on-silver--dark: #bfd5d9;
 	--clr-border: #{$clr-border--dark};
 	--clr-on-gold: #{$clr-on-gold--dark};
 	--clr-on-silver: #{$clr-on-silver--dark};
+	--clr-wiki-primary-container: lch( from var( --clr-wiki-theme-40 ) 30 c h );
 }
 
 /* GRAY */
