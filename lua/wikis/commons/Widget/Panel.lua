@@ -37,7 +37,7 @@ local function Panel(props)
 	local hasToggle = boxId ~= nil
 
 	local heading = Div{
-		classes = { 'panel-box-heading', 'wiki-bordercolor-light' },
+		classes = { 'panel-box-heading' },
 		attributes = hasToggle
 			and Table.merge(props.headingAttributes, {['data-collapsible-click-region'] = 'true'})
 			or props.headingAttributes,

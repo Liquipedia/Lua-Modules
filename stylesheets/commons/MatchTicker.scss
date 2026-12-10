@@ -19,6 +19,7 @@ Template(s): MatchTicker
 	--match-ticker-card-group-header-text-color: var( --clr-secondary-9 );
 	--match-ticker-card-group-date-color: var( --clr-secondary-25 );
 	--match-ticker-navigation-border-color: var( --clr-on-surface-light-primary-8 );
+	--match-ticker-header-border-color: var( --clr-on-surface-light-primary-16 );
 }
 
 .theme--dark {
@@ -38,6 +39,7 @@ Template(s): MatchTicker
 	--match-ticker-card-group-header-text-color: var( --clr-secondary-100 );
 	--match-ticker-card-group-date-color: var( --clr-secondary-80 );
 	--match-ticker-navigation-border-color: var( --clr-on-surface-dark-primary-8 );
+	--match-ticker-header-border-color: var( --clr-on-surface-dark-primary-16 );
 }
 
 // Colors shared by both themes
@@ -483,8 +485,7 @@ body:not( .show-results ) {
 		gap: 0.5rem 0.75rem;
 		// The bottom border is drawn inside the 3rem header in the design
 		padding: 0.4375rem 1rem 0.375rem;
-		// The color comes from the wiki's border color class on the heading
-		border-bottom: 1px solid;
+		border-bottom: 1px solid var( --match-ticker-header-border-color );
 
 		// Upcoming / Completed pill, light on the themed header in both themes
 		.switch-pill-container .switch-pill.switch-pill-generic {
