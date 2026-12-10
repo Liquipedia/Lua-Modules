@@ -833,6 +833,10 @@ ul.nav-tabs li.game-wiiu,
 	}
 }
 
+.wiki-backgroundcolor {
+	background-color: var( --clr-wiki-primary-container );
+}
+
 /* BORDER COLOURS */
 .ambox-blue {
 	border-color: var( --clr-gigas-80, #7865b7 );

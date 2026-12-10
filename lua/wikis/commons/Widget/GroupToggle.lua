@@ -129,7 +129,7 @@ local function GroupToggle(props)
 			classes = {'general-collapsible-default-title'},
 			children = {
 				B{
-					classes = {'wiki-backgroundcolor-light'},
+					classes = {'wiki-backgroundcolor'},
 					css = {
 						['padding'] = '0 1em',
 					},
