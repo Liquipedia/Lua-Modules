@@ -13,83 +13,58 @@ local Component = Lua.import('Module:Widget/Component')
 local Html = Lua.import('Module:Widget/Html')
 local Image = Lua.import('Module:Widget/Image/Icon/Image')
 local Link = Lua.import('Module:Widget/Basic/Link')
-local TableWidgets = Lua.import('Module:Widget/Table2/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
----@param image string
----@param imageDark string?
----@param description string
----@return VNode
-local function makeImageAndDescription(image, imageDark, description)
-	return TableWidgets.Row{
-		children = {
-			TableWidgets.Cell{
-				children = Image{
-					imageLight = image,
-					imageDark = imageDark,
-					size = '64x64px',
-				}
-			},
-			TableWidgets.Cell{
-				css = {['white-space'] = 'normal'},
-				children = description,
-			},
-		},
-	}
-end
-
----@param dataDisplay? Renderable[]
----@return VNode?
-local function makeDataDisplay(dataDisplay)
-	if not dataDisplay then
-		return
-	end
-	return TableWidgets.Row{
-		children = TableWidgets.Cell{
-			colspan = 2,
-			children = Html.Div{
-				css = {
-					width = '100%',
-					['white-space'] = 'normal',
-					['font-size'] = '90%',
-					display = 'flex',
-					['flex-wrap'] = 'wrap',
-					['align-content'] = 'stretch',
-				},
-				children = dataDisplay,
-			}
-		},
-	}
-end
+local DataFields = Lua.import('Module:Features/InfoCard/Components/DataFields')
 
 ---@param props InfoCardCardProps
 ---@return VNode
 local function InfoCardCard(props)
-	return TableWidgets.Table{
-		css = {['margin-bottom'] = '0.5rem'},
-		columns = {
-			{width = '4.75rem'},
-			{width = '23.25rem'},
+	return Html.Div{
+		classes = {'generic-border'},
+		css = {
+			['max-width'] = props.width,
+			width = '100%',
+			['border-radius'] = '0.625rem',
+			overflow = 'hidden',
 		},
-		children = {
-			TableWidgets.TableHeader{
-				children = TableWidgets.Row{
-					children = TableWidgets.CellHeader{
-						colspan = 2,
-						classes = props.headerClasses,
-						children = (props.link or Page.exists(props.name))
-							and Link{link = props.link or props.name, children = props.name}
-							or props.name,
-					},
+		children = WidgetUtil.collect(
+			Html.Div{
+				classes = props.headerClasses,
+				css = {
+					padding = '0.5rem 0.75rem',
 				},
+				children = props.customHeader or Html.B{children = (props.link or Page.exists(props.name))
+					and Link{link = props.link or props.name, children = props.name}
+					or props.name},
 			},
-			TableWidgets.TableBody{
+			Html.Div{
+				css = {
+					display = 'flex',
+					gap = '0.75rem',
+					padding = '0.75rem',
+				},
 				children = {
-					makeImageAndDescription(props.image, props.imageDark, props.description),
-					makeDataDisplay(props.dataDisplay),
-				},
+					props.image and Image{
+						imageLight = props.image,
+						imageDark = props.imageDark,
+						size = props.imageSize,
+					} or nil,
+					Html.Div{
+						css = {
+							flex = '1 1 auto',
+							['min-width'] = 0,
+						},
+						children = props.description,
+					}
+
+				}
 			},
-		},
+			props.iconsRow,
+			DataFields{dataFields = props.dataFields, dataFieldBreaksLine = props.dataFieldBreaksLine},
+			props.table,
+			props.bottom
+		),
 	}
 end
 

@@ -29,35 +29,32 @@ local DATA_FIELDS = {
 			local display = args['caster' .. casterIndex] or (casterIndex == 1 and args.casterdn) or nil
 			return Link{link = input, children = display}
 		end,
-		inline = true
 	},
 	{
 		key = 'min',
 		displayKey = Image{imageLight = 'Minerals.gif', link = 'Minerals', verticalAlignment = 'baseline'},
-		inline = true
 	},
-	{key = 'gas', displayKeyFunction = function(args) return Gas[args.faction] end, inline = true},
-	{key = 'supply', displayKeyFunction = function(args) return Supply[args.faction] end, inline = true},
+	{key = 'gas', displayKeyFunction = function(args) return Gas[args.faction] end},
+	{key = 'supply', displayKeyFunction = function(args) return Supply[args.faction] end},
 	{key = 'duration', displayKeyFunction = function(args)
 		if args.cardType == 'Upgrade' then
 			return Buildtime[args.faction]
 		end
 		return {Link{link = 'Game Speed', children = 'Duration'}, ':'}
-	end, inline = true},
-	{key = 'solarite', displayKey = 'Solarite:', inline = true},
-	{key = 'energy', displayKey = Image{imageLight = 'EnergyIcon.gif', link = 'Energy'}, inline = true},
-	{key = 'range', displayKey = {Link{link = 'Range'}, ':'}, inline = true},
-	{key = 'cooldown', displayKey = {Link{link = 'Cooldown'}, ':'}, inline = true},
-	{key = 'effect-radius', displayKey = 'Radius:', inline = true},
-	{key = 'damage', displayKey = 'Damage:', inline = true},
+	end},
+	{key = 'solarite', displayKey = 'Solarite:'},
+	{key = 'energy', displayKey = Image{imageLight = 'EnergyIcon.gif', link = 'Energy'}},
+	{key = 'range', displayKey = {Link{link = 'Range'}, ':'}},
+	{key = 'cooldown', displayKey = {Link{link = 'Cooldown'}, ':'}},
+	{key = 'effect-radius', displayKey = 'Radius:'},
+	{key = 'damage', displayKey = 'Damage:'},
 	{
 		key = 'hotkey',
 		displayKey = {Link{link = 'Hotkeys per Race', children = 'Hotkey'}, ':'},
 		displayItem = function(args, input, index) return Hotkey.hotkey{hotkey = input} end,
-		inline = true
 	},
-	{key = 'zerg', displayKey = Image{imageLight = 'Minimap research zerg.png', link = ''}, inline = true},
-	{key = 'protoss', displayKey = Image{imageLight = 'Minimap research protoss.png', link = ''}, inline = true},
+	{key = 'zerg', displayKey = Image{imageLight = 'Minimap research zerg.png', link = ''}},
+	{key = 'protoss', displayKey = Image{imageLight = 'Minimap research protoss.png', link = ''}},
 	{
 		key = 'researched_from',
 		displayKey = 'Researched from:',
@@ -65,9 +62,8 @@ local DATA_FIELDS = {
 			local display = args['alt_researched_from' .. index] or (index == 1 and args.alt_researched_from) or nil
 			return Link{link = input, children = display}
 		end,
-		inline = true
 	},
-	{key = 'requires', displayKey = 'Requires:', inline = true},
+	{key = 'requires', displayKey = 'Requires:'},
 }
 
 local CustomInfoCard = {}
@@ -90,9 +86,10 @@ function CustomInfoCard.run(frame)
 
 	return Controller.run({
 		dataFields = DATA_FIELDS,
+		dataFieldsInDescription = true,
 		headerClasses = function()
 			return {Faction.bgClass(args.faction)}
-		end
+		end,
 	}, args)
 end
 
