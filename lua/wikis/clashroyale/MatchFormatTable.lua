@@ -8,7 +8,7 @@
 local Lua = require('Module:Lua')
 
 local Arguments = Lua.import('Module:Arguments')
-local Array = Lua.import('Module:Array')
+local Table = Lua.import('Module:Table')
 
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
 
@@ -19,17 +19,13 @@ local MatchFormatTable = {}
 function MatchFormatTable.run(frame)
 	local args = Arguments.getArgs(frame)
 
-	local modeCells = Array.mapIndexes(function(setIndex)
-		if not args['setMode' .. setIndex] then return end
-		return TableWidgets.Cell{children = args['setMode' .. setIndex]}
-	end)
-	local bestofCells = Array.mapRange(1, #modeCells, function(setIndex)
-		assert(args['setBestof' .. setIndex], '|setBestof' .. setIndex .. '= not specified')
-		return TableWidgets.Cell{children = 'Best of ' ..  args['setBestof' .. setIndex]}
-	end)
-	local headerCells = Array.mapRange(1, #modeCells, function(setIndex)
-		return TableWidgets.CellHeader{children = 'Set ' .. setIndex}
-	end)
+	local headerCells, modeCells, bestofCells = {}, {}, {}
+	for _, mode, setIndex in Table.iter.pairsByPrefix(args, 'setMode') do
+		local bestof = assert(args['setBestof' .. setIndex], '|setBestof' .. setIndex .. '= not specified')
+		table.insert(headerCells, TableWidgets.CellHeader{children = 'Set ' .. setIndex})
+		table.insert(modeCells, TableWidgets.Cell{children = mode})
+		table.insert(bestofCells, TableWidgets.Cell{children = 'Best of ' .. bestof})
+	end
 
 	return TableWidgets.Table{
 		title = assert(args.title, '|title= not specified'),
