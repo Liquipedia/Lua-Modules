@@ -107,7 +107,15 @@ class LiquipediaMatchTicker {
 		return 'live';
 	}
 
+	/**
+	 * init runs again whenever the ticker is reloaded, so listeners are bound once
+	 *
+	 * @type {boolean}
+	 */
+	static #isRevealingBound = false;
+
 	static async init() {
+		LiquipediaMatchTicker.bindRevealing();
 		await mw.loader.using( 'user.options' );
 		const now = new Date();
 		// With timezone adjustment disabled, countdowns keep showing the date in the timezone of the match
@@ -161,6 +169,87 @@ class LiquipediaMatchTicker {
 			);
 			tickerCarousel.replaceChildren( ...groupElements, ...otherItems );
 		} );
+	}
+
+	/**
+	 * Reveals results hidden by the "Hide results" switch, see MatchTicker.scss.
+	 * Bound to the document to also cover cards added by a reload.
+	 */
+	static bindRevealing() {
+		if ( LiquipediaMatchTicker.#isRevealingBound ) {
+			return;
+		}
+		LiquipediaMatchTicker.#isRevealingBound = true;
+
+		document.addEventListener( 'click', ( event ) => {
+			const button = event.target.closest( '.match-ticker-card__reveal' );
+			if ( button ) {
+				LiquipediaMatchTicker.revealCard( button );
+				return;
+			}
+			// The VOD list gives away the series length
+			const vodsButton = event.target.closest( '.match-ticker-card .general-collapsible-expand-button' );
+			const hiddenResultButton = vodsButton?.closest( '.match-ticker-card' )
+				.querySelector( '.match-ticker-card__reveal' );
+			if ( hiddenResultButton?.checkVisibility() ) {
+				LiquipediaMatchTicker.revealCard( hiddenResultButton );
+			}
+		} );
+		// Like a native <button>: Enter on keydown, Space on keyup
+		document.addEventListener( 'keydown', ( event ) => {
+			const button = event.target.closest( '.match-ticker-card__reveal' );
+			if ( !button ) {
+				return;
+			}
+			if ( event.key === 'Enter' ) {
+				event.preventDefault();
+				LiquipediaMatchTicker.revealCard( button );
+			} else if ( event.key === ' ' ) {
+				// Keeps the page from scrolling
+				event.preventDefault();
+			}
+		} );
+		document.addEventListener( 'keyup', ( event ) => {
+			const button = event.target.closest( '.match-ticker-card__reveal' );
+			if ( button && event.key === ' ' ) {
+				LiquipediaMatchTicker.revealCard( button );
+			}
+		} );
+		document.addEventListener( liquipedia.switchButtons.triggerEventName, ( event ) => {
+			const switchGroup = event.detail.data;
+			if ( switchGroup.name !== liquipedia.hideResults.SWITCH_GROUP || !switchGroup.value ) {
+				return;
+			}
+			document.querySelectorAll( `.${ liquipedia.hideResults.REVEALED_RESULT_CLASS }` ).forEach(
+				( card ) => card.classList.remove( liquipedia.hideResults.REVEALED_RESULT_CLASS )
+			);
+			LiquipediaMatchTicker.closeVodLists();
+		} );
+	}
+
+	/**
+	 * Closes VOD lists to avoid giving away the series length.
+	 */
+	static closeVodLists() {
+		document.querySelectorAll( '.match-ticker-card .general-collapsible:not( .collapsed )' ).forEach(
+			( collapsible ) => {
+				const area = collapsible.querySelector( ':scope > .should-collapse' );
+				// matches( ':popover-open' ) throws without popover support
+				if ( area?.hasAttribute( 'popover' ) && area.matches( ':popover-open' ) ) {
+					// Collapse.js syncs the collapsed class on beforetoggle
+					area.hidePopover();
+				} else {
+					collapsible.classList.add( 'collapsed' );
+				}
+			}
+		);
+	}
+
+	/**
+	 * @param {HTMLElement} button
+	 */
+	static revealCard( button ) {
+		liquipedia.hideResults.revealResult( '.match-ticker-card', button );
 	}
 
 	/**

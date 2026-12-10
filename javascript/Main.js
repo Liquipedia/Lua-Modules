@@ -50,6 +50,7 @@ const jsModules = [
 	'UseStrict',
 	'Core',
 	'Storage',
+	'HideResults',
 	'Analytics',
 	'BattleRoyale',
 	'Bracket',
