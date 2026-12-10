@@ -822,6 +822,15 @@ ul.nav-tabs li.game-wiiu,
 	background: repeating-linear-gradient( 135deg, transparent, transparent 4px, rgba( 0, 0, 0, 0.5 ) 4px, rgba( 0, 0, 0, 0.5 ) 8px );
 }
 
+/* WIKI COLOURS */
+.wiki-color {
+	color: var( --clr-wiki-theme-10 );
+
+	.theme--dark & {
+		color: var( --clr-wiki-theme-90 );
+	}
+}
+
 /* BORDER COLOURS */
 .ambox-blue {
 	border-color: var( --clr-gigas-80, #7865b7 );
