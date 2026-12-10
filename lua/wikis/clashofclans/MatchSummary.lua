@@ -45,7 +45,7 @@ end
 function GameRowComponentProps.createGameOverview(props)
 	local gameName = 'Game ' .. props.gameIndex
 	if props.game.status == 'notplayed' then
-		return '<s>' .. gameName .. '</s>'
+		return Html.S{children = gameName}
 	end
 	return gameName
 end
