@@ -25,3 +25,11 @@
 ---@class FactionStatisticsPlayerMapTableProps
 ---@field data table<string, table<string, {w: integer, l: integer}>>
 ---@field order string[]
+
+---@class FactionStatisticsPlayerStatsDatas
+---@field matchIds string[]
+---@field byFaction table<string, {w: integer, l: integer}>
+---@field byType {online: {w: integer, l: integer}, offline: {w: integer, l: integer}}
+---@field byBestof table<string, {w: integer, l: integer}>
+---@field byOpponentType table<OpponentType, {w: integer, l: integer}>
+---@field byMap table<string, table<string, {w: integer, l: integer}>>

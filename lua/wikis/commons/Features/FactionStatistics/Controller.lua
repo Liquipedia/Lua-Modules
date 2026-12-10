@@ -9,12 +9,24 @@ local Lua = require('Module:Lua')
 
 local Arguments = Lua.import('Module:Arguments')
 local Array = Lua.import('Module:Array')
+local Faction = Lua.import('Module:Faction')
 local FnUtil = Lua.import('Module:FnUtil')
 local Logic = Lua.import('Module:Logic')
+local Opponent = Lua.import('Module:Opponent/Custom')
+local Page = Lua.import('Module:Page')
+local String = Lua.import('Module:StringUtils')
+
+local Box = Lua.import('Module:Widget/Basic/Box')
+local Html = Lua.import('Module:Widget/Html')
 
 local MapStatisticsApi = Lua.import('Module:Features/FactionStatistics/Api/Maps')
 local MapStatisticsUtil = Lua.import('Module:Features/FactionStatistics/Lib/Maps')
 local MapTable = Lua.import('Module:Features/FactionStatistics/Components/MapTable')
+
+local PlayerStatisticsApi = Lua.import('Module:Features/FactionStatistics/Api/Players')
+local PlayerStatisticsUtil = Lua.import('Module:Features/FactionStatistics/Lib/Players')
+local SimplePlayerTable = Lua.import('Module:Features/FactionStatistics/Components/SimplePlayerTable')
+local PlayerMapTable = Lua.import('Module:Features/FactionStatistics/Components/PlayerMapTable')
 
 local Controller = {}
 
@@ -54,11 +66,126 @@ function Controller.mapsStats(frame)
 	}
 end
 
-
 ---@param frame Frame
----@return VNode
+---@return Renderable
 function Controller.playerStats(frame)
+	local args = Arguments.getArgs(frame)
+
+	assert(args.player, 'No player specified')
+	local player = Page.pageifyLink(args.player)
+
+	local versus
+	if Logic.isNotEmpty(args.versus) then
+		versus = Page.pageifyLink(args.versus)
+	end
+
+	---@type FactionStatisticsPlayerStatsDatas
+	local datas = {
+		matchIds = {},
+		byFaction = PlayerStatisticsUtil.newEmptyFactionData()(),
+		byType = {online = {w = 0, l = 0}, offline = {w = 0, l = 0}},
+		byBestof = {},
+		byOpponentType = {},
+		byMap = {total = PlayerStatisticsUtil.newEmptyFactionData()()},
+	}
+
 	--todo
+	self:_getMatchData()
+
+	if Logic.isEmpty(datas.matchIds) then
+		return 'No data found'
+	end
+
+	--todo
+	self:_getMapData()
+
+	return Box{
+		paddingBottom = '1rem',
+		children = {
+			Controller._matchesPerFaction(datas.byFaction),
+			Controller._matchesPerType(datas.byType),
+			Controller._matchesPerOpponentType(datas.byOpponentType),
+			Controller.matchesPerBestof(datas.byBestof),
+			PlayerMapTable{
+				data = datas.byMap,
+				order = PlayerStatisticsUtil.getFactionOrder(),
+			},
+		},
+	}
+end
+
+---@private
+---@param data table<string, {w: integer, l: integer}>
+---@return Renderable
+function Controller._matchesPerFaction(data)
+	local display = function(key)
+		return {
+			'vs. ',
+			key == 'total' and 'All' or Faction.Icon{faction = key},
+		}
+	end
+
+	return SimplePlayerTable{
+		data = data,
+		display = display,
+		order = PlayerStatisticsUtil.getFactionOrder(),
+		title = 'Matches per Faction'
+	}
+end
+
+
+---@private
+---@param data {online: {w: integer, l: integer}, offline: {w: integer, l: integer}}
+---@return Renderable
+function Controller._matchesPerType(data)
+	local order = {'offline', 'online'}
+	return SimplePlayerTable{
+		data = data,
+		display = String.upperCaseFirst,
+		order = order,
+		title = 'Matches per Environment'
+	}
+end
+
+---@private
+---@param data table<OpponentType, {w: integer, l: integer}>
+---@return Renderable
+function Controller._matchesPerOpponentType(data)
+	local order = {
+		Opponent.solo,
+		Opponent.team,
+		Opponent.duo,
+		Opponent.trio,
+		Opponent.quad,
+	}
+	return SimplePlayerTable{
+		data = data,
+		display = String.upperCaseFirst,
+		order = order,
+		title = 'Matches per Opponent-Type'
+	}
+end
+
+---@private
+---@param data table<string, {w: integer, l: integer}>
+---@return Renderable
+function Controller._matchesPerBestof(data)
+	local display = function(key)
+		if key == '-1' then
+			return 'Unknown'
+		end
+		return Html.Abbr{title = 'Best of ' .. key, children = 'Bo' .. key}
+	end
+	local order = Array.extractKeys(data)
+	Array.sortInPlaceBy(order, tonumber, function(a, b)
+		return b == -1 or (a ~= -1 and a < b)
+	end)
+	return SimplePlayerTable{
+		data = data,
+		display = display,
+		order = order,
+		title = 'Matches per Bestof'
+	}
 end
 
 return Controller

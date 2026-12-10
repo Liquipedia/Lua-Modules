@@ -19,7 +19,6 @@ local Lpdb = Lua.import('Module:Lpdb')
 local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local Opponent = Lua.import('Module:Opponent/Custom')
 local Page = Lua.import('Module:Page')
-local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
 local Tier = Lua.import('Module:Tier/Utils')
 
@@ -30,12 +29,6 @@ local Comparator = Condition.Comparator
 local BooleanOperator = Condition.BooleanOperator
 local ColumnName = Condition.ColumnName
 local ConditionUtil = Condition.Util
-
-local Box = Lua.import('Module:Widget/Basic/Box')
-local Html = Lua.import('Module:Widget/Html')
-
-local SimplePlayerTable = Lua.import('Module:Features/FactionStatistics/Components/SimplePlayerTable')
-local PlayerMapTable = Lua.import('Module:Features/FactionStatistics/Components/PlayerMapTable')
 
 local DEFAULT_TIERS = {1, 2}
 local DEFAULT_TIER_TYPE = 'Unset'
@@ -306,107 +299,6 @@ function PlayerStatistics:_getMapConditions()
 	}
 
 	return tostring(conditions)
-end
-
----@return Renderable
-function PlayerStatistics:create()
-	if Logic.isEmpty(self.matchIds) then
-		return 'No data found'
-	end
-
-	return Box{
-		paddingBottom = '1rem',
-		children = {
-			self:_matchesPerFaction(),
-			self:_matchesPerType(),
-			self:_matchesPerOpponentType(),
-			self:_matchesPerBestof(),
-			PlayerMapTable{
-				data = self.byMap,
-				order = PlayerStatistics._getFactionOrder(),
-			},
-		},
-	}
-end
-
----@private
----@return Renderable
-function PlayerStatistics:_matchesPerFaction()
-	local display = function(key)
-		return {
-			'vs. ',
-			key == 'total' and 'All' or Faction.Icon{faction = key},
-		}
-	end
-
-	local order = PlayerStatistics._getFactionOrder()
-
-	return SimplePlayerTable{
-		data = self.byFaction,
-		display = display,
-		order = order,
-		title = 'Matches per Faction'
-	}
-end
-
--- can not use Array.extend due to the metatable
----@private
----@return string[]
-function PlayerStatistics._getFactionOrder()
-	local order = {'total'}
-	Array.forEach(Faction.knownFactions, function(faction) table.insert(order, faction) end)
-	return order
-end
-
----@private
----@return Renderable
-function PlayerStatistics:_matchesPerType()
-	local order = {'offline', 'online'}
-	return SimplePlayerTable{
-		data = self.byType,
-		display = String.upperCaseFirst,
-		order = order,
-		title = 'Matches per Environment'
-	}
-end
-
----@private
----@return Renderable
-function PlayerStatistics:_matchesPerOpponentType()
-	local order = {
-		Opponent.solo,
-		Opponent.team,
-		Opponent.duo,
-		Opponent.trio,
-		Opponent.quad,
-	}
-	return SimplePlayerTable{
-		data = self.byOpponentType,
-		display = String.upperCaseFirst,
-		order = order,
-		title = 'Matches per Opponent-Type'
-	}
-end
-
----@private
----@return Renderable
-function PlayerStatistics:_matchesPerBestof()
-	local display = function(key)
-		if key == '-1' then
-			return 'Unknown'
-		end
-		return Html.Abbr{title = 'Best of ' .. key, children = 'Bo' .. key}
-	end
-	local order = Array.extractKeys(self.byBestof)
-	Array.sortInPlaceBy(order, tonumber, function(a, b)
-		return b == -1 or (a ~= -1 and a < b)
-	end)
-	return SimplePlayerTable{
-		data = self.byBestof,
-		display = display,
-		order = order,
-		title = 'Matches per Bestof'
-	}
 end
 
 return PlayerStatistics
