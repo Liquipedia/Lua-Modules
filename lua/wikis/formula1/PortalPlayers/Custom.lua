@@ -40,7 +40,6 @@ local CustomPortalPlayers = {}
 function CustomPortalPlayers.run(frame)
 	local args = Arguments.getArgs(frame)
 	args.width = '1100px'
-	args.striped = false
 
 	local portalPlayers = PortalPlayers(args)
 
