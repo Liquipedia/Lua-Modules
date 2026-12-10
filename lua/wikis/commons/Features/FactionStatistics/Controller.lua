@@ -72,7 +72,7 @@ function Controller.playerStats(frame)
 	local args = Arguments.getArgs(frame)
 
 	assert(args.player, 'No player specified')
-	local player = Page.pageifyLink(args.player)
+	local player = Page.pageifyLink(args.player) --[[@as string]]
 
 	local versus
 	if Logic.isNotEmpty(args.versus) then
@@ -89,15 +89,27 @@ function Controller.playerStats(frame)
 		byMap = {total = PlayerStatisticsUtil.newEmptyFactionData()()},
 	}
 
-	--todo
-	self:_getMatchData()
+	PlayerStatisticsApi.getMatchData{
+		conditions = PlayerStatisticsApi.getMatchConditions(args, player, versus),
+		process = FnUtil.curry(PlayerStatisticsUtil.processMatch, {
+			player = player,
+			datas = datas,
+		})
+	}
 
 	if Logic.isEmpty(datas.matchIds) then
 		return 'No data found'
 	end
 
-	--todo
-	self:_getMapData()
+	PlayerStatisticsApi.getMapData{
+		conditions = PlayerStatisticsApi.getMapConditions(datas.matchIds, player, versus),
+		process = FnUtil.curry(PlayerStatisticsUtil.processGame, {
+			player = player,
+			byMap = datas.byMap,
+
+
+		}),
+	}
 
 	return Box{
 		paddingBottom = '1rem',

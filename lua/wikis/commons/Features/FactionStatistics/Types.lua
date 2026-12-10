@@ -33,3 +33,8 @@
 ---@field byBestof table<string, {w: integer, l: integer}>
 ---@field byOpponentType table<OpponentType, {w: integer, l: integer}>
 ---@field byMap table<string, table<string, {w: integer, l: integer}>>
+
+return {
+	DEFAULT_TIERS = {1, 2},
+	DEFAULT_TIER_TYPE = 'Unset',
+}
