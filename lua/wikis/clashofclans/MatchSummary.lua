@@ -41,7 +41,7 @@ function CustomMatchSummary.gameFilter(game)
 end
 
 ---@param props MatchSummaryGameRowProps
----@return string
+---@return Renderable
 function GameRowComponentProps.createGameOverview(props)
 	local gameName = 'Game ' .. props.gameIndex
 	if props.game.status == 'notplayed' then
