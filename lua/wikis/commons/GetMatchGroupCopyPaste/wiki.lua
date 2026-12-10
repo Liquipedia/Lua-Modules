@@ -40,12 +40,13 @@ end
 ---@param args table
 ---@return string
 function WikiCopyPaste.getStandardMatchCode(bestof, mode, index, opponents, args)
-	local showScore = Logic.nilOr(Logic.readBool(args.score), bestof == 0)
+	local showScore = Logic.nilOr(Logic.readBoolOrNil(args.score), bestof == 0)
 	local opponent = WikiCopyPaste.getOpponent(mode, showScore)
 
 	local lines = Array.extendWith({},
 		'{{Match',
 		index == 1 and (INDENT .. '|bestof=' .. (bestof ~= 0 and bestof or '')) or nil,
+		bestof == 0 and (INDENT .. '|finished=') or nil,
 		Logic.readBool(args.needsWinner) and (INDENT .. '|winner=') or nil,
 		INDENT .. '|date=',
 		Logic.readBool(args.streams) and (INDENT .. '|twitch=|youtube=|vod=') or nil,

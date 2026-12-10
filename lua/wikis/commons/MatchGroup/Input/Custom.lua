@@ -15,9 +15,14 @@ local MatchGroupInputUtil = Lua.import('Module:MatchGroup/Input/Util')
 
 local CustomMatchGroupInput = {}
 
+local OPPONENT_CONFIG = {
+	resolveRedirect = true,
+}
+
 ---@class CommonsMatchParser: MatchParserInterface
 local MatchFunctions = {
 	DEFAULT_MODE = 'team',
+	OPPONENT_CONFIG = OPPONENT_CONFIG,
 	getBestOf = MatchGroupInputUtil.getBestOf,
 }
 
@@ -27,6 +32,7 @@ local MapFunctions = {}
 ---@class CommonsFfaMatchParser: FfaMatchParserInterface
 local FfaMatchFunctions = {
 	DEFAULT_MODE = 'team',
+	OPPONENT_CONFIG = OPPONENT_CONFIG,
 }
 
 ---@class CommonsFfaMapParser: FfaMapParserInterface
