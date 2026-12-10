@@ -72,16 +72,6 @@ function MatchFunctions.getBestOf(bestofInput)
 	return bestof or DEFAULT_BESTOF
 end
 
----@param match table
----@param games table[]
----@param opponents MGIParsedOpponent[]
----@return table
-function MatchFunctions.getExtraData(match, games, opponents)
-	return {
-		mvp = MatchGroupInputUtil.readMvp(match, opponents),
-	}
-end
-
 --- FFA Match
 
 ---@param match table

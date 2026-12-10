@@ -71,16 +71,6 @@ function MatchFunctions.calculateMatchScore(maps)
 end
 
 ---@param match table
----@param games table[]
----@param opponents MGIParsedOpponent[]
----@return table
-function MatchFunctions.getExtraData(match, games, opponents)
-	return {
-		mvp = MatchGroupInputUtil.readMvp(match, opponents),
-	}
-end
-
----@param match table
 ---@param opponents table[]
 ---@return string?, string?
 function MatchFunctions.getHeadToHeadLink(match, opponents)
