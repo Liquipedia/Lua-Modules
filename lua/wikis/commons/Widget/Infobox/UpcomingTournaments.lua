@@ -31,7 +31,7 @@ local UpcomingTournamentsWidget = {}
 ---@return VNode
 function UpcomingTournamentsWidget.render(props)
 	return Div{
-		classes = {'fo-nttax-infobox', 'wiki-bordercolor-light', 'noincludereddit'},
+		classes = {'fo-nttax-infobox', 'noincludereddit'},
 		css = {['border-top'] = 'none'},
 		children = {
 			Div{children = Div{
