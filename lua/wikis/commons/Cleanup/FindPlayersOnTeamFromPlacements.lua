@@ -9,6 +9,7 @@ local Lua = require('Module:Lua')
 
 local Arguments = Lua.import('Module:Arguments')
 local Array = Lua.import('Module:Array')
+local Info = Lua.import('Module:Info', {loadData = true})
 local Logic = Lua.import('Module:Logic')
 local Opponent = Lua.import('Module:Opponent/Custom')
 local PlayerDisplay = Lua.import('Module:Player/Display/Custom')
@@ -23,6 +24,8 @@ local ColumnName = Condition.ColumnName
 
 local List = Lua.import('Module:Widget/List')
 
+local DEFAULT_PLAYER_LIMIT = Info.config.defaultMaxPlayersPerPlacement or 10
+
 local FindPlayersOnTeamFromPlacements = {}
 
 ---@param frame Frame
@@ -32,7 +35,7 @@ function FindPlayersOnTeamFromPlacements.get(frame)
 	assert(args.team, 'No player(s) specified')
 	local team = mw.ext.TeamLiquidIntegration.resolve_redirect(args.team)
 
-	local conditions = ConditionTree(BooleanOperator.any):add(Array.mapRange(1, 30, function(index)
+	local conditions = ConditionTree(BooleanOperator.any):add(Array.mapRange(1, DEFAULT_PLAYER_LIMIT, function(index)
 		return ConditionNode(ColumnName('opponentplayers_p' .. index .. 'team'), Comparator.eq, team)
 	end))
 
@@ -45,23 +48,14 @@ function FindPlayersOnTeamFromPlacements.get(frame)
 
 	local players = {}
 	Array.forEach(data, function(item)
-		local _ = Array.mapIndexes(function(index)
-			local player = item.opponentplayers['p' .. index]
-			if Logic.isEmpty(player) then
-				return
+		for prefix, player, index in Table.iter.pairsByPrefix(item.opponentplayers, 'p', {strict = true}) do
+			if item.opponentplayers[prefix .. 'team'] == team then
+				players[player] = players[player] or Table.merge(
+					{date = item.date},
+					Opponent.playerFromLpdbStruct(item.opponentplayers, index)
+				)
 			end
-			local playerTeam = item.opponentplayers['p' .. index .. 'team']
-			if playerTeam ~= team then
-				return true
-			end
-
-			players[player] = players[player] or Table.merge(
-				{date = item.date},
-				Opponent.playerFromLpdbStruct(item.opponentplayers, index)
-			)
-
-			return true
-		end)
+		end
 	end)
 
 	return List.Unordered{
