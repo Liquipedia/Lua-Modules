@@ -33,15 +33,12 @@ local ConditionUtil = Condition.Util
 
 local Box = Lua.import('Module:Widget/Basic/Box')
 local Html = Lua.import('Module:Widget/Html')
-local Link = Lua.import('Module:Widget/Basic/Link')
-local TableWidgets = Lua.import('Module:Widget/Table2/All')
-local WidgetUtil = Lua.import('Module:Widget/Util')
 
-local MatchupDisplay = Lua.import('Module:Features/FactionStatistics/Components/MatchupDisplay')
+local SimplePlayerTable = Lua.import('Module:Features/FactionStatistics/Components/SimplePlayerTable')
+local PlayerMapTable = Lua.import('Module:Features/FactionStatistics/Components/PlayerMapTable')
 
 local DEFAULT_TIERS = {1, 2}
 local DEFAULT_TIER_TYPE = 'Unset'
-local SUM_ABBR = Html.Abbr{title = 'Sum of', children = 'Σ'}
 
 ---@class FactionPlayerMatchupStatistics
 ---@operator call(table): FactionPlayerMatchupStatistics
@@ -324,7 +321,10 @@ function PlayerStatistics:create()
 			self:_matchesPerType(),
 			self:_matchesPerOpponentType(),
 			self:_matchesPerBestof(),
-			self:_gamesPerMapAndFaction()
+			PlayerMapTable{
+				data = self.byMap,
+				order = PlayerStatistics._getFactionOrder(),
+			},
 		},
 	}
 end
@@ -341,11 +341,15 @@ function PlayerStatistics:_matchesPerFaction()
 
 	local order = PlayerStatistics._getFactionOrder()
 
-	return PlayerStatistics._simpleTable(self.byFaction, display, order, 'Matches per Faction')
+	return SimplePlayerTable{
+		data = self.byFaction,
+		display = display,
+		order = order,
+		title = 'Matches per Faction'
+	}
 end
 
--- can not use Array.extend due to the metatable ... see #7433
--- once #7433 is fixed this function becomes obsolete via `Array.extend({'total'}, Faction.knownFactions)`
+-- can not use Array.extend due to the metatable
 ---@private
 ---@return string[]
 function PlayerStatistics._getFactionOrder()
@@ -358,7 +362,12 @@ end
 ---@return Renderable
 function PlayerStatistics:_matchesPerType()
 	local order = {'offline', 'online'}
-	return PlayerStatistics._simpleTable(self.byType, String.upperCaseFirst, order, 'Matches per Environment')
+	return SimplePlayerTable{
+		data = self.byType,
+		display = String.upperCaseFirst,
+		order = order,
+		title = 'Matches per Environment'
+	}
 end
 
 ---@private
@@ -371,7 +380,12 @@ function PlayerStatistics:_matchesPerOpponentType()
 		Opponent.trio,
 		Opponent.quad,
 	}
-	return PlayerStatistics._simpleTable(self.byOpponentType, String.upperCaseFirst, order, 'Matches per Opponent-Type')
+	return SimplePlayerTable{
+		data = self.byOpponentType,
+		display = String.upperCaseFirst,
+		order = order,
+		title = 'Matches per Opponent-Type'
+	}
 end
 
 ---@private
@@ -387,114 +401,11 @@ function PlayerStatistics:_matchesPerBestof()
 	Array.sortInPlaceBy(order, tonumber, function(a, b)
 		return b == -1 or (a ~= -1 and a < b)
 	end)
-	return PlayerStatistics._simpleTable(self.byBestof, display, order, 'Matches per Environment')
-end
-
----@private
----@param data table<string, {w: integer, l: integer}>
----@param display fun(string): Renderable
----@param order string[]
----@param title string
----@return Renderable
-function PlayerStatistics._simpleTable(data, display, order, title)
-	local rows = Array.map(order, function(key)
-		local matchupData = data[key]
-		if not matchupData or (matchupData.w + matchupData.l == 0) then return end
-		return TableWidgets.Row{
-			children = WidgetUtil.collect(
-				TableWidgets.Cell{children = display(key)},
-				MatchupDisplay(matchupData)
-			)
-		}
-	end)
-
-	return TableWidgets.Table{
-		sortable = false,
-		caption = title,
-		columns = WidgetUtil.collect(
-			{align = 'left'},
-			Array.rep({align = 'right'}, 4)
-		),
-		children = {
-			TableWidgets.Row{children = PlayerStatistics._headerCells(true)},
-			TableWidgets.TableBody{children = rows},
-		},
-	}
-end
-
----@private
----@param emptyCell boolean
----@return Renderable[]
-function PlayerStatistics._headerCells(emptyCell)
-	return WidgetUtil.collect(
-		emptyCell and TableWidgets.CellHeader{children = ''} or nil,
-		TableWidgets.CellHeader{children = SUM_ABBR},
-		TableWidgets.CellHeader{children = 'W'},
-		TableWidgets.CellHeader{children = 'L'},
-		TableWidgets.CellHeader{children = '%'}
-	)
-end
-
----@private
----@return Renderable
-function PlayerStatistics:_gamesPerMapAndFaction()
-	local factionOrder = Array.filter(PlayerStatistics._getFactionOrder(), function (key)
-		local data = self.byMap.total[key]
-		return data.w + data.l > 0
-	end)
-
-	---@param key string
-	---@return Renderable
-	local factionHeader = function(key)
-		local display = key == 'total' and 'vs. All' or {
-			'vs. ',
-			Faction.Icon{faction = key},
-		}
-		return TableWidgets.CellHeader{children = display, colspan = 4, align = 'center'}
-	end
-
-	local header = {
-		TableWidgets.Row{
-			children = WidgetUtil.collect(
-				TableWidgets.CellHeader{children = 'Maps', rowspan = 2, align = 'center'},
-				Array.map(factionOrder, factionHeader)
-			)
-		},
-		TableWidgets.Row{
-			children = Array.flatMap(Array.range(1, #factionOrder), FnUtil.curry(PlayerStatistics._headerCells, false))
-		},
-	}
-
-	---@param rowData table<string, {w: integer, l: integer}>
-	---@param mapDisplay Renderable
-	---@return Renderable
-	local makeRow = function(rowData, mapDisplay)
-		return TableWidgets.Row{
-			children = WidgetUtil.collect(
-				TableWidgets.Cell{children = mapDisplay},
-				Array.flatMap(factionOrder, function(key)
-					return MatchupDisplay(rowData[key])
-				end)
-			)
-		}
-	end
-
-	local rows = {makeRow(Table.extract(self.byMap, 'total'), 'Overall')}
-	for map, rowData in Table.iter.spairs(self.byMap) do
-		table.insert(rows, makeRow(rowData, Link{link = map}))
-	end
-
-	return TableWidgets.Table{
-		sortable = false,
-		caption = 'Map statistics',
-		columns = WidgetUtil.collect(
-			{align = 'left'},
-			Array.rep({align = 'right'}, 4 * #factionOrder)
-		),
-		children = WidgetUtil.collect(
-			header,
-			TableWidgets.TableBody{children = rows}
-		),
+	return SimplePlayerTable{
+		data = self.byBestof,
+		display = display,
+		order = order,
+		title = 'Matches per Bestof'
 	}
 end
 

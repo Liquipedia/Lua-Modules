@@ -15,3 +15,13 @@
 ---@class FactionStatisticsMapMatchUps
 ---@field vs string[]
 ---@field mirrors string[]
+
+---@class FactionStatisticsSimplePlayerTableProps
+---@field order string[]
+---@field data table<string, {w: integer, l: integer}>
+---@field display fun(string): Renderable
+---@field title string
+
+---@class FactionStatisticsPlayerMapTableProps
+---@field data table<string, table<string, {w: integer, l: integer}>>
+---@field order string[]
