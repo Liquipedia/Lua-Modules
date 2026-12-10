@@ -1,6 +1,6 @@
 ---
 -- @Liquipedia
--- page=Module:FactionStatistics/Map
+-- page=Module:Features/FactionStatistics/Controller
 --
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
@@ -16,11 +16,11 @@ local MapStatisticsApi = Lua.import('Module:Features/FactionStatistics/Api/Maps'
 local MapStatisticsUtil = Lua.import('Module:Features/FactionStatistics/Lib/Maps')
 local MapTable = Lua.import('Module:Features/FactionStatistics/Components/MapTable')
 
-local MapStatistics = {}
+local Controller = {}
 
 ---@param frame Frame
 ---@return VNode?
-function MapStatistics.run(frame)
+function Controller.mapsStats(frame)
 	local args = Arguments.getArgs(frame)
 
 	local matchUps = MapStatisticsUtil.matchUps()
@@ -54,4 +54,11 @@ function MapStatistics.run(frame)
 	}
 end
 
-return MapStatistics
+
+---@param frame Frame
+---@return VNode
+function Controller.playerStats(frame)
+	--todo
+end
+
+return Controller
