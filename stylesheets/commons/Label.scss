@@ -113,15 +113,17 @@
 		color: var( --placement-text-color );
 		background-color: var( --placement-solid-color );
 
-		--placement-text-color: var( --clr-secondary-100 );
+		--placement-text-color: var( --clr-secondary-25 );
+
+		.theme--dark & {
+			--placement-text-color: var( --clr-secondary-90 );
+		}
 
 		&:not( [ data-placement-type ] ) {
 			--placement-solid-color: var( --clr-on-surface-light-primary-4 );
-			--placement-text-color: var( --clr-secondary-25 );
 
 			.theme--dark & {
 				--placement-solid-color: var( --clr-on-surface-dark-primary-8 );
-				--placement-text-color: var( --clr-secondary-90 );
 			}
 		}
 
@@ -176,34 +178,99 @@
 
 		&[ data-placement-type="byeup" ] {
 			--placement-solid-color: var( --position-byeup-color );
+			--placement-text-color: var( --clr-secondary-100 );
 		}
 
 		&[ data-placement-type="seedup" ] {
 			--placement-solid-color: var( --position-seedup-color );
+			--placement-text-color: var( --clr-secondary-100 );
 		}
 
 		&[ data-placement-type="up" ] {
 			--placement-solid-color: var( --position-up-color );
+			--placement-text-color: var( --clr-secondary-100 );
 		}
 
 		&[ data-placement-type="stayup" ] {
 			--placement-solid-color: var( --position-stayup-color );
+			--placement-text-color: var( --clr-secondary-100 );
 		}
 
 		&[ data-placement-type="stay" ] {
 			--placement-solid-color: var( --position-stay-color );
+			--placement-text-color: var( --clr-secondary-100 );
 		}
 
 		&[ data-placement-type="staydown" ] {
 			--placement-solid-color: var( --position-staydown-color );
+			--placement-text-color: var( --clr-secondary-100 );
 		}
 
 		&[ data-placement-type="down" ] {
 			--placement-solid-color: var( --position-down-color );
+			--placement-text-color: var( --clr-secondary-100 );
 		}
 
 		&[ data-placement-type="dq" ] {
 			--placement-solid-color: var( --position-disqualified-color );
+			--placement-text-color: var( --clr-secondary-100 );
+		}
+	}
+
+	&.label--region {
+		&[ data-region="eu" ] {
+			color: var( --clr-secondary-100 );
+			background-color: var( --qualification-region-eu-color );
+		}
+
+		&[ data-region="am" ] {
+			color: var( --clr-secondary-25 );
+			background-color: var( --qualification-region-am-color );
+		}
+
+		&[ data-region="as" ] {
+			color: var( --clr-secondary-100 );
+			background-color: var( --qualification-region-as-color );
+		}
+	}
+
+	&.label--tier {
+		box-sizing: border-box;
+		flex-shrink: 0;
+		min-width: calc( var( --label-scale ) * 1.25rem );
+		height: calc( var( --label-scale ) * 1.25rem );
+		padding: 0 calc( var( --label-scale ) * 0.1875rem );
+		font-weight: bold;
+		color: var( --clr-secondary-100 );
+		background-color: var( --tier-label-color );
+
+		--tier-label-color: var( --tournament-tier-5-color );
+
+		&[ data-tier="1" ] {
+			--tier-label-color: var( --tournament-tier-1-color );
+		}
+
+		&[ data-tier="2" ] {
+			--tier-label-color: var( --tournament-tier-2-color );
+		}
+
+		&[ data-tier="3" ] {
+			--tier-label-color: var( --tournament-tier-3-color );
+		}
+
+		&[ data-tier="4" ] {
+			--tier-label-color: var( --tournament-tier-4-color );
+		}
+
+		// Placeholder colour until the design settles on one
+		&[ data-tier="featured" ] {
+			--tier-label-color: var( --position-byeup-color );
+		}
+
+		&[ data-tier="misc" ] {
+			color: var( --tournament-tier-misc-color );
+			background-color: transparent;
+			box-shadow: 0 0 0 calc( var( --label-scale ) * 0.0625rem ) var( --tournament-tier-misc-border-color ) inset;
 		}
 	}
 

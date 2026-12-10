@@ -383,3 +383,33 @@ $tournament-tag-showmatch-badge-border-color--dark: var( --clr-sapphire-20 );
 		}
 	}
 }
+
+.tournament-tier-badge {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0.125rem 0.25rem 0.125rem 0.125rem;
+	border-radius: 0.25rem;
+	background-color: var( --clr-on-surface-light-primary-4 );
+	font-size: 0.6875rem;
+	line-height: 1rem;
+	white-space: nowrap;
+
+	.theme--dark & {
+		background-color: var( --clr-on-surface-dark-primary-4 );
+	}
+
+	// Smaller chip than the default tier label, but keep the badge's text size
+	.generic-label {
+		font-size: inherit;
+	}
+
+	&__text {
+		font-weight: bold;
+		color: var( --tournaments-ticker-text-color );
+
+		&--type {
+			font-weight: normal;
+		}
+	}
+}

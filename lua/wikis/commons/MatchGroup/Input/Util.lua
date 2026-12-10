@@ -131,6 +131,7 @@ local contentLanguage = mw.getContentLanguage()
 ---@field games string[]
 ---@field reason string?
 ---@field references table[]?
+---@field hideComment boolean
 
 ---@param dateString string?
 ---@param dateFallbacks string[]?
@@ -412,6 +413,7 @@ function MatchGroupInputUtil.extractManualPlayersInput(match, opponentIndex, opp
 			games = Logic.nilIfEmpty(Array.parseCommaSeparatedString(substitution.games, ';')),
 			reason = substitution.reason,
 			references = substitution.references,
+			hideComment = Logic.readBoolOrNil(substitution.hideComment),
 		}
 	end)
 
@@ -757,6 +759,20 @@ function MatchGroupInputUtil.computeMatchScoreFromMapWinners(maps, opponentIndex
 	return Array.reduce(Array.map(maps, function(map)
 		return (map.winner == opponentIndex and 1 or 0)
 	end), Operator.add)
+end
+
+--- Map score of 1 for the winner and 0 for the others; no score while the map has no winner.
+--- Only for games without a score inside a map, as it otherwise stores made-up scores.
+---@param map table
+---@return fun(opponentIndex: integer): integer?
+function MatchGroupInputUtil.computeMapScoreFromWinner(map)
+	local winner = tonumber(map.winner)
+	return function(opponentIndex)
+		if not winner then
+			return
+		end
+		return winner == opponentIndex and 1 or 0
+	end
 end
 
 ---@param input string?

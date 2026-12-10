@@ -22,12 +22,13 @@ local ColumnName = Condition.ColumnName
 local Component = Lua.import('Module:Widget/Component')
 local Html = Lua.import('Module:Widget/Html')
 local Div = Html.Div
+local TournamentsTickerContainer = Lua.import('Module:Widget/Tournaments/Ticker/Container')
 local TournamentsTickerListItem = Lua.import('Module:Widget/Tournaments/Ticker/ListItem')
 
 local UpcomingTournamentsWidget = {}
 
 ---@param props {opponentConditions: AbstractConditionNode?}
----@return Widget
+---@return VNode
 function UpcomingTournamentsWidget.render(props)
 	return Div{
 		classes = {'fo-nttax-infobox', 'wiki-bordercolor-light', 'noincludereddit'},
@@ -74,11 +75,12 @@ function UpcomingTournamentsWidget._getTournaments(opponentConditions)
 			children = 'No Upcoming Tournaments'
 		}
 	end
-	return Div{
-		classes = {'tournaments-list-type-list'},
-		css = {['margin-bottom'] = 'unset !important'},
+	return TournamentsTickerContainer{
 		children = Array.map(tournaments, function (tournament)
-			return TournamentsTickerListItem{tournament = tournament}
+			return TournamentsTickerListItem{
+				tournament = tournament,
+				showPrizePool = false,
+			}
 		end)
 	}
 end

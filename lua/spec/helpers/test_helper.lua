@@ -13,7 +13,8 @@ function allwikis(name, funcToRun, wikiArgs) error('SOMETHING WENT WRONG') end
 --- @param testname string
 --- @param actual string
 --- @param extraHTML string?
-function GoldenTest(testname, actual, extraHTML) error('SOMETHING WENT WRONG') end
+--- @param viewportWidth integer?
+function GoldenTest(testname, actual, extraHTML, viewportWidth) error('SOMETHING WENT WRONG') end
 
 return function(busted, helper, options)
 	-- Copy from commons/lua.lua
@@ -146,7 +147,7 @@ return function(busted, helper, options)
 		return text
 	end
 
-	local function GoldenTest(testName, actual, extraHTML)
+	local function GoldenTest(testName, actual, extraHTML, viewportWidth)
 		-- Currently we're only running snapshots tests while updating them too
 		if os.getenv('UPDATE_SNAPSHOTS') ~= 'true' then
 			return
@@ -173,6 +174,9 @@ return function(busted, helper, options)
 		local nodeJsCommand = 'node snapshot.mjs "' .. testName .. '" "' .. absoluteHtmlPath .. '"'
 		if os.getenv('UPDATE_SNAPSHOTS') == 'true' then
 			nodeJsCommand = nodeJsCommand .. ' --update-snapshots'
+		end
+		if viewportWidth then
+			nodeJsCommand = nodeJsCommand .. ' --viewport-width=' .. viewportWidth
 		end
 
 		local exitCode = os.execute(nodeJsCommand)

@@ -24,7 +24,7 @@ Author(s): Bootstrap 3
 	display: none !important;
 }
 
-@media ( max-width: 767px ) {
+@media ( width < $breakpoint-tablet ) {
 	.visible-xs {
 		display: block !important;
 	}
@@ -43,25 +43,25 @@ Author(s): Bootstrap 3
 	}
 }
 
-@media ( max-width: 767px ) {
+@media ( width < $breakpoint-tablet ) {
 	.visible-xs-block {
 		display: block !important;
 	}
 }
 
-@media ( max-width: 767px ) {
+@media ( width < $breakpoint-tablet ) {
 	.visible-xs-inline {
 		display: inline !important;
 	}
 }
 
-@media ( max-width: 767px ) {
+@media ( width < $breakpoint-tablet ) {
 	.visible-xs-inline-block {
 		display: inline-block !important;
 	}
 }
 
-@media ( min-width: 768px ) and ( max-width: 1023px ) {
+@media ( $breakpoint-tablet <= width < $breakpoint-small-desktop ) {
 	.visible-sm {
 		display: block !important;
 	}
@@ -80,25 +80,25 @@ Author(s): Bootstrap 3
 	}
 }
 
-@media ( min-width: 768px ) and ( max-width: 1023px ) {
+@media ( $breakpoint-tablet <= width < $breakpoint-small-desktop ) {
 	.visible-sm-block {
 		display: block !important;
 	}
 }
 
-@media ( min-width: 768px ) and ( max-width: 1023px ) {
+@media ( $breakpoint-tablet <= width < $breakpoint-small-desktop ) {
 	.visible-sm-inline {
 		display: inline !important;
 	}
 }
 
-@media ( min-width: 768px ) and ( max-width: 1023px ) {
+@media ( $breakpoint-tablet <= width < $breakpoint-small-desktop ) {
 	.visible-sm-inline-block {
 		display: inline-block !important;
 	}
 }
 
-@media ( min-width: 1024px ) and ( max-width: 1439px ) {
+@media ( $breakpoint-small-desktop <= width < $breakpoint-medium-desktop ) {
 	.visible-md {
 		display: block !important;
 	}
@@ -117,25 +117,25 @@ Author(s): Bootstrap 3
 	}
 }
 
-@media ( min-width: 1024px ) and ( max-width: 1439px ) {
+@media ( $breakpoint-small-desktop <= width < $breakpoint-medium-desktop ) {
 	.visible-md-block {
 		display: block !important;
 	}
 }
 
-@media ( min-width: 1024px ) and ( max-width: 1439px ) {
+@media ( $breakpoint-small-desktop <= width < $breakpoint-medium-desktop ) {
 	.visible-md-inline {
 		display: inline !important;
 	}
 }
 
-@media ( min-width: 1024px ) and ( max-width: 1439px ) {
+@media ( $breakpoint-small-desktop <= width < $breakpoint-medium-desktop ) {
 	.visible-md-inline-block {
 		display: inline-block !important;
 	}
 }
 
-@media ( min-width: 1440px ) {
+@media ( width >= $breakpoint-medium-desktop ) {
 	.visible-lg {
 		display: block !important;
 	}
@@ -154,43 +154,43 @@ Author(s): Bootstrap 3
 	}
 }
 
-@media ( min-width: 1440px ) {
+@media ( width >= $breakpoint-medium-desktop ) {
 	.visible-lg-block {
 		display: block !important;
 	}
 }
 
-@media ( min-width: 1440px ) {
+@media ( width >= $breakpoint-medium-desktop ) {
 	.visible-lg-inline {
 		display: inline !important;
 	}
 }
 
-@media ( min-width: 1440px ) {
+@media ( width >= $breakpoint-medium-desktop ) {
 	.visible-lg-inline-block {
 		display: inline-block !important;
 	}
 }
 
-@media ( max-width: 767px ) {
+@media ( width < $breakpoint-tablet ) {
 	.hidden-xs {
 		display: none !important;
 	}
 }
 
-@media ( min-width: 768px ) and ( max-width: 1023px ) {
+@media ( $breakpoint-tablet <= width < $breakpoint-small-desktop ) {
 	.hidden-sm {
 		display: none !important;
 	}
 }
 
-@media ( min-width: 1024px ) and ( max-width: 1439px ) {
+@media ( $breakpoint-small-desktop <= width < $breakpoint-medium-desktop ) {
 	.hidden-md {
 		display: none !important;
 	}
 }
 
-@media ( min-width: 1440px ) {
+@media ( width >= $breakpoint-medium-desktop ) {
 	.hidden-lg {
 		display: none !important;
 	}

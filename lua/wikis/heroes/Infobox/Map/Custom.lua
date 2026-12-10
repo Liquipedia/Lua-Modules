@@ -68,7 +68,7 @@ function CustomMap:getWikiCategories(args)
 	}
 end
 
----@return Widget[]?
+---@return VNode[]?
 function CustomMap:_objectives()
 	local objectives = self:getAllArgsForBase(self.args, 'objective')
 	if Logic.isEmpty(objectives) then return end
@@ -78,7 +78,7 @@ function CustomMap:_objectives()
 	}
 end
 
----@return Widget?
+---@return VNode?
 function CustomMap:_image2()
 	if not self.args.image2 then return end
 	return Html.Div{

@@ -78,7 +78,7 @@ function MatchFunctions.adjustOpponent(opponent, opponentIndex)
 	if opponent.type ~= Opponent.team then
 		return
 	end
-	local prefix = opponent.name .. '_p'
+	local prefix = opponent.template .. '_p'
 	Array.forEach(opponent.match2players, function (player, playerIndex)
 		local publisherId = globalVars:get(prefix .. playerIndex .. 'id')
 		if Logic.isNotEmpty(publisherId) then
@@ -251,17 +251,6 @@ function MapFunctions.getPlayersOfMapOpponent(MapParser, map, opponent, opponent
 	)
 end
 
----@param map table
----@return fun(opponentIndex: integer): integer?
-function MapFunctions.calculateMapScore(map)
-	local winner = tonumber(map.winner)
-	return function(opponentIndex)
-		-- TODO Better to check if map has started, rather than finished, for a more correct handling
-		if not winner and not map.finished then
-			return
-		end
-		return winner == opponentIndex and 1 or 0
-	end
-end
+MapFunctions.calculateMapScore = MatchGroupInputUtil.computeMapScoreFromWinner
 
 return CustomMatchGroupInput

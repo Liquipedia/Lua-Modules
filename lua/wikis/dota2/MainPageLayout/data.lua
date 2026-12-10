@@ -11,8 +11,7 @@ local DateExt = Lua.import('Module:Date/Ext')
 local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
 local Template = Lua.import('Module:Template')
 
-local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
+local TournamentsTicker = Lua.import('Module:Widget/MainPage/TournamentsTicker')
 local Rankings = Lua.import('Module:Widget/Ratings')
 
 local Button = Lua.import('Module:Widget/Basic/Button')
@@ -35,7 +34,7 @@ local ABOUT_BODY = 'We are the largest Dota 2 wiki that anyone can edit, maintai
 ---@param link string
 ---@param displayName string
 ---@param hubIcon string
----@return Widget
+---@return VNode
 local function createHubButton(link, displayName, hubIcon)
 	return Button{
 		link = link,
@@ -138,17 +137,9 @@ local CONTENT = {
 		body = '{{Liquipedia:Special Event}}',
 		boxid = MainPageLayoutUtil.BoxId.SPECIAL_EVENTS,
 	},
-	filterButtons = {
-		noPanel = true,
-		body = Div{
-			css = { width = '100%', ['margin-bottom'] = '8px' },
-			children = { FilterButtonsWidget() }
-		}
-	},
 	matches = {
-		heading = 'Matches',
-		body = MatchTicker{},
-		padding = false,
+		noPanel = true,
+		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
 		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
 	},
 	partnerWikis = {
@@ -158,12 +149,12 @@ local CONTENT = {
 		boxid = 1518,
 	},
 	tournaments = {
-		heading = 'Tournaments',
+		noPanel = true,
 		body = TournamentsTicker{
 			upcomingDays = 30,
-			completedDays = 20
+			completedDays = 20,
+			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
-		padding = true,
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
 	rankings = {
@@ -180,56 +171,39 @@ local CONTENT = {
 }
 
 local LAYOUT_MAIN = {
+	{ -- Top
+		size = 12,
+		children = {
+			{
+				mobileOrder = 2,
+				noPanel = true,
+				content = CONTENT.matches,
+			},
+		},
+	},
 	{ -- Top Left
-		sizes = {xxl = 5, xxxl = 6},
+		sizes = {xxl = 6, xxxl = 6},
 		children = {
 			{
 				mobileOrder = 1,
 				content = CONTENT.specialEvents,
 			},
 			{
-				mobileOrder = 3,
+				mobileOrder = 5,
 				content = CONTENT.rankings,
 			},
 			{
-				mobileOrder = 4,
+				mobileOrder = 6,
 				content = CONTENT.transfers,
 			},
 		},
 	},
 	{ -- Top Right
-		sizes = {xxl = 7, xxxl = 6},
+		sizes = {xxl = 6, xxxl = 6},
 		children = {
 			{
-				mobileOrder = 2,
-				children = {
-					{
-						children = {
-							{
-								noPanel = true,
-								content = CONTENT.filterButtons,
-							},
-						},
-					},
-					{
-						size = 6,
-						children = {
-							{
-								noPanel = true,
-								content = CONTENT.matches,
-							},
-						},
-					},
-					{
-						size = 6,
-						children = {
-							{
-								noPanel = true,
-								content = CONTENT.tournaments,
-							},
-						},
-					},
-				},
+				mobileOrder = 4,
+				content = CONTENT.tournaments,
 			},
 		},
 	},
@@ -237,7 +211,7 @@ local LAYOUT_MAIN = {
 		sizes = {xxl = 12},
 		children = {
 			{
-				mobileOrder = 5,
+				mobileOrder = 7,
 				content = CONTENT.heroes,
 			},
 		}
@@ -246,11 +220,11 @@ local LAYOUT_MAIN = {
 		sizes = {xxl = 6},
 		children = {
 			{
-				mobileOrder = 6,
+				mobileOrder = 8,
 				content = CONTENT.wantToHelp,
 			},
 			{
-				mobileOrder = 7,
+				mobileOrder = 9,
 				content = CONTENT.updates,
 			},
 
@@ -260,7 +234,7 @@ local LAYOUT_MAIN = {
 		sizes = {xxl = 6},
 		children = {
 			{
-				mobileOrder = 8,
+				mobileOrder = 10,
 				content = CONTENT.thisDay,
 			},
 		}
@@ -269,11 +243,11 @@ local LAYOUT_MAIN = {
 		sizes = {xxl = 12},
 		children = {
 			{
-				mobileOrder = 9,
+				mobileOrder = 11,
 				content = CONTENT.usefulArticles,
 			},
 			{
-				mobileOrder = 10,
+				mobileOrder = 12,
 				content = CONTENT.partnerWikis,
 			},
 		}
@@ -281,8 +255,18 @@ local LAYOUT_MAIN = {
 }
 
 local LAYOUT_ESPORTS = {
+	{ -- Top
+		size = 12,
+		children = {
+			{
+				mobileOrder = 3,
+				noPanel = true,
+				content = CONTENT.matches,
+			},
+		},
+	},
 	{ -- Left
-		sizes = {xxl = 5, xxxl = 6},
+		sizes = {xxl = 6, xxxl = 6},
 		children = {
 			{
 				mobileOrder = 1,
@@ -293,59 +277,32 @@ local LAYOUT_ESPORTS = {
 				content = CONTENT.specialEvents,
 			},
 			{
-				mobileOrder = 5,
+				mobileOrder = 7,
 				content = CONTENT.rankings,
 			},
 			{
-				mobileOrder = 6,
+				mobileOrder = 8,
 				content = CONTENT.transfers,
 			},
 			{
-				mobileOrder = 7,
+				mobileOrder = 9,
 				content = CONTENT.thisDay,
 			},
 			{
-				mobileOrder = 8,
+				mobileOrder = 10,
 				content = CONTENT.wantToHelp,
 			},
 		}
 	},
 	{ -- Right
-		sizes = {xxl = 7, xxxl = 6},
+		sizes = {xxl = 6, xxxl = 6},
 		children = {
 			{
-				mobileOrder = 3,
-				children = {
-					{
-						children = {
-							{
-								noPanel = true,
-								content = CONTENT.filterButtons,
-							},
-						},
-					},
-					{
-						size = 6,
-						children = {
-							{
-								noPanel = true,
-								content = CONTENT.matches,
-							},
-						},
-					},
-					{
-						size = 6,
-						children = {
-							{
-								noPanel = true,
-								content = CONTENT.tournaments,
-							},
-						},
-					},
-				},
+				mobileOrder = 5,
+				content = CONTENT.tournaments,
 			},
 			{
-				mobileOrder = 7,
+				mobileOrder = 9,
 				content = CONTENT.updates,
 			},
 		},
@@ -354,7 +311,7 @@ local LAYOUT_ESPORTS = {
 
 local LAYOUT_GAME = {
 	{ -- Left
-		sizes = {xxl = 5, xxxl = 6},
+		sizes = {xxl = 6, xxxl = 6},
 		children = {
 			{
 				mobileOrder = 1,
@@ -371,7 +328,7 @@ local LAYOUT_GAME = {
 		},
 	},
 	{ -- Right
-		sizes = {xxl = 7, xxxl = 6},
+		sizes = {xxl = 6, xxxl = 6},
 		children = {
 			{
 				mobileOrder = 3,
@@ -401,17 +358,17 @@ return {
 		{
 			file = 'Morphling_Large.png',
 			title = 'Heroes',
-			link = 'Heroes',
+			link = 'Portal:Heroes',
 			count = {
 				method = 'LPDB',
 				table = 'datapoint',
-				conditions = '[[type::hero]] and [[extradata_game::]]',
+				conditions = '[[type::hero]] and [[extradata_game::]] and [[extradata_name::!Spirit Bear]]',
 			},
 		},
 		{
 			file = 'Blink_Dagger Large.png',
 			title = 'Items',
-			link = 'Items',
+			link = 'Portal:Items',
 			count = {
 				method = 'LPDB',
 				table = 'datapoint',

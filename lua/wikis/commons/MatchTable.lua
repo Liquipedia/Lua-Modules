@@ -9,7 +9,6 @@ local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
-local Countdown = Lua.import('Module:Countdown')
 local DateExt = Lua.import('Module:Date/Ext')
 local FnUtil = Lua.import('Module:FnUtil')
 local Game = Lua.import('Module:Game')
@@ -35,6 +34,7 @@ local PlayerExt = Lua.import('Module:Player/Ext/Custom')
 local Opponent = Lua.import('Module:Opponent/Custom')
 local OpponentDisplay = Lua.import('Module:OpponentDisplay/Custom')
 
+local CountdownWidget = Lua.import('Module:Widget/Countdown')
 local Link = Lua.import('Module:Widget/Basic/Link')
 local MatchPageButton = Lua.import('Module:Widget/Match/PageButton')
 local Html = Lua.import('Module:Widget/Html')
@@ -573,7 +573,7 @@ function MatchTable:statsFromMatches()
 	}
 end
 
----@return Widget
+---@return VNode
 function MatchTable:buildDisplay()
 	return TableWidgets.Table{
 		classes = {'match-table-wrapper'},
@@ -588,7 +588,7 @@ function MatchTable:buildDisplay()
 	}
 end
 
----@return Widget
+---@return VNode
 function MatchTable:build()
 	return Html.Fragment{children = WidgetUtil.collect(
 		self:displayStats(),
@@ -650,7 +650,7 @@ function MatchTable:buildColumnDefinitions()
 end
 
 ---@param year number?
----@return Widget?
+---@return VNode?
 function MatchTable:_yearRow(year)
 	if not year then return end
 	return TableWidgets.Row{
@@ -665,10 +665,10 @@ function MatchTable:_yearRow(year)
 	}
 end
 
----@return Html
+---@return VNode
 function MatchTable:headerRow()
 	---@param text string?
-	---@return Widget
+	---@return VNode
 	local makeHeaderCell = function(text)
 		return TableWidgets.CellHeader{children = text}
 	end
@@ -703,7 +703,7 @@ function MatchTable:headerRow()
 	}}
 end
 
----@return Widget[]
+---@return VNode[]
 function MatchTable:buildBody()
 	if Table.isEmpty(self.matches) then
 		---@return string
@@ -737,9 +737,9 @@ function MatchTable:buildBody()
 	return self:buildRows()
 end
 
----@return Widget[]
+---@return VNode[]
 function MatchTable:buildRows()
-	---@type Widget[]
+	---@type VNode[]
 	local rows = {}
 
 	local currentYear = math.huge
@@ -755,7 +755,7 @@ function MatchTable:buildRows()
 	return rows
 end
 
----@return Widget?
+---@return VNode?
 function MatchTable:buildFooter()
 	if not self.config.linkSubPage then
 		return
@@ -767,7 +767,7 @@ function MatchTable:buildFooter()
 end
 
 ---@param match MatchTableMatch
----@return Widget
+---@return VNode
 function MatchTable:matchRow(match)
 	return TableWidgets.Row{
 		highlighted = HighlightConditions.tournament(Tournament.partialTournamentFromMatch(match), self.args),
@@ -786,11 +786,11 @@ function MatchTable:matchRow(match)
 end
 
 ---@param match MatchTableMatch
----@return Widget
+---@return VNode
 function MatchTable:_displayDate(match)
 	return TableWidgets.Cell{
 		attributes = {['data-sort-value'] = match.timestamp},
-		children = not DateExt.isDefaultTimestamp(match.timestamp) and Countdown.create{
+		children = not DateExt.isDefaultTimestamp(match.timestamp) and CountdownWidget{
 			finished = match.finished,
 			date = DateExt.toCountdownArg(match.timestamp, match.timezoneId, match.dateIsExact),
 			rawdatetime = true,
@@ -801,11 +801,12 @@ end
 
 ---@protected
 ---@param match MatchTableMatch
----@return Widget?
+---@return VNode?
 function MatchTable:displayTier(match)
 	if not self.config.showTier then return end
 
 	local tier, tierType, options = Tier.parseFromQueryData(match)
+	---@cast options table
 	options.link = true
 	options.onlyTierTypeIfBoth = true
 
@@ -816,6 +817,8 @@ function MatchTable:displayTier(match)
 		}
 	end
 
+	---@cast tier -nil
+
 	return TableWidgets.Cell{
 		attributes = {['data-sort-value'] = Tier.toSortValue(tier, tierType)},
 		children = Tier.display(tier, tierType, options)
@@ -823,7 +826,7 @@ function MatchTable:displayTier(match)
 end
 
 ---@param match MatchTableMatch
----@return Widget?
+---@return VNode?
 function MatchTable:_displayType(match)
 	if not self.config.showType then return end
 
@@ -833,7 +836,7 @@ function MatchTable:_displayType(match)
 end
 
 ---@param match MatchTableMatch
----@return Widget?
+---@return VNode?
 function MatchTable:_displayGameIcon(match)
 	if not self.config.displayGameIcons then return end
 
@@ -843,7 +846,7 @@ function MatchTable:_displayGameIcon(match)
 end
 
 ---@param match MatchTableMatch
----@return Widget?
+---@return VNode?
 function MatchTable:_displayIcon(match)
 	if not self.config.showIcon then return end
 
@@ -859,7 +862,7 @@ function MatchTable:_displayIcon(match)
 end
 
 ---@param match MatchTableMatch
----@return Widget
+---@return VNode
 function MatchTable:_displayTournament(match)
 	return TableWidgets.Cell{
 		children = Link{children = match.displayName, link = match.pageName}
@@ -867,7 +870,7 @@ function MatchTable:_displayTournament(match)
 end
 
 ---@param match MatchTableMatch
----@return Widget|Widget[]?
+---@return Renderable|Renderable[]?
 function MatchTable:_displayMatch(match)
 	if not self.config.showResult then
 		return
@@ -884,7 +887,7 @@ end
 
 ---overwritable for wikis that have BR/FFA matches
 ---@param match MatchTableMatch
----@return Widget
+---@return VNode
 function MatchTable:nonStandardMatch(match)
 	return TableWidgets.Cell{
 		colspan = self.config.showOpponent and 3 or 2,
@@ -894,7 +897,7 @@ end
 
 ---@param opponent standardOpponent
 ---@param flipped boolean?
----@return Widget
+---@return VNode
 function MatchTable:_displayOpponent(opponent, flipped)
 	return TableWidgets.Cell{
 		attributes = {['data-sort-value'] = Opponent.toName(opponent)},
@@ -908,7 +911,7 @@ function MatchTable:_displayOpponent(opponent, flipped)
 end
 
 ---@param match MatchTableMatch
----@return Html
+---@return VNode[]
 function MatchTable:_displayScore(match)
 	local result = match.result
 	local hasOnlyScores = Array.all({result.opponent, result.vs}, function(opponent)
@@ -917,7 +920,7 @@ function MatchTable:_displayScore(match)
 
 	---@param opponent standardOpponent
 	---@param gameOpponents table[]
-	---@return string|Widget
+	---@return string|VNode
 	local toScore = function(opponent, gameOpponents)
 		if Table.isEmpty(opponent) or not opponent.status then return 'Unkn' end
 		local score = OpponentDisplay.InlineScore(opponent)
@@ -954,7 +957,7 @@ function MatchTable:_displayScore(match)
 end
 
 ---@param match MatchTableMatch
----@return Html?
+---@return VNode?
 function MatchTable:_displayVods(match)
 	if not self.config.showVod then return end
 
@@ -966,7 +969,7 @@ function MatchTable:_displayVods(match)
 end
 
 ---@param match MatchTableMatch
----@return Html?
+---@return VNode?
 function MatchTable:_displayMatchPage(match)
 	if not self.config.showMatchPage then return end
 
@@ -977,7 +980,7 @@ end
 
 ---@protected
 ---@param winner integer
----@return Widget?
+---@return VNode?
 MatchTable.getResultIndicator = FnUtil.memoize(function (winner)
 	return WinLossIndicator{
 		opponentIndex = 1,
@@ -985,7 +988,7 @@ MatchTable.getResultIndicator = FnUtil.memoize(function (winner)
 	}
 end)
 
----@return Widget?
+---@return VNode?
 function MatchTable:displayStats()
 	if not self.config.showStats or Table.isEmpty(self.matches) then return end
 

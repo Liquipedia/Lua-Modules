@@ -7,7 +7,7 @@ Author: warnull
 	border-bottom: 1px solid var( --table-border-color, #bbbbbb );
 	border-right: 1px solid var( --table-border-color, #bbbbbb );
 
-	@media ( max-width: 435px ) {
+	@media ( width < $breakpoint-medium-phone ) {
 		width: 100% !important;
 	}
 

@@ -37,7 +37,7 @@ License: MIT
 		padding-left: 5px;
 	}
 
-	@media ( min-width: 576px ) {
+	@media ( width >= $breakpoint-large-phone ) {
 		.lp-d-sm-block {
 			display: block !important;
 		}
@@ -62,7 +62,7 @@ License: MIT
 		}
 	}
 
-	@media ( min-width: 768px ) {
+	@media ( width >= $breakpoint-tablet ) {
 		.lp-d-md-block {
 			display: block !important;
 		}
@@ -87,7 +87,7 @@ License: MIT
 		}
 	}
 
-	@media ( min-width: 1024px ) {
+	@media ( width >= $breakpoint-small-desktop ) {
 		.lp-d-lg-block {
 			display: block !important;
 		}
@@ -112,7 +112,7 @@ License: MIT
 		}
 	}
 
-	@media ( min-width: 1440px ) {
+	@media ( width >= $breakpoint-medium-desktop ) {
 		.lp-d-xl-block {
 			display: block !important;
 		}
@@ -137,7 +137,7 @@ License: MIT
 		}
 	}
 
-	@media ( min-width: 1560px ) {
+	@media ( width >= $breakpoint-large-desktop ) {
 		.lp-d-xxl-block {
 			display: block !important;
 		}
@@ -162,7 +162,7 @@ License: MIT
 		}
 	}
 
-	@media ( min-width: 2160px ) {
+	@media ( width >= $breakpoint-xxl-desktop ) {
 		.lp-d-xxxl-block {
 			display: block !important;
 		}
@@ -196,14 +196,14 @@ License: MIT
 		max-width: 100%;
 	}
 
-	@media ( min-width: 1560px ) {
+	@media ( width >= $breakpoint-large-desktop ) {
 		.lp-col-lg-5 {
 			flex: 0 0 50% !important;
 			max-width: 50% !important;
 		}
 	}
 
-	@media ( min-width: 2160px ) {
+	@media ( width >= $breakpoint-xxl-desktop ) {
 		.lp-col-lg-6 {
 			flex: 0 0 50% !important;
 			max-width: 50% !important;
@@ -555,7 +555,7 @@ License: MIT
 	margin-left: 91.6666666667%;
 }
 
-@media ( min-width: 576px ) {
+@media ( width >= $breakpoint-large-phone ) {
 	.lp-col-sm {
 		flex-basis: 0;
 		flex-grow: 1;
@@ -767,7 +767,7 @@ License: MIT
 	}
 }
 
-@media ( min-width: 768px ) {
+@media ( width >= $breakpoint-tablet ) {
 	.lp-col-md {
 		flex-basis: 0;
 		flex-grow: 1;
@@ -979,7 +979,7 @@ License: MIT
 	}
 }
 
-@media ( min-width: 1024px ) {
+@media ( width >= $breakpoint-small-desktop ) {
 	.lp-col-lg {
 		flex-basis: 0;
 		flex-grow: 1;
@@ -1191,7 +1191,7 @@ License: MIT
 	}
 }
 
-@media ( min-width: 1440px ) {
+@media ( width >= $breakpoint-medium-desktop ) {
 	.lp-col-xl {
 		flex-basis: 0;
 		flex-grow: 1;
@@ -1403,7 +1403,7 @@ License: MIT
 	}
 }
 
-@media ( min-width: 1560px ) {
+@media ( width >= $breakpoint-large-desktop ) {
 	.lp-col-xxl {
 		flex-basis: 0;
 		flex-grow: 1;
@@ -1615,7 +1615,7 @@ License: MIT
 	}
 }
 
-@media ( min-width: 2160px ) {
+@media ( width >= $breakpoint-xxl-desktop ) {
 	.lp-col-xxxl {
 		flex-basis: 0;
 		flex-grow: 1;

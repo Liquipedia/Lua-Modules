@@ -19,7 +19,7 @@ local TOMORROW = DateExt.toYmdInUtc(DateExt.getCurrentTimestamp() + DateExt.days
 local TeamTabs = {}
 
 ---@param frame Frame
----@return Widget?
+---@return VNode?
 function TeamTabs.run(frame)
 	local args = Arguments.getArgs(frame)
 
@@ -73,7 +73,7 @@ end
 ---@param team string
 ---@param showPlayerSubTabs boolean
 ---@param currentTab integer?
----@return Widget?
+---@return VNode?
 function TeamTabs._display(team, showPlayerSubTabs, currentTab)
 	local tabArgs = {
 		name1 = 'Overview',

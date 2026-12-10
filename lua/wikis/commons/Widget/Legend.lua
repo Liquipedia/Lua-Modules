@@ -8,7 +8,6 @@
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
-local Json = Lua.import('Module:Json')
 local Logic = Lua.import('Module:Logic')
 
 local Component = Lua.import('Module:Widget/Component')
@@ -30,11 +29,10 @@ LegendComponent.defaultProps = {
 }
 
 ---@param props table
----@return Widget
+---@return VNode
 function LegendComponent.render(props)
 	return GeneralCollapsible{
 		shouldCollapse = Logic.readBool(props.shouldCollapse),
-		collapseAreaClasses = {},
 		classes = {'legend'},
 		titleWidget = LegendComponent._createHeader(props),
 		children = WidgetUtil.collect(
@@ -46,6 +44,7 @@ function LegendComponent.render(props)
 end
 
 ---@private
+---@param props table
 ---@return VNode
 function LegendComponent._createHeader(props)
 	return Html.Div{
@@ -62,14 +61,11 @@ function LegendComponent._createHeader(props)
 end
 
 ---@private
+---@param props table
 ---@return VNode?
 function LegendComponent._createColorSection(props)
-	local sectionData = Json.parseIfString(props.color)
-	if Logic.isEmpty(sectionData) then
-		return
-	end
 	local labels = Array.map(LABEL_COLORS, function (labelColor)
-		local labelText = sectionData[labelColor]
+		local labelText = props[labelColor]
 		if Logic.isEmpty(labelText) then
 			return
 		end
@@ -96,13 +92,10 @@ function LegendComponent._createColorSection(props)
 end
 
 ---@private
+---@param props table
 ---@return VNode?
 function LegendComponent._createPointsSection(props)
-	local sectionData = Json.parseIfString(props.points)
-	if not sectionData then
-		return
-	end
-	local pointsText = sectionData[1] or sectionData.points
+	local pointsText = props.points
 	if Logic.isEmpty(pointsText) then
 		return
 	end
@@ -122,6 +115,7 @@ function LegendComponent._createPointsSection(props)
 end
 
 ---@private
+---@param props table
 ---@return VNode?
 function LegendComponent._createNumberSection(props)
 	if not Logic.readBool(props.showNumberSection) then

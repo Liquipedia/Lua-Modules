@@ -224,7 +224,7 @@ function CustomSkill:_calculateDamageHealTotalAndDps(prefix)
 end
 
 ---@param prefix string
----@return Widget[]
+---@return VNode[]
 function CustomSkill:_damageHealDisplay(prefix)
 	local value = self.args[prefix]
 	local overTime = self.args[prefix .. '_over_time']
@@ -367,7 +367,7 @@ function CustomSkill:_processPatchFromId(key)
 end
 
 ---@param patch string?
----@return Widget?
+---@return VNode?
 function CustomSkill._deprecatedWarning(patch)
 	if not patch then return end
 
