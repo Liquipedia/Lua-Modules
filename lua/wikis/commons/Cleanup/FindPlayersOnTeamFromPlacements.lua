@@ -1,6 +1,6 @@
 ---
 -- @Liquipedia
--- page=Module:FindPlayersOnTeamFromPlacements
+-- page=Module:Cleanup/FindPlayersOnTeamFromPlacements
 --
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
