@@ -46,11 +46,12 @@ function DisplayHelper.addOpponentHighlight(node, opponent)
 		:attr('aria-label', Opponent.toName(opponent))
 end
 
----@param props HtmlNodeProps
----@param opponent standardOpponent
----@return HtmlNodeProps
+---@generic T: HtmlNodeProps
+---@param props T
+---@param opponent standardOpponent?
+---@return T
 function DisplayHelper.addOpponentHighlightToProps(props, opponent)
-	if Opponent.isTbd(opponent) then
+	if not opponent or Opponent.isTbd(opponent) then
 		return props
 	end
 	props.classes = props.classes or {}
@@ -122,7 +123,7 @@ function DisplayHelper.createSubstitutesComment(match)
 		---@cast substitutions MatchGroupInputSubstituteInformation[]
 
 		Array.forEach(substitutions, function(substitution)
-			if Logic.isEmpty(substitution.substitute) then
+			if substitution.hideComment or Logic.isEmpty(substitution.substitute) then
 				return
 			end
 
@@ -184,7 +185,7 @@ end
 
 ---Creates display components for caster(s).
 ---@param casters {name: string?, displayName: string?, flag: string?}[]
----@return (string|Widget|nil)[]
+---@return (string|VNode|nil)[]
 function DisplayHelper.createCastersDisplay(casters)
 	return Array.map(casters, function(caster)
 		if not caster.name then

@@ -65,7 +65,7 @@
 	padding: 2px;
 	position: relative;
 
-	@media only screen and ( max-width: 768px ) {
+	@media only screen and ( width < $breakpoint-tablet ) {
 		--match-width: var( --match-width-mobile ) !important;
 	}
 }
@@ -278,7 +278,7 @@
 		color: var( --clr-on-background, #373737 );
 	}
 
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		.block-player > .flag {
 			display: none;
 		}
@@ -367,11 +367,11 @@
 	font-size: 13px;
 	line-height: 1.48;
 
-	@media ( max-width: 435px ) {
+	@media ( width < $breakpoint-medium-phone ) {
 		width: 100% !important;
 	}
 
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		max-width: 100%;
 	}
 
@@ -505,13 +505,13 @@
 	position: absolute;
 	z-index: 19;
 
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		position: fixed;
 		bottom: unset;
 		left: 1rem !important;
 		right: 1rem;
 		top: calc( 50% - 1.4375rem ) !important; // 1.4375rem = 4.1875rem - 2.75rem
-		max-height: calc( 100dvh - ( 2.75rem + 4.1875rem  ) );
+		max-height: calc( 100dvh - ( 2.75rem + 4.1875rem ) );
 		width: auto !important;
 		transform: translateY( -50% );
 		z-index: 22;
@@ -546,7 +546,7 @@
 			max-height: calc( 100dvh - ( 2.75rem + 4.1875rem + 3.5rem ) ); // 3.5rem for the switcher (compared to .brkts-popup.brkts-match-info-popup)
 		}
 
-		@media ( width > 768px ) {
+		@media ( width >= $breakpoint-tablet ) {
 			max-height: 65vh;
 
 			.toggle-area & {
@@ -571,7 +571,7 @@
 	.brkts-popup-close-button {
 		display: none;
 
-		@media ( max-width: 768px ) {
+		@media ( width < $breakpoint-tablet ) {
 			display: inline-flex;
 			justify-content: center;
 			align-items: center;
@@ -588,7 +588,7 @@
 
 	&:has( > .toggle-area ) {
 		.brkts-popup-close-button {
-			@media ( max-width: 768px ) {
+			@media ( width < $breakpoint-tablet ) {
 				top: 3.5rem;
 			}
 		}
@@ -597,7 +597,7 @@
 
 // Adds backdrop for mobile popup
 .main-container:has( ~ .brkts-match-info-popup ) {
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		&::before {
 			content: "";
 			position: fixed;
@@ -611,7 +611,7 @@
 
 /* Can remove after purge */
 .brkts-popup:not( .brkts-match-info-popup ) {
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		width: 100% !important;
 	}
 }
@@ -652,7 +652,7 @@ div.brkts-popup-body-element-thumbs {
 .brkts-popup-body-element-cr-placeholder {
 	height: 58px;
 
-	@media only screen and ( max-width: 768px ) {
+	@media only screen and ( width < $breakpoint-tablet ) {
 		height: 50px;
 	}
 }
@@ -741,6 +741,107 @@ div.brkts-popup-body-element-thumbs {
 	}
 }
 
+.brkts-popup-game-detail {
+	display: grid;
+	grid-template-columns: min-content 1fr 1fr min-content;
+	background-color: var( --clr-on-surface-light-primary-4 );
+	padding: 0.5rem;
+	border-radius: 0.5rem;
+	row-gap: 0.25rem;
+
+	.theme--dark & {
+		background-color: var( --clr-on-surface-dark-primary-4 );
+	}
+
+	&.with-center-column {
+		grid-template-columns: min-content 2fr 1fr 2fr min-content;
+	}
+
+	&-container {
+		display: contents;
+
+		&-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			padding-top: 0.25rem;
+
+			> b {
+				font-size: 0.875rem;
+			}
+		}
+	}
+
+	&-header {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+		place-items: center;
+
+		&-summary {
+			grid-column: 2 / -2;
+			font-size: 0.875rem;
+			font-weight: bold;
+		}
+	}
+
+	&-player {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+		column-gap: 0.25rem;
+		justify-items: start;
+
+		&.flipped {
+			direction: rtl;
+		}
+
+		&-container {
+			display: grid;
+			grid-column: span 2;
+			grid-template-columns: subgrid;
+			row-gap: 0.25rem;
+		}
+
+		&-character {
+			align-self: center;
+			grid-row: span 3;
+		}
+
+		&-stats {
+			display: flex;
+			gap: 0.25rem;
+		}
+	}
+
+	.damage-bar {
+		background: linear-gradient( to right, var( --left-bar-color, transparent ) var( --left-bar-length ), var( --right-bar-color, transparent ) var( --left-bar-length ) calc( 100% - var( --left-bar-length ) ) );
+		height: 0.25rem;
+		width: 90%;
+	}
+
+	.stat-diff {
+		display: grid;
+		grid-template-columns: 1fr 2fr 1fr;
+		place-items: center;
+
+		> div {
+			display: grid;
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
+			place-items: center;
+
+			&:has( > :only-child ) {
+				display: contents;
+
+				> :only-child {
+					grid-column: 1 / -1;
+				}
+			}
+		}
+	}
+}
+
 .brkts-champion-icon {
 	gap: 0.125rem;
 	display: flex;
@@ -751,7 +852,7 @@ div.brkts-popup-body-element-thumbs {
 		border-radius: 0.25rem;
 		object-fit: cover;
 
-		@media ( max-width: 768px ) {
+		@media ( width < $breakpoint-tablet ) {
 			width: 1.25rem;
 			height: 1.25rem;
 		}
@@ -999,19 +1100,33 @@ div.brkts-popup-body-element-thumbs {
 	&-row {
 		display: grid;
 		grid-column: 1 / -1;
-		grid-template-columns: subgrid;
 		padding: 0.5rem;
 
-		> :nth-child( 3n + 1 ) {
-			text-align: left;
+		&:not( .decider ) {
+			grid-template-columns: subgrid;
+
+			> :nth-child( 3n + 1 ) {
+				text-align: left;
+			}
+
+			> :nth-child( 3n + 2 ) {
+				text-align: center;
+			}
+
+			> :nth-child( 3n ) {
+				text-align: right;
+			}
 		}
 
-		> :nth-child( 3n + 2 ) {
-			text-align: center;
-		}
+		&.decider {
+			grid-template-columns: repeat( 2, 1fr );
+			align-items: center;
+			justify-content: center;
+			gap: 0.5rem;
 
-		> :nth-child( 3n ) {
-			text-align: right;
+			> :first-child {
+				justify-self: end;
+			}
 		}
 
 		&:nth-child( even ) {
@@ -1206,7 +1321,7 @@ div.brkts-popup-body-element-thumbs {
 
 	> .flag {
 		margin-right: 4px;
-		flex: 0 0;
+		flex: none;
 	}
 }
 
@@ -1226,7 +1341,7 @@ div.brkts-popup-body-element-thumbs {
 	gap: 4px;
 	width: 100%;
 
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		gap: 2px;
 	}
 
@@ -1285,7 +1400,7 @@ div.brkts-popup-body-element-thumbs {
 		pointer-events: none;
 	}
 
-	@media ( max-width: 767px ) {
+	@media ( width < $breakpoint-tablet ) {
 		&.visible-xs {
 			display: flex !important;
 		}
@@ -1458,7 +1573,7 @@ div.brkts-opponent-hover {
 
 .block-player > .race {
 	margin-right: 4px;
-	flex: 0 0;
+	flex: none;
 }
 
 .block-player.flipped > .race {
@@ -1575,7 +1690,7 @@ div.brkts-opponent-hover {
 * Adjusted team display styling
 */
 
-@media ( max-width: 768px ) {
+@media ( width < $breakpoint-tablet ) {
 	.brkts-bracket {
 		--brkts-team-icon-width: 30px;
 	}

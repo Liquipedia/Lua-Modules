@@ -15,7 +15,7 @@ local SquadController = Lua.import('Module:Features/Squad/Controller')
 local CustomSquad = {}
 
 ---@param frame Frame
----@return Widget
+---@return VNode
 function CustomSquad.run(frame)
 	local args = Arguments.getArgs(frame)
 	return Context.Provider{

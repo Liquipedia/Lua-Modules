@@ -94,7 +94,7 @@ end
 
 -- template entry point
 ---@param frame Frame
----@return Widget?
+---@return VNode?
 function BroadcastTalentTable.run(frame)
 	return BroadcastTalentTable(Arguments.getArgs(frame)):create()
 end
@@ -210,7 +210,7 @@ function BroadcastTalentTable:_fetchTournaments()
 end
 
 --- Creates the display
----@return Widget?
+---@return VNode?
 function BroadcastTalentTable:create()
 	if not self.tournaments then
 		return
@@ -264,7 +264,7 @@ function BroadcastTalentTable:create()
 end
 
 ---@private
----@return Widget
+---@return VNode
 function BroadcastTalentTable:_header()
 	return TableWidgets.TableHeader{children = {
 		TableWidgets.Row{children = WidgetUtil.collect(
@@ -283,7 +283,7 @@ end
 
 ---@private
 ---@param separatorTitle string|number?
----@return Widget?
+---@return VNode?
 function BroadcastTalentTable._separator(separatorTitle)
 	if Logic.isEmpty(separatorTitle) then
 		return
@@ -302,7 +302,7 @@ end
 
 ---@private
 ---@param broadcast EnrichedBroadcast
----@return Widget?
+---@return VNode?
 function BroadcastTalentTable:_row(broadcast)
 	local tournament = Tournament.getTournament(broadcast.parent)
 	if not tournament then
@@ -378,7 +378,7 @@ end
 ---@private
 ---@param broadcast EnrichedBroadcast
 ---@param tournament StandardTournament
----@return string|Widget
+---@return string|VNode
 function BroadcastTalentTable:_partnerList(broadcast, tournament)
 	local partners = self:_getPartners(broadcast)
 
@@ -451,7 +451,7 @@ function BroadcastTalentTable._removeDuplicatePartners(partners)
 end
 
 ---@private
----@return Widget
+---@return VNode
 function BroadcastTalentTable:_footer()
 	return Html.Small{children = {
 		Html.Span{

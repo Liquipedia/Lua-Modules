@@ -18,7 +18,7 @@ local Icon = Lua.import('Module:Widget/Image/Icon/Fontawesome')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 ---@class DropdownItemProps: LinkComponentProps
----@field icon string|Widget?
+---@field icon Renderable?
 ---@field classes string[]?
 ---@field attributes table?
 

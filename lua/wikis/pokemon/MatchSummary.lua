@@ -5,8 +5,6 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local CustomMatchSummary = {}
-
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
@@ -15,10 +13,19 @@ local Operator = Lua.import('Module:Operator')
 
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
-local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local MAX_NUM_BANS = 5
 local NUM_CHAMPIONS_PICK = 5
+
+---@class PokemonMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+local GameRowComponentProps = {}
+
+local PokemonMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+
+---@class PokemonMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = PokemonMatchSummaryGameRow,
+}
 
 ---@param args table
 ---@return Renderable
@@ -27,49 +34,47 @@ function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, options)
 end
 
----@param game MatchGroupUtilGame
----@param gameIndex integer
----@return Renderable?
-function CustomMatchSummary.createGame(game, gameIndex)
-	local extradata = game.extradata or {}
-
+---@param extradata table
+---@param opponentIndex integer
+---@return string[]?
+function CustomMatchSummary._buildCharacterList(extradata, opponentIndex)
 	-- TODO: Change to use participant data
-	local characterData = {
-		MatchSummary.buildCharacterList(extradata, 'team1champion', NUM_CHAMPIONS_PICK),
-		MatchSummary.buildCharacterList(extradata, 'team2champion', NUM_CHAMPIONS_PICK),
-	}
+	return MatchSummary.buildCharacterList(extradata, 'team' .. opponentIndex .. 'champion', NUM_CHAMPIONS_PICK)
+end
 
-	local scores = Array.map(game.opponents, Operator.property('score'))
-
-	if Logic.isEmpty(scores) and Logic.isEmpty(game.winner) and Logic.isDeepEmpty(characterData) then
-		return nil
+---@param game MatchGroupUtilGame
+---@return boolean
+function CustomMatchSummary.gameFilter(game)
+	if Logic.isNotEmpty(Array.map(game.opponents, Operator.property('score'))) or Logic.isNotEmpty(game.winner) then
+		return true
 	end
+	local extradata = game.extradata or {}
+	return Logic.isNotDeepEmpty({
+		CustomMatchSummary._buildCharacterList(extradata, 1),
+		CustomMatchSummary._buildCharacterList(extradata, 2),
+	})
+end
 
-	local score
-	if Logic.isNotEmpty(scores) then
-		score = table.concat(scores, '-')
-	end
+---@param props MatchSummaryGameRowProps
+---@return string
+function GameRowComponentProps.createGameOverview(props)
+	return 'Game ' .. props.gameIndex
+end
 
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game'},
-		children = WidgetUtil.collect(
-			MatchSummaryWidgets.Characters{
-				flipped = false,
-				characters = characterData[1],
-				bg = 'brkts-popup-side-color brkts-popup-side-color--' .. (extradata.team1side or ''),
-				date = game.date,
-			},
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = 1},
-			MatchSummaryWidgets.GameCenter{children = score or ('Game ' .. gameIndex)},
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = 2},
-			MatchSummaryWidgets.Characters{
-				flipped = true,
-				characters = characterData[2],
-				bg = 'brkts-popup-side-color brkts-popup-side-color--' .. (extradata.team2side or ''),
-				date = game.date,
-			},
-			MatchSummaryWidgets.GameComment{children = game.comment}
-		)
+---@param props MatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return Renderable[]
+function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
+	local game = props.game
+	local extradata = game.extradata or {}
+	return {
+		MatchSummaryWidgets.Characters{
+			flipped = opponentIndex == 2,
+			characters = CustomMatchSummary._buildCharacterList(extradata, opponentIndex),
+			bg = 'brkts-popup-side-color brkts-popup-side-color--' .. (extradata['team' .. opponentIndex .. 'side'] or ''),
+			date = game.date,
+		},
+		MatchSummaryWidgets.GameRow.scoreDisplay(game, opponentIndex),
 	}
 end
 

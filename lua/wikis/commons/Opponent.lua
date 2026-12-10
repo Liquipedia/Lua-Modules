@@ -130,10 +130,9 @@ function Opponent.blank(type)
 		local partySize = Opponent.partySize(type) --[[@as integer]]
 		return {
 			type = type,
-			players = Array.map(
-				Array.range(1, partySize),
-				function(_) return {displayName = ''} end
-			),
+			players = Array.mapRange(1, partySize, function(_)
+				return {displayName = ''}
+			end),
 			extradata = {},
 		}
 	else
@@ -151,10 +150,9 @@ function Opponent.tbd(type)
 		local partySize = Opponent.partySize(type) --[[@as integer]]
 		return {
 			type = type,
-			players = Array.map(
-				Array.range(1, partySize),
-				function(_) return {displayName = 'TBD'} end
-			),
+			players = Array.mapRange(1, partySize, function(_)
+				return {displayName = 'TBD'}
+			end),
 			extradata = {},
 		}
 	else
@@ -296,6 +294,10 @@ function Opponent.same(opponent1, opponent2)
 		end
 		-- Remove gsub once underscore storage is sorted out
 		return (player.pageName:gsub(' ', '_'))
+	end
+
+	if opponent1.type == Opponent.solo then
+		return getPageName(opponent1.players[1] or {}) == getPageName(opponent2.players[1] or {})
 	end
 
 	return Array.equals(
