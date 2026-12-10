@@ -12,12 +12,21 @@ local Array = Lua.import('Module:Array')
 local Operator = Lua.import('Module:Operator')
 local Table = Lua.import('Module:Table')
 
-local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
+
+local Html = Lua.import('Module:Widget/Html')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
-local CustomMatchSummary = {}
+---@class ClashofClansMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+local GameRowComponentProps = {}
+
+local ClashofClansMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+
+---@class ClashofClansMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = ClashofClansMatchSummaryGameRow,
+}
 
 ---@param args table
 ---@return Renderable
@@ -25,62 +34,44 @@ function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, {width = '400px'})
 end
 
-function CustomMatchSummary._gameScore(game, opponentIndex)
-	return mw.html.create('div')
-		:css('width', '16px')
-		:wikitext(DisplayHelper.MapScore(game.opponents[opponentIndex], game.status))
-end
-
-function CustomMatchSummary._percentage(game, opponentIndex)
-	local percentage = game.extradata.percentages[opponentIndex]
-
-	if not percentage then return end
-
-	return mw.html.create('div')
-		:css('font-size', '80%')
-		:css('width', '48px')
-		:wikitext(Abbreviation.make{text = '(' .. percentage .. '%)', title = 'Average Damage Percentage'})
-end
-
-function CustomMatchSummary._time(game, opponentIndex)
-	local time = game.extradata.times[opponentIndex]
-
-	if not time then return end
-
-	return mw.html.create('div')
-		:css('font-size', '80%')
-		:css('width', '40px')
-		:wikitext(Abbreviation.make{text = '(' .. os.date('%M:%S', time) .. ')', title = 'Total Time'})
-end
-
 ---@param game MatchGroupUtilGame
----@param gameIndex integer
----@return Renderable?
-function CustomMatchSummary.createGame(game, gameIndex)
-	local scores = Array.map(game.opponents, Operator.property('score'))
-	if Table.isEmpty(scores) then
-		return
-	end
+---@return boolean
+function CustomMatchSummary.gameFilter(game)
+	return Table.isNotEmpty(Array.map(game.opponents, Operator.property('score')))
+end
 
-	local function makeTeamSection(opponentIndex)
-		return {
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = opponentIndex},
-			CustomMatchSummary._gameScore(game, opponentIndex),
-			CustomMatchSummary._percentage(game, opponentIndex),
-			CustomMatchSummary._time(game, opponentIndex)
-		}
+---@param props MatchSummaryGameRowProps
+---@return string
+function GameRowComponentProps.createGameOverview(props)
+	local gameName = 'Game ' .. props.gameIndex
+	if props.game.status == 'notplayed' then
+		return '<s>' .. gameName .. '</s>'
 	end
+	return gameName
+end
 
-	game.map = 'Game ' .. gameIndex
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game'},
-		children = WidgetUtil.collect(
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(1)},
-			MatchSummaryWidgets.GameCenter{children = DisplayHelper.Map(game)},
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(2), flipped = true},
-			MatchSummaryWidgets.GameComment{children = game.comment}
-		)
-	}
+---@param props MatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return Renderable[]
+function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
+	local game = props.game
+	local extradata = game.extradata or {}
+	local percentage = (extradata.percentages or {})[opponentIndex]
+	local time = (extradata.times or {})[opponentIndex]
+	return WidgetUtil.collect(
+		Html.Div{
+			css = {width = '16px'},
+			children = MatchSummaryWidgets.GameRow.scoreDisplay(game, opponentIndex),
+		},
+		percentage and Html.Div{
+			css = {['font-size'] = '80%', width = '48px'},
+			children = Abbreviation.make{text = '(' .. percentage .. '%)', title = 'Average Damage Percentage'},
+		} or nil,
+		time and Html.Div{
+			css = {['font-size'] = '80%', width = '40px'},
+			children = Abbreviation.make{text = '(' .. os.date('%M:%S', time) .. ')', title = 'Total Time'},
+		} or nil
+	)
 end
 
 return CustomMatchSummary
