@@ -66,7 +66,6 @@ end
 ---@return table
 function MatchFunctions.getExtraData(match, games, opponents)
 	return {
-		mvp = MatchGroupInputUtil.readMvp(match, opponents),
 		mapveto = MatchGroupInputUtil.getMapVeto(match, ALLOWED_VETOES),
 	}
 end

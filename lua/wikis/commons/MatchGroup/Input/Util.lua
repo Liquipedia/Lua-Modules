@@ -1221,7 +1221,11 @@ function MatchGroupInputUtil.standardProcessMatch(match, Parser, FfaParser, mapP
 
 	match.stream = Streams.processStreams(match)
 	match.extradata = Table.merge(
-		{casters = MatchGroupInputUtil.readCasters(match, {sortCasters = Info.config.match2.sortCasters})},
+		{
+			casters = MatchGroupInputUtil.readCasters(match, {sortCasters = Info.config.match2.sortCasters}),
+			mvp = MatchGroupInputUtil.readMvp(match, opponents),
+			mapveto = MatchGroupInputUtil.getMapVeto(match),
+		},
 		MatchGroupInputUtil.readSetHeaders(matchInput),
 		Parser.getExtraData and Parser.getExtraData(match, games, opponents) or {}
 	)

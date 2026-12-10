@@ -183,7 +183,6 @@ end
 ---@return table
 function MatchFunctions.getExtraData(match, games, opponents)
 	return {
-		mapveto = MatchGroupInputUtil.getMapVeto(match),
 		overturned = Logic.isNotEmpty(match.overturned),
 		featured = MatchFunctions.isFeatured(match, opponents),
 		hidden = Logic.readBool(Variables.varDefault('match_hidden'))

@@ -15,19 +15,27 @@ local MatchGroupInputUtil = Lua.import('Module:MatchGroup/Input/Util')
 
 local CustomMatchGroupInput = {}
 
----@class MarvelrivalsMatchParser: MatchParserInterface
+local OPPONENT_CONFIG = {
+	resolveRedirect = true,
+}
+
+---@class CommonsMatchParser: MatchParserInterface
 local MatchFunctions = {
 	DEFAULT_MODE = 'team',
+	OPPONENT_CONFIG = OPPONENT_CONFIG,
 	getBestOf = MatchGroupInputUtil.getBestOf,
 }
 
----@class MarvelrivalsMapParser: MapParserInterface
+---@class CommonsMapParser: MapParserInterface
 local MapFunctions = {}
 
----@class MarvelrivalsFfaMatchParser: FfaMatchParserInterface
-local FfaMatchFunctions = {}
+---@class CommonsFfaMatchParser: FfaMatchParserInterface
+local FfaMatchFunctions = {
+	DEFAULT_MODE = 'team',
+	OPPONENT_CONFIG = OPPONENT_CONFIG,
+}
 
----@class MarvelrivalsFfaMapParser: FfaMapParserInterface
+---@class CommonsFfaMapParser: FfaMapParserInterface
 local FfaMapFunctions = {}
 
 ---@param match table
@@ -37,9 +45,7 @@ function CustomMatchGroupInput.processMatch(match, options)
 	return MatchGroupInputUtil.standardProcessMatch(match, MatchFunctions, FfaMatchFunctions)
 end
 
---
--- match related functions
---
+-- "Normal" match
 ---@param match table
 ---@param opponents MGIParsedOpponent[]
 ---@return table[]
@@ -52,17 +58,6 @@ end
 function MatchFunctions.calculateMatchScore(maps)
 	return FnUtil.curry(MatchGroupInputUtil.computeMatchScoreFromMapWinners, maps)
 end
-
----@param match table
----@param games table[]
----@param opponents MGIParsedOpponent[]
----@return table[]
-function MatchFunctions.getExtraData(match, games, opponents)
-	return {
-		mvp = MatchGroupInputUtil.readMvp(match, opponents),
-	}
-end
-
 
 --- FFA Match
 

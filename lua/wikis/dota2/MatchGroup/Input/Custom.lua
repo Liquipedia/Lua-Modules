@@ -166,16 +166,6 @@ function MatchFunctions.getHeadToHeadLink(match, opponents)
 	end
 end
 
----@param match table
----@param games table[]
----@param opponents MGIParsedOpponent[]
----@return table
-function MatchFunctions.getExtraData(match, games, opponents)
-	return {
-		mvp = MatchGroupInputUtil.readMvp(match, opponents),
-	}
-end
-
 ---@param map table
 ---@return string?
 function MapFunctions.getMapName(map)
