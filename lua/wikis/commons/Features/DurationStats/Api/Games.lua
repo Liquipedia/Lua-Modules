@@ -14,6 +14,7 @@ local Comparator = Condition.Comparator
 local BooleanOperator = Condition.BooleanOperator
 local ColumnName = Condition.ColumnName
 
+local FnUtil = Lua.import('Module:FnUtil')
 local Lpdb = Lua.import('Module:Lpdb')
 local MatchGroupUtil = Lua.import('Module:MatchGroup/Util')
 
@@ -42,9 +43,10 @@ function Games.fetch(conditions, limit, order)
 end
 
 ---Fetches the match a game belongs to as a standard match.
+---Memoized, as every game of a Bo(X > 1) match asks for the same match.
 ---@param match2id string
 ---@return MatchGroupUtilMatch?
-function Games.fetchMatch(match2id)
+Games.fetchMatch = FnUtil.memoize(function(match2id)
 	local conditions = ConditionTree(BooleanOperator.all):add{
 		ConditionNode(ColumnName('opponent'), Comparator.neq, 'TBD'),
 		ConditionNode(ColumnName('match2id'), Comparator.eq, match2id),
@@ -56,6 +58,6 @@ function Games.fetchMatch(match2id)
 	})[1]
 
 	return record and MatchGroupUtil.matchFromRecord(record) or nil
-end
+end)
 
 return Games
