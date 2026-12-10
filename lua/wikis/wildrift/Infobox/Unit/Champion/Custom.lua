@@ -88,8 +88,8 @@ function CustomInjector:parse(id, widgets)
 	return widgets
 end
 
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomChampion:getCustomCells(widgets)
 	local args = self.args
 	Array.appendWith(

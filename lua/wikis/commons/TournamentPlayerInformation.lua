@@ -57,7 +57,7 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 local TournamentPlayerInfo = Class.new(function(self, ...) self:init(...) end)
 
 ---@param frame Frame
----@return Widget|string
+---@return VNode|string
 function TournamentPlayerInfo.create(frame)
 	local args = Arguments.getArgs(frame)
 	local tournamentPlayerInfo = TournamentPlayerInfo(args)
@@ -243,7 +243,7 @@ function TournamentPlayerInfo:_calculateAgeData(players)
 	}
 end
 
----@return Widget
+---@return VNode
 function TournamentPlayerInfo:build()
 	return Html.Fragment{children = WidgetUtil.collect(
 		self:buildIntro(),
@@ -258,7 +258,7 @@ function TournamentPlayerInfo:build()
 end
 
 ---@protected
----@return Widget
+---@return VNode
 function TournamentPlayerInfo:buildIntro()
 	local tournament = self.tournament
 	return Div{
@@ -298,7 +298,7 @@ end
 
 ---@private
 ---@param player EnrichedStandardPlayer
----@return (string|integer|Widget|Html)[]
+---@return Renderable[]
 function TournamentPlayerInfo:_displayPlayerWithAge(player)
 	return {
 		PlayerDisplay.InlinePlayer{player = player},
@@ -309,7 +309,7 @@ function TournamentPlayerInfo:_displayPlayerWithAge(player)
 end
 
 ---@protected
----@return Widget?
+---@return VNode?
 function TournamentPlayerInfo:buildOverallAgeTable()
 	local overallData = self:_calculateAgeData(self.data)
 	if not overallData then
@@ -335,7 +335,7 @@ function TournamentPlayerInfo:buildOverallAgeTable()
 end
 
 ---@protected
----@return Widget?
+---@return VNode?
 function TournamentPlayerInfo:buildTeamAgeTable()
 	if self:_hasNoTeamOpponents(self.data) then
 		return
@@ -347,7 +347,7 @@ function TournamentPlayerInfo:buildTeamAgeTable()
 		return
 	end
 
-	---@type Widget[]
+	---@type VNode[]
 	local teamTableRows = {}
 
 	for team, teamData in Table.iter.spairs(ageDataByTeam, function (tbl, a, b)
@@ -364,13 +364,12 @@ function TournamentPlayerInfo:buildTeamAgeTable()
 		}})
 	end
 
+	local collapseText = '4 to ' .. #teamTableRows
+
 	return TableWidgets.Table{
-		tableClasses = {'prizepooltable', 'collapsed'},
-		tableAttributes = {
-			['data-cutafter'] = 3,
-			['data-opentext'] = '4 to ' .. #teamTableRows,
-			['data-closetext'] = '4 to ' .. #teamTableRows
-		},
+		collapseAfter = #teamTableRows > 3 and 3 or nil,
+		expandText = collapseText,
+		collapseText = collapseText,
 		css = {
 			margin = '1em 0',
 		},
@@ -389,7 +388,7 @@ function TournamentPlayerInfo:buildTeamAgeTable()
 end
 
 ---@protected
----@return Widget
+---@return VNode
 function TournamentPlayerInfo:buildPlayersTable()
 	return TableWidgets.Table{
 		css = {margin = '10px 0'},
@@ -441,7 +440,7 @@ end
 
 ---@protected
 ---@param player EnrichedStandardPlayer
----@return Widget
+---@return VNode
 function TournamentPlayerInfo:buildPlayerRow(player)
 	---@return string|(string|integer)[]?
 	local function displayBirthDateWithAge()

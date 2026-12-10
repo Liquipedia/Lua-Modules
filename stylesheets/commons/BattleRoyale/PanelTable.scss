@@ -120,7 +120,7 @@ Author(s): Elysienna
 				& .cell--match-points,
 				& .cell--total-points {
 					.panel-table__cell-icon {
-						@media ( max-width: 767px ) {
+						@media ( width < $breakpoint-tablet ) {
 							display: none;
 						}
 					}
@@ -412,7 +412,7 @@ Author(s): Elysienna
 		&--rank {
 			flex-basis: 6.375rem;
 
-			@media ( max-width: 767px ) {
+			@media ( width < $breakpoint-tablet ) {
 				flex-basis: 4.6875rem;
 			}
 		}
@@ -422,7 +422,7 @@ Author(s): Elysienna
 			flex-grow: 0;
 			overflow: hidden;
 
-			@media ( max-width: 767px ) {
+			@media ( width < $breakpoint-tablet ) {
 				flex-basis: 8.375rem;
 			}
 		}
@@ -433,7 +433,7 @@ Author(s): Elysienna
 			justify-content: flex-end;
 			font-weight: bold;
 
-			@media ( max-width: 767px ) {
+			@media ( width < $breakpoint-tablet ) {
 				flex-basis: 4.25rem;
 			}
 		}
@@ -442,7 +442,7 @@ Author(s): Elysienna
 			flex-basis: 7.25rem;
 			flex-grow: 0;
 
-			@media ( max-width: 767px ) {
+			@media ( width < $breakpoint-tablet ) {
 				flex-basis: 4.6875rem;
 			}
 		}
@@ -451,7 +451,7 @@ Author(s): Elysienna
 			justify-content: flex-end;
 			flex-basis: 12rem;
 
-			@media ( max-width: 767px ) {
+			@media ( width < $breakpoint-tablet ) {
 				flex-basis: 9.375rem;
 			}
 		}
@@ -460,7 +460,7 @@ Author(s): Elysienna
 			justify-content: flex-end;
 			flex-basis: 12rem;
 
-			@media ( max-width: 767px ) {
+			@media ( width < $breakpoint-tablet ) {
 				flex-basis: 7rem;
 			}
 		}
@@ -484,7 +484,7 @@ Author(s): Elysienna
 			flex: 1;
 			border: 0;
 
-			@media ( min-width: 768px ) {
+			@media ( width >= $breakpoint-tablet ) {
 				overflow: hidden;
 			}
 		}
@@ -497,7 +497,7 @@ Author(s): Elysienna
 			align-items: unset;
 			min-width: 15.875rem;
 
-			@media ( min-width: 768px ) {
+			@media ( width >= $breakpoint-tablet ) {
 				overflow: hidden;
 				scroll-behavior: smooth;
 			}

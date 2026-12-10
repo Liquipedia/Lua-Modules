@@ -41,7 +41,7 @@ Cell.defaultOptions = {
 }
 
 ---@param props CellWidgetProps
----@return Widget?
+---@return VNode?
 function Cell.render(props)
 	local name = assert(Logic.nilIfEmpty(props.name))
 	local children = props.children
@@ -79,7 +79,8 @@ end
 
 ---@private
 ---@param mappedChildren Renderable[]
----@return Widget
+---@param options CellWidgetOptions
+---@return VNode
 function Cell._buildChildrenContainer(mappedChildren, options)
 	local widgetProps = {
 		children = Array.interleave(mappedChildren, options.separator)

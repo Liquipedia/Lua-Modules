@@ -251,7 +251,7 @@ $tabs-bg-hover-dark: var( --clr-on-surface-dark-primary-8 );
 		margin-bottom: 0.25rem;
 	}
 
-	@media ( max-width: 767px ) {
+	@media ( width < $breakpoint-tablet ) {
 		&[ data-mobile-dropdown-ready ] > .tabs-nav-wrapper {
 			display: none;
 		}
@@ -463,7 +463,7 @@ $tabs-bg-hover-dark: var( --clr-on-surface-dark-primary-8 );
 		}
 	}
 
-	@media ( max-width: 767px ) {
+	@media ( width < $breakpoint-tablet ) {
 		> .dropdown-widget {
 			display: none;
 		}

@@ -36,7 +36,7 @@ local Attack = {}
 ---@param argsJson string
 ---@param attackIndex integer
 ---@param faction string
----@return Widget[]?
+---@return VNode[]?
 function Attack.run(argsJson, attackIndex, faction)
 	local args = Json.parseIfTable(argsJson)
 	if not args then return end

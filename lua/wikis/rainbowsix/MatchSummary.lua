@@ -35,9 +35,6 @@ local ROUND_ICONS = {
 	},
 }
 
----@class RainbowsixMatchSummary: CustomMatchSummaryInterface
-local CustomMatchSummary = {}
-
 ---@class RainbowsixMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
 local GameRowComponentProps = {
 	createGameOverview = MatchSummaryWidgets.GameRow.mapDisplay,
@@ -45,37 +42,33 @@ local GameRowComponentProps = {
 
 local RainbowsixMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
 
+---@class RainbowsixMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = RainbowsixMatchSummaryGameRow,
+}
+
 ---@param args table
 ---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
 end
 
----@param match MatchGroupUtilMatch
----@return VNode[]
-function CustomMatchSummary.createBody(match)
+---@param game MatchGroupUtilGame
+---@return boolean
+function CustomMatchSummary.gameFilter(game)
+	return Logic.isNotEmpty(game.map)
+end
 
-	local characterBansData = Array.map(match.games, function(game)
+---@param games MatchGroupUtilGame[]
+---@return table[]
+function CustomMatchSummary.buildCharacterBanData(games)
+	return Array.map(games, function(game)
 		local extradata = game.extradata or {}
 		return {
 			extradata.t1bans,
 			extradata.t2bans,
 		}
 	end)
-
-	return {
-		MatchSummaryWidgets.GamesContainer{
-			children = Array.map(match.games, function (game, gameIndex)
-				if Logic.isEmpty(game.map) then
-					return
-				end
-				return RainbowsixMatchSummaryGameRow{game = game, gameIndex = gameIndex}
-			end)
-		},
-		MatchSummaryWidgets.Mvp(match.extradata.mvp),
-		MatchSummaryWidgets.MapVeto(MatchSummary.preProcessMapVeto(match.extradata.mapveto, {game = match.game})),
-		MatchSummaryWidgets.CharacterBanTable{bans = characterBansData, date = match.date}
-	}
 end
 
 ---@private

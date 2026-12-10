@@ -20,11 +20,12 @@ local Variables = Lua.import('Module:Variables')
 local Injector = Lua.import('Module:Widget/Injector')
 local League = Lua.import('Module:Infobox/League')
 
-local Widgets = Lua.import('Module:Widget/All')
+local Widgets = Lua.import('Module:Widget/Infobox/All')
 local Cell = Widgets.Cell
 local Title = Widgets.Title
 local Chronology = Widgets.Chronology
 local Center = Widgets.Center
+local NoWrap = Widgets.NoWrap
 
 local BASE_CURRENCY = 'USD'
 local CURRENCY_DISPLAY_PRECISION = 0
@@ -68,6 +69,7 @@ function CustomLeague.run(frame)
 	-- Clean numeric inputs
 	args.prizepool = CustomLeague._cleanNumericInput(args.prizepool)
 	args.doublesprizepool = CustomLeague._cleanNumericInput(args.doublesprizepool)
+	args.doublesprizepoolusd = CustomLeague._cleanNumericInput(args.doublesprizepoolusd)
 	args.player_number = CustomLeague._cleanNumericInput(args.player_number)
 	args.doubles_number = CustomLeague._cleanNumericInput(args.doubles_number)
 	args.singlesfee = CustomLeague._cleanNumericInput(args.singlesfee)
@@ -152,8 +154,8 @@ function CustomLeague:customParseArguments(args)
 end
 
 --- @param id string
---- @param widgets Widget[]
---- @return Widget[]
+--- @param widgets Renderable[]
+--- @return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local league = self.caller
 	local args = league.args
@@ -173,16 +175,20 @@ function CustomInjector:parse(id, widgets)
 			self.caller:_createCircuitInformation(widgets, '2')
 		end
 
-		local singles = Array.map(league:getAllArgsForBase(args, 's_stage'), CustomLeague._createNoWrappingSpan)
-		if #singles > 0 then
-			table.insert(widgets, Title{children = 'Singles Stages'})
-			table.insert(widgets, Center{children = {table.concat(singles, '&nbsp;• ')}})
+		local makeStage = function(stage)
+			return NoWrap{children = stage}
 		end
 
-		local doubles = Array.map(league:getAllArgsForBase(args, 'd_stage'), CustomLeague._createNoWrappingSpan)
+		local singles = Array.map(league:getAllArgsForBase(args, 's_stage'), makeStage)
+		if #singles > 0 then
+			table.insert(widgets, Title{children = 'Singles Stages'})
+			table.insert(widgets, Center{children = Array.interleave(singles, '&nbsp;• ')})
+		end
+
+		local doubles = Array.map(league:getAllArgsForBase(args, 'd_stage'), makeStage)
 		if #doubles > 0 then
 			table.insert(widgets, Title{children = 'Doubles Stages'})
-			table.insert(widgets, Center{children = {table.concat(doubles, '&nbsp;• ')}})
+			table.insert(widgets, Center{children = Array.interleave(doubles, '&nbsp;• ')})
 		end
 	elseif id == 'dates' then
 		return {
@@ -267,6 +273,7 @@ function CustomLeague:defineCustomPageVariables(args)
 	Variables.varDefine('doubles_entrants', args.doubles_number)
 	Variables.varDefine('doublesprizepool', args.doublesprizepool)
 	Variables.varDefine('doublesprizepoolusd', args.doublesprizepoolusd)
+	Variables.varDefine('doublesprizepoollocal', args.doublesprizepool)
 	Variables.varDefine('notranked', args.notranked)
 
 	-- Legacy vars
@@ -336,15 +343,6 @@ function CustomLeague.getIconFromSeries(page)
 	return series.icon, series.icondark
 end
 
---- @param content Html|string|number|nil
---- @return string
-function CustomLeague._createNoWrappingSpan(content)
-	local span = mw.html.create('span')
-		:css('white-space', 'nowrap')
-		:node(content)
-	return tostring(span)
-end
-
 ---@param fee string|number|nil
 ---@param participants string|number|nil
 ---@param bonus string|number|nil
@@ -375,7 +373,7 @@ function CustomLeague:_currencyConversion(localPrize, currency, exchangeDate)
 end
 
 --- Removes commas from a string
----@param value string?
+---@param value string|number?
 ---@return string?
 function CustomLeague._cleanNumericInput(value)
 	if Logic.isEmpty(value) then
@@ -383,10 +381,10 @@ function CustomLeague._cleanNumericInput(value)
 	end
 	---@cast value -nil
 
-	return (string.gsub(value, ',', ''))
+	return (string.gsub(tostring(value), ',', ''))
 end
 
---- @param widgets Widget[]
+--- @param widgets Renderable[]
 --- @param circuitIndex string|number?
 function CustomLeague:_createCircuitInformation(widgets, circuitIndex)
 	local args = self.args
@@ -415,12 +413,13 @@ end
 --- @return string?
 function CustomLeague:_createCircuitLink(circuitIndex)
 	local args = self.args
+	local iconDisplay = self.data['circuitIconDisplay' .. circuitIndex] --[[@as string?]]
 
 	return self:createSeriesDisplay({
 		displayManualIcons = true,
 		series = args['circuit' .. circuitIndex],
 		abbreviation = args['circuit' .. circuitIndex .. 'abbr'],
-	}, self.data['circuitIconDisplay' .. circuitIndex])
+	}, iconDisplay)
 end
 
 ---@param date string

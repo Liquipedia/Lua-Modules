@@ -160,7 +160,7 @@ end
 
 ---@param attribute string
 ---@param highlight boolean
----@return Widget
+---@return VNode
 function CustomCharacter:_basicAttribute(attribute, highlight)
 	return Html.Div{
 		children = {
