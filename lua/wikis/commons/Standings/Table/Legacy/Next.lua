@@ -101,6 +101,8 @@ local OPPONENT_TYPE_INPUT_MAPPING = {
 	quad = Opponent.quad,
 
 	team = Opponent.team,
+
+	literal = Opponent.literal,
 }
 
 ---Module:SwissTableLeague/next
