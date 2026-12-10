@@ -60,7 +60,7 @@ function CustomInfoCard.run(frame)
 			if (args.type or ''):lower() == 'ultimate' then
 				return {'infocard-ultimate-type'}
 			end
-			return {'wiki-backgroundcolor-light'}
+			return {'wiki-backgroundcolor'}
 		end,
 		iconsRow = function(args)
 			if Logic.isEmpty(args.hotkey) and Logic.isEmpty(args.cooldown) then

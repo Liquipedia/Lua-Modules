@@ -28,7 +28,7 @@ function InfoCard.run(customProps, args)
 
 	return Card{
 		width = args.width or customProps.width or '460px',
-		headerClasses = customProps.headerClasses and customProps.headerClasses(args) or {'wiki-backgroundcolor-light'},
+		headerClasses = customProps.headerClasses and customProps.headerClasses(args) or {'wiki-backgroundcolor'},
 		customHeader = customProps.customHeader and customProps.customHeader(args) or nil,
 		name = args.name,
 		link = args.link,
