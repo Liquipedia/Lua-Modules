@@ -8,7 +8,6 @@
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
-local Class = Lua.import('Module:Class')
 local Currency = Lua.import('Module:Currency')
 local DateExt = Lua.import('Module:Date/Ext')
 local FnUtil = Lua.import('Module:FnUtil')
@@ -20,10 +19,10 @@ local Placement = Lua.import('Module:Placement')
 local Points = Lua.import('Module:Points/data', {loadData = true})
 local Table = Lua.import('Module:Table')
 
+local Component = Lua.import('Module:Widget/Component')
 local Link = Lua.import('Module:Widget/Basic/Link')
 local Html = Lua.import('Module:Widget/Html')
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
-local Widget = Lua.import('Module:Widget')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local BASE_CURRENCY = 'USD'
@@ -36,22 +35,21 @@ local NON_BREAKING_SPACE = '&nbsp;'
 ---@field currency string
 ---@field title string
 ---@field autoExchange boolean
----@field cutAfter integer?
+---@field collapseAfter integer?
 
----@class BasePrizePoolTable: Widget
----@operator call(table): BasePrizePoolTable
----@field props table<string|number, string>
-local BasePrizePoolTable = Class.new(Widget)
-BasePrizePoolTable.defaultProps = {
-	title = 'Base prize money',
-	currency = BASE_CURRENCY,
-	pointsheader = 'Points',
-	points2header = 'Points',
+local BasePrizePoolTable = {
+	defaultProps = {
+		title = 'Base prize money',
+		currency = BASE_CURRENCY,
+		pointsheader = 'Points',
+		points2header = 'Points',
+	}
 }
 
----@return Widget?
-function BasePrizePoolTable:render()
-	local placements, settings = self:_parse()
+---@param props table<string|number, string>
+---@return VNode?
+function BasePrizePoolTable.render(props)
+	local placements, settings = BasePrizePoolTable._parse(props)
 
 	local headerRow = TableWidgets.TableHeader{children = {
 		TableWidgets.Row{children = WidgetUtil.collect(
@@ -59,20 +57,18 @@ function BasePrizePoolTable:render()
 			settings.showPrizes and settings.autoExchange
 				and TableWidgets.CellHeader{children = Currency.display(BASE_CURRENCY)} or nil,
 			settings.showPrizes and TableWidgets.CellHeader{children = Currency.display(settings.currency)} or nil,
-			self:_pointsHeader(settings.points),
-			self:_pointsHeader(settings.points2)
+			BasePrizePoolTable._pointsHeader(settings.points),
+			BasePrizePoolTable._pointsHeader(settings.points2)
 		)}
 	}}
 
+	local collapseAfter = settings.collapseAfter and #placements > settings.collapseAfter and settings.collapseAfter or nil
+
 	return TableWidgets.Table{
 		caption = settings.title,
-		tableClasses = settings.cutAfter and {'prizepooltable', 'collapsed'} or nil,
-		tableAttributes = settings.cutAfter and {
-			['data-cutafter'] = settings.cutAfter,
-			['data-opentext'] = 'Show more',
-			['data-closetext'] = 'Show less',
-		} or nil,
-		sortable = not settings.cutAfter,
+		collapseAfter = collapseAfter,
+		-- Sorting would move other rows behind the cut
+		sortable = not collapseAfter,
 		columns = WidgetUtil.collect(
 			{
 				align = 'center',
@@ -102,11 +98,10 @@ function BasePrizePoolTable:render()
 end
 
 ---@private
+---@param props table<string|number, string>
 ---@return {place: rawPlacement, prize: number, usdPrize: number, points: number, points2: number, sort: integer}[]
 ---@return BasePrizePoolWidgetSettings
-function BasePrizePoolTable:_parse()
-	local props = self.props
-
+function BasePrizePoolTable._parse(props)
 	---@param prefix string
 	---@return {title: string, icon: string?, iconDark: string?, link: string?, titleLong: string?}?
 	local parsePoints = function(prefix)
@@ -129,9 +124,9 @@ function BasePrizePoolTable:_parse()
 		currency = currency,
 		title = props.title,
 		autoExchange = Logic.nilOr(Logic.readBoolOrNil(props.autoexchange), currency ~= BASE_CURRENCY),
-		cutAfter = MathUtil.toInteger(props.cutafter),
+		collapseAfter = MathUtil.toInteger(props.collapseafter or props.cutafter),
 	}
-	assert(not settings.cutAfter or settings.cutAfter > 0, 'Invalid |cutafter=')
+	assert(not settings.collapseAfter or settings.collapseAfter > 0, 'Invalid |collapseafter=')
 	local currencyRate = settings.autoExchange and Currency.getExchangeRate{
 		currency = currency,
 		date = DateExt.toYmdInUtc(props.edate or DateExt.getContextualDateOrNow()),
@@ -168,7 +163,7 @@ end
 ---@param settings BasePrizePoolWidgetSettings
 ---@param placementInfo {place: rawPlacement, prize: number, usdPrize: number,
 ---points: number, points2: number, sort: integer}
----@return Widget
+---@return VNode
 function BasePrizePoolTable._row(settings, placementInfo)
 	local currencyDisplayConfig = {
 		displaySymbol = true,
@@ -203,8 +198,8 @@ end
 
 ---@private
 ---@param data {title: string, icon: string?, iconDark: string?, link: string?, titleLong: string?}?
----@return Widget?
-function BasePrizePoolTable:_pointsHeader(data)
+---@return VNode?
+function BasePrizePoolTable._pointsHeader(data)
 	if not data then
 		return
 	end
@@ -222,4 +217,4 @@ function BasePrizePoolTable:_pointsHeader(data)
 	)}
 end
 
-return BasePrizePoolTable
+return Component.component(BasePrizePoolTable.render, BasePrizePoolTable.defaultProps)

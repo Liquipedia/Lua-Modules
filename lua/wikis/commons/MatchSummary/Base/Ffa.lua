@@ -414,7 +414,7 @@ end
 ---@class FfaMatchSummaryParser
 ---@field adjustMatchColumns? fun(defaultColumns: table[]): table[]
 ---@field adjustGameOverviewColumns? fun(defaultColumns: table[]): table[]
----@field gameHeader? fun(match: table, game: table, gameIndex: integer): Widget[]
+---@field gameHeader? fun(match: table, game: table, gameIndex: integer): Renderable[]
 
 ---@param match table
 ---@param Parser FfaMatchSummaryParser?

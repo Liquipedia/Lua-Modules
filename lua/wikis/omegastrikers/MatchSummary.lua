@@ -8,64 +8,56 @@
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
-local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 local Operator = Lua.import('Module:Operator')
 
-local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
-local WidgetUtil = Lua.import('Module:Widget/Util')
+local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 
-local CustomMatchSummary = {}
+---@class OmegaStrikersMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+local GameRowComponentProps = {
+	createGameOverview = MatchSummaryWidgets.GameRow.mapDisplay,
+}
+
+local OmegaStrikersMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+
+---@class OmegaStrikersMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = OmegaStrikersMatchSummaryGameRow,
+}
 
 ---@param args table
----@return Widget
+---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
-	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, {width = '400px', teamStyle = 'bracket'})
+	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, {width = '400px'})
 end
 
-function CustomMatchSummary.createBody(match)
-	local characterBansData = Array.map(match.games, function (game)
-		local extradata = game.extradata or {}
-		local bans = extradata.bans or {}
+---@param game MatchGroupUtilGame
+---@return boolean
+function CustomMatchSummary.gameFilter(game)
+	return game.map ~= nil
+end
+
+---@param games MatchGroupUtilGame[]
+---@return table[]
+function CustomMatchSummary.buildCharacterBanData(games)
+	return Array.map(games, function(game)
+		local bans = (game.extradata or {}).bans or {}
 		return {bans.team1 or {}, bans.team2 or {}}
 	end)
-
-	return WidgetUtil.collect(
-		Array.map(match.games, CustomMatchSummary._createMapRow),
-		MatchSummaryWidgets.Mvp(match.extradata.mvp),
-		MatchSummaryWidgets.CharacterBanTable{bans = characterBansData, date = match.date}
-	)
 end
 
-function CustomMatchSummary._gameScore(game, opponentIndex)
-	return mw.html.create('div'):wikitext(game.opponents[opponentIndex].score)
-end
-
-function CustomMatchSummary._createMapRow(game)
-	if not game.map then
-		return
-	end
-
-	local function makeTeamSection(opponentIndex)
-		return {
-			MatchSummaryWidgets.Characters{
-				flipped = opponentIndex == 2,
-				characters = Array.map((game.opponents[opponentIndex] or {}).players or {}, Operator.property('striker')),
-				bg = 'brkts-popup-side-color brkts-popup-side-color--' .. (opponentIndex == 1 and 'blue' or 'red')
-			},
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = opponentIndex},
-			DisplayHelper.MapScore(game.opponents[opponentIndex], game.status)
-		}
-	end
-
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game'},
-		children = WidgetUtil.collect(
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(1)},
-			MatchSummaryWidgets.GameCenter{children = DisplayHelper.Map(game)},
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(2), flipped = true},
-			MatchSummaryWidgets.GameComment{children = game.comment}
-		)
+---@param props MatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return Renderable[]
+function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
+	local game = props.game
+	return {
+		MatchSummaryWidgets.Characters{
+			flipped = opponentIndex == 2,
+			characters = Array.map((game.opponents[opponentIndex] or {}).players or {}, Operator.property('striker')),
+			bg = 'brkts-popup-side-color brkts-popup-side-color--' .. (opponentIndex == 1 and 'blue' or 'red'),
+		},
+		MatchSummaryWidgets.GameRow.scoreDisplay(game, opponentIndex),
 	}
 end
 

@@ -17,7 +17,7 @@ local ListWidgets = Lua.import('Module:Widget/List')
 
 local IconDataDoc = {}
 
----@return Widget
+---@return VNode
 function IconDataDoc.generate()
 	local iconNames = Array.extractKeys(IconData)
 	local _, groupedIconNames = Array.groupBy(iconNames, function(iconName)

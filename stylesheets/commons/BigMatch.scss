@@ -48,17 +48,17 @@ span.slash {
 	width: 100%;
 	font-weight: bold;
 
-	@media ( max-width: 767px ) {
+	@media ( width < $breakpoint-tablet ) {
 		align-items: center;
 	}
 
 	&:first-child {
-		@media ( min-width: 768px ) {
+		@media ( width >= $breakpoint-tablet ) {
 			flex-direction: row-reverse;
 		}
 
 		.match-bm-match-header-opponent-group {
-			@media ( min-width: 768px ) {
+			@media ( width >= $breakpoint-tablet ) {
 				align-items: flex-end;
 				text-align: end;
 			}
@@ -70,7 +70,7 @@ span.slash {
 		flex-direction: column;
 		gap: 0.5rem;
 
-		@media ( max-width: 768px ) {
+		@media ( width < $breakpoint-tablet ) {
 			align-items: center;
 		}
 
@@ -89,7 +89,7 @@ span.slash {
 .match-bm-match-header-team {
 	align-items: center;
 
-	@media ( min-width: 768px ) {
+	@media ( width >= $breakpoint-tablet ) {
 		flex-direction: row;
 		gap: 1.5rem;
 	}
@@ -97,13 +97,13 @@ span.slash {
 	&-long {
 		font-size: 1.625rem;
 
-		@media ( max-width: 767px ) {
+		@media ( width < $breakpoint-tablet ) {
 			display: none !important;
 		}
 	}
 
 	&-short {
-		@media ( min-width: 768px ) {
+		@media ( width >= $breakpoint-tablet ) {
 			display: none !important;
 		}
 	}
@@ -129,7 +129,7 @@ span.slash {
 		width: 4rem;
 		height: 4rem;
 
-		@media ( min-width: 768px ) {
+		@media ( width >= $breakpoint-tablet ) {
 			height: 5rem;
 			width: 5rem;
 		}
@@ -146,7 +146,7 @@ span.slash {
 			width: auto;
 			height: auto;
 
-			@media ( min-width: 768px ) {
+			@media ( width >= $breakpoint-tablet ) {
 				max-width: 5rem;
 				max-height: 5rem;
 			}
@@ -167,7 +167,7 @@ span.slash {
 	display: flex;
 	gap: 0.25rem;
 
-	@media ( min-width: 768px ) {
+	@media ( width >= $breakpoint-tablet ) {
 		.generic-label {
 			--label-scale: 1.2;
 		}
@@ -180,7 +180,7 @@ span.slash {
 	white-space: nowrap;
 	font-size: 2rem;
 
-	@media ( min-width: 768px ) {
+	@media ( width >= $breakpoint-tablet ) {
 		font-size: 2.5rem;
 		min-width: 10rem;
 	}
@@ -199,7 +199,7 @@ span.slash {
 	padding: 1rem;
 	font-weight: normal;
 
-	@media ( min-width: 768px ) {
+	@media ( width >= $breakpoint-tablet ) {
 		justify-content: flex-end;
 		padding: 1rem 1.5rem;
 		font-size: 1.125rem;
@@ -214,7 +214,7 @@ span.slash {
 		max-height: 2.5rem;
 		width: auto;
 
-		@media ( min-width: 768px ) {
+		@media ( width >= $breakpoint-tablet ) {
 			max-height: 3.5rem;
 		}
 	}
@@ -341,7 +341,7 @@ span.slash {
 		align-self: stretch;
 		gap: 0.5rem;
 
-		@media ( max-width: 645px ) {
+		@media ( width < $breakpoint-tablet ) {
 			/* >= ??px icons in 1→2 columns */
 			flex-direction: column;
 		}
@@ -385,7 +385,7 @@ span.slash {
 			align-self: stretch;
 			gap: 0.5rem;
 
-			@media ( min-width: 768px ) {
+			@media ( width >= $breakpoint-tablet ) {
 				flex-direction: column;
 			}
 		}
@@ -420,14 +420,9 @@ span.slash {
 				justify-content: center;
 				align-items: center;
 				padding: 0.5rem;
-
-				@media ( max-width: 767px ) and ( min-width: 646px ) {
-					/* Header not needed when both in 2 col mode */
-					display: none !important;
-				}
 			}
 
-			@media ( max-width: 767px ) {
+			@media ( width < $breakpoint-tablet ) {
 				flex-direction: column;
 				align-self: stretch;
 
@@ -446,11 +441,11 @@ span.slash {
 	grid-gap: 1rem;
 	align-items: flex-start;
 
-	@media ( max-width: 435px ) {
+	@media ( width < $breakpoint-medium-phone ) {
 		font-size: 0.75rem;
 	}
 
-	@media ( min-width: 768px ) {
+	@media ( width >= $breakpoint-tablet ) {
 		grid-template-columns: 1fr 1fr;
 	}
 }
@@ -528,11 +523,11 @@ span.slash {
 			padding: 0.25rem;
 
 			&.role--radiant {
-				background-color: var( --clr-atlantis-40 );
+				background-color: var( --dota2-radiant-side-color );
 			}
 
 			&.role--dire {
-				background-color: var( --clr-california-40 );
+				background-color: var( --dota2-dire-side-color );
 			}
 		}
 
@@ -566,7 +561,7 @@ span.slash {
 		margin-right: 0.5rem;
 		position: relative;
 
-		@media ( min-width: 768px ) {
+		@media ( width >= $breakpoint-tablet ) {
 			width: 4rem;
 			height: 4rem;
 		}
@@ -595,7 +590,7 @@ span.slash {
 			left: 50%;
 			transform: translateX( -50% );
 
-			@media ( min-width: 768px ) {
+			@media ( width >= $breakpoint-tablet ) {
 				height: 4rem;
 			}
 		}
@@ -629,7 +624,7 @@ span.slash {
 				opacity: 0.4;
 			}
 
-			@media ( min-width: 768px ) {
+			@media ( width >= $breakpoint-tablet ) {
 				.wiki-dota2 & {
 					width: 2rem;
 					height: 2rem;
@@ -664,7 +659,7 @@ span.slash {
 			overflow: hidden;
 			background-color: var( --clr-on-surface-light-primary-16 );
 
-			@media ( min-width: 768px ) {
+			@media ( width >= $breakpoint-tablet ) {
 				width: 2rem;
 				height: 2rem;
 			}
@@ -701,7 +696,7 @@ span.slash {
 			white-space: nowrap;
 
 			.wiki-leagueoflegends & {
-				@media ( max-width: 413px ) {
+				@media ( width < $breakpoint-medium-phone ) {
 					font-size: 0.6875rem;
 				}
 			}
@@ -723,7 +718,7 @@ span.slash {
 			font-weight: bold;
 
 			.wiki-leagueoflegends & {
-				@media ( max-width: 413px ) {
+				@media ( width < $breakpoint-medium-phone ) {
 					font-size: 0.75rem;
 				}
 			}
@@ -813,7 +808,7 @@ span.slash {
 					aspect-ratio: 1.5 / 1;
 				}
 
-				@media ( min-width: 834px ) {
+				@media ( width >= $breakpoint-tablet ) {
 					max-width: 4.5rem;
 				}
 			}
@@ -838,13 +833,13 @@ span.slash {
 
 			&--radiant {
 				.match-bm-game-veto-overview-team-veto-row-item-text {
-					background-color: #7eac20;
+					background-color: var( --dota2-radiant-side-color );
 				}
 			}
 
 			&--dire {
 				.match-bm-game-veto-overview-team-veto-row-item-text {
-					background-color: #cc6500;
+					background-color: var( --dota2-dire-side-color );
 				}
 			}
 		}
@@ -931,7 +926,7 @@ span.slash {
 		width: 1.25rem;
 		height: 1.25rem;
 
-		@media ( max-width: 435px ) {
+		@media ( width < $breakpoint-medium-phone ) {
 			width: 1rem;
 			height: 1rem;
 		}
@@ -947,7 +942,7 @@ span.slash {
 		line-height: 100%;
 		font-size: 1.25rem;
 
-		@media ( max-width: 435px ) {
+		@media ( width < $breakpoint-medium-phone ) {
 			font-size: 1rem;
 		}
 
@@ -967,7 +962,7 @@ span.slash {
 		line-height: 100%;
 		font-size: 1rem;
 
-		@media ( max-width: 435px ) {
+		@media ( width < $breakpoint-medium-phone ) {
 			font-size: 0.75rem;
 		}
 	}
@@ -977,7 +972,7 @@ span.slash {
 		line-height: 100%;
 		font-size: 1rem;
 
-		@media ( max-width: 435px ) {
+		@media ( width < $breakpoint-medium-phone ) {
 			font-size: 0.75rem;
 		}
 	}
@@ -1000,7 +995,7 @@ span.slash {
 		border-color: var( --clr-on-surface-dark-primary-8 );
 	}
 
-	@media ( max-width: 767px ) {
+	@media ( width < $breakpoint-tablet ) {
 		flex-direction: column;
 	}
 
@@ -1069,6 +1064,10 @@ span.slash {
 				border-color: var( --clr-on-surface-dark-primary-8 );
 			}
 
+			&.vodlink > a {
+				display: contents;
+			}
+
 			&:has( > .match-table-wrapper ) {
 				display: contents;
 				padding: unset;
@@ -1135,7 +1134,7 @@ span.slash {
 		gap: 1rem;
 		padding: 1rem 0;
 
-		@media ( max-width: 767px ) {
+		@media ( width < $breakpoint-tablet ) {
 			flex: 1 0 50%;
 			order: 1;
 		}
@@ -1158,7 +1157,7 @@ span.slash {
 		grid-template-columns: repeat( 3, 1fr );
 
 		.wiki-dota2 & {
-			@media ( min-width: 768px ) {
+			@media ( width >= $breakpoint-tablet ) {
 				border-left: 1px solid #bbbbbb;
 				border-right: 1px solid #bbbbbb;
 
@@ -1168,7 +1167,7 @@ span.slash {
 			}
 		}
 
-		@media ( max-width: 767px ) {
+		@media ( width < $breakpoint-tablet ) {
 			flex: 1 0 100%;
 			order: 2;
 		}
@@ -1248,7 +1247,7 @@ span.slash {
 		display: flex;
 		gap: 1rem;
 
-		@media ( max-width: 767px ) {
+		@media ( width < $breakpoint-tablet ) {
 			flex-wrap: wrap;
 			justify-content: center;
 		}
@@ -1263,7 +1262,7 @@ span.slash {
 		min-width: 0;
 		position: relative;
 
-		@media ( max-width: 767px ) {
+		@media ( width < $breakpoint-tablet ) {
 			flex: 0 0 calc( 50% - 0.5rem );
 		}
 
@@ -1348,7 +1347,7 @@ span.slash {
 			margin-top: 1rem;
 		}
 
-		@media ( min-width: 768px ) {
+		@media ( width >= $breakpoint-tablet ) {
 			&:not( :first-child ) {
 				display: none;
 			}
@@ -1365,7 +1364,7 @@ span.slash {
 			height: 1.75rem;
 			font-weight: bolder;
 
-			@media ( min-width: 768px ) {
+			@media ( width >= $breakpoint-tablet ) {
 				display: none;
 			}
 
@@ -1387,7 +1386,7 @@ span.slash {
 		display: flex;
 		gap: 0.25rem;
 
-		@media ( max-width: 767px ) {
+		@media ( width < $breakpoint-tablet ) {
 			display: grid;
 			grid-template-columns: repeat( 12, 1fr );
 		}
@@ -1402,7 +1401,7 @@ span.slash {
 
 		:nth-child( 13 of & ),
 		:nth-child( 25 of & ) {
-			@media ( min-width: 768px ) {
+			@media ( width >= $breakpoint-tablet ) {
 				margin-left: 4rem;
 			}
 		}
@@ -1457,7 +1456,7 @@ span.slash {
 .match-bm-game-summary-team-halves {
 	display: flex;
 
-	@media ( max-width: 767px ) {
+	@media ( width < $breakpoint-tablet ) {
 		display: none;
 	}
 

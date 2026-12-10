@@ -18,7 +18,7 @@ local Widgets = Lua.import('Module:Widget/All')
 local Cell = Widgets.Cell
 local Title = Widgets.Title
 
----@class Formula1InfoboxPlayer: Person
+---@class Formula1InfoboxPlayer: InfoboxPerson
 local CustomPlayer = Class.new(Player)
 local CustomInjector = Class.new(Injector)
 
@@ -53,8 +53,8 @@ function CustomInjector:parse(id, widgets)
 	return widgets
 end
 
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomPlayer:addCustomCells(widgets)
 	local args = self.args
 

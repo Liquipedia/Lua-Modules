@@ -152,7 +152,7 @@ Template(s): Group Table Hybrid
 Author(s): iMarbot
 *******************************************************************************/
 .grouptableslot .team-template-text {
-	@media ( max-width: 399px ) {
+	@media ( width < $breakpoint-medium-phone ) {
 		&.mobile-hide {
 			display: none !important;
 		}
@@ -162,7 +162,7 @@ Author(s): iMarbot
 		}
 	}
 
-	@media ( min-width: 400px ) {
+	@media ( width >= $breakpoint-medium-phone ) {
 		&.mobile-hide {
 			display: unset !important;
 		}

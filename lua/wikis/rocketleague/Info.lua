@@ -57,8 +57,10 @@ return {
 		},
 		standings = {
 			alwaysShowStats = {
-				swiss = {'matchdiff', 'gamediff'},
+				swiss = {'matchscore', 'gamescore'},
+				group = {'matchscore', 'gamescore'},
 			},
+			roundName = 'Goal',
 		},
 	},
 	opponentDisplayLibrary = 'OpponentDisplay/Custom',

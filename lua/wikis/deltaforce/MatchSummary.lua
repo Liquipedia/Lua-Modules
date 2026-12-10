@@ -7,7 +7,6 @@
 
 local Lua = require('Module:Lua')
 
-local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 
 local Html = Lua.import('Module:Widget/Html')
@@ -26,7 +25,17 @@ local SIDE_ICONS = {
 	},
 }
 
-local CustomMatchSummary = {}
+---@class DeltaForceMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+local GameRowComponentProps = {
+	createGameOverview = MatchSummaryWidgets.GameRow.mapDisplay,
+}
+
+local DeltaForceMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+
+---@class DeltaForceMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = DeltaForceMatchSummaryGameRow,
+}
 
 ---@param args table
 ---@return Renderable
@@ -34,60 +43,42 @@ function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
 end
 
----@param date string
+---@param props MatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return Renderable[]
+function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
+	return WidgetUtil.collect(
+		MatchSummaryWidgets.GameRow.scoreDisplay(props.game, opponentIndex),
+		GameRowComponentProps._sideIndicator(props.game, opponentIndex)
+	)
+end
+
+---@private
 ---@param game MatchGroupUtilGame
----@param gameIndex integer
----@return Renderable?
-function CustomMatchSummary.createGame(date, game, gameIndex)
-	---@param opponentIndex integer
-	---@return Renderable[]
-	local function makeTeamSection(opponentIndex)
-		return {
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = opponentIndex},
-			DisplayHelper.MapScore(game.opponents[opponentIndex], game.status)
-		}
-	end
-
-	---@param opponentIndex integer
-	---@return Renderable[]?
-	local function sideIndicator(opponentIndex)
-		local iconData = SIDE_ICONS[game.extradata['t' .. opponentIndex .. 'side']]
-		if not iconData then return end
-		return {
-			Html.Span{
-				classes = {'brkts-popup-spaced'},
-				children = Image{
-					imageLight = iconData.light,
-					imageDark = iconData.dark,
-					size = '16px',
-				}
-			},
-			Html.Span{
-				css = {
-					['font-size'] = '8px',
-					['font-weight'] = 'bold',
-					margin = '0 -2px',
-					['white-space'] = 'nowrap',
-				},
-				children = game.extradata['t' .. opponentIndex .. 'side'],
+---@param opponentIndex integer
+---@return Renderable[]?
+function GameRowComponentProps._sideIndicator(game, opponentIndex)
+	local side = game.extradata['t' .. opponentIndex .. 'side']
+	local iconData = SIDE_ICONS[side]
+	if not iconData then return end
+	return {
+		Html.Span{
+			classes = {'brkts-popup-spaced'},
+			children = Image{
+				imageLight = iconData.light,
+				imageDark = iconData.dark,
+				size = '16px',
 			}
+		},
+		Html.Span{
+			css = {
+				['font-size'] = '8px',
+				['font-weight'] = 'bold',
+				margin = '0 -2px',
+				['white-space'] = 'nowrap',
+			},
+			children = side,
 		}
-	end
-
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game'},
-		children = WidgetUtil.collect(
-			MatchSummaryWidgets.GameTeamWrapper{children = WidgetUtil.collect(
-				makeTeamSection(1),
-				sideIndicator(1)
-			)},
-			MatchSummaryWidgets.GameCenter{children = DisplayHelper.Map(game)},
-			MatchSummaryWidgets.GameTeamWrapper{children = WidgetUtil.collect(
-				makeTeamSection(2),
-				sideIndicator(2)
-			), flipped = true},
-			MatchSummaryWidgets.GameComment{children = game.comment}
-		)
 	}
 end
 

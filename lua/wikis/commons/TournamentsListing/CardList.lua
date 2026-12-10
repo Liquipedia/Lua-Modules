@@ -67,7 +67,7 @@ local DEFAULT_LIMIT = 5000
 local BaseTournamentsListing = Class.new(function(self, ...) self:init(...) end)
 
 ---@param args table
----@return Widget?
+---@return VNode?
 function BaseTournamentsListing.byYear(args)
 	args = args or {}
 
@@ -170,7 +170,7 @@ function BaseTournamentsListing:buildConditions()
 	return conditions
 end
 
----@return Html?
+---@return VNode?
 function BaseTournamentsListing:build()
 	if not self.data then
 		return
@@ -179,7 +179,7 @@ function BaseTournamentsListing:build()
 	self.cachedData = {rank = 1, prize = 0, skippedRanks = self.config.offset}
 
 	return TableWidgets.Table{
-		classes = 'tournaments-listing',
+		classes = {'tournaments-listing'},
 		columns = self:buildColumnDefinitions(),
 		children = {
 			TableWidgets.TableHeader{
@@ -232,7 +232,7 @@ function BaseTournamentsListing:buildColumnDefinitions()
 	)
 end
 ---@private
----@return Widget
+---@return VNode
 function BaseTournamentsListing:_header()
 	local config = self.config
 
@@ -261,7 +261,7 @@ end
 
 ---@private
 ---@param tournamentData StandardTournament
----@return Widget
+---@return VNode
 function BaseTournamentsListing:_row(tournamentData)
 	local config = self.config
 
@@ -359,7 +359,7 @@ end
 
 ---@private
 ---@param opponents table[]
----@return Widget
+---@return VNode
 function BaseTournamentsListing:_buildParticipants(opponents)
 	return Html.Div{
 		children = Array.map(opponents, function (opponent)
@@ -403,7 +403,7 @@ end
 
 ---@param locationData table
 ---@param tournamentType string?
----@return string|Widget?
+---@return string|VNode?
 function BaseTournamentsListing._displayLocations(locationData, tournamentType)
 	local locations = Array.mapIndexes(function(locationIndex)
 		return BaseTournamentsListing._displayLocation(locationData, locationIndex)
@@ -424,7 +424,7 @@ end
 ---@private
 ---@param locationData table
 ---@param locationIndex integer
----@return Widget?
+---@return VNode?
 function BaseTournamentsListing._displayLocation(locationData, locationIndex)
 	local icon = ''
 	local region = locationData['region' .. locationIndex]
@@ -456,7 +456,7 @@ end
 ---@param startDate DateRecord
 ---@param endDate DateRecord
 ---@param status string?
----@return Widget|string
+---@return VNode|string
 function BaseTournamentsListing._dateDisplay(startDate, endDate, status)
 	if status == POSTPONED or status == DELAYED then
 		return 'Postponed'

@@ -2,16 +2,13 @@
 	position: relative;
 
 	--carousel-face-width: 3rem;
-
-	.theme--light & {
-		--carousel-fade-color-default: var( --clr-background, #ffffff );
-	}
+	--carousel-fade-color-default: var( --clr-background, #ffffff );
 
 	.theme--dark & {
 		--carousel-fade-color-default: var( --clr-background, #121212 );
 	}
 
-	@media ( min-width: 1024px ) {
+	@media ( width >= $breakpoint-small-desktop ) {
 		--carousel-face-width: 5rem;
 	}
 
@@ -19,16 +16,46 @@
 		display: flex;
 		overflow-x: auto;
 		scroll-snap-type: x mandatory;
-		-webkit-overflow-scrolling: touch;
+		// Horizontal only, so vertical scrolling still reaches the page
+		overscroll-behavior-x: contain;
 		scrollbar-width: none;
 
-		&::-webkit-scrollbar {
-			display: none;
+		@media ( prefers-reduced-motion: no-preference ) {
+			scroll-behavior: smooth;
+		}
+
+		@supports not ( scrollbar-width: none ) {
+			&::-webkit-scrollbar {
+				display: none;
+			}
+		}
+
+		@media ( hover: hover ) and ( pointer: fine ) {
+			&--draggable {
+				cursor: grab;
+			}
+		}
+
+		// Snapping and smooth scrolling would fight the pointer and the scroll to a fling's item
+		&--dragging,
+		&--settling {
+			scroll-snap-type: none;
+			scroll-behavior: auto;
+		}
+
+		&--dragging {
+			-webkit-user-select: none;
+			user-select: none;
+
+			&,
+			& * {
+				cursor: grabbing;
+			}
 		}
 	}
 
 	&-item {
-		flex: 0 0 auto;
+		flex: none;
 		scroll-snap-align: start;
 		scroll-margin-left: var( --carousel-face-width );
 
@@ -46,7 +73,7 @@
 		&--left {
 			left: 0;
 
-			@media ( min-width: 1024px ) {
+			@media ( width >= $breakpoint-small-desktop ) {
 				left: 1.25rem;
 			}
 		}
@@ -54,7 +81,7 @@
 		&--right {
 			right: 0;
 
-			@media ( min-width: 1024px ) {
+			@media ( width >= $breakpoint-small-desktop ) {
 				right: 1.25rem;
 			}
 		}

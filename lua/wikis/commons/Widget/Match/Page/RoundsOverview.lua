@@ -19,7 +19,7 @@ local OpponentDisplay = Lua.import('Module:OpponentDisplay/Custom')
 ---@class MatchPageRoundsOverviewProps
 ---@field rounds ValorantRoundData[]
 ---@field roundsPerHalf integer
----@field iconRender fun(side: string, winBy: string): Widget?
+---@field iconRender fun(side: string, winBy: string): Renderable?
 ---@field opponent1 standardOpponent
 ---@field opponent2 standardOpponent
 

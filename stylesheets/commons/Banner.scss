@@ -9,7 +9,7 @@
 	position: relative;
 	border-radius: 0.5rem;
 
-	@media ( min-width: 768px ) {
+	@media ( width >= $breakpoint-tablet ) {
 		.wiki-ageofempires & {
 			@include banner-background( "b/bc/Age_of_Empires_4_Order_of_the_Dragon_banner.png" );
 		}
@@ -266,6 +266,10 @@
 			@include banner-background( "6/6c/Starcraft2-bg.png" );
 		}
 
+		.wiki-standoff2 & {
+			@include banner-background( "a/ae/Standoff2_bg.png" );
+		}
+
 		.wiki-tft & {
 			@include banner-background( "f/f6/Tft-bg.png" );
 		}
@@ -311,7 +315,7 @@
 		}
 	}
 
-	@media ( min-width: 768px ) {
+	@media ( width >= $breakpoint-tablet ) {
 		box-shadow: 0 0.0625rem 0.25rem 0 rgba( 0, 0, 0, 0.12 );
 		height: 8.875rem;
 		flex-direction: row;
@@ -339,11 +343,11 @@
 		img {
 			width: auto;
 
-			@media ( max-width: 767px ) {
+			@media ( width < $breakpoint-tablet ) {
 				max-height: 2.375rem;
 			}
 
-			@media ( min-width: 768px ) {
+			@media ( width >= $breakpoint-tablet ) {
 				max-height: 3.25rem;
 			}
 		}
@@ -352,7 +356,7 @@
 			display: none;
 
 			.theme--light & {
-				@media ( max-width: 767px ) {
+				@media ( width < $breakpoint-tablet ) {
 					display: block;
 				}
 			}
@@ -362,51 +366,10 @@
 			display: block;
 
 			.theme--light & {
-				@media ( max-width: 767px ) {
+				@media ( width < $breakpoint-tablet ) {
 					display: none;
 				}
 			}
-		}
-	}
-
-	form.searchbox {
-		display: flex;
-
-		@media ( max-width: 767px ) {
-			margin-top: 1.5rem;
-			width: 100%;
-		}
-
-		@media ( min-width: 768px ) {
-			margin-top: 0;
-		}
-
-		// needed higher specificity to override the default input styles
-		input.searchbox-text:not( .search-input ):not( .oo-ui-inputWidget-input ) {
-			min-height: 2.75rem;
-			border-radius: 0.5rem;
-			box-shadow: 0 0.0625rem 0.25rem 0 rgba( 0, 0, 0, 0.12 );
-			border: 0.0625rem solid rgba( 0, 0, 0, 0.12 );
-
-			@media ( max-width: 767px ) {
-				flex-grow: 1;
-			}
-
-			@media ( min-width: 768px ) {
-				width: 25rem;
-			}
-
-			.theme--dark & {
-				background-color: #ffffff;
-				color: var( --clr-secondary-7 );
-			}
-		}
-
-		button.searchbox-button {
-			min-height: 2.75rem;
-			margin-left: 0.5rem;
-			padding: 0 1rem;
-			border: 0;
 		}
 	}
 }

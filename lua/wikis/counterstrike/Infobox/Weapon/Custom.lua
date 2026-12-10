@@ -59,7 +59,7 @@ function CustomInjector:parse(id, widgets)
 	return widgets
 end
 
----@return Widget[]?
+---@return VNode[]?
 function CustomWeapon:_achievementsDisplay()
 	local args = self.args
 	local achievements = Array.mapIndexes(function(index)

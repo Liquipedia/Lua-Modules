@@ -10,7 +10,7 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local DisplayUtil = Lua.import('Module:DisplayUtil')
 local Logic = Lua.import('Module:Logic')
-local Math = Lua.import('Module:MathUtil')
+local Set = Lua.import('Module:Set')
 local Table = Lua.import('Module:Table')
 local TypeUtil = Lua.import('Module:TypeUtil')
 
@@ -29,6 +29,14 @@ local OpponentDisplay = {propTypes = {}, types = {}}
 OpponentDisplay.types.TeamStyle = TypeUtil.literalUnion('standard', 'short', 'bracket', 'hybrid', 'icon', 'dynamic')
 ---@alias teamStyle 'standard'|'short'|'bracket'|'hybrid'|'icon'|'dynamic'
 
+local VALID_TEAM_STYLES = Set{'standard', 'short', 'bracket', 'hybrid', 'icon', 'dynamic'}
+
+---Asserts that the style is a team style
+---@param style any
+local function assertTeamStyle(style)
+	assert(VALID_TEAM_STYLES:contains(style), 'Invalid team style: ' .. tostring(style))
+end
+
 ---@class InlineOpponentProps
 ---@field flip boolean?
 ---@field opponent standardOpponent
@@ -42,14 +50,14 @@ OpponentDisplay.types.TeamStyle = TypeUtil.literalUnion('standard', 'short', 'br
 
 ---Displays an opponent as an inline element. Useful for describing opponents in prose.
 ---@param props InlineOpponentProps
----@return Html
+---@return VNode
 function OpponentDisplay.InlineOpponent(props)
 	local opponent = props.opponent
 
 	local opponentNode
 	if opponent.type == Opponent.team then
 		if props.showTbd == false and Opponent.isTbd(opponent) then
-			return mw.html.create()
+			return Html.Fragment{}
 		end
 		opponentNode = OpponentDisplay.InlineTeamContainer{
 			flip = props.flip,
@@ -64,26 +72,31 @@ function OpponentDisplay.InlineOpponent(props)
 		error('Unrecognized opponent.type ' .. opponent.type)
 	end
 
-	return mw.html.create()
-		:node(opponentNode)
-		:node(props.note and mw.html.create('sup'):addClass('note'):wikitext(props.note) or nil)
+	return Html.Fragment{children = {
+		opponentNode,
+		props.note and Html.Sup{
+			classes = {'note'},
+			children = props.note,
+		} or nil,
+	}}
 end
 
 ---@param props InlineOpponentProps
----@return Html
+---@return VNode
 function OpponentDisplay.InlinePlayers(props)
 	local opponent = props.opponent
 
-	local playerTexts = Array.map(opponent.players, function(player)
-		return tostring(PlayerDisplay.InlinePlayer(Table.merge(props, {player = player})))
+	local playerNodes = Array.map(opponent.players, function(player)
+		return PlayerDisplay.InlinePlayer(Table.merge(props, {player = player}))
 	end)
 
 	if props.flip then
-		playerTexts = Array.reverse(playerTexts)
+		playerNodes = Array.reverse(playerNodes)
 	end
 
-	return mw.html.create('span')
-		:node(table.concat(playerTexts, ' / '))
+	return Html.Span{
+		children = Array.interleave(playerNodes, ' / ')
+	}
 end
 
 ---@class BlockOpponentProps
@@ -93,7 +106,6 @@ end
 ---@field showFlag boolean?
 ---@field showLink boolean?
 ---@field showPlayerTeam boolean?
----@field playerClass string?
 ---@field teamStyle teamStyle?
 ---@field dq boolean?
 ---@field note string|number|nil
@@ -111,7 +123,10 @@ function OpponentDisplay.BlockOpponent(props)
 	local opponent = props.opponent
 	opponent.extradata = opponent.extradata or {}
 	-- Default TBDs to not show links
-	local showLink = Logic.nilOr(props.showLink, not Opponent.isTbd(opponent))
+	local showLink = props.showLink
+	if showLink == nil then
+		showLink = not Opponent.isTbd(opponent)
+	end
 
 	if opponent.type == Opponent.team then
 		if props.showTbd == false and Opponent.isTbd(opponent) then
@@ -125,6 +140,7 @@ function OpponentDisplay.BlockOpponent(props)
 			template = opponent.template or 'tbd',
 			additionalClasses = props.additionalClasses,
 			note = props.note,
+			dq = props.dq,
 		}
 	elseif opponent.type == Opponent.literal then
 		return OpponentDisplay.BlockLiteral{
@@ -171,7 +187,7 @@ end
 ---@return VNode
 function OpponentDisplay.InlineTeamContainer(props)
 	local style = props.style or 'standard'
-	TypeUtil.assertValue(style, OpponentDisplay.types.TeamStyle)
+	assertTeamStyle(style)
 	assert(style ~= 'dynamic', 'style=dynamic is not supported inline')
 	assert(style ~= 'bracket' or not props.flip, 'Flipped style=bracket is not supported')
 	return TeamInline{name = props.template, date = props.date, flip = props.flip, displayType = style}
@@ -182,11 +198,11 @@ Displays a team as a block element. The width of the component is determined by
 its layout context, and not of the team name. The team is specified by template.
 ]]
 ---@param props {flip: boolean?, overflow: OverflowModes?, showLink: boolean?,
----style: teamStyle?, template: string, additionalClasses: string[]?, note: string|number?}
+---style: teamStyle?, template: string, additionalClasses: string[]?, note: string|number?, dq: boolean?}
 ---@return VNode
 function OpponentDisplay.BlockTeamContainer(props)
 	local style = props.style or 'standard'
-	TypeUtil.assertValue(style, OpponentDisplay.types.TeamStyle)
+	assertTeamStyle(style)
 	return BlockTeam{
 		name = props.template,
 		flip = props.flip,
@@ -195,6 +211,7 @@ function OpponentDisplay.BlockTeamContainer(props)
 		noLink = not props.showLink,
 		additionalClasses = props.additionalClasses,
 		note = props.note,
+		dq = props.dq,
 	}
 end
 
@@ -245,34 +262,14 @@ end
 ---@param opponent standardOpponent
 ---@return string
 function OpponentDisplay.InlineScore(opponent)
-	if opponent.status == 'S' then
-		if opponent.score == 0 and Opponent.isTbd(opponent) then
-			return ''
-		elseif opponent.score == -1 then
-			return ''
-		elseif opponent.scoreDisplay ~= nil then
-			return tostring(Math.round(opponent.scoreDisplay, 2))
-		else
-			return tostring(Math.round(opponent.score, 2))
-		end
-	else
-		return opponent.status or ''
-	end
+	return Opponent.getScoreValue(opponent)
 end
 
 ---Displays the second score or status of the opponent, as a string.
 ---@param opponent standardOpponent
 ---@return string
 function OpponentDisplay.InlineScore2(opponent)
-	if opponent.status2 == 'S' then
-		if opponent.score2 == 0 and Opponent.isTbd(opponent) then
-			return ''
-		else
-			return opponent.score2 ~= -1 and tostring(opponent.score2) or ''
-		end
-	else
-		return opponent.status2 or ''
-	end
+	return Opponent.getScoreValue(opponent, '2')
 end
 
 return OpponentDisplay

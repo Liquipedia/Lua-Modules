@@ -13,7 +13,6 @@ local Logic = Lua.import('Module:Logic')
 local Operator = Lua.import('Module:Operator')
 
 local MatchGroupInputUtil = Lua.import('Module:MatchGroup/Input/Util')
-local Opponent = Lua.import('Module:Opponent')
 
 local CustomMatchGroupInput = {}
 local MatchFunctions = {
@@ -34,15 +33,6 @@ local FfaMapFunctions = {}
 ---@return table
 function CustomMatchGroupInput.processMatch(match, options)
 	return MatchGroupInputUtil.standardProcessMatch(match, MatchFunctions, FfaMatchFunctions)
-end
-
---- Up to 4-opponents
-
----@param match table
----@param opponents MGIParsedOpponent[]
----@return boolean
-function MatchFunctions.switchToFfa(match, opponents)
-	return #opponents > 4
 end
 
 ---@param match table
@@ -97,28 +87,6 @@ function CustomMatchGroupInput._getSetWins(opponent)
 end
 
 ---@param match table
----@return boolean
-function MatchFunctions.isFeatured(match)
-	return tonumber(match.liquipediatier) == 1
-		or tonumber(match.liquipediatier) == 2
-end
-
----@param match table
----@param games table[]
----@param opponents MGIParsedOpponent[]
----@return table
-function MatchFunctions.getExtraData(match, games, opponents)
-	local opponent1 = opponents[1] or {}
-	local opponent2 = opponents[2] or {}
-
-	return {
-		isfeatured = MatchFunctions.isFeatured(match),
-		hasopponent1 = Logic.isNotEmpty(opponent1.name) and opponent1.type ~= Opponent.literal,
-		hasopponent2 = Logic.isNotEmpty(opponent2.name) and opponent2.type ~= Opponent.literal,
-	}
-end
-
----@param match table
 ---@param map table
 ---@param opponents MGIParsedOpponent[]
 ---@return table
@@ -129,6 +97,29 @@ function MapFunctions.getExtraData(match, map, opponents)
 end
 
 --- FFA Match
+
+---@param match table
+---@param opponent MGIParsedOpponent
+function FfaMatchFunctions.extendOpponentIfFinished(match, opponent)
+	local winners = tonumber(match.winners) or 1
+	local placement = tonumber(opponent.placement)
+	if placement and placement > 0 and placement <= winners then
+		opponent.extradata.advances = true
+	end
+end
+
+---@param match table
+---@param games table[]
+---@param opponents MGIParsedOpponent[]
+---@param settings {placementInfo: table[], settings: table}
+---@return table
+function FfaMatchFunctions.getExtraData(match, games, opponents, settings)
+	return {
+		placementinfo = settings.placementInfo,
+		settings = settings.settings,
+		winners = tonumber(match.winners) or 1,
+	}
+end
 
 ---@param match table
 ---@param opponents MGIParsedOpponent[]

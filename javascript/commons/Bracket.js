@@ -1,53 +1,12 @@
 /*******************************************************************************
- * Template(s): Popups and highlighting for all Brackets
+ * Template(s): Legacy match1 brackets
+ * DEPRECATED: DO NOT USE ON NEW COMPONENTS
  * Author(s): FO-nTTaX, Elysienna
  ******************************************************************************/
 liquipedia.bracket = {
 	init: function() {
 		liquipedia.bracket.popup.init();
 		liquipedia.bracket.highlighting.init();
-		liquipedia.bracket.headers.init();
-	},
-	headers: {
-		init: function() {
-			liquipedia.bracket.headers.updateAll();
-			window.addEventListener( 'resize', liquipedia.bracket.headers.debounce( () => {
-				liquipedia.bracket.headers.updateAll();
-			}, 100 ) );
-		},
-		debounce: function( callback, wait ) {
-			let timeout;
-			return function( e ) {
-				clearTimeout( timeout );
-				timeout = setTimeout( () => {
-					callback( e );
-				}, wait );
-			};
-		},
-		updateAll: function() {
-			document.querySelectorAll( '.brkts-header-div' ).forEach( ( element ) => {
-				const optionsDivs = Array.from( element.querySelectorAll( '.brkts-header-option' ) );
-				if ( optionsDivs.length === 0 ) {
-					return;
-				}
-				const options = optionsDivs.map( ( div ) => div.textContent );
-
-				Array.from( element.childNodes ).forEach( ( child ) => {
-					if ( !optionsDivs.includes( child ) ) {
-						element.removeChild( child );
-					}
-				} );
-
-				for ( let i = 0; i < options.length; i++ ) {
-					const textNode = document.createTextNode( options[ i ] );
-					element.insertBefore( textNode, element.firstChild );
-					if ( element.scrollWidth <= element.clientWidth || i === options.length - 1 ) {
-						break;
-					}
-					element.removeChild( textNode );
-				}
-			} );
-		}
 	},
 	highlighting: {
 		standardIcons: [
@@ -83,6 +42,9 @@ liquipedia.bracket = {
 			'',
 			'LOGO_FILLER_STD.PNG'
 		],
+		slotSelector: '.bracket-team-top, .bracket-team-bottom, .bracket-team-middle, .bracket-team-inner, ' +
+			'.bracket-player-top, .bracket-player-bottom, .bracket-player-middle, .bracket-player-inner, ' +
+			'.matchlistslot, .matchslot, .grouptableslot',
 		init: function() {
 			liquipedia.bracket.highlighting.createBinds();
 			liquipedia.bracket.highlighting.createHoverCache();
@@ -94,10 +56,11 @@ liquipedia.bracket = {
 					this.classList.remove( 'bracket-hover' );
 				} );
 			} );
-			document.querySelectorAll( '.bracket-team-top, .bracket-team-bottom, .bracket-team-middle, .bracket-team-inner, .bracket-player-top, .bracket-player-bottom, .bracket-player-middle, .bracket-player-inner, .matchlistslot, .matchslot, .grouptableslot' ).forEach( ( element ) => {
+			document.querySelectorAll( liquipedia.bracket.highlighting.slotSelector ).forEach( ( element ) => {
 				element.addEventListener( 'mouseover', () => {
-					if ( !liquipedia.bracket.highlighting.filteredSelectors.includes( element.dataset.highlightingkey ) ) {
-						liquipedia.bracket.highlighting.hoverCache[ element.dataset.highlightingkey ].forEach( ( node ) => {
+					const key = element.dataset.highlightingkey;
+					if ( !liquipedia.bracket.highlighting.filteredSelectors.includes( key ) ) {
+						liquipedia.bracket.highlighting.hoverCache[ key ].forEach( ( node ) => {
 							node.classList.add( 'bracket-hover' );
 							if ( typeof node.dataset.backgroundColorHover !== 'undefined' ) {
 								node.style.backgroundColor = node.dataset.backgroundColorHover;
@@ -173,7 +136,7 @@ liquipedia.bracket = {
 		},
 		hoverCache: { },
 		createHoverCache: function() {
-			document.querySelectorAll( '.bracket-team-top, .bracket-team-bottom, .bracket-team-middle, .bracket-team-inner, .bracket-player-top, .bracket-player-bottom, .bracket-player-middle, .bracket-player-inner, .matchlistslot, .matchslot, .grouptableslot' ).forEach( ( element ) => {
+			document.querySelectorAll( liquipedia.bracket.highlighting.slotSelector ).forEach( ( element ) => {
 				const teamicon = element.querySelector( '.team-template-image img' );
 				let selector;
 				if ( teamicon === null ) {
@@ -238,7 +201,8 @@ liquipedia.bracket = {
 				if ( popupwrapper !== null ) {
 					const icon = document.createElement( 'div' );
 					icon.classList.add( 'icon' );
-					icon.style.top = ( parseInt( window.getComputedStyle( element.querySelector( ':first-child' ) ).height ) - 6 ) + 'px';
+					const firstChild = element.querySelector( ':first-child' );
+					icon.style.top = ( parseInt( window.getComputedStyle( firstChild ).height ) - 6 ) + 'px';
 					const score = element.querySelector( '.bracket-score' );
 					if ( score !== null ) {
 						icon.style.right = ( parseInt( window.getComputedStyle( score ).width ) - 5 ) + 'px';
@@ -246,7 +210,9 @@ liquipedia.bracket = {
 						icon.style.right = '16px';
 					}
 					element.appendChild( icon );
-					element.querySelectorAll( '.bracket-team-top, .bracket-team-bottom, .bracket-player-top, .bracket-player-bottom' ).forEach( ( node ) => {
+					element.querySelectorAll(
+						'.bracket-team-top, .bracket-team-bottom, .bracket-player-top, .bracket-player-bottom'
+					).forEach( ( node ) => {
 						node.style.cursor = 'pointer';
 						node.title = 'Click for further information';
 					} );
@@ -297,7 +263,8 @@ liquipedia.bracket = {
 			document.querySelector( 'html' ).addEventListener( 'click', ( ev ) => {
 				if ( ev.target.closest( '.bracket-popup-wrapper' ) === null ) {
 					if ( liquipedia.bracket.popup.popupBox !== null ) {
-						liquipedia.bracket.popup.popupBox.querySelector( '.bracket-popup-wrapper' ).style.display = 'none';
+						liquipedia.bracket.popup.popupBox
+							.querySelector( '.bracket-popup-wrapper' ).style.display = 'none';
 						liquipedia.tracker.track( 'Bracket popup closed' );
 						liquipedia.bracket.popup.popupBox = null;
 					}
@@ -308,11 +275,15 @@ liquipedia.bracket = {
 					ev.stopPropagation();
 				} );
 			} );
-			document.querySelectorAll( '.bracket-team-top, .bracket-team-bottom, .bracket-team-inner, .bracket-player-top, .bracket-player-bottom, .bracket-player-inner, .bracket-game .icon' ).forEach( ( element ) => {
+			document.querySelectorAll(
+				'.bracket-team-top, .bracket-team-bottom, .bracket-team-inner, ' +
+				'.bracket-player-top, .bracket-player-bottom, .bracket-player-inner, .bracket-game .icon'
+			).forEach( ( element ) => {
 				element.addEventListener( 'click', ( event ) => {
 					const newPopupWrapper = element.closest( '.bracket-game' );
 					if ( liquipedia.bracket.popup.popupBox !== null ) {
-						liquipedia.bracket.popup.popupBox.querySelector( '.bracket-popup-wrapper' ).style.display = 'none';
+						liquipedia.bracket.popup.popupBox
+							.querySelector( '.bracket-popup-wrapper' ).style.display = 'none';
 						liquipedia.tracker.track( 'Bracket popup closed' );
 						if ( newPopupWrapper.isSameNode( liquipedia.bracket.popup.popupBox ) ) {
 							liquipedia.bracket.popup.popupBox = null;
@@ -334,7 +305,8 @@ liquipedia.bracket = {
 				element.addEventListener( 'click', ( event ) => {
 					const newPopupWrapper = element;
 					if ( liquipedia.bracket.popup.popupBox !== null ) {
-						liquipedia.bracket.popup.popupBox.querySelector( '.bracket-popup-wrapper' ).style.display = 'none';
+						liquipedia.bracket.popup.popupBox
+							.querySelector( '.bracket-popup-wrapper' ).style.display = 'none';
 						liquipedia.tracker.track( 'Bracket popup closed' );
 						if ( newPopupWrapper.isSameNode( liquipedia.bracket.popup.popupBox ) ) {
 							liquipedia.bracket.popup.popupBox = null;
@@ -356,7 +328,8 @@ liquipedia.bracket = {
 				element.addEventListener( 'click', ( event ) => {
 					const newPopupWrapper = element;
 					if ( liquipedia.bracket.popup.popupBox !== null ) {
-						liquipedia.bracket.popup.popupBox.querySelector( '.bracket-popup-wrapper' ).style.display = 'none';
+						liquipedia.bracket.popup.popupBox
+							.querySelector( '.bracket-popup-wrapper' ).style.display = 'none';
 						liquipedia.tracker.track( 'Bracket popup closed' );
 						if ( newPopupWrapper.isSameNode( liquipedia.bracket.popup.popupBox ) ) {
 							liquipedia.bracket.popup.popupBox = null;
@@ -375,8 +348,8 @@ liquipedia.bracket = {
 			} );
 		},
 		positionBracketPopup: function() {
-			if ( liquipedia.bracket.popup.popupBox !== null && liquipedia.bracket.popup.popupBox.querySelector( '.icon' ) !== null ) {
-				const popupBox = liquipedia.bracket.popup.popupBox;
+			const popupBox = liquipedia.bracket.popup.popupBox;
+			if ( popupBox !== null && popupBox.querySelector( '.icon' ) !== null ) {
 				const popup = popupBox.querySelector( '.bracket-popup-wrapper' );
 				const windowWidth = parseInt( window.getComputedStyle( document.querySelector( 'html' ) ).width );
 				if ( !window.matchMedia( '(max-width: 767px)' ).matches ) {
@@ -438,8 +411,8 @@ liquipedia.bracket = {
 			}
 		},
 		positionGroupTablePopup: function() {
-			if ( liquipedia.bracket.popup.popupBox !== null && liquipedia.bracket.popup.popupBox.querySelector( '.match-row-icon' ) !== null ) {
-				const popupBox = liquipedia.bracket.popup.popupBox;
+			const popupBox = liquipedia.bracket.popup.popupBox;
+			if ( popupBox !== null && popupBox.querySelector( '.match-row-icon' ) !== null ) {
 				const popup = popupBox.querySelector( '.bracket-popup-wrapper' );
 				const windowWidth = parseInt( window.getComputedStyle( document.querySelector( 'html' ) ).width );
 				const mainContentCol = document.querySelector( '.main-content-column' );
@@ -448,9 +421,12 @@ liquipedia.bracket = {
 					const detailsWidth = parseInt( window.getComputedStyle( popup ).width );
 					const popupBoxPosition = popupBox.getBoundingClientRect();
 					// popup.style.top = ( popupBoxPosition.top + popupBoxPosition.height ) + 'px';
-					popup.style.top = document.documentElement.scrollTop + ( popupBoxPosition.bottom - mainContentCol.offsetTop ) + 'px';
+					const scrollTop = document.documentElement.scrollTop;
+					popup.style.top = scrollTop + ( popupBoxPosition.bottom - mainContentCol.offsetTop ) + 'px';
 					// var left = popupBoxPosition.left + popupBoxPosition.width / 2 - detailsWidth / 2;
-					let left = popupBoxPosition.left - mainContentCol.getBoundingClientRect().left + ( popupBoxPosition.width / 2 - detailsWidth / 2 );
+					const mainContentLeft = mainContentCol.getBoundingClientRect().left;
+					const centerOffset = popupBoxPosition.width / 2 - detailsWidth / 2;
+					let left = popupBoxPosition.left - mainContentLeft + centerOffset;
 					if ( left < 10 ) {
 						left = 10;
 					}
@@ -465,7 +441,9 @@ liquipedia.bracket = {
 		createEventListeners: function() {
 			if ( document.querySelector( '.bracket .bracket-popup-wrapper' ) !== null ) {
 				window.addEventListener( 'scroll', liquipedia.bracket.popup.positionBracketPopup );
-				const bracketScroll = document.querySelector( 'body.logged-in .scroll-logged-in, body.logged-out .scroll-logged-out' );
+				const bracketScroll = document.querySelector(
+					'body.logged-in .scroll-logged-in, body.logged-out .scroll-logged-out'
+				);
 				if ( bracketScroll !== null ) {
 					bracketScroll.addEventListener( 'scroll', liquipedia.bracket.popup.positionBracketPopup );
 				}
@@ -476,7 +454,9 @@ liquipedia.bracket = {
 			}
 			if ( document.querySelector( '.matchlist .bracket-popup-wrapper' ) !== null ) {
 				window.addEventListener( 'scroll', liquipedia.bracket.popup.positionGroupTablePopup );
-				const groupScroll = document.querySelector( 'body.logged-in .scroll-logged-in, body.logged-out .scroll-logged-out' );
+				const groupScroll = document.querySelector(
+					'body.logged-in .scroll-logged-in, body.logged-out .scroll-logged-out'
+				);
 				if ( groupScroll !== null ) {
 					groupScroll.addEventListener( 'scroll', liquipedia.bracket.popup.positionGroupTablePopup );
 				}

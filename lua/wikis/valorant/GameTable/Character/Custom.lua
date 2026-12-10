@@ -146,7 +146,7 @@ end
 ---@return Html
 function CustomCharacterGameTable:headerRow()
 	---@param text string?
-	---@return Widget
+	---@return VNode
 	local makeHeaderCell = function(text)
 		return TableWidgets.CellHeader{children = text}
 	end
@@ -203,10 +203,10 @@ end
 
 ---@param match CharacterGameTableMatch
 ---@param game CharacterGameTableGame
----@return Widget[]?
+---@return Renderable[]?
 function CustomCharacterGameTable:displayGame(match, game)
 	---@param children Renderable|Renderable[]?
-	---@return Table2Cell
+	---@return Renderable
 	local makeCell = function (children)
 		return TableWidgets.Cell{children = children}
 	end
@@ -216,10 +216,10 @@ function CustomCharacterGameTable:displayGame(match, game)
 	local opponent = match.opponents[indexes[1]]
 	local opponentVs = match.opponents[indexes[2]]
 
-	---@type Widget[]
+	---@type Renderable[]
 	local cells = {makeCell(LinkWidget{link = game.map})}
 
-	---@param cell Widget
+	---@param cell Renderable
 	local function addCell(cell)
 		table.insert(cells, cell)
 	end
@@ -250,7 +250,7 @@ function CustomCharacterGameTable:displayGame(match, game)
 end
 
 ---@param frame Frame
----@return Widget
+---@return VNode
 function CustomCharacterGameTable.results(frame)
 	local args = Arguments.getArgs(frame)
 

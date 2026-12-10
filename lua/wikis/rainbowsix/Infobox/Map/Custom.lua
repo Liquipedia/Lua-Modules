@@ -68,7 +68,7 @@ end
 ---@private
 ---@param patchData StandardPatch?
 ---@param placeholderText string?
----@return (string|Widget)[]
+---@return (string|VNode)[]
 function CustomMap._formatPatchInfoCell(patchData, placeholderText)
 	if Logic.isEmpty(patchData) then
 		return {placeholderText}
@@ -87,7 +87,7 @@ function CustomMap._formatPatchInfoCell(patchData, placeholderText)
 end
 
 ---@param args table
----@return Widget[]
+---@return VNode[]
 function CustomMap:getReleaseCells(args)
 	if Logic.isEmpty(args.releasedate) then
 		return {}
@@ -121,7 +121,7 @@ end
 
 ---@private
 ---@param teamType 'atk'|'def'
----@return Widget
+---@return VNode
 function CustomMap._createTeamDisplayWidget(teamType)
 	local lookupKey = {
 		atk = 'attackTeam',
@@ -137,7 +137,7 @@ function CustomMap._createTeamDisplayWidget(teamType)
 end
 
 ---@param args table
----@return Widget
+---@return VNode[]
 function CustomMap:getStatsCells(args)
 	local wlData = Array.parseCommaSeparatedString(MapWL.create{map = self.name}, ';')
 	local attackWins = tonumber(wlData[1]) or 0

@@ -107,6 +107,7 @@ local PREFIXES = {
 	douyin_page = {'https://v.douyin.com/'},
 	douyu = {'https://www.douyu.com/'},
 	ebattle = {match = 'https://www.ebattle.gg/turnier/match/'},
+	ecm = {'https://ecircuitmania.com/tournaments/'},
 	esea = {
 		'https://play.esea.net/events/',
 		player = 'https://play.esea.net/users/',
@@ -153,6 +154,11 @@ local PREFIXES = {
 		'https://fpschallenge.eu/tournament/',
 		player = 'https://fpschallenge.eu/user/',
 		team = 'https://fpschallenge.eu/team/',
+	},
+	fragnet = {
+		'https://arena.fragnet.net/en/tournament/',
+		player = 'https://arena.fragnet.net/en/profile/',
+		team = 'https://arena.fragnet.net/en/team/',
 	},
 	geoguessr = {'https://www.geoguessr.com/'},
 	gol = {match = 'https://gol.gg/game/stats/'},
@@ -341,6 +347,7 @@ local PREFIXES = {
 	},
 	tlprofile = {'https://tl.net/forum/profile.php?user='},
 	tlstream = {'https://tl.net/video/streams/'},
+	['tm-events'] = {'https://trackmania.events/events/'},
 	tonamel = {'https://tonamel.com/competition/'},
 	toornament = {'https://play.toornament.com/tournaments/'},
 	['trackmania-io'] = {
@@ -370,7 +377,6 @@ local PREFIXES = {
 	yandexefir = {'https://yandex.ru/efir?stream_channel='},
 	youtube = {'https://www.youtube.com/'},
 	zhangyutv = {'http://www.zhangyu.tv/'},
-	zhanqitv = {'https://www.zhanqi.tv/'},
 }
 
 PREFIXES = Table.merge(PREFIXES, CustomData.prefixes or {})
@@ -410,7 +416,6 @@ local ALIASES = {
 	rules = {'rulebook'},
 	['start-gg'] = {'startgg', 'smashgg'},
 	yandexefir = {'yandex'},
-	zhanqitv = {'zhanqi'},
 }
 
 local ICON_KEYS_TO_RENAME = {
@@ -529,6 +534,10 @@ local MATCH_ICONS = {
 		text = 'Match page on Halo Data Hive'
 	},
 	headtohead = {
+		icon = 'Match Info Stats.png',
+		text = 'Head-to-head statistics'
+	},
+	headtohead_lh = {
 		icon = 'Match Info Stats.png',
 		text = 'Head-to-head statistics'
 	},

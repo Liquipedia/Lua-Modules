@@ -9,20 +9,23 @@ local Lua = require('Module:Lua')
 
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 
-local CustomMatchSummary = {}
+local Html = Lua.import('Module:Widget/Html')
+
+---@class RuneterraMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = Html.Fragment
+}
 
 ---@param args table
----@return Widget
+---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
-	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, {teamStyle = 'short'})
+	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
 end
 
----@param date string
 ---@param game MatchGroupUtilGame
----@param gameIndex integer
----@return Widget?
-function CustomMatchSummary.createGame(date, game, gameIndex)
-	return nil
+---@return boolean
+function CustomMatchSummary.gameFilter(game)
+	return false
 end
 
 return CustomMatchSummary

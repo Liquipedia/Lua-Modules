@@ -934,7 +934,7 @@ Template(s): Legacy match1 brackets, mobile support
 DEPRECATED: DO NOT USE ON NEW COMPONENTS
 Author(s): FO-nTTaX
 *******************************************************************************/
-@media ( max-width: 767px ) {
+@media ( width < $breakpoint-tablet ) {
 	/*
 * Icon: 46px
 * Each score: 22px

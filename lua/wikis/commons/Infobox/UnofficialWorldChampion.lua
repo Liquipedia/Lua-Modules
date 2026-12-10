@@ -176,7 +176,7 @@ function UnofficialWorldChampion:_parseOpponentArg(key)
 end
 
 ---@private
----@return Widget[]
+---@return VNode[]
 function UnofficialWorldChampion:_parseRegionalDistribution()
 	local args = self.args
 	local widgets = {}
@@ -194,7 +194,7 @@ function UnofficialWorldChampion:_parseRegionalDistribution()
 end
 
 ---@private
----@return Widget?
+---@return Renderable?
 function UnofficialWorldChampion:_createUpcomingMatches()
 	if not self:shouldStore(self.args) then
 		return nil

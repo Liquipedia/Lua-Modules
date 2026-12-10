@@ -7,57 +7,47 @@
 
 local Lua = require('Module:Lua')
 
-local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
-local WidgetUtil = Lua.import('Module:Widget/Util')
 
-local CustomMatchSummary = {}
+---@class HaloMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+local GameRowComponentProps = {
+	createGameOverview = MatchSummaryWidgets.GameRow.mapAndModeDisplay,
+}
+
+local HaloMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+
+---@class HaloMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = HaloMatchSummaryGameRow,
+}
 
 ---@param args table
----@return Widget
+---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
 end
 
----@param date string
 ---@param game MatchGroupUtilGame
----@param gameIndex integer
----@return Widget?
-function CustomMatchSummary.createGame(date, game, gameIndex)
-	if not game.map then
-		return
-	end
+---@return boolean
+function CustomMatchSummary.gameFilter(game)
+	return game.map ~= nil
+end
 
-	local displayScore = function(opponentIndex)
-		local score = DisplayHelper.MapScore(game.opponents[opponentIndex], game.status)
-		local points = game.extradata['points' .. opponentIndex]
-		if not points then
-			return score
-		end
-		local flipped = opponentIndex == 2
-		if flipped then
-			return '(' .. points .. ') ' .. score
-		end
-		return score .. ' (' .. points .. ')'
+---@param props MatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return string
+function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
+	local game = props.game
+	local score = MatchSummaryWidgets.GameRow.scoreDisplay(game, opponentIndex)
+	local points = game.extradata['points' .. opponentIndex]
+	if not points then
+		return score
 	end
-
-	local function makeTeamSection(opponentIndex)
-		return {
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = opponentIndex},
-			displayScore(opponentIndex)
-		}
+	if opponentIndex == 2 then
+		return '(' .. points .. ') ' .. score
 	end
-
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game'},
-		children = WidgetUtil.collect(
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(1)},
-			MatchSummaryWidgets.GameCenter{children = DisplayHelper.MapAndMode(game)},
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(2), flipped = true},
-			MatchSummaryWidgets.GameComment{children = game.comment}
-		)
-	}
+	return score .. ' (' .. points .. ')'
 end
 
 return CustomMatchSummary
