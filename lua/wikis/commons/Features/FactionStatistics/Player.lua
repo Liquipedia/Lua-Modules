@@ -16,7 +16,6 @@ local FnUtil = Lua.import('Module:FnUtil')
 local Game = Lua.import('Module:Game')
 local Logic = Lua.import('Module:Logic')
 local Lpdb = Lua.import('Module:Lpdb')
-local MatchupDisplay = Lua.import('Module:FactionStatistics/MatchupDisplay')
 local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local Opponent = Lua.import('Module:Opponent/Custom')
 local Page = Lua.import('Module:Page')
@@ -37,6 +36,8 @@ local Html = Lua.import('Module:Widget/Html')
 local Link = Lua.import('Module:Widget/Basic/Link')
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
+
+local MatchupDisplay = Lua.import('Module:Features/FactionStatistics/Components/MatchupDisplay')
 
 local DEFAULT_TIERS = {1, 2}
 local DEFAULT_TIER_TYPE = 'Unset'
@@ -402,7 +403,7 @@ function PlayerStatistics._simpleTable(data, display, order, title)
 		return TableWidgets.Row{
 			children = WidgetUtil.collect(
 				TableWidgets.Cell{children = display(key)},
-				MatchupDisplay.display(matchupData)
+				MatchupDisplay(matchupData)
 			)
 		}
 	end)
@@ -472,7 +473,7 @@ function PlayerStatistics:_gamesPerMapAndFaction()
 			children = WidgetUtil.collect(
 				TableWidgets.Cell{children = mapDisplay},
 				Array.flatMap(factionOrder, function(key)
-					return MatchupDisplay.display(rowData[key])
+					return MatchupDisplay(rowData[key])
 				end)
 			)
 		}
