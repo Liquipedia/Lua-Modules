@@ -116,7 +116,7 @@ end
 
 ---@private
 ---@param faction string
----@return {align: string}[]
+---@return Table2ColumnDef[]
 function BuildingStats._columns(faction)
 	return WidgetUtil.collect(
 		{align = 'left'}, -- name
