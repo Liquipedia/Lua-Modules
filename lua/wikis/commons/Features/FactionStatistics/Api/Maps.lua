@@ -25,7 +25,6 @@ local ConditionUtil = Condition.Util
 
 local MapStatisticsApi = {}
 
-
 ---@param args table
 ---@return string
 function MapStatisticsApi.buildConditions(args)

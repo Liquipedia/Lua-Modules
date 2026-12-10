@@ -37,4 +37,5 @@
 return {
 	DEFAULT_TIERS = {1, 2},
 	DEFAULT_TIER_TYPE = 'Unset',
+	DEFAULT_MAP_NAME = 'Unknown',
 }

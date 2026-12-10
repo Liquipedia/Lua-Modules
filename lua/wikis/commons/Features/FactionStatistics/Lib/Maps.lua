@@ -13,7 +13,8 @@ local Logic = Lua.import('Module:Logic')
 local Operator = Lua.import('Module:Operator')
 local Table = Lua.import('Module:Table')
 
-local DEFAULT_MAP_NAME = 'Unknown'
+local Types = Lua.import('Module:Features/FactionStatistics/Types')
+
 local FACTIONS = Logic.nilIfEmpty(Faction.coreFactions) or Faction.factions
 
 local MapsUtil = {}
@@ -122,7 +123,7 @@ function MapsUtil.process(props, gameData)
 	local map = gameData.map
 
 	if Logic.isEmpty(map) or string.lower(map) == 'tbd' then
-		map = DEFAULT_MAP_NAME
+		map = Types.DEFAULT_MAP_NAME
 	end
 	data[map] = data[map] or MapsUtil.makeInitialMapData(props.matchUps, gameData)
 
@@ -150,7 +151,7 @@ end
 ---@return FactionStatisticsMapData[]?
 function MapsUtil.toFormattedData(data, showUnknown)
 	local total = Table.extract(data, 'total')
-	local unknown = Table.extract(data, DEFAULT_MAP_NAME)
+	local unknown = Table.extract(data, Types.DEFAULT_MAP_NAME)
 	local mapsData = Array.extractValues(data)
 	Array.sortInPlaceBy(mapsData, Operator.property('map'))
 
