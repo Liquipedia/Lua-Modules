@@ -398,8 +398,8 @@ share the `prizepooltable` class.
 		// Top-3 row tint + accent bar. The Table2 zebra rule is `:where()`-wrapped, so these
 		// plain selectors out-specify it without a theme/`.table2__table` qualifier.
 		// `border-bottom: 0` drops the legacy per-place coloured row border. The hover tint
-		// re-applies on `table2__row--group-hover` (added by Table2.js to every row in a
-		// hovered group) since the base tint above out-specifies the generic group-hover rule.
+		// re-applies when any row of the row's group tbody is hovered, since the tint
+		// out-specifies the generic Table2 group-hover rule.
 		$prizepool-top-placements: ( first: 1, second: 2, third: 3, win: w, lose: l, dq: dq );
 
 		@each $name, $n in $prizepool-top-placements {
@@ -419,10 +419,13 @@ share the `prizepooltable` class.
 					}
 				}
 
-				&:hover,
-				&.table2__row--group-hover {
+				&:hover {
 					background-color: var( --prizepool-place-#{ $n }-tint-hover );
 				}
+			}
+
+			tbody.table2__group:hover > tr.table2__row--body.background-color-#{ $name }-place {
+				background-color: var( --prizepool-place-#{ $n }-tint-hover );
 			}
 		}
 	}
