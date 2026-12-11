@@ -129,7 +129,10 @@ class Table2GroupSorter {
 
 		this.groupRuns().forEach( ( run ) => {
 			const keyed = run.map( ( body ) => ( { body, key: sortKey( body.rows[ 0 ], column ) } ) );
-			keyed.sort( ( a, b ) => sign * collator.compare( a.key, b.key ) );
+			// Plain numbers, e.g. from data-sort-value, compare by value; the collator misorders 1.2 and -1
+			const numeric = keyed.every( ( { key } ) => key !== '' && Number.isFinite( Number( key ) ) );
+			const compare = numeric ? ( a, b ) => Number( a ) - Number( b ) : collator.compare;
+			keyed.sort( ( a, b ) => sign * compare( a.key, b.key ) );
 
 			const next = run[ run.length - 1 ].nextSibling;
 			keyed.forEach( ( { body } ) => this.table.insertBefore( body, next ) );
@@ -178,7 +181,7 @@ class Table2Grouper {
 
 	groupRows() {
 		const rows = Array.from( this.table.querySelectorAll( TABLE2_CONFIG.SELECTORS.OWN_ROWS ) );
-		if ( !this.sortGroups && !rows.some( ( row ) => row.dataset.rowspanCount ) ) {
+		if ( rows.length === 0 || ( !this.sortGroups && !rows.some( ( row ) => row.dataset.rowspanCount ) ) ) {
 			return;
 		}
 

@@ -74,6 +74,15 @@ describe( 'Table2 module', () => {
 		expect( bodyLayout() ).toEqual( [ 'plain:2', 'group:2', 'plain:1', 'group:1' ] );
 	} );
 
+	test( 'should leave an empty table alone', () => {
+		document.body.innerHTML = `
+			<div class="table2"><table class="table2__table table2__table--sort-groups"></table></div>
+			<div class="table2"><table class="table2__table table2__table--sort-groups"><tbody></tbody></table></div>
+		`;
+
+		expect( () => globalThis.liquipedia.table2.init() ).not.toThrow();
+	} );
+
 	test( 'should keep a single tbody for jquery.tablesorter tables', () => {
 		document.body.innerHTML = groupedTable( 'sortable' );
 
@@ -173,6 +182,16 @@ describe( 'Table2 module', () => {
 			expect( names() ).toEqual( [ 'a', 'b1', 'b2', 'c', 'y', 'z' ] );
 			expect( header( 'Name' ).hasAttribute( 'aria-sort' ) ).toBe( false );
 			expect( header( 'Prize' ).getAttribute( 'aria-sort' ) ).toBe( 'ascending' );
+		} );
+
+		test( 'should compare numeric keys by value', () => {
+			const prize = ( name ) => [ ...document.querySelectorAll( '.table2__row--body' ) ]
+				.find( ( row ) => row.cells[ 0 ].textContent === name ).cells[ 1 ];
+			prize( 'b1' ).dataset.sortValue = '1.2';
+			prize( 'c' ).dataset.sortValue = '-1';
+			prize( 'a' ).dataset.sortValue = '1.11';
+			header( 'Prize' ).click();
+			expect( names() ).toEqual( [ 'c', 'a', 'b1', 'b2', 'y', 'z' ] );
 		} );
 
 		test( 'should not sort on unsortable headers', () => {
