@@ -51,6 +51,29 @@ describe( 'Table2 module', () => {
 		expect( bodyLayout() ).toEqual( [ 'plain:1', 'group:3', 'group:1', 'group:2' ] );
 	} );
 
+	test( 'should keep consecutive header rows in one tbody', () => {
+		document.body.innerHTML = `
+			<div class="table2">
+				<table class="table2__table">
+					<tbody>
+						<tr class="table2__row--head"><th rowspan="2">Place</th><th colspan="2">Prize</th></tr>
+						<tr class="table2__row--head"><th>USD</th><th>EUR</th></tr>
+						<tr class="table2__row--body" data-rowspan-count="2">
+							<td rowspan="2">1</td><td>a</td><td>a</td>
+						</tr>
+						<tr class="table2__row--body"><td>b</td><td>b</td></tr>
+						<tr class="table2__row--head"><th colspan="3">Sub</th></tr>
+						<tr class="table2__row--body"><td>2</td><td>c</td><td>c</td></tr>
+					</tbody>
+				</table>
+			</div>
+		`;
+
+		globalThis.liquipedia.table2.init();
+
+		expect( bodyLayout() ).toEqual( [ 'plain:2', 'group:2', 'plain:1', 'group:1' ] );
+	} );
+
 	test( 'should keep a single tbody for jquery.tablesorter tables', () => {
 		document.body.innerHTML = groupedTable( 'sortable' );
 
