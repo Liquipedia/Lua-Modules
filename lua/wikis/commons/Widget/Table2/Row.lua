@@ -68,11 +68,17 @@ local function Table2Row(props, context)
 		highlightClass = 'table2__row--highlighted'
 	end
 
+	local maxRowspan = section == 'body' and getMaxRowspan(children) or nil
+
+	-- Rows joined by a rowspan count as one group
 	local collapseCounter = section == 'body' and Context.read(context, Table2Contexts.CollapseCounter) or nil
 	local hideOnCollapse = false
 	if collapseCounter then
-		collapseCounter.rows = collapseCounter.rows + 1
-		hideOnCollapse = collapseCounter.rows > collapseCounter.collapseAfter
+		if collapseCounter.groupRowsLeft == 0 then
+			collapseCounter.groups = collapseCounter.groups + 1
+		end
+		collapseCounter.groupRowsLeft = math.max(collapseCounter.groupRowsLeft, maxRowspan or 1) - 1
+		hideOnCollapse = collapseCounter.groups > collapseCounter.collapseAfter
 	end
 
 	local columns = Context.read(context, Table2Contexts.ColumnContext)
@@ -126,11 +132,8 @@ local function Table2Row(props, context)
 	end
 
 	local attributes = props.attributes or {}
-	if section == 'body' then
-		local maxRowspan = getMaxRowspan(children)
-		if maxRowspan then
-			attributes['data-rowspan-count'] = maxRowspan
-		end
+	if maxRowspan then
+		attributes['data-rowspan-count'] = maxRowspan
 	end
 
 	return Html.Tr{
