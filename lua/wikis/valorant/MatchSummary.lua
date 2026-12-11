@@ -14,6 +14,7 @@ local Operator = Lua.import('Module:Operator')
 local Tournament = Lua.import('Module:Tournament')
 
 local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
+local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 
 local Html = Lua.import('Module:Widget/Html')
@@ -55,11 +56,7 @@ function CustomMatchSummary.getByMatchId(args)
 	)
 end
 
----@param game MatchGroupUtilGame
----@return boolean
-function CustomMatchSummary.gameFilter(game)
-	return Logic.isNotEmpty(game.map)
-end
+CustomMatchSummary.gameFilter = MatchGroupUtil.gameIsSet
 
 ---@private
 ---@param game MatchGroupUtilGame

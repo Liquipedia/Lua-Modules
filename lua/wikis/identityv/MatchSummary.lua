@@ -10,9 +10,9 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local Logic = Lua.import('Module:Logic')
 
+local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
-local Operator = Lua.import('Module:Operator')
 
 ---@class IdentityVMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
 local GameRowComponentProps = {
@@ -34,14 +34,7 @@ function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, {width = '500px'})
 end
 
----@param game MatchGroupUtilGame
----@return boolean
-function CustomMatchSummary.gameFilter(game)
-	if game.map then
-		return true
-	end
-	return CustomMatchSummary.hasScores(game)
-end
+CustomMatchSummary.gameFilter = MatchGroupUtil.gameIsSet
 
 ---@param games MatchGroupUtilGame[]
 ---@return table[]
@@ -102,13 +95,6 @@ function GameRowComponentProps._getOppositeSide(side)
 		return 'hunter'
 	end
 	return ''
-end
-
----@param game MatchGroupUtilGame
----@return boolean
-function CustomMatchSummary.hasScores(game)
-	local scores = Array.map(game.opponents, Operator.property('score'))
-	return Array.any(scores, function(score) return score ~= 0 end)
 end
 
 return CustomMatchSummary

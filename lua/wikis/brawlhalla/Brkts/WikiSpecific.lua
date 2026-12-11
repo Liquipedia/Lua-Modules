@@ -7,10 +7,12 @@
 
 local Lua = require('Module:Lua')
 
+local Array = Lua.import('Module:Array')
 local Logic = Lua.import('Module:Logic')
 local Table = Lua.import('Module:Table')
 
 local BaseWikiSpecific = Lua.import('Module:Brkts/WikiSpecific/Base')
+local MatchUtil = Lua.import('Module:MatchGroup/Util/Match')
 
 ---@class BrawlHallaBrktsWikiSpecific: BrktsWikiSpecific
 local WikiSpecific = Table.copy(BaseWikiSpecific)
@@ -22,7 +24,7 @@ function WikiSpecific.matchHasDetails(match)
 		or Logic.isNotEmpty(match.vod)
 		or not Table.isEmpty(match.links)
 		or Logic.isNotEmpty(match.comment)
-		or 0 < #match.games
+		or Array.any(match.games, MatchUtil.gameIsSet)
 end
 
 return WikiSpecific

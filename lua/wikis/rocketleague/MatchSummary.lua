@@ -13,6 +13,7 @@ local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
 
 local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
+local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
@@ -33,7 +34,7 @@ end
 ---@param gameIndex integer
 ---@return Renderable?
 function CustomMatchSummary.createGame(game, gameIndex)
-	if not game.map then
+	if not MatchGroupUtil.gameIsSet(game) then
 		return
 	end
 	local extradata = game.extradata or {}

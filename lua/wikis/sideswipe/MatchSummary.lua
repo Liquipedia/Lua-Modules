@@ -9,6 +9,7 @@ local Lua = require('Module:Lua')
 
 local Logic = Lua.import('Module:Logic')
 
+local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
@@ -29,11 +30,7 @@ function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
 end
 
----@param game MatchGroupUtilGame
----@return boolean
-function CustomMatchSummary.gameFilter(game)
-	return game.map ~= nil
-end
+CustomMatchSummary.gameFilter = MatchGroupUtil.gameIsSet
 
 ---@param props MatchSummaryGameRowProps
 ---@return Renderable[]

@@ -44,6 +44,7 @@ MatchGroupUtil.opponentFromRecord = MatchUtil.opponentFromRecord
 MatchGroupUtil.createOpponent = MatchUtil.createOpponent
 MatchGroupUtil.playerFromRecord = MatchUtil.playerFromRecord
 MatchGroupUtil.gameFromRecord = MatchUtil.gameFromRecord
+MatchGroupUtil.gameIsSet = MatchUtil.gameIsSet
 MatchGroupUtil.groupBySubgroup = MatchUtil.groupBySubgroup
 MatchGroupUtil.computeMatchPhase = MatchUtil.computeMatchPhase
 

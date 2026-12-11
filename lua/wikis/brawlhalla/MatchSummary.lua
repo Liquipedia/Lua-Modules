@@ -10,6 +10,7 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local Operator = Lua.import('Module:Operator')
 
+local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 
@@ -36,7 +37,7 @@ end
 ---@param game MatchGroupUtilGame
 ---@return boolean
 function CustomMatchSummary.gameFilter(game)
-	return game.status ~= STATUS_NOT_PLAYED
+	return game.status ~= STATUS_NOT_PLAYED and MatchGroupUtil.gameIsSet(game)
 end
 
 ---@param props MatchSummaryGameRowProps
