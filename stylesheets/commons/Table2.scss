@@ -120,10 +120,8 @@ $table2-cell-padding-x: 0.75rem;
 	// Zebra stripes per row, or per group once Table2.js has put each rowspan group in its
 	// own tbody. Being plain CSS, they follow any sorting. `:where()` keeps the tint at low
 	// specificity so consumers (e.g. the prize-pool placement tints) can override it.
-	$striped: ".table2__table:not( [ data-striped=\"false\" ] )";
-
-	:where( #{ $striped } > tbody:not( .table2__group ) > tr.table2__row--body:nth-child( even of .table2__row--body ) ),
-	:where( #{ $striped } > tbody.table2__group:nth-child( even of .table2__group ) > tr ) {
+	:where( .table2__table--striped > tbody:not( .table2__group ) > tr.table2__row--body:nth-child( even of .table2__row--body ) ),
+	:where( .table2__table--striped > tbody.table2__group:nth-child( even of .table2__group ) > tr ) {
 		background-color: var( --clr-on-surface-light-primary-4 );
 
 		.theme--dark & {

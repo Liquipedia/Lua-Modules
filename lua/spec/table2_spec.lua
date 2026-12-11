@@ -21,6 +21,18 @@ describe('Table2', function()
 		return names
 	end
 
+	describe('striped', function()
+		it('marks the table as striped by default', function()
+			local html = tostring(TableWidgets.Table{children = {body{'A1'}}})
+			assert.is_truthy(html:find('class="table2__table table2__table--striped"', 1, true))
+		end)
+
+		it('leaves the mark out when turned off', function()
+			local html = tostring(TableWidgets.Table{striped = false, children = {body{'A1'}}})
+			assert.is_truthy(html:find('class="table2__table"', 1, true))
+		end)
+	end)
+
 	describe('collapseAfter', function()
 		it('collapses the rows of each body after the first ones behind a footer toggle', function()
 			local html = tostring(TableWidgets.Table{
