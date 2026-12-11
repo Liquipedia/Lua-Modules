@@ -8,7 +8,7 @@
 local Lua = require('Module:Lua')
 
 local Arguments = Lua.import('Module:Arguments')
-local Logic = Lua.import('Module:StringUtils')
+local String = Lua.import('Module:StringUtils')
 
 local Html = Lua.import('Module:Widget/Html')
 local WidgetUtil = Lua.import('Module:Widget/Util')
@@ -21,20 +21,20 @@ local TextID = {}
 ---@return VNode|string?
 function TextID.template(frame)
 	local args = Arguments.getArgs(frame)
-	
+
 	return TextID.display(args)
 end
 
 ---@param args {type: string?}
 ---@return VNode|string?
 function TextID.display(args)
-	if Logic.isEmpty(args.type) then return end
-	
+	if String.isEmpty(args.type) then return end
+
 	local textEntry = string.lower(mw.text.trim(args.type))
 	local data = Data[textEntry]
-	
+
 	if not data then return args.type end
-	
+
 	return Html.Span{
 		classes = {'white-text', data.theme},
 		css = {
@@ -50,7 +50,7 @@ function TextID.display(args)
 			data.icon and Html.I{
 				classes = {data.icon}
 			} or ''
-		)	
+		)
 	}
 end
 
