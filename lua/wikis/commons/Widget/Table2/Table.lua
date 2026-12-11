@@ -33,6 +33,7 @@ local Table2Contexts = Lua.import('Module:Widget/Contexts/Table2')
 ---@class Table2Props: HtmlNodeProps
 ---@field variant 'generic'|'themed'?
 ---@field sortable (string|number|boolean)?
+---@field sortGroups (string|number|boolean)? # With sortable, Table2.js sorts the rowspan groups as units
 ---@field striped (string|number|boolean)?
 ---@field caption Renderable|Renderable[]?
 ---@field title Renderable|Renderable[]?
@@ -68,10 +69,13 @@ local function Table2(props, context)
 		collapseAfter and 'collapsed' or nil
 	)
 
+	local sortable = Logic.readBool(props.sortable)
+	local sortGroups = sortable and Logic.readBool(props.sortGroups)
 	local tableClasses = WidgetUtil.collect(
 		'table2__table',
 		Logic.readBool(props.striped) and 'table2__table--striped' or nil,
-		Logic.readBool(props.sortable) and 'sortable' or nil,
+		sortable and not sortGroups and 'sortable' or nil,
+		sortGroups and 'table2__table--sort-groups' or nil,
 		props.tableClasses
 	)
 

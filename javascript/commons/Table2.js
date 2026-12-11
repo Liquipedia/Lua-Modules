@@ -1,6 +1,7 @@
 /*******************************************************************************
  * Description: Wraps each rowspan group of a Table2 in its own tbody, so CSS
- *              can style and stripe it as one block.
+ *              can style and stripe it as one block, and sorts those groups
+ *              for tables with `table2__table--sort-groups`.
  ******************************************************************************/
 
 const TABLE2_CONFIG = {
@@ -10,9 +11,148 @@ const TABLE2_CONFIG = {
 	},
 	CLASSES: {
 		BODY: 'table2__row--body',
-		GROUP: 'table2__group'
+		GROUP: 'table2__group',
+		SORT_GROUPS: 'table2__table--sort-groups',
+		SORT_HEADER: 'table2__sort-header',
+		UNSORTABLE: 'unsortable'
 	}
 };
+
+const collator = new Intl.Collator( undefined, { numeric: true, sensitivity: 'base' } );
+
+/**
+ * Maps each cell of the rows to the first column it covers, taking rowspans and colspans into account.
+ *
+ * @param {HTMLTableRowElement[]} rows
+ * @return {Map<HTMLTableCellElement, number>}
+ */
+function columnStarts( rows ) {
+	const starts = new Map();
+	const taken = rows.map( () => new Set() );
+
+	rows.forEach( ( row, rowIndex ) => {
+		let column = 0;
+		Array.from( row.cells ).forEach( ( cell ) => {
+			while ( taken[ rowIndex ].has( column ) ) {
+				column++;
+			}
+			starts.set( cell, column );
+			const lastRow = Math.min( rowIndex + cell.rowSpan, rows.length );
+			for ( let spannedRow = rowIndex; spannedRow < lastRow; spannedRow++ ) {
+				for ( let spannedColumn = column; spannedColumn < column + cell.colSpan; spannedColumn++ ) {
+					taken[ spannedRow ].add( spannedColumn );
+				}
+			}
+			column += cell.colSpan;
+		} );
+	} );
+
+	return starts;
+}
+
+/**
+ * @param {HTMLTableRowElement} row the first row of a group, which no earlier rowspan reaches into
+ * @param {number} column
+ * @return {string}
+ */
+function sortKey( row, column ) {
+	let end = 0;
+	const cell = Array.from( row.cells ).find( ( rowCell ) => {
+		end += rowCell.colSpan;
+		return end > column;
+	} );
+	if ( !cell ) {
+		return '';
+	}
+	return cell.dataset.sortValue ?? cell.textContent.trim();
+}
+
+class Table2GroupSorter {
+	/**
+	 * @param {HTMLTableElement} table
+	 */
+	constructor( table ) {
+		this.table = table;
+		this.originalOrder = Array.from( table.tBodies );
+		this.headers = [];
+		this.sortedHeader = null;
+		this.direction = null;
+	}
+
+	init() {
+		const rows = Array.from( this.table.querySelectorAll( TABLE2_CONFIG.SELECTORS.OWN_ROWS ) );
+		const firstBodyIndex = rows.findIndex( ( row ) => row.classList.contains( TABLE2_CONFIG.CLASSES.BODY ) );
+		const headRows = firstBodyIndex === -1 ? rows : rows.slice( 0, firstBodyIndex );
+
+		columnStarts( headRows ).forEach( ( column, cell ) => {
+			if ( cell.tagName !== 'TH' || cell.colSpan !== 1 ||
+				cell.classList.contains( TABLE2_CONFIG.CLASSES.UNSORTABLE ) ) {
+				return;
+			}
+			this.headers.push( cell );
+			cell.classList.add( TABLE2_CONFIG.CLASSES.SORT_HEADER );
+			cell.tabIndex = 0;
+			cell.setAttribute( 'role', 'columnheader button' );
+			cell.addEventListener( 'click', () => this.sort( cell, column ) );
+			cell.addEventListener( 'keydown', ( event ) => {
+				if ( event.key === 'Enter' || event.key === ' ' ) {
+					event.preventDefault();
+					this.sort( cell, column );
+				}
+			} );
+		} );
+	}
+
+	/**
+	 * Cycles the header through ascending, descending and the original order.
+	 *
+	 * @param {HTMLTableCellElement} header
+	 * @param {number} column
+	 */
+	sort( header, column ) {
+		if ( this.sortedHeader !== header ) {
+			this.direction = 'ascending';
+		} else {
+			this.direction = this.direction === 'ascending' ? 'descending' : null;
+		}
+		this.sortedHeader = this.direction ? header : null;
+
+		this.headers.forEach( ( cell ) => cell.removeAttribute( 'aria-sort' ) );
+
+		if ( !this.direction ) {
+			this.table.append( ...this.originalOrder );
+			return;
+		}
+
+		header.setAttribute( 'aria-sort', this.direction );
+		const sign = this.direction === 'ascending' ? 1 : -1;
+
+		this.groupRuns().forEach( ( run ) => {
+			const keyed = run.map( ( body ) => ( { body, key: sortKey( body.rows[ 0 ], column ) } ) );
+			keyed.sort( ( a, b ) => sign * collator.compare( a.key, b.key ) );
+
+			const next = run[ run.length - 1 ].nextSibling;
+			keyed.forEach( ( { body } ) => this.table.insertBefore( body, next ) );
+		} );
+	}
+
+	/**
+	 * The runs of group tbodies between subheaders, each sorted on its own.
+	 *
+	 * @return {HTMLTableSectionElement[][]}
+	 */
+	groupRuns() {
+		const runs = [ [] ];
+		Array.from( this.table.tBodies ).forEach( ( body ) => {
+			if ( body.classList.contains( TABLE2_CONFIG.CLASSES.GROUP ) ) {
+				runs[ runs.length - 1 ].push( body );
+			} else if ( runs[ runs.length - 1 ].length > 0 ) {
+				runs.push( [] );
+			}
+		} );
+		return runs.filter( ( run ) => run.length > 1 );
+	}
+}
 
 class Table2Grouper {
 	/**
@@ -20,6 +160,7 @@ class Table2Grouper {
 	 */
 	constructor( table ) {
 		this.table = table;
+		this.sortGroups = table.classList.contains( TABLE2_CONFIG.CLASSES.SORT_GROUPS );
 	}
 
 	init() {
@@ -29,11 +170,15 @@ class Table2Grouper {
 		}
 
 		this.groupRows();
+
+		if ( this.sortGroups ) {
+			new Table2GroupSorter( this.table ).init();
+		}
 	}
 
 	groupRows() {
 		const rows = Array.from( this.table.querySelectorAll( TABLE2_CONFIG.SELECTORS.OWN_ROWS ) );
-		if ( !rows.some( ( row ) => row.dataset.rowspanCount ) ) {
+		if ( !this.sortGroups && !rows.some( ( row ) => row.dataset.rowspanCount ) ) {
 			return;
 		}
 
