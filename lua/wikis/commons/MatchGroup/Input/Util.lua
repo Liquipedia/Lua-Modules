@@ -1226,7 +1226,7 @@ function MatchGroupInputUtil.standardProcessMatch(match, Parser, FfaParser, mapP
 			mvp = MatchGroupInputUtil.readMvp(match, opponents),
 			mapveto = MatchGroupInputUtil.getMapVeto(match),
 		},
-    {overtime = Logic.readBool(matchInput.overtime) or nil},
+		{overtime = Logic.readBool(matchInput.overtime) or nil},
 		MatchGroupInputUtil.readSetHeaders(matchInput),
 		Parser.getExtraData and Parser.getExtraData(match, games, opponents) or {}
 	)
