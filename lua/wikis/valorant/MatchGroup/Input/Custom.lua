@@ -125,14 +125,6 @@ function MatchFunctions.extractMaps(match, opponents, MapParser)
 	return MatchGroupInputUtil.standardProcessMaps(match, opponents, mapParser)
 end
 
--- These maps however shouldn't be stored
--- The keepMap function will check if a map should be kept
----@param games table[]
----@return table[]
-function MatchFunctions.removeUnsetMaps(games)
-	return Array.filter(games, MapFunctions.keepMap)
-end
-
 ---@param maps table[]
 ---@return fun(opponentIndex: integer): integer?
 function MatchFunctions.calculateMatchScore(maps)
@@ -278,13 +270,6 @@ end
 --
 -- map related functions
 --
--- Check if a map should be discarded due to being redundant
----@param map table
----@return boolean
-function MapFunctions.keepMap(map)
-	return map.map ~= nil
-end
-
 ---@param MapParser ValorantMapParserInterface
 ---@param match table
 ---@param map table
