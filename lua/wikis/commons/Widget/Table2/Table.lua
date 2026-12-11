@@ -40,7 +40,7 @@ local Table2Contexts = Lua.import('Module:Widget/Contexts/Table2')
 ---@field tableClasses string[]?
 ---@field columns Table2ColumnDef[]?
 ---@field tableAttributes {[string]: any}?
----@field collapseAfter integer? # Collapses the rows of each body past this behind a footer toggle
+---@field collapseAfter integer? # Collapses the row groups of each body past this behind a footer toggle
 ---@field expandText Renderable?
 ---@field collapseText Renderable?
 
