@@ -45,10 +45,14 @@ function StandingsOvertime.isOvertimeGame(game, regulationRounds)
 	return MathUtil.sum(game.scores or {}) > regulationRounds
 end
 
----A Bo1 match went into overtime if its game did. Overtime standings only support Bo1 matches.
+---A match went into overtime if it is flagged as such (`overtime=true` on the match),
+---or, for a Bo1 match, if its game did.
 ---@param match MatchGroupUtilMatch|StandingsMatch
 ---@return boolean
 function StandingsOvertime.isOvertimeMatch(match)
+	if Logic.readBool((match.extradata or {}).overtime) then
+		return true
+	end
 	local game = match.games[1]
 	return game ~= nil and StandingsOvertime.isOvertimeGame(game, StandingsOvertime.matchRegulationRounds(match))
 end
