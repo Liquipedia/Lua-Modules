@@ -7,18 +7,20 @@
 
 local Lua = require('Module:Lua')
 
-local DataTable = Lua.import('Module:Widget/Basic/DataTable')
+local Array = Lua.import('Module:Array')
+
 local Link = Lua.import('Module:Widget/Basic/Link')
 local Component = Lua.import('Module:Widget/Component')
 local IconImage = Lua.import('Module:Widget/Image/Icon/Image')
 local Html = Lua.import('Module:Widget/Html')
 local ListWidgets = Lua.import('Module:Widget/List')
+local TableWidgets = Lua.import('Module:Widget/Table2/All')
 
 ---@param props {image: string, link: string, caption: string, description: string}
 ---@return VNode
 local function createCellHeader(props)
-	return Html.Th{
-		attributes = {width = '17%'},
+	return TableWidgets.CellHeader{
+		width = '17%',
 		children = {
 			IconImage{
 				imageLight = props.image,
@@ -36,17 +38,14 @@ end
 
 ---@return VNode
 local function Dota2PartnerWikis()
-	return DataTable{
-		classes = {'wikitable-striped'},
-		tableAttributes = {width = '100%'},
-		tableCss = {['text-align'] = 'center'},
+	return TableWidgets.Table{
+		css = {width = '100%'},
+		columns = Array.rep({align = 'center'}, 6),
 		children = {
-			Html.Tr{children = {
-				Html.Th{
-					attributes = {
-						rowspan = 2,
-						width = '15%',
-					},
+			TableWidgets.TableHeader{children = {TableWidgets.Row{children = {
+				TableWidgets.CellHeader{
+					rowspan = 2,
+					width = '15%',
 					children = IconImage{
 						imageLight = 'Dota 2 Partners VWN.png',
 						link = 'Valve Wiki Network',
@@ -83,58 +82,60 @@ local function Dota2PartnerWikis()
 					caption = 'Dota 2 Wiki',
 					description = 'Dota 2 Game + E-Sports',
 				},
-			}},
-			Html.Tr{children = {
-				Html.Td{children = Link{
-					linktype = 'external',
-					link = 'https://combineoverwiki.net/wiki/Main_Page',
-					children = 'Combine OverWiki',
-				}},
-				Html.Td{children = Link{
-					linktype = 'external',
-					link = 'https://left4deadwiki.com/wiki/Left_4_Dead_Wiki',
-					children = 'Left 4 Dead Wiki',
-				}},
-				Html.Td{children = Link{
-					linktype = 'external',
-					link = 'https://theportalwiki.com/wiki/Main_Page',
-					children = 'Portal Wiki',
-				}},
-				Html.Td{children = Link{
-					linktype = 'external',
-					link = 'https://wiki.teamfortress.com/wiki/Main_Page',
-					children = 'Team Fortress Wiki',
-				}},
-				Html.Td{children = Link{
-					link = 'Main Page',
-					children = 'Dota 2 Wiki'
-				}}
-			}},
-			Html.Tr{children = {
-				Html.Th{
-					children = Link{link = 'Dota 2 Wiki Partners', children = 'Other Partners'}
-				},
-				Html.Td{
-					attributes = {colspan = 5},
-					css = {['text-align'] = 'left'},
-					children = ListWidgets.Unordered{children = {
-						{
-							IconImage{
-								imageLight = 'Dota 2 Partners IWF.png',
-								link = 'https://indiewikifederation.org/',
-								caption = 'Indie Wiki Federation',
-							},
-							' ',
-							Link{
-								linktype = 'external',
-								link = 'https://indiewikifederation.org/',
-								children = 'Indie Wiki Federation',
-							}
-						}
+			}}}},
+			TableWidgets.TableBody{children = {
+				TableWidgets.Row{children = {
+					TableWidgets.Cell{children = Link{
+						linktype = 'external',
+						link = 'https://combineoverwiki.net/wiki/Main_Page',
+						children = 'Combine OverWiki',
+					}},
+					TableWidgets.Cell{children = Link{
+						linktype = 'external',
+						link = 'https://left4deadwiki.com/wiki/Left_4_Dead_Wiki',
+						children = 'Left 4 Dead Wiki',
+					}},
+					TableWidgets.Cell{children = Link{
+						linktype = 'external',
+						link = 'https://theportalwiki.com/wiki/Main_Page',
+						children = 'Portal Wiki',
+					}},
+					TableWidgets.Cell{children = Link{
+						linktype = 'external',
+						link = 'https://wiki.teamfortress.com/wiki/Main_Page',
+						children = 'Team Fortress Wiki',
+					}},
+					TableWidgets.Cell{children = Link{
+						link = 'Main Page',
+						children = 'Dota 2 Wiki'
 					}}
-				}
-			}}
-		}
+				}},
+				TableWidgets.Row{children = {
+					TableWidgets.CellHeader{
+						children = Link{link = 'Dota 2 Wiki Partners', children = 'Other Partners'}
+					},
+					TableWidgets.Cell{
+						colspan = 5,
+						align = 'left',
+						children = ListWidgets.Unordered{children = {
+							{
+								IconImage{
+									imageLight = 'Dota 2 Partners IWF.png',
+									link = 'https://indiewikifederation.org/',
+									caption = 'Indie Wiki Federation',
+								},
+								' ',
+								Link{
+									linktype = 'external',
+									link = 'https://indiewikifederation.org/',
+									children = 'Indie Wiki Federation',
+								}
+							}
+						}}
+					}
+				}},
+			}},
+		},
 	}
 end
 
