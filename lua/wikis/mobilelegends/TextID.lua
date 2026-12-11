@@ -48,7 +48,7 @@ function TextID.display(args)
 		children = WidgetUtil.collect(
 			data.text,
 			data.icon and Html.I{
-				classes = {data.icon}
+				classes = data.icon
 			} or ''
 		)
 	}
