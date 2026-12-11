@@ -16,6 +16,11 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local Data = Lua.import('Module:TextID/Data', {loadData = true})
 
+---@class TextIDProps
+---@field type string?
+
+---@param props TextIDProps
+---@return VNode|string?
 local function TextID(props)
 	if String.isEmpty(props.type) then return end
 
