@@ -24,6 +24,7 @@ local TeamTemplate = Lua.import('Module:TeamTemplate')
 
 local Info = Lua.import('Module:Info', {loadData = true})
 
+local MatchUtil = Lua.import('Module:MatchGroup/Util/Match')
 local Opponent = Lua.import('Module:Opponent/Custom')
 
 local DisplayHelper = {}
@@ -106,7 +107,7 @@ function DisplayHelper.defaultMatchHasDetails(match)
 		or Logic.isNotEmpty(match.vod)
 		or Table.isNotEmpty(match.links)
 		or Logic.isNotEmpty(match.comment)
-		or 0 < #match.games
+		or Array.any(match.games, MatchUtil.gameIsSet)
 		or Info.config.match2.matchPage
 end
 

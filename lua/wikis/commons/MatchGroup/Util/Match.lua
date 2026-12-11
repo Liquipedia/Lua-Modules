@@ -209,6 +209,15 @@ function MatchUtil.gameFromRecord(record, opponentCount)
 	}
 end
 
+---Whether a game has been filled in: it has a map, a winner or a score. Displays hide the others.
+---@param game MatchGroupUtilGame
+---@return boolean
+function MatchUtil.gameIsSet(game)
+	return Logic.isNotEmpty(game.map)
+		or Logic.isNotEmpty(game.winner)
+		or Array.any(game.opponents or {}, function(opponent) return Logic.isNotEmpty(opponent.score) end)
+end
+
 ---Group games on the subgroup field to form submatches
 ---@param match MatchGroupUtilMatch
 ---@return MatchGroupUtilSubgroup[]

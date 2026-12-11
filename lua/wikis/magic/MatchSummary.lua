@@ -7,6 +7,7 @@
 
 local Lua = require('Module:Lua')
 
+local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 
@@ -33,5 +34,7 @@ function GameRowComponentProps.createGameOverview(props)
 end
 
 function GameRowComponentProps.createGameOpponentView() end
+
+CustomMatchSummary.gameFilter = MatchGroupUtil.gameIsSet
 
 return CustomMatchSummary

@@ -16,6 +16,7 @@ local VodLink = Lua.import('Module:VodLink')
 local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 
 local Html = Lua.import('Module:Widget/Html')
+local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
@@ -74,7 +75,7 @@ function CustomMatchSummary.createBody(match)
 	return WidgetUtil.collect(
 		MatchSummaryWidgets.GamesContainer{
 			children = Array.map(match.games, function (game, gameIndex)
-				if Logic.isEmpty(game.map) then
+				if not MatchGroupUtil.gameIsSet(game) then
 					return
 				end
 				return CounterstrikeMatchSummaryGameRow{game = game, gameIndex = gameIndex}

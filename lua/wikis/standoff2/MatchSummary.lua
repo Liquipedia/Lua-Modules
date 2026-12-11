@@ -10,6 +10,7 @@ local Lua = require('Module:Lua')
 local Logic = Lua.import('Module:Logic')
 local Table = Lua.import('Module:Table')
 
+local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 
@@ -85,5 +86,7 @@ function GameRowComponentProps._getOppositeSide(side)
 	end
 	return 't'
 end
+
+CustomMatchSummary.gameFilter = MatchGroupUtil.gameIsSet
 
 return CustomMatchSummary

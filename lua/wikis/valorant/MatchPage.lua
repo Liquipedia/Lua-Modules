@@ -74,6 +74,7 @@ function MatchPage.getByMatchId(props)
 end
 
 function MatchPage:populateGames()
+	self.games = Array.filter(self.games, function(game) return MatchGroupUtil.gameIsSet(game) end)
 	Array.forEach(self.games, function(game)
 		game.finished = game.winner ~= nil and game.winner ~= -1
 		game.teams = game.opponents
