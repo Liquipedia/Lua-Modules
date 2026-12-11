@@ -7,7 +7,6 @@
 
 local Lua = require('Module:Lua')
 
-local Arguments = Lua.import('Module:Arguments')
 local String = Lua.import('Module:StringUtils')
 
 local Component = Lua.import('Module:Widget/Component')
