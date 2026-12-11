@@ -43,11 +43,17 @@ class Table2Grouper {
 
 		rows.forEach( ( row ) => {
 			const isBodyRow = row.classList.contains( TABLE2_CONFIG.CLASSES.BODY );
+			// Consecutive header rows share a tbody, so header rowspans keep spanning them
+			const startsBody = isBodyRow ?
+				groupRemaining === 0 :
+				!body || body.classList.contains( TABLE2_CONFIG.CLASSES.GROUP );
 
-			if ( !isBodyRow || groupRemaining === 0 ) {
+			if ( startsBody ) {
 				body = document.createElement( 'tbody' );
 				body.classList.toggle( TABLE2_CONFIG.CLASSES.GROUP, isBodyRow );
 				fragment.appendChild( body );
+			}
+			if ( !isBodyRow ) {
 				groupRemaining = 0;
 			}
 			body.appendChild( row );
