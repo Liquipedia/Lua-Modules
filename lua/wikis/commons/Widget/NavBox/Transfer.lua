@@ -8,22 +8,21 @@
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
-local Class = Lua.import('Module:Class')
 local DateExt = Lua.import('Module:Date/Ext')
 local Logic = Lua.import('Module:Logic')
 local Operator = Lua.import('Module:Operator')
 local Ordinal = Lua.import('Module:Ordinal')
 local Table = Lua.import('Module:Table')
 
-local Widget = Lua.import('Module:Widget')
+local Component = Lua.import('Module:Widget/Component')
 local NavBox = Lua.import('Module:Widget/NavBox')
 local Link = Lua.import('Module:Widget/Basic/Link')
 
----@class TransferNavBox: Widget
-local TransferNavBox = Class.new(Widget)
+local TransferNavBox = {}
 
----@return Widget
-function TransferNavBox:render()
+---@param props table
+---@return VNode
+function TransferNavBox.render(props)
 	local pagesByYear = TransferNavBox._getGroupedData()
 	local collapsedChildren = {}
 	local childIndex = 0
@@ -109,9 +108,9 @@ function TransferNavBox:render()
 end
 
 ---@private
----@param children table<string, table<string|integer, string|Widget|integer>>
+---@param children table<string, table<string|integer, Renderable>>
 ---@param firstEntry {pageName: string, year: integer, abbreviation: string}
----@return table<string, table<string|integer, string|Widget|integer>>
+---@return table<string, table<string|integer, Renderable>>
 function TransferNavBox._checkForCurrentQuarterOrMonth(children, firstEntry)
 	local currentYear = DateExt.getYearOf()
 	local currentQuarter = DateExt.quarterOf{}
@@ -179,15 +178,15 @@ end
 
 ---@private
 ---@param pagesByYear table<integer, string[]>
----@return Widget[] unsorted
----@return Widget[] unsourced
----@return Widget[] yearly
----@return Widget[] misc
+---@return VNode[] unsorted
+---@return VNode[] unsourced
+---@return VNode[] yearly
+---@return VNode[] misc
 function TransferNavBox._getUnsortedUnsourcedYearly(pagesByYear)
 	---@param pageName string
 	---@param year integer
 	---@param suffix string
-	---@return Widget
+	---@return VNode
 	local toDisplay = function(pageName, year, suffix)
 		return Link{link = pageName, children = {year .. suffix}}
 	end
@@ -285,4 +284,4 @@ function TransferNavBox._getGroupedData()
 	return pagesByYear
 end
 
-return TransferNavBox
+return Component.component(TransferNavBox.render)

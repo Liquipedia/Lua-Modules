@@ -23,7 +23,7 @@ local INVALID_TIER_SORT = 'ZZ'
 local CustomMatchTable = Class.new(MatchTable)
 
 ---@param args table
----@return Widget
+---@return VNode
 function CustomMatchTable.results(args)
 	args.showRoundStats = Logic.nilOr(Logic.readBoolOrNil(args.showRoundStats), true)
 	args.gameIcons = Logic.nilOr(Logic.readBoolOrNil(args.gameIcons), true)
@@ -35,7 +35,7 @@ end
 
 ---@protected
 ---@param match MatchTableMatch
----@return Widget?
+---@return VNode?
 function CustomMatchTable:displayTier(match)
 	if not self.config.showTier then return end
 

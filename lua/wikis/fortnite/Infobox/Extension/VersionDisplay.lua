@@ -34,7 +34,7 @@ VERSION_DATA['2018-09-06'] = VERSION_DATA['5.40']
 local VersionDisplay = {}
 
 ---@param input string?
----@return Widget|string?
+---@return VNode|string?
 function VersionDisplay.run(input)
 	local versionData = VERSION_DATA[input]
 	if not versionData then return input end

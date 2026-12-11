@@ -88,7 +88,7 @@ function MatchesTable:init(args)
 	return self
 end
 
----@return Widget?
+---@return VNode?
 function MatchesTable:create()
 	local matches = mw.ext.LiquipediaDB.lpdb('match2', {
 		limit = self.config.limit,

@@ -141,17 +141,6 @@ end
 
 ---@param match table
 ---@param games table[]
----@param opponents MGIParsedOpponent[]
----@return table
-function MatchFunctions.getExtraData(match, games, opponents)
-	return {
-		mapveto = MatchGroupInputUtil.getMapVeto(match),
-		mvp = MatchGroupInputUtil.readMvp(match, opponents),
-	}
-end
-
----@param match table
----@param games table[]
 ---@return string?
 function MatchFunctions.getPatch(match, games)
 	return Logic.emptyOr(

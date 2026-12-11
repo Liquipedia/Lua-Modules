@@ -5,7 +5,7 @@ Author(s): FO-nTTaX
 .ambox-wrapper {
 	overflow: hidden;
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		clear: both;
 	}
 }

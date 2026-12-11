@@ -260,10 +260,10 @@ end
 ---@param prizeTypes table
 ---@param hasLocalCurrency boolean
 function BasePlacement:_calculateFromPercentage(prizeTypes, hasLocalCurrency)
-	local baseMoney = tonumber(Variables.varDefault(hasLocalCurrency and
-			('tournament_prizepool' .. LOCAL_CURRENCY_VARIABLE_POST_FIX) or
-			('tournament_prizepool' .. BASE_CURRENCY:lower())
-		)) or 0
+	local prizePoolVariable = self.parent.options.prizePoolVariable
+	local baseMoney = tonumber(Variables.varDefault(prizePoolVariable ..
+		(hasLocalCurrency and LOCAL_CURRENCY_VARIABLE_POST_FIX or BASE_CURRENCY:lower())
+	)) or 0
 
 	Array.forEach(self.opponents, function(opponent)
 		if opponent.prizeRewards[PRIZE_TYPE_BASE_CURRENCY .. 1] or self.prizeRewards[PRIZE_TYPE_BASE_CURRENCY .. 1]

@@ -112,7 +112,7 @@ local function ParticipantsTeamRoster(props)
 	end
 
 	---@param groups {label: string?, players: table[]}[]
-	---@return Widget
+	---@return VNode
 	local makeRostersDisplay = function(groups)
 		local children = {}
 		for _, group in ipairs(groups) do

@@ -5,18 +5,26 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local CustomMatchSummary = {}
-
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
-local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 local Logic = Lua.import('Module:Logic')
 local Operator = Lua.import('Module:Operator')
 
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
-local WidgetUtil = Lua.import('Module:Widget/Util')
+
+---@class PaladinsMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+local GameRowComponentProps = {
+	createGameOverview = MatchSummaryWidgets.GameRow.mapDisplay,
+}
+
+local PaladinsMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+
+---@class PaladinsMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = PaladinsMatchSummaryGameRow,
+}
 
 ---@param args table
 ---@return Renderable
@@ -25,35 +33,35 @@ function CustomMatchSummary.getByMatchId(args)
 end
 
 ---@param game MatchGroupUtilGame
----@param gameIndex integer
----@return Renderable?
-function CustomMatchSummary.createGame(game, gameIndex)
-	local characterData = {
-		Array.map((game.opponents[1] or {}).players or {}, Operator.property('character')),
-		Array.map((game.opponents[2] or {}).players or {}, Operator.property('character')),
-	}
+---@param opponentIndex integer
+---@return string[]
+function CustomMatchSummary._getCharacters(game, opponentIndex)
+	return Array.map((game.opponents[opponentIndex] or {}).players or {}, Operator.property('character'))
+end
 
-	if Logic.isEmpty(game.length) and Logic.isEmpty(game.winner) and Logic.isDeepEmpty(characterData) then
-		return nil
+---@param game MatchGroupUtilGame
+---@return boolean
+function CustomMatchSummary.gameFilter(game)
+	if Logic.isNotEmpty(game.length) or Logic.isNotEmpty(game.winner) then
+		return true
 	end
+	return Logic.isNotDeepEmpty({
+		CustomMatchSummary._getCharacters(game, 1),
+		CustomMatchSummary._getCharacters(game, 2),
+	})
+end
 
-	local function makeTeamSection(opponentIndex)
-		local flipped = opponentIndex == 2
-		return {
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = opponentIndex},
-			MatchSummaryWidgets.Characters{characters = characterData[opponentIndex], flipped = flipped},
-			DisplayHelper.MapScore(game.opponents[opponentIndex], game.status),
-		}
-	end
-
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game'},
-		children = WidgetUtil.collect(
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(1)},
-			MatchSummaryWidgets.GameCenter{children = DisplayHelper.Map(game)},
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(2), flipped = true},
-			MatchSummaryWidgets.GameComment{children = game.comment}
-		)
+---@param props MatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return Renderable[]
+function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
+	local game = props.game
+	return {
+		MatchSummaryWidgets.Characters{
+			characters = CustomMatchSummary._getCharacters(game, opponentIndex),
+			flipped = opponentIndex == 2,
+		},
+		MatchSummaryWidgets.GameRow.scoreDisplay(game, opponentIndex),
 	}
 end
 

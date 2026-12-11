@@ -90,8 +90,8 @@ function CustomInjector:parse(id, widgets)
 	return widgets
 end
 
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomGod:getCustomCells(widgets)
 	local args = self.args
 	Array.appendWith(

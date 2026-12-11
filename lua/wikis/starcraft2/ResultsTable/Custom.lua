@@ -47,7 +47,7 @@ function CustomResultsTable.results(frame)
 		return CustomResultsTable.awards(args)
 	end
 
-	args.data = Json.parseIfTable(Variables.varDefault('achievements'))
+	args.data = args.data or Json.parseIfTable(Variables.varDefault('achievements'))
 	args.manualContent = args[1]
 
 	local resultsTable = ResultsTable(args)

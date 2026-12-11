@@ -21,6 +21,7 @@ local TierPill = Lua.import('Module:Widget/Tournament/TierPill')
 ---@class TournamentsTickerListItemProps
 ---@field tournament StandardTournament
 ---@field displayGameIcon boolean?
+---@field showPrizePool boolean?
 
 ---@param props TournamentsTickerListItemProps
 ---@return VNode?
@@ -61,7 +62,7 @@ local function TournamentsTickerListItem(props)
 					children = tournament.displayName,
 				},
 			},
-			prizepool > 0 and Html.Span{
+			(props.showPrizePool and prizepool > 0) and Html.Span{
 				classes = {'tournaments-list-item__prizepool'},
 				children = Currency.display('USD', prizepool, {
 					formatValue = true,
@@ -80,4 +81,4 @@ local function TournamentsTickerListItem(props)
 	}
 end
 
-return Component.component(TournamentsTickerListItem)
+return Component.component(TournamentsTickerListItem, {showPrizePool = true})

@@ -29,7 +29,7 @@ local Html = Lua.import('Module:Widget/Html')
 local NextMatch = {}
 
 ---@param args table
----@return string|Widget
+---@return string|VNode
 function NextMatch.run(args)
 	---@param key string|integer
 	---@return boolean

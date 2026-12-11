@@ -187,7 +187,7 @@ function CustomItem:_processPatchFromId(input)
 end
 
 ---@param patch string?
----@return Widget?
+---@return VNode?
 function CustomItem._deprecatedWarning(patch)
 	if not patch then return end
 

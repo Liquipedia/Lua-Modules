@@ -44,10 +44,6 @@ local function MatchButtonBar(props)
 	local displayVods = match.phase == 'finished' and props.showVods
 	local displayStreams = MatchUtil.shouldShowStreams(match)
 
-	if match.phase == 'upcoming' and props.variant == 'primary' then
-		displayStreams = true
-	end
-
 	local filteredStreams = StreamLinks.filterStreams(match.stream)
 	local numberOfStreams = Array.reduce(
 		Array.extractValues(filteredStreams),

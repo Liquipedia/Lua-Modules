@@ -110,17 +110,6 @@ function MapFunctions.getPlayersOfMapOpponent(map, opponent, opponentIndex)
 	return participants
 end
 
----@param map table
----@return fun(opponentIndex: integer): integer?
-function MapFunctions.calculateMapScore(map)
-	local winner = tonumber(map.winner)
-	return function(opponentIndex)
-		-- TODO Better to check if map has started, rather than finished, for a more correct handling
-		if not winner then
-			return
-		end
-		return winner == opponentIndex and 1 or 0
-	end
-end
+MapFunctions.calculateMapScore = MatchGroupInputUtil.computeMapScoreFromWinner
 
 return CustomMatchGroupInput

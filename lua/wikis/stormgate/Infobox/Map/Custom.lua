@@ -142,7 +142,7 @@ end
 
 ---@param args table
 ---@param tbl {key: string, name: string}[]
----@return Widget[]
+---@return VNode[]
 function CustomMap:_addCellsFromDataTable(args, tbl)
 	return Array.map(tbl, function(data)
 		return Cell{name = data.name, children = {args[data.key]}}

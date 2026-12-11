@@ -39,7 +39,7 @@ function CustomMatchSummary.getByMatchId(args)
 end
 
 ---@param match StormgateMatchGroupUtilMatch
----@return Widget[]
+---@return Renderable[]
 function CustomMatchSummary.createBody(match)
 	CustomMatchSummary.computeOffFactions(match)
 	local hasHeroes = CustomMatchSummary.hasHeroes(match)
@@ -91,7 +91,7 @@ function CustomMatchSummary.hasHeroes(match)
 end
 
 ---@param opponent StarcraftStandardOpponent
----@return Widget?
+---@return VNode?
 function CustomMatchSummary.advantageOrPenalty(opponent)
 	local extradata = opponent.extradata or {}
 	if not Logic.isNumeric(extradata.advantage) and not Logic.isNumeric(extradata.penalty) then
@@ -205,7 +205,7 @@ function CustomMatchSummary.TeamSubmatch(submatch)
 end
 
 ---@param submatch StormgateMatchGroupUtilSubmatch
----@return Widget
+---@return VNode
 function CustomMatchSummary.TeamSubMatchOpponnetRow(submatch)
 	local opponents = submatch.opponents or {{}, {}}
 
@@ -255,7 +255,7 @@ function CustomMatchSummary.TeamSubMatchOpponnetRow(submatch)
 end
 
 ---@param submatch StormgateMatchGroupUtilSubmatch
----@return Widget?
+---@return VNode?
 function CustomMatchSummary.TeamSubMatchGames(submatch)
 	if not CustomMatchSummary._submatchHasDetails(submatch) then return nil end
 
