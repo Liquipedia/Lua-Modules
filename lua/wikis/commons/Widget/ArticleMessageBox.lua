@@ -49,7 +49,7 @@ local function ArticleMessageBox(props)
 			'ambox'
 		},
 		children = WidgetTable.Table{
-			tableClasses = WidgetUtil.collect('wiki-backgroundcolor-light', props.classes),
+			tableClasses = WidgetUtil.collect('wiki-backgroundcolor', props.classes),
 			children = {
 				WidgetTable.TableBody{children = {WidgetTable.Row{children = WidgetUtil.collect(
 					image,

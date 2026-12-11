@@ -15,7 +15,7 @@ local Html = Lua.import('Module:Widget/Html')
 local function Title(props)
 	return Html.Div{children = {Html.Div{
 		children = props.children,
-		classes = {'infobox-header', 'wiki-backgroundcolor-light', 'infobox-header-2'}
+		classes = {'infobox-header', 'infobox-header-2'}
 	}}}
 end
 

@@ -144,6 +144,7 @@ $clr-on-silver--dark: #bfd5d9;
 	--clr-border: #{$clr-border--light};
 	--clr-on-gold: #{$clr-on-gold--light};
 	--clr-on-silver: #{$clr-on-silver--light};
+	--clr-wiki-primary-container: var( --clr-wiki-theme-90 );
 }
 
 .theme--dark {
@@ -178,6 +179,7 @@ $clr-on-silver--dark: #bfd5d9;
 	--clr-border: #{$clr-border--dark};
 	--clr-on-gold: #{$clr-on-gold--dark};
 	--clr-on-silver: #{$clr-on-silver--dark};
+	--clr-wiki-primary-container: lch( from var( --clr-wiki-theme-40 ) 30 c h );
 }
 
 /* GRAY */
@@ -820,6 +822,23 @@ ul.nav-tabs li.game-wiiu,
 
 .transparent-bg-striped {
 	background: repeating-linear-gradient( 135deg, transparent, transparent 4px, rgba( 0, 0, 0, 0.5 ) 4px, rgba( 0, 0, 0, 0.5 ) 8px );
+}
+
+/* WIKI COLOURS */
+.wiki-color,
+.wiki-color-light,
+.wiki-color-dark {
+	color: var( --clr-wiki-theme-10 );
+
+	.theme--dark & {
+		color: var( --clr-wiki-theme-90 );
+	}
+}
+
+.wiki-backgroundcolor,
+.wiki-backgroundcolor-light,
+.wiki-backgroundcolor-dark {
+	background-color: var( --clr-wiki-primary-container );
 }
 
 /* BORDER COLOURS */

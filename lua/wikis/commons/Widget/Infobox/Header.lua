@@ -57,7 +57,7 @@ end
 ---@return VNode
 function Header._name(props)
 	return Div{children = {Div{
-		classes = {'infobox-header', 'wiki-backgroundcolor-light'},
+		classes = {'infobox-header'},
 		children = WidgetUtil.collect(
 			Header._createInfoboxButtons(props),
 			props.name
@@ -74,7 +74,7 @@ function Header._subHeader(subHeader)
 	return Div{
 		children = {
 			Div{
-				classes = {'infobox-header', 'wiki-backgroundcolor-light', 'infobox-header-2'},
+				classes = {'infobox-header', 'infobox-header-2'},
 				children = {subHeader}
 			}
 		}

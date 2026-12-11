@@ -49,7 +49,7 @@ function Mission:createInfobox()
 		Title{children = 'Mission Information'},
 		Breakdown{
 			children = {'Mission Objective'},
-			classes = {'infobox-header', 'wiki-backgroundcolor-light', 'infobox-header-3'}
+			classes = {'infobox-header', 'infobox-header-3'}
 		},
 		Breakdown{children = { args.objective }},
 		Customizable{id = 'custom', children = {}},

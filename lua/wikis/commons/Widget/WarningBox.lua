@@ -43,8 +43,6 @@ local function WarningBox(props)
 			'navigation-not-searchable',
 			'ambox-wrapper',
 			'ambox',
-			'wiki-bordercolor-dark',
-			'wiki-backgroundcolor-light',
 			'ambox-red'
 		},
 		children = tbl
