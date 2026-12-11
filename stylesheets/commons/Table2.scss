@@ -117,17 +117,19 @@ $table2-cell-padding-x: 0.75rem;
 		}
 	}
 
-	tr.table2__row--body {
-		// `:where()` keeps the zebra tint at low specificity so consumers (e.g. the
-		// prize-pool placement tints) can override it without a specificity arms race.
-		&:where( .table2__row--even ) {
-			background-color: var( --clr-on-surface-light-primary-4 );
+	// Zebra stripes per row, or per group once Table2.js has put each rowspan group in its
+	// own tbody. Being plain CSS, they follow any sorting. `:where()` keeps the tint at low
+	// specificity so consumers (e.g. the prize-pool placement tints) can override it.
+	:where( .table2__table--striped > tbody:not( .table2__group ) > tr.table2__row--body:nth-child( even of .table2__row--body ) ),
+	:where( .table2__table--striped > tbody.table2__group:nth-child( even of .table2__group ) > tr ) {
+		background-color: var( --clr-on-surface-light-primary-4 );
 
-			.theme--dark & {
-				background-color: var( --clr-on-surface-dark-primary-4 );
-			}
+		.theme--dark & {
+			background-color: var( --clr-on-surface-dark-primary-4 );
 		}
+	}
 
+	tr.table2__row--body {
 		&.table2__row--highlighted {
 			position: relative;
 			background-color: var( --clr-semantic-gold-90 );
@@ -168,32 +170,34 @@ $table2-cell-padding-x: 0.75rem;
 				background-color: var( --clr-semantic-gold-18 );
 			}
 		}
+	}
 
-		&.table2__row--group-hover {
+	// Table2.js wraps each rowspan group of a non-sortable table in its own tbody.
+	// Hovering any row highlights the whole group, and the inner vertical padding is
+	// reduced so the group reads as one block. `[rowspan]` cells span the group, so
+	// their padding sits at its outer edges and must stay.
+	tbody.table2__group {
+		&:hover > tr.table2__row--body {
 			background-color: var( --clr-on-surface-light-primary-8 );
 
 			.theme--dark & {
 				background-color: var( --clr-on-surface-dark-primary-8 );
 			}
-		}
 
-		&.table2__row--highlighted.table2__row--group-hover {
-			background-color: var( --clr-semantic-gold-85 );
+			&.table2__row--highlighted {
+				background-color: var( --clr-semantic-gold-85 );
 
-			.theme--dark & {
-				background-color: var( --clr-semantic-gold-18 );
+				.theme--dark & {
+					background-color: var( --clr-semantic-gold-18 );
+				}
 			}
 		}
 
-		// Collapse the inner vertical padding between stacked rows of a rowspan group
-		// (marked by Table2.js) so grouped rows read as one block. `[rowspan]` cells
-		// span the whole group, so their padding sits at the group's outer edges and
-		// must stay — hence `:not( [ rowspan ] )`.
-		&.table2__row--group-joined-above > td:not( [ rowspan ] ) {
+		> tr:not( :first-child ) > td:not( [ rowspan ] ) {
 			padding-top: 0.125rem;
 		}
 
-		&.table2__row--group-joined-below > td:not( [ rowspan ] ) {
+		> tr:not( :last-child ) > td:not( [ rowspan ] ) {
 			padding-bottom: 0.125rem;
 		}
 	}

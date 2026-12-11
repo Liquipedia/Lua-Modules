@@ -70,6 +70,7 @@ local function Table2(props, context)
 
 	local tableClasses = WidgetUtil.collect(
 		'table2__table',
+		Logic.readBool(props.striped) and 'table2__table--striped' or nil,
 		Logic.readBool(props.sortable) and 'sortable' or nil,
 		props.tableClasses
 	)
@@ -103,13 +104,8 @@ local function Table2(props, context)
 		}},
 	}}
 
-	local tableAttributes = props.tableAttributes or {}
-	if not Logic.readBool(props.striped) then
-		tableAttributes['data-striped'] = 'false'
-	end
-
 	local tableNode = Html.Table{
-		attributes = tableAttributes,
+		attributes = props.tableAttributes,
 		classes = tableClasses,
 		children = tableChildren,
 	}
