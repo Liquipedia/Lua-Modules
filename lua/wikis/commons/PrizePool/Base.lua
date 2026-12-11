@@ -748,7 +748,7 @@ function BasePrizePool:_buildTable(isAward)
 	end
 
 	local collapseText = self:_collapseText()
-	local collapseAfter = collapseText and self:_rowsBeforeCollapse() or nil
+	local collapseAfter = collapseText and self:_placementsBeforeCollapse() or nil
 
 	local prizePoolTable = TableWidgets.Table{
 		classes = {'prizepool-table-wrapper'},
@@ -794,18 +794,17 @@ function BasePrizePool:_buildTable(isAward)
 	}
 end
 
----Number of rows shown above the collapse toggle, nil when no shown placement is cut.
+---Number of placements shown above the collapse toggle, nil when no shown placement is cut.
+---Each placement is one row group, as its place cell spans its opponents.
 ---@private
 ---@return integer?
-function BasePrizePool:_rowsBeforeCollapse()
-	local rows = 0
-	for _, placement in ipairs(self.placements) do
+function BasePrizePool:_placementsBeforeCollapse()
+	for placementIndex, placement in ipairs(self.placements) do
 		if self:applyHideAfter(placement) then
 			return nil
 		elseif self:applyCollapseAfter(placement) then
-			return rows
+			return placementIndex - 1
 		end
-		rows = rows + #placement.opponents
 	end
 	return nil
 end
