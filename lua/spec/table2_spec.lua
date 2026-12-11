@@ -33,6 +33,18 @@ describe('Table2', function()
 		end)
 	end)
 
+	describe('sortGroups', function()
+		it('hands sorting to Table2.js instead of jquery.tablesorter', function()
+			local html = tostring(TableWidgets.Table{sortable = true, sortGroups = true, children = {body{'A1'}}})
+			assert.is_truthy(html:find('class="table2__table table2__table--striped table2__table--sort-groups"', 1, true))
+		end)
+
+		it('needs sortable', function()
+			local html = tostring(TableWidgets.Table{sortGroups = true, children = {body{'A1'}}})
+			assert.is_falsy(html:find('sort', 1, true))
+		end)
+	end)
+
 	describe('collapseAfter', function()
 		it('collapses the rows of each body after the first ones behind a footer toggle', function()
 			local html = tostring(TableWidgets.Table{

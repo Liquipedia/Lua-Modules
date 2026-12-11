@@ -202,6 +202,32 @@ $table2-cell-padding-x: 0.75rem;
 		}
 	}
 
+	// Headers Table2.js sorts groups by; the arrow takes the text colour, so it suits both themes
+	th.table2__sort-header {
+		position: relative;
+		padding-right: 1.5rem;
+		cursor: pointer;
+
+		&::after {
+			content: "";
+			position: absolute;
+			top: 0;
+			right: 0.25rem;
+			bottom: 0;
+			width: 1rem;
+			background-color: currentcolor;
+			mask: url( "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 9'%3E%3Cpath d='m8 5-4 4-4-4zm0-1-4-4-4 4z'/%3E%3C/svg%3E" ) center / 0.5rem no-repeat;
+		}
+
+		&[ aria-sort="ascending" ]::after {
+			mask-image: url( "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 4'%3E%3Cpath d='m0 4 4-4 4 4z'/%3E%3C/svg%3E" );
+		}
+
+		&[ aria-sort="descending" ]::after {
+			mask-image: url( "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 4'%3E%3Cpath d='m8 0-4 4-4-4z'/%3E%3C/svg%3E" );
+		}
+	}
+
 	&__title {
 		padding: $table2-cell-padding-y $table2-cell-padding-x;
 		font-weight: bold;
