@@ -29,7 +29,7 @@ Author(s): Elysienna
 		border-bottom-color: rgba( 0, 0, 0, 0.2 );
 		transition: background-color 0.2s linear;
 
-		@media ( max-width: 767px ) {
+		@media ( width < $breakpoint-tablet ) {
 			font-size: 0.75rem;
 		}
 
@@ -97,7 +97,7 @@ Author(s): Elysienna
 	border-top: 0;
 	box-shadow: 0 -0.0625rem 0 0 rgba( 0, 0, 0, 0.2 );
 
-	@media ( max-width: 767px ) {
+	@media ( width < $breakpoint-tablet ) {
 		font-size: 0.75rem;
 	}
 
@@ -153,7 +153,7 @@ Author(s): Elysienna
 			}
 		}
 
-		@media ( max-width: 767px ) {
+		@media ( width < $breakpoint-tablet ) {
 			font-size: 0.8125rem;
 		}
 
@@ -180,7 +180,7 @@ Author(s): Elysienna
 			display: flex;
 			align-items: center;
 
-			@media ( max-width: 767px ) {
+			@media ( width < $breakpoint-tablet ) {
 				flex-wrap: wrap;
 				margin-bottom: 0.5rem;
 			}
@@ -224,7 +224,7 @@ Author(s): Elysienna
 			.timer-object {
 				display: inline-flex;
 
-				@media ( max-width: 767px ) {
+				@media ( width < $breakpoint-tablet ) {
 					flex-wrap: wrap;
 				}
 			}

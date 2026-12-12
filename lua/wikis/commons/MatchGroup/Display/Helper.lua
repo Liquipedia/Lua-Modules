@@ -123,7 +123,7 @@ function DisplayHelper.createSubstitutesComment(match)
 		---@cast substitutions MatchGroupInputSubstituteInformation[]
 
 		Array.forEach(substitutions, function(substitution)
-			if Logic.isEmpty(substitution.substitute) then
+			if substitution.hideComment or Logic.isEmpty(substitution.substitute) then
 				return
 			end
 
@@ -185,7 +185,7 @@ end
 
 ---Creates display components for caster(s).
 ---@param casters {name: string?, displayName: string?, flag: string?}[]
----@return (string|Widget|nil)[]
+---@return (string|VNode|nil)[]
 function DisplayHelper.createCastersDisplay(casters)
 	return Array.map(casters, function(caster)
 		if not caster.name then

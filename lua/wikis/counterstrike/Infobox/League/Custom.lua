@@ -386,7 +386,7 @@ function CustomLeague:_createEslProTierCell(eslProTier)
 	end
 end
 
----@return Widget[]?
+---@return VNode[]?
 function CustomLeague:_createValveTierCell()
 	if self.valveTier then
 		local showInfoIcon = self.data.endDate

@@ -19,7 +19,7 @@ $infobox-margin: 10px;
 $infobox-padding: 10px;
 
 .fo-nttax-infobox-container {
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		display: flex;
 		flex-wrap: wrap;
 	}
@@ -31,7 +31,7 @@ $infobox-padding: 10px;
 	margin: $infobox-margin 0 $infobox-margin $infobox-margin;
 	font-size: 0.8125rem;
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		order: 2;
 		width: 100%;
 		margin-left: 0;
@@ -119,11 +119,11 @@ $infobox-padding: 10px;
 .fo-nttax-infobox-topcontent {
 	width: 100%;
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		order: 1;
 	}
 
-	@media ( min-width: 601px ) {
+	@media ( width >= $breakpoint-large-phone ) {
 		width: calc( 100% - $infobox-width - $infobox-margin );
 	}
 }
@@ -137,7 +137,7 @@ $infobox-padding: 10px;
 	overflow: hidden;
 	text-align: center;
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		width: 100%;
 	}
 
@@ -155,7 +155,7 @@ $infobox-padding: 10px;
 	display: flex;
 	flex-flow: column nowrap;
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		width: 100%;
 	}
 
@@ -341,7 +341,7 @@ Author(s): salle, Ricci
 	width: $infobox-width;
 	white-space: nowrap;
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		width: 100%;
 	}
 }
@@ -455,7 +455,7 @@ Author(s): FO-nTTaX
 .infobox-upcoming-ongoing-matches {
 	width: 100%;
 
-	@media ( min-width: 601px ) {
+	@media ( width >= $breakpoint-large-phone ) {
 		float: right;
 		clear: right;
 		max-width: 300px;

@@ -363,7 +363,7 @@ function CustomBuilding:_processPatchFromId(key)
 end
 
 ---@param patch string?
----@return Widget?
+---@return VNode?
 function CustomBuilding._deprecatedWarning(patch)
 	if not patch then return end
 
@@ -371,8 +371,8 @@ function CustomBuilding._deprecatedWarning(patch)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomBuilding:_parseForCreeps(id, widgets)
 	local args = self.args
 	local startLevel = args.start_level == '1' and args.start_level or

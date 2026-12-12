@@ -20,10 +20,12 @@
 ---@field endDate string|integer?
 ---@field pages string[]
 ---@field series string[]
----todo: add stuff for opponent case
+---@field tableMode 'player'|'opponent'
+---@field opponentType OpponentType?
 
 return {
 	DEFAULT_TIERTYPES = {'General', 'School', ''},
 	FORM_NAME = 'Player tournament appearances',
 	NO_RESULTS_MESSAGE = 'No results found.',
+	TABLE_MODES = {'player', 'opponent'},
 }

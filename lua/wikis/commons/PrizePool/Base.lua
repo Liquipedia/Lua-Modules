@@ -162,6 +162,13 @@ BasePrizePool.config = {
 			return Logic.readBoolOrNil(args.fillPlaceRange)
 		end
 	},
+	-- Prefix of the wiki variables holding the prize pool; `usd`/`local` is appended
+	prizePoolVariable = {
+		default = 'tournament_prizepool',
+		read = function(args)
+			return String.nilIfEmpty(args.prizepoolvar)
+		end
+	},
 }
 
 BasePrizePool.prizeTypes = {
@@ -656,7 +663,7 @@ function BasePrizePool:_shouldDisplayPrizeSummary()
 		return false
 	end
 
-	local baseMoney = tonumber(Variables.varDefault('tournament_prizepool' .. BASE_CURRENCY:lower()))
+	local baseMoney = tonumber(Variables.varDefault(self.options.prizePoolVariable .. BASE_CURRENCY:lower()))
 	-- if we have currency conversion (i.e. entered `localcurrency`) or entered usd values display it
 	-- if we have baseMoney being not 0 display it
 	-- if we have unset baseMoney display it (usually TBA/TBD case)
@@ -964,13 +971,13 @@ end
 function BasePrizePool:_getPrizeSummaryText()
 	local tba = Abbreviation.make{text = 'TBA', title = 'To Be Announced'}
 	local tournamentCurrency = Variables.varDefault('tournament_currency')
-	local baseMoneyRaw = Variables.varDefault('tournament_prizepool' .. BASE_CURRENCY:lower(), tba)
+	local baseMoneyRaw = Variables.varDefault(self.options.prizePoolVariable .. BASE_CURRENCY:lower(), tba)
 	local baseMoneyDisplay = Currency.display(BASE_CURRENCY, baseMoneyRaw, {formatValue = true})
 
 	local displayText = {baseMoneyDisplay}
 
 	if tournamentCurrency and tournamentCurrency:upper() ~= BASE_CURRENCY then
-		local localMoneyRaw = Variables.varDefault('tournament_prizepoollocal', tba)
+		local localMoneyRaw = Variables.varDefault(self.options.prizePoolVariable .. 'local', tba)
 		local localMoneyDisplay = Currency.display(tournamentCurrency, localMoneyRaw, {formatValue = true})
 
 		table.insert(displayText, 1, localMoneyDisplay)

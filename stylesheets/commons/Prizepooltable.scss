@@ -88,7 +88,7 @@ Still relied on by consumers that share the global `bg-*` /
 tables) and by wikicode tables with the `prizepooltable` class. Do not remove
 without auditing those.
 *******************************************************************************/
-@media ( max-width: 767px ) {
+@media ( width < $breakpoint-tablet ) {
 	.prizepooltable {
 		min-width: 100%;
 	}
@@ -112,7 +112,7 @@ table.prizepooltable.collapsed .prizepooltablehide {
 	min-width: 300px;
 }
 
-@media ( max-width: 600px ) {
+@media ( width < $breakpoint-large-phone ) {
 	.prizepooltable-col-team {
 		min-width: 65px;
 
@@ -472,7 +472,7 @@ share the `prizepooltable` class.
 	align-items: flex-start;
 	gap: 1em;
 
-	@media ( max-width: 600px ) {
+	@media ( width < $breakpoint-large-phone ) {
 		> div {
 			min-width: 100%;
 		}

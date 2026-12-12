@@ -34,8 +34,8 @@ function CustomMap.run(frame)
 end
 
 ---@param widgetId string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(widgetId, widgets)
 	local args = self.caller.args
 	local id = args.id

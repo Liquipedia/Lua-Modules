@@ -8,7 +8,7 @@
 		--carousel-fade-color-default: var( --clr-background, #121212 );
 	}
 
-	@media ( min-width: 1024px ) {
+	@media ( width >= $breakpoint-small-desktop ) {
 		--carousel-face-width: 5rem;
 	}
 
@@ -16,12 +16,40 @@
 		display: flex;
 		overflow-x: auto;
 		scroll-snap-type: x mandatory;
-		scroll-behavior: smooth;
+		// Horizontal only, so vertical scrolling still reaches the page
+		overscroll-behavior-x: contain;
 		scrollbar-width: none;
+
+		@media ( prefers-reduced-motion: no-preference ) {
+			scroll-behavior: smooth;
+		}
 
 		@supports not ( scrollbar-width: none ) {
 			&::-webkit-scrollbar {
 				display: none;
+			}
+		}
+
+		@media ( hover: hover ) and ( pointer: fine ) {
+			&--draggable {
+				cursor: grab;
+			}
+		}
+
+		// Snapping and smooth scrolling would fight the pointer and the scroll to a fling's item
+		&--dragging,
+		&--settling {
+			scroll-snap-type: none;
+			scroll-behavior: auto;
+		}
+
+		&--dragging {
+			-webkit-user-select: none;
+			user-select: none;
+
+			&,
+			& * {
+				cursor: grabbing;
 			}
 		}
 	}
@@ -45,7 +73,7 @@
 		&--left {
 			left: 0;
 
-			@media ( min-width: 1024px ) {
+			@media ( width >= $breakpoint-small-desktop ) {
 				left: 1.25rem;
 			}
 		}
@@ -53,7 +81,7 @@
 		&--right {
 			right: 0;
 
-			@media ( min-width: 1024px ) {
+			@media ( width >= $breakpoint-small-desktop ) {
 				right: 1.25rem;
 			}
 		}

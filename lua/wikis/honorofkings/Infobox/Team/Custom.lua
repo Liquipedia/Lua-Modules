@@ -82,7 +82,7 @@ function CustomTeam:createRegion(region)
 	return remappedRegion and self:createRegion(remappedRegion) or regionData
 end
 
----@return Widget?
+---@return VNode?
 function CustomTeam:createBottomContent()
 	if not self.args.disbanded then
 		return Html.Fragment{children = WidgetUtil.collect(

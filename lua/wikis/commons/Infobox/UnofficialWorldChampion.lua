@@ -176,7 +176,7 @@ function UnofficialWorldChampion:_parseOpponentArg(key)
 end
 
 ---@private
----@return Widget[]
+---@return VNode[]
 function UnofficialWorldChampion:_parseRegionalDistribution()
 	local args = self.args
 	local widgets = {}

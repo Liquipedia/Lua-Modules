@@ -16,11 +16,8 @@ local ConditionNode = Condition.Node
 local Comparator = Condition.Comparator
 local ColumnName = Condition.ColumnName
 
-local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker/List')
+local TournamentsTicker = Lua.import('Module:Widget/MainPage/TournamentsTicker')
 
-local Html = Lua.import('Module:Widget/Html')
-local Div = Html.Div
 local Headlines = Lua.import('Module:Widget/MainPage/Headlines')
 local LiquipediaApp = Lua.import('Module:Widget/MainPage/LiquipediaApp')
 local MatchTicker = Lua.import('Module:Widget/MainPage/MatchTicker')
@@ -91,15 +88,8 @@ local CONTENT = {
 		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
 		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
 	},
-	tournamentsFilter = {
-		noPanel = true,
-		body = Div{
-			css = {['margin-bottom'] = '0.5rem'},
-			children = FilterButtonsWidget()
-		},
-	},
 	tournaments = {
-		heading = 'Tournaments',
+		noPanel = true,
 		body = TournamentsTicker{
 			upcomingDays = 30,
 			completedDays = 20,
@@ -107,9 +97,8 @@ local CONTENT = {
 			modifierTier1 = 55,
 			modifierTier2 = 55,
 			modifierTier3 = 10,
-			tierColorScheme = 'top3',
+			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
-		padding = false,
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
 	headlines = {
@@ -250,10 +239,6 @@ return {
 			{ -- Right
 				sizes = {xxl = 6, xxxl = 6},
 				children = {
-					{
-						mobileOrder = 4,
-						content = CONTENT.tournamentsFilter,
-					},
 					{
 						mobileOrder = 5,
 						content = CONTENT.tournaments,

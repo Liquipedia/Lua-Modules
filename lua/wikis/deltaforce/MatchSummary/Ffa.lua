@@ -17,7 +17,7 @@ local Html = Lua.import('Module:Widget/Html')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 ---@param props {bracketId: string, matchId: string}
----@return Widget
+---@return VNode
 function CustomMatchSummary.getByMatchId(props)
 	---@class FFAMatchGroupUtilMatch
 	local match = MatchGroupUtil.fetchMatchForBracketDisplay(props.bracketId, props.matchId)

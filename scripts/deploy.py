@@ -8,16 +8,12 @@ import sys
 
 from typing import Iterable, Optional
 
-from dotenv import load_dotenv
-
 from deploy_util import (
     get_git_deploy_reason,
     read_file_from_path,
     write_to_github_summary_file,
 )
 from mediawiki_session import MediaWikiSession
-
-load_dotenv()
 
 INVALID_DEV_ENV_NAMES = {"/dev", "/dev/"}
 HEADER_PATTERN = re.compile(

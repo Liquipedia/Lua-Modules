@@ -29,7 +29,7 @@ function CustomGameTableCharacter:getCharacterKey(opponentIndex, playerIndex)
 end
 
 ---@param frame Frame
----@return Widget
+---@return VNode
 function CustomGameTableCharacter.results(frame)
 	local args = Arguments.getArgs(frame)
 

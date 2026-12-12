@@ -15,7 +15,7 @@ local Html = Lua.import('Module:Widget/Html')
 local IconWidget = Lua.import('Module:Widget/Image/Icon/Fontawesome')
 
 ---@class MatchSummaryFfaContentItem
----@field icon Widget?
+---@field icon Renderable?
 ---@field title string?
 ---@field content Renderable?
 

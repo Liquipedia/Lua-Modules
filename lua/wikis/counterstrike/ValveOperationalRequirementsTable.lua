@@ -295,7 +295,7 @@ end
 
 ---@private
 ---@param exceptions string?
----@return Widget?
+---@return VNode?
 function ValveOperationalRequirementsTable._makeExceptionsExpansion(exceptions)
 	if not Logic.nilIfEmpty(exceptions) then
 		return

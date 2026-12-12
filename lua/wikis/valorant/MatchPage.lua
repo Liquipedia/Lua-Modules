@@ -209,7 +209,7 @@ function MatchPage:_renderGameOverview(game)
 	end
 
 	---@param showScore boolean
-	---@return Widget[]
+	---@return VNode[]
 	local function createScoreHolderContent(showScore)
 		local mapDisplay = Div{
 			classes = {'match-bm-lol-game-summary-map'},

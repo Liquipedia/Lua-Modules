@@ -360,7 +360,7 @@ function CustomUnit:_processPatchFromId(key)
 end
 
 ---@param patch string?
----@return Widget?
+---@return VNode?
 function CustomUnit._deprecatedWarning(patch)
 	if not patch then return end
 

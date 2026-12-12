@@ -27,7 +27,6 @@ local NoWrap = Widgets.NoWrap
 local CustomLeague = Class.new(League)
 local CustomInjector = Class.new(Injector)
 
-local DEFAULT_TIERTYPE = 'General'
 local DEFAULT_PLATFORM = 'PC'
 local PLATFORM_ALIAS = {
 	console = 'Console',
@@ -119,7 +118,6 @@ end
 
 ---@param args table
 function CustomLeague:customParseArguments(args)
-	self.data.liquipediatiertype = self.data.liquipediatiertype or DEFAULT_TIERTYPE
 	self.data.publishertier = self:_validPublisherTier(args.publishertier) and args.publishertier:lower()
 end
 

@@ -18,18 +18,35 @@ local Component = Lua.import('Module:Widget/Component')
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
----@param props {tournaments: StandardTournament[], player: standardPlayer, config: TournamentAppearancesConfig}
+---@param props {tournaments: StandardTournament[], participant: standardPlayer|standardOpponent,
+---config: TournamentAppearancesConfig}
 ---@return VNode
 local TournamentAppearancesRow = function(props)
+
+	---@param participant standardPlayer|standardOpponent
+	---@return VNode|VNode[]
+	local function displayParticipant(participant)
+		if props.config.tableMode == 'opponent' then
+			---@cast participant standardOpponent
+			return TableWidgets.Cell{children = OpponentDisplay.InlineOpponent{
+				opponent = participant,
+			}}
+		end
+		---@cast participant standardPlayer
+		return {
+			TableWidgets.Cell{children = Flags.Icon{flag = participant.flag}},
+			TableWidgets.Cell{children = PlayerDisplay.InlinePlayer{
+				player = participant, showFlag = false
+			}},
+		}
+	end
+
+
 	return TableWidgets.Row{children = WidgetUtil.collect(
-		-- todo: add display for opponent case
-		TableWidgets.Cell{children = Flags.Icon{flag = props.player.flag}},
-		TableWidgets.Cell{children = PlayerDisplay.InlinePlayer{
-			player = props.player, showFlag = false
-		}},
-		TableWidgets.Cell{children = props.player.extradata.appearances},
+		displayParticipant(props.participant),
+		TableWidgets.Cell{children = props.participant.extradata.appearances},
 		Array.map(props.tournaments, function (tournament)
-			local result = props.player.extradata.results[tournament.pageName] or {}
+			local result = props.participant.extradata.results[tournament.pageName] or {}
 			if props.config.showPlacementInsteadOfTeam then
 				local rawPlacement = Placement.raw(result.placement or '')
 				return TableWidgets.Cell{

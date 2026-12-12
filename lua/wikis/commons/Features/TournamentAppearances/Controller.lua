@@ -14,7 +14,7 @@ local Logic = Lua.import('Module:Logic')
 local Operator = Lua.import('Module:Operator')
 
 local InputParser = Lua.import('Module:Features/TournamentAppearances/Lib/ParseInput')
-local FetchPlayers = Lua.import('Module:Features/TournamentAppearances/Api/FetchPlayers')
+local FetchParticipants = Lua.import('Module:Features/TournamentAppearances/Api/FetchParticipants')
 local FetchTournaments = Lua.import('Module:Features/TournamentAppearances/Api/FetchTournaments')
 local ParseQueried = Lua.import('Module:Features/TournamentAppearances/Lib/ParseQueried')
 local Types = Lua.import('Module:Features/TournamentAppearances/Types')
@@ -35,18 +35,41 @@ function Controller.execute(frame)
 		return Types.NO_RESULTS_MESSAGE
 	end
 
-	-- todo: support opponent case
+	local pageNames = Array.map(tournaments, Operator.property('pageName'))
+
+	---@type (standardPlayer[])|(standardOpponent[])?
+	local participants = config.tableMode == 'player' and Controller._getPlayers(config, pageNames)
+		or Controller._getOpponents(config, pageNames)
+
+	if Logic.isEmpty(participants) then
+		return Types.NO_RESULTS_MESSAGE
+	end
+	---@cast participants -nil
+
+	participants = Array.sortBy(participants, FnUtil.identity, ParseQueried.sort)
+
+	return TournamentAppearancesTable{
+		tournaments = tournaments,
+		participants = participants,
+		config = config,
+	}
+end
+
+---@param config TournamentAppearancesConfig
+---@param pageNames string[]
+---@return standardPlayer[]?
+function Controller._getPlayers(config, pageNames)
 	---@type table<string, standardPlayer>
 	local playersTable = {}
-	FetchPlayers.run{
-		pageNames = Array.map(tournaments, Operator.property('pageName')),
+	FetchParticipants.run{
+		pageNames = pageNames,
 		config = config,
-		parseFromPlacement = function(placement) ParseQueried.fromPlacement(config, playersTable, placement) end,
+		parseFromPlacement = function(placement) ParseQueried.playersFromPlacement(config, playersTable, placement) end,
 	}
 	local players = Array.extractValues(playersTable)
 
 	if Logic.isEmpty(players) then
-		return Types.NO_RESULTS_MESSAGE
+		return
 	end
 
 	if config.restrictToPlayersParticipatingIn then
@@ -55,13 +78,22 @@ function Controller.execute(frame)
 		end)
 	end
 
-	players = Array.sortBy(players, FnUtil.identity, ParseQueried.sort)
+	return players
+end
 
-	return TournamentAppearancesTable{
-		tournaments = tournaments,
-		players = players,
+---@param config TournamentAppearancesConfig
+---@param pageNames string[]
+---@return standardOpponent[]?
+function Controller._getOpponents(config, pageNames)
+	---@type table<string, standardOpponent>
+	local opponentsTable = {}
+	FetchParticipants.run{
+		pageNames = pageNames,
 		config = config,
+		parseFromPlacement = function(placement) ParseQueried.opponentFromPlacement(config, opponentsTable, placement) end,
 	}
+
+	return Array.extractValues(opponentsTable)
 end
 
 return Controller

@@ -11,8 +11,7 @@ local DateExt = Lua.import('Module:Date/Ext')
 local MainPageLayoutUtil = Lua.import('Module:MainPageLayout/Util')
 local Template = Lua.import('Module:Template')
 
-local FilterButtonsWidget = Lua.import('Module:Widget/FilterButtons')
-local TournamentsTicker = Lua.import('Module:Widget/Tournaments/Ticker')
+local TournamentsTicker = Lua.import('Module:Widget/MainPage/TournamentsTicker')
 local Rankings = Lua.import('Module:Widget/Ratings')
 
 local Button = Lua.import('Module:Widget/Basic/Button')
@@ -35,7 +34,7 @@ local ABOUT_BODY = 'We are the largest Dota 2 wiki that anyone can edit, maintai
 ---@param link string
 ---@param displayName string
 ---@param hubIcon string
----@return Widget
+---@return VNode
 local function createHubButton(link, displayName, hubIcon)
 	return Button{
 		link = link,
@@ -138,16 +137,9 @@ local CONTENT = {
 		body = '{{Liquipedia:Special Event}}',
 		boxid = MainPageLayoutUtil.BoxId.SPECIAL_EVENTS,
 	},
-	filterButtons = {
-		noPanel = true,
-		body = Div{
-			css = { width = '100%', ['margin-bottom'] = '8px' },
-			children = { FilterButtonsWidget() }
-		}
-	},
 	matches = {
 		noPanel = true,
-		body = MatchTicker{},
+		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
 		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
 	},
 	partnerWikis = {
@@ -157,12 +149,12 @@ local CONTENT = {
 		boxid = 1518,
 	},
 	tournaments = {
-		heading = 'Tournaments',
+		noPanel = true,
 		body = TournamentsTicker{
 			upcomingDays = 30,
-			completedDays = 20
+			completedDays = 20,
+			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
-		padding = true,
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
 	rankings = {
@@ -184,11 +176,6 @@ local LAYOUT_MAIN = {
 		children = {
 			{
 				mobileOrder = 2,
-				noPanel = true,
-				content = CONTENT.filterButtons,
-			},
-			{
-				mobileOrder = 3,
 				noPanel = true,
 				content = CONTENT.matches,
 			},
@@ -273,11 +260,6 @@ local LAYOUT_ESPORTS = {
 		children = {
 			{
 				mobileOrder = 3,
-				noPanel = true,
-				content = CONTENT.filterButtons,
-			},
-			{
-				mobileOrder = 4,
 				noPanel = true,
 				content = CONTENT.matches,
 			},

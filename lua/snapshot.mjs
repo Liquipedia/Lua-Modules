@@ -17,6 +17,8 @@ const PIXELMATCH_OPTIONS = { threshold: 0.1 };
 	const testName = process.argv[2];
 	const htmlPath = process.argv[3];
 	const shouldUpdate = process.argv.includes('--update-snapshots');
+	const widthArg = process.argv.find((arg) => arg.startsWith('--viewport-width='));
+	const viewport = widthArg ? { ...VIEWPORT, width: Number(widthArg.split('=')[1]) } : VIEWPORT;
 
 	if (!testName || !htmlPath || !existsSync(htmlPath)) {
 		console.error('Error: Invalid arguments or HTML file not found.');
@@ -29,7 +31,7 @@ const PIXELMATCH_OPTIONS = { threshold: 0.1 };
 	const browser = await chromium.launch({
 		args: ['--disable-web-security']
 	});
-	const page = await browser.newPage({ viewport: VIEWPORT });
+	const page = await browser.newPage({ viewport });
 
 	// The template pulls stylesheets and fonts over the network. If one of them
 	// does not arrive the page still renders, just unstyled, and we would

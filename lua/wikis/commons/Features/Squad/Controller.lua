@@ -73,7 +73,7 @@ end
 
 ---@param frame Frame
 ---@param adjustLpdb function?
----@return Widget
+---@return VNode
 function SquadController.run(frame, adjustLpdb)
 	if not Info.config.squads.allowManual then
 		error('This wiki does not use manual squad tables')
@@ -89,7 +89,7 @@ end
 ---@param squadType SquadType
 ---@param customTitle string?
 ---@param adjustLpdb function?
----@return Widget
+---@return VNode
 function SquadController.runAuto(players, squadStatus, squadType, customTitle, adjustLpdb)
 	-- Temporary until all wikis have enabled the new version of automated squads
 	if not Info.config.squads.standardizedAuto then

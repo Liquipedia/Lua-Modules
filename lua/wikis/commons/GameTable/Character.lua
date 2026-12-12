@@ -357,10 +357,10 @@ function CharacterGameTable:buildColumnDefinitions()
 	)
 end
 
----@return Widget
+---@return VNode
 function CharacterGameTable:headerRow()
 	---@param text string?
-	---@return Widget
+	---@return VNode
 	local makeHeaderCell = function(text)
 		return TableWidgets.CellHeader{children = text}
 	end
@@ -408,7 +408,7 @@ end
 ---@param game CharacterGameTableGame
 ---@param opponentIndex number
 ---@param key string
----@return Widget
+---@return VNode
 function CharacterGameTable:_displayCharacters(game, opponentIndex, key)
 	local config = self.config
 
@@ -424,7 +424,7 @@ end
 
 ---@param match CharacterGameTableMatch
 ---@param game CharacterGameTableGame
----@return Widget[]?
+---@return VNode[]?
 function CharacterGameTable:displayGame(match, game)
 	if not self.config.showResult then
 		return
@@ -456,7 +456,7 @@ end
 ---@param opponentRecord standardOpponent
 ---@param opponentIndex integer
 ---@param flipped boolean?
----@return Widget[]?
+---@return VNode[]?
 function CharacterGameTable:_displayDraft(game, opponentRecord, opponentIndex, flipped)
 	local isCharTable = self.isCharacterTable
 	local opponent = self:_displayOpponent(opponentRecord, flipped)
@@ -471,7 +471,7 @@ end
 ---@param game CharacterGameTableGame
 ---@param pickedBy number
 ---@param pickedVs number
----@return Widget[]
+---@return VNode[]
 function CharacterGameTable:_displayScore(game, pickedBy, pickedVs)
 	local winner = tonumber(game.winner)
 	local scores = Array.map(game.opponents, Operator.property('score'))
@@ -495,7 +495,7 @@ function CharacterGameTable:_displayScore(game, pickedBy, pickedVs)
 end
 
 ---@param game CharacterGameTableGame
----@return Widget?
+---@return VNode?
 function CharacterGameTable:_displayLength(game)
 	if not self.config.showLength then return end
 
@@ -504,7 +504,7 @@ end
 
 ---@private
 ---@param game CharacterGameTableGame
----@return Widget?
+---@return VNode?
 function CharacterGameTable:_displayPatch(game)
 	if not self.config.showPatch then return end
 
@@ -517,14 +517,14 @@ end
 
 ---@protected
 ---@param game CharacterGameTableGame
----@return Widget?
+---@return VNode?
 function CharacterGameTable:getPatchLink(game)
 	return Link{link = 'Patch ' .. game.patch, children = game.patch}
 end
 
 ---@param match CharacterGameTableMatch
 ---@param game CharacterGameTableGame
----@return Widget
+---@return VNode
 function CharacterGameTable:gameRow(match, game)
 	return TableWidgets.Row{
 		highlighted = HighlightConditions.tournament(Tournament.partialTournamentFromMatch(match), self.args),
@@ -545,7 +545,7 @@ function CharacterGameTable:gameRow(match, game)
 end
 
 ---@param frame Frame
----@return Widget
+---@return VNode
 function CharacterGameTable.results(frame)
 	local args = Arguments.getArgs(frame)
 

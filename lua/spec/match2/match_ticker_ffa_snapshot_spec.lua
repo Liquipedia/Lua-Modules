@@ -6,6 +6,9 @@ insulate('Match Ticker Card', function()
 
 	local Html = require('Module:Widget/Html')
 
+	-- Results are hidden unless turned off, see HideResults.js; this runs before the page's modules load
+	local SHOW_RESULTS = '<script>localStorage.setItem("LiquipediaSwitchButtons_hide-results", "false")</script>'
+
 	local LpdbQueryStub, MakeTitleStub, TeamTemplateMock
 	local MatchTickerController, MatchTickerWrapper
 
@@ -58,6 +61,6 @@ insulate('Match Ticker Card', function()
 				matches = buildTickerMatches(true),
 				variant = 'carousel',
 			},
-		}))
+		}), SHOW_RESULTS)
 	end)
 end)

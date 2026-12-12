@@ -14,7 +14,7 @@ local MatchTable = Lua.import('Module:MatchTable')
 local CustomMatchTable = {}
 
 ---@param args table
----@return Widget
+---@return VNode
 function CustomMatchTable.results(args)
 	return MatchTable(args):readConfig():query():build()
 end

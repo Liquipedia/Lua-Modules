@@ -23,7 +23,7 @@ local PlayerDisplay = Lua.import('Module:Player/Display')
 local CustomPlayerDisplay = Table.copy(PlayerDisplay)
 
 ---@param props BlockCharacterPlayerDisplayProps
----@return Widget
+---@return VNode
 function CustomPlayerDisplay.BlockPlayer(props)
 	return BlockPlayerWidget(props)
 end

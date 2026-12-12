@@ -1,5 +1,5 @@
 .ranking-table {
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		font-size: 0.875rem;
 	}
 
@@ -9,7 +9,7 @@
 		font-weight: normal;
 		gap: 0.5rem;
 
-		@media ( max-width: 768px ) {
+		@media ( width < $breakpoint-tablet ) {
 			flex-direction: column;
 		}
 
@@ -24,7 +24,7 @@
 			justify-content: normal;
 			align-items: normal;
 
-			@media ( max-width: 768px ) {
+			@media ( width < $breakpoint-tablet ) {
 				flex-direction: row;
 				justify-content: space-between;
 			}
@@ -54,7 +54,7 @@
 		}
 
 		&--overfive {
-			@media ( max-width: 768px ) {
+			@media ( width < $breakpoint-tablet ) {
 				display: none;
 			}
 		}
@@ -108,7 +108,7 @@
 	}
 
 	// Hide region on mobile due to limited horizontal space
-	@media ( max-width: 768px ) {
+	@media ( width < $breakpoint-tablet ) {
 		[ data-ranking-table-cell="region" ] {
 			display: none;
 		}

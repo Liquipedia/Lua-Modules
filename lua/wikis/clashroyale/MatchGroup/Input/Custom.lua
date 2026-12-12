@@ -74,9 +74,7 @@ end
 ---@param opponents MGIParsedOpponent[]
 ---@return table
 function MatchFunctions.getExtraData(match, games, opponents)
-	local extradata = {
-		mvp = MatchGroupInputUtil.readMvp(match, opponents),
-	}
+	local extradata = {}
 
 	local prefix = 'subgroup%d+'
 	Table.mergeInto(extradata, Table.filterByKey(match, function(key) return key:match(prefix .. 'header') end))

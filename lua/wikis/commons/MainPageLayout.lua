@@ -90,7 +90,7 @@ function MainPageLayout.make(frame)
 end
 
 ---@param args table
----@return Widget[]?
+---@return VNode[]?
 function MainPageLayout._makeInMemoryOfDisplay(args)
 	local passedAwayInput = Array.parseCommaSeparatedString(args.passedAway)
 	if Logic.isEmpty(passedAwayInput) then
@@ -122,7 +122,7 @@ function MainPageLayout._processCellBody(body)
 end
 
 ---@param cells table[]
----@return Widget
+---@return VNode
 function MainPageLayout._makeCells(cells)
 	local output = {}
 	local desktopBreakpoints = {'lg', 'xl', 'xxl', 'xxxl'}
@@ -187,7 +187,7 @@ function MainPageLayout._makeCells(cells)
 end
 
 ---@param navigationData {file: string?, iconName: string?, link: string?, count: table?, title: string?}
----@return Widget
+---@return VNode
 function MainPageLayout._makeNavigationCard(navigationData)
 	local count
 	if navigationData.count then

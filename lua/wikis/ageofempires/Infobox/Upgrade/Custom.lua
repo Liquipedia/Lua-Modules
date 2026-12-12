@@ -47,7 +47,7 @@ function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 	if id == 'introduced' then
 		---@param introduced string?
-		---@return (string|Widget)[]?
+		---@return (string|VNode)[]?
 		local introducedDisplay = function(introduced)
 			if not introduced then return end
 			return {

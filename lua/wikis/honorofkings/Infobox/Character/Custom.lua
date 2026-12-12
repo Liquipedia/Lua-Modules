@@ -74,7 +74,7 @@ function CustomInjector:parse(id, widgets)
 end
 
 ---@param key string
----@return Widget?
+---@return VNode?
 function CustomInjector:_toCellContent(key)
 	local args = self.caller.args
 	if String.isEmpty(args[key]) then return end
@@ -91,7 +91,7 @@ function CustomInjector:_toCellContent(key)
 	} or nil
 end
 
----@return Widget[]
+---@return VNode[]
 function CustomCharacter:_getCustomCells()
 	local args = self.args
 	local widgets = {

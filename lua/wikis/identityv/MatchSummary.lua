@@ -14,9 +14,6 @@ local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local Operator = Lua.import('Module:Operator')
 
----@class IdentityVCustomMatchSummary: CustomMatchSummaryInterface
-local CustomMatchSummary = {}
-
 ---@class IdentityVMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
 local GameRowComponentProps = {
 	createGameOverview = MatchSummaryWidgets.GameRow.mapDisplay,
@@ -26,36 +23,36 @@ local IdentityVMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent
 	GameRowComponentProps, {allowWrappingInOverview = true}
 )
 
+---@class IdentityVCustomMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = IdentityVMatchSummaryGameRow,
+}
+
 ---@param args table
 ---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args, {width = '500px'})
 end
 
----@param match MatchGroupUtilMatch
----@return VNode[]
-function CustomMatchSummary.createBody(match)
-	local characterBansData = Array.map(match.games, function(game)
+---@param game MatchGroupUtilGame
+---@return boolean
+function CustomMatchSummary.gameFilter(game)
+	if game.map then
+		return true
+	end
+	return CustomMatchSummary.hasScores(game)
+end
+
+---@param games MatchGroupUtilGame[]
+---@return table[]
+function CustomMatchSummary.buildCharacterBanData(games)
+	return Array.map(games, function(game)
 		local extradata = game.extradata or {}
 		return {
 			extradata.t1bans,
 			extradata.t2bans,
 		}
 	end)
-
-	return {
-		MatchSummaryWidgets.GamesContainer{
-			children = Array.map(match.games, function (game, gameIndex)
-				if not game.map and not CustomMatchSummary.hasScores(game) then
-					return
-				end
-				return IdentityVMatchSummaryGameRow{game = game, gameIndex = gameIndex}
-			end)
-		},
-		MatchSummaryWidgets.Mvp(match.extradata.mvp),
-		MatchSummaryWidgets.MapVeto(MatchSummary.preProcessMapVeto(match.extradata.mapveto, {game = match.game})),
-		MatchSummaryWidgets.CharacterBanTable{bans = characterBansData, date = match.date}
-	}
 end
 
 ---@param props MatchSummaryGameRowProps

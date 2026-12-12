@@ -19,9 +19,8 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 local TournamentAppearancesHeader = function(props)
 	return TableWidgets.TableHeader{children = {
 		TableWidgets.Row{children = WidgetUtil.collect(
-			-- todo: adjust first 2 cells for opponent case
-			TableWidgets.CellHeader{},
-			TableWidgets.CellHeader{children = 'Player'},
+			props.config.tableMode == 'player' and TableWidgets.CellHeader{} or nil,
+			TableWidgets.CellHeader{children = 'Participant'},
 			TableWidgets.CellHeader{children = '#'},
 			Array.map(props.tournaments, function (tournament)
 				return TableWidgets.CellHeader{children = TournamentTitle{
