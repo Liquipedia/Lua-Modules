@@ -310,8 +310,7 @@ local function Overview(props)
 		columns = WidgetUtil.collect(
 			{align = 'left'},
 			Array.map(maps, function()
-				-- a darker line between two maps, see Table2.scss
-				return {align = 'center', classes = {'table2__cell--divider'}}
+				return {align = 'center'}
 			end)
 		),
 		children = {
