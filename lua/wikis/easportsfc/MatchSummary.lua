@@ -24,7 +24,7 @@ local NO_CHECK = '[[File:NoCheck.png|link=]]'
 local GameRowComponentProps = {}
 
 ---@class EafcMatchSummaryGameRowProps: MatchSummaryGameRowProps
----@field players table[][]?
+---@field players standardPlayer[][]?
 
 ---@type Component<EafcMatchSummaryGameRowProps>
 local EafcMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
@@ -49,18 +49,18 @@ function CustomMatchSummary.buildGameRowProps(match, game, gameIndex)
 	return {
 		game = game,
 		gameIndex = gameIndex,
-		players = hasSubMatches and CustomMatchSummary._extractPlayersFromGame(game, match) or nil,
+		players = hasSubMatches and CustomMatchSummary._extractPlayersFromGame(match.opponents, game) or nil,
 	}
 end
 
+---@param opponents standardOpponent[]
 ---@param game MatchGroupUtilGame
----@param match MatchGroupUtilMatch
----@return table[][]
-function CustomMatchSummary._extractPlayersFromGame(game, match)
+---@return standardPlayer[][]
+function CustomMatchSummary._extractPlayersFromGame(opponents, game)
 	return Array.map(game.opponents, function(opponent, opponentIndex)
 		return Array.map(opponent.players, function(player, playerIndex)
 			if not player.played then return end
-			local matchPlayer = match.opponents[opponentIndex].players[playerIndex]
+			local matchPlayer = opponents[opponentIndex].players[playerIndex]
 			return matchPlayer or {
 				displayName = player.displayname,
 				pageName = player.name,
