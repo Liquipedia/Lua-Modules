@@ -10,7 +10,6 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local Logic = Lua.import('Module:Logic')
 local MathUtil = Lua.import('Module:MathUtil')
-local Table = Lua.import('Module:Table')
 
 local Maps = {}
 
@@ -57,7 +56,7 @@ function Maps.countMaps(games)
 		total = total + 1
 	end)
 
-	local mapList = Array.extractValues(mapData, Table.iter.spairs)
+	local mapList = Array.extractValues(mapData)
 	table.sort(mapList, compareMaps)
 
 	local lastCount, rank
