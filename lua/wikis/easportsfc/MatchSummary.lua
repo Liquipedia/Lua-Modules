@@ -7,7 +7,6 @@
 
 local Lua = require('Module:Lua')
 
-local Abbreviation = Lua.import('Module:Abbreviation')
 local Array = Lua.import('Module:Array')
 local Logic = Lua.import('Module:Logic')
 
@@ -105,15 +104,15 @@ end
 
 ---@param game MatchGroupUtilGame
 ---@param opponentIndex integer
----@return string?
+---@return Renderable?
 function CustomMatchSummary._subMatchPenaltyScore(game, opponentIndex)
 	local scores = (game.extradata or {}).penaltyscores
 
 	-- Placeholder keeps scores aligned with rows that have a penalty shoot-out
 	if not scores then return NO_CHECK end
 
-	return Abbreviation.make{
-		text = '(' .. (scores[opponentIndex] or 0) .. ')',
+	return Html.Abbr{
+		children = '(' .. (scores[opponentIndex] or 0) .. ')',
 		title = 'Penalty shoot-out',
 	}
 end
