@@ -41,8 +41,8 @@ function Maps.countMaps(games)
 	local total = 0
 
 	Array.forEach(games, function(game)
-		local mapKey = Logic.nilIfEmpty(game.map or game.mapDisplayName)
-		local name = Logic.nilIfEmpty(game.mapDisplayName or game.map)
+		local mapKey = Logic.emptyOr(game.map, game.mapDisplayName)
+		local name = Logic.emptyOr(game.mapDisplayName, game.map)
 		if not mapKey or not name then
 			return
 		end
