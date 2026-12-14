@@ -64,6 +64,18 @@ Template(s): MatchTicker
 	> .match-ticker-card {
 		flex-grow: 1;
 	}
+
+	@media ( width >= $breakpoint-large-phone ) {
+		display: grid;
+		grid-row: 1 / -1;
+		grid-template-rows: subgrid;
+
+		// Share the rows across the cards, so the tournament rows line up
+		> .match-ticker-card {
+			grid-row: 1 / -1;
+			grid-template-rows: subgrid;
+		}
+	}
 }
 
 @keyframes match-ticker-live-blink {
@@ -110,7 +122,9 @@ Template(s): MatchTicker
 }
 
 .match-ticker-card {
-	display: flex;
+	display: grid;
+	// Own rows outside the carousel; the carousel replaces them with subgrid
+	grid-template-rows: [header-start] auto [header-end opponents-start] auto [opponents-end tournaments-start] auto [tournaments-end links-start] min-content [links-end];
 	min-width: 15.625rem;
 	height: stretch;
 	padding: 0.5rem;
@@ -128,6 +142,7 @@ Template(s): MatchTicker
 		display: flex;
 		align-items: center;
 		gap: 0.25rem;
+		grid-row: header;
 		justify-content: space-between;
 		width: 100%;
 	}
@@ -139,6 +154,7 @@ Template(s): MatchTicker
 		align-content: start;
 		flex: 1;
 		align-self: stretch;
+		grid-row: opponents;
 	}
 
 	&__opponents {
@@ -379,6 +395,7 @@ Template(s): MatchTicker
 		display: flex;
 		padding: 0.125rem;
 		gap: 0.25rem;
+		grid-row: tournaments;
 		font-style: inherit;
 		align-self: stretch;
 		border-radius: 0.5rem;
@@ -413,6 +430,15 @@ Template(s): MatchTicker
 			font-size: 0.6875rem;
 			line-height: 1rem;
 			color: var( --match-ticker-card-secondary-text-color );
+		}
+	}
+
+	> .match-info-links,
+	> .match-info-links-wrapper {
+		grid-row: links;
+
+		&:empty {
+			display: none;
 		}
 	}
 
@@ -619,7 +645,11 @@ body:not( .show-results ) {
 
 			// Next to the groups, as tall as their header and cards together
 			&:has( > .match-ticker-show-all-card ) {
-				grid-row: 1 / -1;
+				display: contents;
+
+				> .match-ticker-show-all-card {
+					grid-row: 1 / -1;
+				}
 			}
 		}
 
@@ -704,8 +734,14 @@ body:not( .show-results ) {
 
 // Cards grouped by date, see MatchTicker.js
 .match-ticker-carousel {
+	grid-template-rows: [group-header-start] min-content [group-header-end header-start] auto [header-end opponents-start] auto [opponents-end tournaments-start] auto [tournaments-end links-start] min-content [links-end];
 	// Keep a scroll that reaches either end on the list; only the inline axis, so the page still scrolls
 	overscroll-behavior-x: contain;
+
+	// Small screens stay a flex row until the cards are grouped, as their items span no rows
+	@media ( width >= $breakpoint-large-phone ) {
+		display: grid;
+	}
 
 	.carousel-item:has( > .match-ticker-card ) {
 		width: 15.625rem;
@@ -718,7 +754,6 @@ body:not( .show-results ) {
 
 	&:has( > .match-ticker-card-group ) {
 		display: grid;
-		grid-template-rows: auto auto;
 		grid-auto-flow: column;
 		// Keep groups packed at the start when they do not fill the width
 		justify-content: start;
@@ -746,6 +781,11 @@ body:not( .show-results ) {
 		line-height: 1.125rem;
 		white-space: nowrap;
 		color: var( --match-ticker-card-group-header-text-color );
+
+		// Small screens may stack the groups without a grid, which leaves their subgrid without the named rows
+		@media ( width >= $breakpoint-large-phone ) {
+			grid-row: group-header;
+		}
 
 		// Ongoing matches are marked with a red dot instead of a date
 		&--live > .match-ticker-card-group__title::before {
@@ -787,5 +827,10 @@ body:not( .show-results ) {
 		grid-column: 1 / -1;
 		grid-auto-flow: column;
 		grid-template-columns: subgrid;
+
+		@media ( width >= $breakpoint-large-phone ) {
+			grid-row: 2 / -1;
+			grid-template-rows: subgrid;
+		}
 	}
 }

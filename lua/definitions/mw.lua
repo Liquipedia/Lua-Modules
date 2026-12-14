@@ -1270,6 +1270,15 @@ mw.ext.Dota2Ranking = {}
 ---@return Dota2RankingRecord[]
 function mw.ext.Dota2Ranking.get() end
 
+mw.ext.StreamPage = {}
+
+---@param provider string
+---@param streamName string
+---@return string
+function mw.ext.StreamPage.resolve_stream(provider, streamName)
+	return streamName
+end
+
 mw.ext.VariablesLua = {}
 ---@alias wikiVariableKey string|number
 ---@alias wikiVariableValue string|number|nil
