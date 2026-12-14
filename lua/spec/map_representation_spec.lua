@@ -1,11 +1,10 @@
 --- Triple Comment to Enable our LLS Plugin
-describe('Trackmania map representation', function()
+describe('Map representation', function()
 	local Maps
 	local Map
 	local mapLookupStub
 	local mapsByPage = {}
 	setup(function()
-		SetActiveWiki('trackmania')
 		Maps = require('Module:Features/MapRepresentation/Lib/Maps')
 		Map = require('Module:Map')
 		mapLookupStub = stub(Map, 'getMapByPageName', function(pageName)
@@ -15,7 +14,6 @@ describe('Trackmania map representation', function()
 	teardown(function()
 		mapLookupStub:revert()
 		mapsByPage = {}
-		SetActiveWiki()
 	end)
 
 	it('counts, ranks and sorts maps', function()
@@ -87,12 +85,11 @@ describe('Trackmania map representation', function()
 	end)
 end)
 
-insulate('Trackmania map representation end to end', function()
+insulate('Map representation end to end', function()
 	local CustomMapRepresentation
 	local makeTitleStub
 	local mapLookupStub
 	setup(function()
-		SetActiveWiki('trackmania')
 		makeTitleStub = stub(mw.title, 'makeTitle', function(_, title, fragment)
 			return {fullText = title .. (fragment and ('#' .. fragment) or '')}
 		end)
@@ -102,7 +99,6 @@ insulate('Trackmania map representation end to end', function()
 	teardown(function()
 		mapLookupStub:revert()
 		makeTitleStub:revert()
-		SetActiveWiki()
 	end)
 
 	it('renders the map table from match2 records', function()
