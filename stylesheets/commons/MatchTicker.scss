@@ -763,6 +763,7 @@ body:not( .show-results ) {
 		display: flex;
 		align-items: center;
 		grid-column: 1 / -1;
+		grid-row: group-header;
 		// The bottom border is drawn inside the 34px separator in the design
 		padding: 0.5rem 1rem 0.4375rem;
 		border-style: solid;
