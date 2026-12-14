@@ -110,7 +110,8 @@ Template(s): MatchTicker
 }
 
 .match-ticker-card {
-	display: flex;
+	display: grid;
+	grid-template-rows: [header-start] auto [header-end opponents-start] auto [opponents-end tournaments-start] auto [tournaments-end links-start] 1.5rem [links-end];
 	min-width: 15.625rem;
 	height: stretch;
 	padding: 0.5rem;
@@ -128,6 +129,7 @@ Template(s): MatchTicker
 		display: flex;
 		align-items: center;
 		gap: 0.25rem;
+		grid-row: header;
 		justify-content: space-between;
 		width: 100%;
 	}
@@ -139,6 +141,7 @@ Template(s): MatchTicker
 		align-content: start;
 		flex: 1;
 		align-self: stretch;
+		grid-row: opponents;
 	}
 
 	&__opponents {
@@ -379,6 +382,7 @@ Template(s): MatchTicker
 		display: flex;
 		padding: 0.125rem;
 		gap: 0.25rem;
+		grid-row: tournaments;
 		font-style: inherit;
 		align-self: stretch;
 		border-radius: 0.5rem;
@@ -416,6 +420,15 @@ Template(s): MatchTicker
 		}
 	}
 
+	> .match-info-links,
+	> .match-info-links-wrapper {
+		grid-row: links;
+
+		&:empty {
+			display: none;
+		}
+	}
+
 	.match-info-links-wrapper {
 		margin-top: 0.25rem;
 		font-size: 0.6875rem;
@@ -423,6 +436,10 @@ Template(s): MatchTicker
 		.general-collapsible-default-toggle {
 			min-width: auto;
 		}
+	}
+
+	@media ( width < $breakpoint-large-phone ) {
+		grid-template-rows: [header-start] auto [header-end opponents-start] auto [opponents-end tournaments-start] auto [tournaments-end links-start] minmax( 0, 1.5rem ) [links-end];
 	}
 }
 
