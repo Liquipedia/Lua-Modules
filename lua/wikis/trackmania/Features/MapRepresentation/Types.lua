@@ -7,6 +7,7 @@
 
 ---@class MapRepresentationMap
 ---@field name string
+---@field pageName string
 ---@field count integer
 ---@field rank integer?
 ---@field ratio number?

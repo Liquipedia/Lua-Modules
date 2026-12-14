@@ -1,11 +1,22 @@
 --- Triple Comment to Enable our LLS Plugin
 describe('Trackmania map representation', function()
 	local Maps
+	local Map
+	local mapLookupStub
+	local mapsByPage = {}
 	setup(function()
 		SetActiveWiki('trackmania')
 		Maps = require('Module:Features/MapRepresentation/Lib/Maps')
+		Map = require('Module:Map')
+		mapLookupStub = stub(Map, 'getMapByPageName', function(pageName)
+			return mapsByPage[pageName]
+		end)
 	end)
-	teardown(function() SetActiveWiki() end)
+	teardown(function()
+		mapLookupStub:revert()
+		mapsByPage = {}
+		SetActiveWiki()
+	end)
 
 	it('counts, ranks and sorts maps', function()
 		local maps, total = Maps.countMaps({
@@ -25,19 +36,55 @@ describe('Trackmania map representation', function()
 		assert.are_equal(2, maps[2].rank)
 		assert.are_equal(1 / 3, maps[2].ratio)
 	end)
+
+	it('resolves map redirects', function()
+		local resolveStub = stub(mw.ext.TeamLiquidIntegration, 'resolve_redirect', function(name)
+			return name == 'Map A alias' and 'Map A' or name
+		end)
+
+		local maps, total = Maps.countMaps({
+			{map = 'Map A'},
+			{map = 'Map A alias'},
+		})
+		resolveStub:revert()
+
+		assert.are_equal(2, total)
+		assert.are_equal(1, #maps)
+		assert.are_equal('Map A', maps[1].name)
+		assert.are_equal(2, maps[1].count)
+		assert.are_equal(1, maps[1].ratio)
+	end)
+
+	it('resolves map page and display names via map data', function()
+		mapsByPage['Ancient/cs2'] = {displayName = 'Ancient', pageName = 'Ancient/cs2'}
+		mapsByPage['Mirage/cs2'] = {displayName = 'Mirage', pageName = 'Mirage/cs2'}
+
+		local maps = Maps.countMaps({
+			{map = 'Ancient/cs2'},
+			{map = 'Mirage/cs2', mapDisplayName = 'Mirage (CS2)'},
+		})
+
+		assert.are_equal('Ancient', maps[1].name)
+		assert.are_equal('Ancient/cs2', maps[1].pageName)
+		assert.are_equal('Mirage (CS2)', maps[2].name)
+		assert.are_equal('Mirage/cs2', maps[2].pageName)
+	end)
 end)
 
 insulate('Trackmania map representation end to end', function()
 	local CustomMapRepresentation
 	local makeTitleStub
+	local mapLookupStub
 	setup(function()
 		SetActiveWiki('trackmania')
 		makeTitleStub = stub(mw.title, 'makeTitle', function(_, title, fragment)
 			return {fullText = title .. (fragment and ('#' .. fragment) or '')}
 		end)
+		mapLookupStub = stub(require('Module:Map'), 'getMapByPageName', function() return nil end)
 		CustomMapRepresentation = require('Module:Features/MapRepresentation/Custom')
 	end)
 	teardown(function()
+		mapLookupStub:revert()
 		makeTitleStub:revert()
 		SetActiveWiki()
 	end)

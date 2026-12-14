@@ -9,6 +9,8 @@ local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
 local Logic = Lua.import('Module:Logic')
+local Map = Lua.import('Module:Map')
+local Page = Lua.import('Module:Page')
 
 local Maps = {}
 
@@ -41,15 +43,20 @@ function Maps.countMaps(games)
 	local total = 0
 
 	Array.forEach(games, function(game)
-		local mapKey = Logic.emptyOr(game.map, game.mapDisplayName)
-		local name = Logic.emptyOr(game.mapDisplayName, game.map)
-		if not mapKey or not name then
+		local rawMapName = Logic.emptyOr(game.map, game.mapDisplayName)
+		if not rawMapName then
 			return
 		end
-		local map = mapData[mapKey]
+		local pageName = Page.pageifyLink(rawMapName)
+		local map = mapData[pageName]
 		if not map then
-			map = {name = name, count = 0}
-			mapData[mapKey] = map
+			local mapInfo = Map.getMapByPageName(pageName)
+			map = {
+				name = Logic.emptyOr(game.mapDisplayName, mapInfo and mapInfo.displayName, rawMapName) --[[@as string]],
+				pageName = Logic.emptyOr(mapInfo and mapInfo.pageName, pageName) --[[@as string]],
+				count = 0,
+			}
+			mapData[pageName] = map
 		end
 		map.count = map.count + 1
 		total = total + 1
