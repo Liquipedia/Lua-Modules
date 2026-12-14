@@ -33,7 +33,6 @@ local BooleanOperator = Condition.BooleanOperator
 local ColumnName = Condition.ColumnName
 local ConditionUtil = Condition.Util
 
-local Html = Lua.import('Module:Widget/Html')
 local LinkWidget = Lua.import('Module:Widget/Basic/Link')
 local QueryLink = Lua.import('Module:Widget/QueryLink')
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
@@ -386,11 +385,6 @@ function BaseResultsTable:build()
 		columns = self:buildColumnDefinitions(),
 		children = WidgetUtil.collect(
 			TableWidgets.TableHeader{children = {self:buildHeader()}},
-			-- Hidden tr that contains a td to prevent the first yearHeader from being inside thead
-			not self:_isDataEmpty() and Html.Tr{
-				css = {display = 'none'},
-				children = Html.Td{}
-			} or nil,
 			TableWidgets.TableBody{children = WidgetUtil.collect(self:_buildTableBody(), self.args.manualContent)}
 		),
 		footer = self:_footer(),
@@ -648,11 +642,11 @@ end
 function BaseResultsTable:createPrizeCell(props)
 	local useIndivPrize = Logic.nilOr(props.useIndivPrize, self.config.queryType ~= Opponent.team)
 	local placement = props.placement
-	return TableWidgets.Cell{children = Currency.display(
-		'USD',
-		useIndivPrize and placement.individualprizemoney or placement.prizemoney,
-		{dashIfZero = true, displayCurrencyCode = false, formatValue = true}
-	)}
+	local prize = useIndivPrize and placement.individualprizemoney or placement.prizemoney
+	return TableWidgets.Cell{
+		attributes = {['data-sort-value'] = prize},
+		children = Currency.display('USD', prize, {dashIfZero = true, displayCurrencyCode = false, formatValue = true}),
+	}
 end
 
 return BaseResultsTable

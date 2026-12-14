@@ -175,23 +175,23 @@ function BasePrizePoolTable._row(settings, placementInfo)
 	return TableWidgets.Row{children = WidgetUtil.collect(
 		TableWidgets.Cell{
 			children = Placement.renderRawInWidget(placementInfo.place),
-			['data-sort-value'] = placementInfo.place.sort,
+			attributes = {['data-sort-value'] = placementInfo.place.sort},
 		},
 		settings.showPrizes and settings.autoExchange and TableWidgets.Cell{
 			children = Currency.display(BASE_CURRENCY, placementInfo.usdPrize, currencyDisplayConfig),
-			['data-sort-value'] = placementInfo.usdPrize,
+			attributes = {['data-sort-value'] = placementInfo.usdPrize},
 		} or nil,
 		settings.showPrizes and TableWidgets.Cell{
 			children = Currency.display(settings.currency, placementInfo.prize, currencyDisplayConfig),
-			['data-sort-value'] = placementInfo.prize,
+			attributes = {['data-sort-value'] = placementInfo.prize},
 		} or nil,
 		settings.points and TableWidgets.Cell{
 			children = Currency.formatMoney(placementInfo.points, 2, false, true),
-			['data-sort-value'] = placementInfo.points,
+			attributes = {['data-sort-value'] = placementInfo.points},
 		} or nil,
 		settings.points2 and TableWidgets.Cell{
 			children = Currency.formatMoney(placementInfo.points2, 2, false, true),
-			['data-sort-value'] = placementInfo.points2,
+			attributes = {['data-sort-value'] = placementInfo.points2},
 		} or nil
 	)}
 end

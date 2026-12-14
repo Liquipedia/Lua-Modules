@@ -1,7 +1,7 @@
 /*******************************************************************************
- * Description: Wraps each rowspan group of a Table2 in its own tbody, so CSS
- *              can style and stripe it as one block, and sorts those groups
- *              for tables with `table2__table--sort-groups`.
+ * Description: Puts each row group of a Table2 (rows joined by rowspans, or a
+ *              single row) in its own tbody, so CSS can stripe and style it as
+ *              one block, and sorts those groups for sortable tables.
  ******************************************************************************/
 
 const TABLE2_CONFIG = {
@@ -12,7 +12,9 @@ const TABLE2_CONFIG = {
 	CLASSES: {
 		BODY: 'table2__row--body',
 		GROUP: 'table2__group',
-		SORT_GROUPS: 'table2__table--sort-groups',
+		HEAD: 'table2__row--head',
+		SORTABLE: 'table2__table--sortable',
+		SORT_BOTTOM: 'sortbottom',
 		SORT_HEADER: 'table2__sort-header',
 		UNSORTABLE: 'unsortable'
 	}
@@ -64,10 +66,11 @@ function sortKey( row, column ) {
 	if ( !cell ) {
 		return '';
 	}
-	return cell.dataset.sortValue ?? cell.textContent.trim();
+	// An icon-only cell (flag, game) sorts by the image's alt text, as with jquery.tablesorter
+	return cell.dataset.sortValue ?? ( cell.textContent.trim() || cell.querySelector( 'img' )?.alt || '' );
 }
 
-class Table2GroupSorter {
+class Table2Sorter {
 	/**
 	 * @param {HTMLTableElement} table
 	 */
@@ -82,11 +85,14 @@ class Table2GroupSorter {
 	init() {
 		const rows = Array.from( this.table.querySelectorAll( TABLE2_CONFIG.SELECTORS.OWN_ROWS ) );
 		const firstBodyIndex = rows.findIndex( ( row ) => row.classList.contains( TABLE2_CONFIG.CLASSES.BODY ) );
-		const headRows = firstBodyIndex === -1 ? rows : rows.slice( 0, firstBodyIndex );
+		const headRows = ( firstBodyIndex === -1 ? rows : rows.slice( 0, firstBodyIndex ) )
+			.filter( ( row ) => row.classList.contains( TABLE2_CONFIG.CLASSES.HEAD ) );
 
+		// Headers reaching the last header row sort by their first column; title and group headers above don't
 		columnStarts( headRows ).forEach( ( column, cell ) => {
-			if ( cell.tagName !== 'TH' || cell.colSpan !== 1 ||
-				cell.classList.contains( TABLE2_CONFIG.CLASSES.UNSORTABLE ) ) {
+			const reachesBody = headRows.indexOf( cell.parentElement ) + cell.rowSpan >= headRows.length;
+			const unsortable = cell.classList.contains( TABLE2_CONFIG.CLASSES.UNSORTABLE );
+			if ( cell.tagName !== 'TH' || !reachesBody || unsortable ) {
 				return;
 			}
 			this.headers.push( cell );
@@ -163,25 +169,30 @@ class Table2Grouper {
 	 */
 	constructor( table ) {
 		this.table = table;
-		this.sortGroups = table.classList.contains( TABLE2_CONFIG.CLASSES.SORT_GROUPS );
 	}
 
 	init() {
-		// jquery.tablesorter only sorts the first tbody and splits rowspans, so its tables stay flat
-		if ( this.table.classList.contains( 'sortable' ) ) {
-			return;
-		}
-
 		this.groupRows();
 
-		if ( this.sortGroups ) {
-			new Table2GroupSorter( this.table ).init();
+		if ( this.table.classList.contains( TABLE2_CONFIG.CLASSES.SORTABLE ) ) {
+			new Table2Sorter( this.table ).init();
 		}
+	}
+
+	/**
+	 * Header-only and `sortbottom` body rows stay put between groups, like jquery.tablesorter's footer rows.
+	 *
+	 * @param {HTMLTableRowElement} row
+	 * @return {boolean}
+	 */
+	static canStartGroup( row ) {
+		return !row.classList.contains( TABLE2_CONFIG.CLASSES.SORT_BOTTOM ) &&
+			row.querySelector( ':scope > td' ) !== null;
 	}
 
 	groupRows() {
 		const rows = Array.from( this.table.querySelectorAll( TABLE2_CONFIG.SELECTORS.OWN_ROWS ) );
-		if ( rows.length === 0 || ( !this.sortGroups && !rows.some( ( row ) => row.dataset.rowspanCount ) ) ) {
+		if ( rows.length === 0 ) {
 			return;
 		}
 
@@ -190,7 +201,8 @@ class Table2Grouper {
 		let groupRemaining = 0;
 
 		rows.forEach( ( row ) => {
-			const isBodyRow = row.classList.contains( TABLE2_CONFIG.CLASSES.BODY );
+			const isBodyRow = row.classList.contains( TABLE2_CONFIG.CLASSES.BODY ) &&
+				( groupRemaining > 0 || Table2Grouper.canStartGroup( row ) );
 			// Consecutive header rows share a tbody, so header rowspans keep spanning them
 			const startsBody = isBodyRow ?
 				groupRemaining === 0 :
