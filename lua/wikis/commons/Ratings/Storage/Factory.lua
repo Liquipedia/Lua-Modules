@@ -7,6 +7,7 @@
 
 local Lua = require('Module:Lua')
 
+local RatingsStorageJson = Lua.import('Module:Ratings/Storage/Json')
 local RatingsStorageRecords = Lua.import('Module:Ratings/Storage/Records')
 
 ---@class RatingsEntry
@@ -20,7 +21,7 @@ local RatingsStorageRecords = Lua.import('Module:Ratings/Storage/Records')
 
 ---@alias RatingsDisplayGetRankings fun(teamLimit: integer):RatingsEntry[]
 
----@alias RatingsStorageProps {storageType: string?, getRankings: RatingsDisplayGetRankings?}
+---@alias RatingsStorageProps {storageType: string?, dataPage: string?, getRankings: RatingsDisplayGetRankings?}
 
 local RatingsStorageFactory = {}
 
@@ -30,6 +31,10 @@ local STORAGES = {
 		return RatingsStorageRecords.createGetRankings(function()
 			return mw.ext.Dota2Ranking.get()
 		end)
+	end,
+	json = function(props)
+		assert(props.dataPage, 'dataPage is required for storage type json')
+		return RatingsStorageJson.createGetRankings(props.dataPage)
 	end,
 }
 
