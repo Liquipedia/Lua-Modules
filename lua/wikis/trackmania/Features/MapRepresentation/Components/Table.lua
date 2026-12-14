@@ -8,6 +8,7 @@
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
+local MathUtil = Lua.import('Module:MathUtil')
 
 local Component = Lua.import('Module:Widget/Component')
 local Html = Lua.import('Module:Widget/Html')
@@ -22,7 +23,7 @@ local function MapRepresentationTable(props)
 			TableWidgets.Cell{children = map.name},
 			TableWidgets.Cell{
 				attributes = {['data-sort-value'] = map.percent},
-				children = string.format('%d (%d%%)', map.count, map.percent),
+				children = string.format('%d (%s)', map.count, MathUtil.formatPercentage(map.percent / 100)),
 			},
 		}}
 	end)
