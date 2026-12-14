@@ -10,6 +10,7 @@ local Lua = require('Module:Lua')
 local Arguments = Lua.import('Module:Arguments')
 local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
+local Condition = Lua.import('Module:Condition')
 local Flags = Lua.import('Module:Flags')
 local Json = Lua.import('Module:Json')
 local Logic = Lua.import('Module:Logic')
@@ -29,7 +30,6 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local DEFAULT_THUMB_SIZE = 'x60px'
 local DEFAULT_PER_ROW = 6
-local PLACEHOLDER_IMAGE = 'MapImagePlaceholder.jpg'
 local LPDB_BATCH = 50
 
 local AVAILABLE_NATIONS = {'us', 'germany', 'ussr', 'britain', 'japan', 'china', 'italy', 'france', 'sweden', 'israel'}
@@ -55,7 +55,7 @@ local VehiclePoolTable = Class.new(function(self, frame)
 		perRow = math.max(1, tonumber(args.perrow) or DEFAULT_PER_ROW),
 		sort = args.sort,
 		showBr = Logic.readBool(args.br),
-		collapsed = Logic.readBool(args.collapsed),
+		collapseAfter = tonumber(args.collapseafter),
 	}
 	self.nations = self:_readNations(args, self._readPool(args.pool))
 end)
@@ -126,10 +126,14 @@ function VehiclePoolTable:_fillVehicleData(vehicles)
 	local pages = {}
 	for start = 1, #vehicles, LPDB_BATCH do
 		local pageNames = Array.map(Array.sub(vehicles, start, start + LPDB_BATCH - 1), function(vehicle)
-			return '[[pagename::' .. Page.pageifyLink(vehicle.unitId) .. ']]'
+			return Page.pageifyLink(vehicle.unitId)
 		end)
+		local conditions = Condition.Tree(Condition.BooleanOperator.all):add{
+			Condition.Node(Condition.ColumnName('type'), Condition.Comparator.eq, 'vehicle'),
+			Condition.Util.anyOf(Condition.ColumnName('pagename'), pageNames),
+		}
 		Array.forEach(mw.ext.LiquipediaDB.lpdb('datapoint', {
-			conditions = '[[type::vehicle]] AND (' .. table.concat(pageNames, ' OR ') .. ')',
+			conditions = tostring(conditions),
 			query = 'name, pagename, image, extradata',
 			limit = LPDB_BATCH,
 		}), function(page)
@@ -150,23 +154,10 @@ function VehiclePoolTable:_fillVehicleData(vehicles)
 		end
 
 		vehicle.displayName = vehicle.displayName or data.name or vehicle.unitId
-		vehicle.image = vehicle.image or data.image or VehiclePoolTable._defaultImage(vehicle.unitId)
+		-- pictures are uploaded as File:<unit id>.png
+		vehicle.image = vehicle.image or data.image or (vehicle.unitId .. '.png')
 		vehicle.br = vehicle.br or tonumber(data.br)
-
-		if not vehicle.image then
-			mw.ext.TeamLiquidIntegration.add_category('Pages with vehicles without image in VehiclePoolTable')
-		end
 	end)
-end
-
----@param unitId string
----@return string?
-function VehiclePoolTable._defaultImage(unitId)
-	local file = unitId .. '.png'
-	local title = mw.title.new(file, 'File')
-	if title and title.file.exists then
-		return file
-	end
 end
 
 ---@return VNode?
@@ -176,12 +167,15 @@ function VehiclePoolTable:display()
 	end
 
 	local perRow = self.config.perRow
+	local collapseAfter = self.config.collapseAfter
+	local rows = Array.flatMap(self.nations, function(group)
+		return self:_nationRows(group, perRow)
+	end)
 
 	return TableWidgets.Table{
 		title = self.config.title,
 		sortable = false,
-		tableClasses = self.config.collapsed and {'collapsible', 'collapsed'} or nil,
-		css = {width = 'unset'},
+		collapseAfter = collapseAfter and #rows > collapseAfter and collapseAfter or nil,
 		columns = WidgetUtil.collect(
 			{align = 'left'},
 			Array.rep({
@@ -193,11 +187,7 @@ function VehiclePoolTable:display()
 				},
 			}, perRow)
 		),
-		children = TableWidgets.TableBody{
-			children = Array.flatMap(self.nations, function(group)
-				return self:_nationRows(group, perRow)
-			end),
-		},
+		children = TableWidgets.TableBody{children = rows},
 		footer = self.config.note,
 	}
 end
@@ -237,7 +227,7 @@ end
 function VehiclePoolTable:_vehicleDisplay(vehicle)
 	return WidgetUtil.collect(
 		Html.Div{children = Image{
-			imageLight = vehicle.image or PLACEHOLDER_IMAGE,
+			imageLight = vehicle.image,
 			link = vehicle.pageName or '',
 			size = self.config.size,
 			alt = vehicle.displayName,
