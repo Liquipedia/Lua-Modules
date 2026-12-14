@@ -166,7 +166,7 @@ local CONTENT = {
 			isSmallerVersion = true
 		},
 		padding = false,
-		boxid = 1520,
+		boxid = MainPageLayoutUtil.BoxId.RANKINGS,
 	},
 }
 
