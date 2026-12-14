@@ -103,8 +103,7 @@ function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
 	)
 end
 
----Lays out submatch cells as a grid so the penalty column is reserved even when a game has no shoot-out,
----keeping scores aligned across rows
+---Align scores and optional penalty score
 ---@param props EafcMatchSummaryGameRowProps
 ---@param opponentIndex integer
 ---@return HtmlStyleProps?
