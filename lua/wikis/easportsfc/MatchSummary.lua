@@ -17,8 +17,6 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local OpponentDisplay = Lua.import('Module:OpponentDisplay/Custom')
 
-local NO_CHECK = '[[File:NoCheck.png|link=]]'
-
 ---@class EafcMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
 local GameRowComponentProps = {}
 
@@ -86,10 +84,9 @@ function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
 		return score
 	end
 
-	-- The row's CSS mirrors the second opponent's cell, so both sides list children from the outer edge inwards
 	return WidgetUtil.collect(
 		Html.Div{
-			css = {flex = '1', ['min-width'] = '0'},
+			css = {['grid-area'] = 'players', ['min-width'] = '0'},
 			children = OpponentDisplay.BlockPlayers{
 				opponent = {players = props.players[opponentIndex], type = 'solo', extradata = {}},
 				overflow = 'ellipsis',
@@ -97,9 +94,29 @@ function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
 				flip = opponentIndex == 1,
 			},
 		},
-		score,
+		Html.Span{
+			css = {['grid-area'] = 'score'},
+			children = score,
+		},
 		CustomMatchSummary._subMatchPenaltyScore(props.game, opponentIndex)
 	)
+end
+
+---Lays out submatch cells as a grid so the penalty column is reserved even when a game has no shoot-out,
+---keeping scores aligned across rows
+---@param props EafcMatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return HtmlStyleProps?
+function GameRowComponentProps.getGameOpponentViewCss(props, opponentIndex)
+	if not props.players then
+		return
+	end
+	local isLeft = opponentIndex == 1
+	return {
+		display = 'grid',
+		['grid-template-columns'] = isLeft and 'minmax(0, 1fr) auto 4ch' or '4ch auto minmax(0, 1fr)',
+		['grid-template-areas'] = isLeft and "'players score penalty'" or "'penalty score players'",
+	}
 end
 
 ---@param game MatchGroupUtilGame
@@ -107,11 +124,12 @@ end
 ---@return Renderable?
 function CustomMatchSummary._subMatchPenaltyScore(game, opponentIndex)
 	local scores = (game.extradata or {}).penaltyscores
-
-	-- Placeholder keeps scores aligned with rows that have a penalty shoot-out
-	if not scores then return NO_CHECK end
+	if not scores then
+		return
+	end
 
 	return Html.Abbr{
+		css = {['grid-area'] = 'penalty'},
 		children = '(' .. (scores[opponentIndex] or 0) .. ')',
 		title = 'Penalty shoot-out',
 	}
