@@ -51,9 +51,15 @@ function Maps.countMaps(games)
 		local map = mapData[pageName]
 		if not map then
 			local mapInfo = Map.getMapByPageName(pageName)
+			local displayName = game.mapDisplayName
+			local linkTarget = pageName
+			if mapInfo then
+				displayName = Logic.emptyOr(displayName, mapInfo.displayName)
+				linkTarget = mapInfo.pageName
+			end
 			map = {
-				name = Logic.emptyOr(game.mapDisplayName, mapInfo and mapInfo.displayName, rawMapName) --[[@as string]],
-				pageName = Logic.emptyOr(mapInfo and mapInfo.pageName, pageName) --[[@as string]],
+				name = displayName or rawMapName,
+				pageName = linkTarget,
 				count = 0,
 			}
 			mapData[pageName] = map
