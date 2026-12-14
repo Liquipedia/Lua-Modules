@@ -8,6 +8,7 @@
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
+local FnUtil = Lua.import('Module:FnUtil')
 local Logic = Lua.import('Module:Logic')
 
 local Html = Lua.import('Module:Widget/Html')
@@ -111,13 +112,24 @@ function GameRowComponentProps.getGameOpponentViewCss(props, opponentIndex)
 	if not props.players then
 		return
 	end
-	local isLeft = opponentIndex == 1
+	return GameRowComponentProps._buildGameOpponentViewCss(opponentIndex == 1)
+end
+
+---@param isLeft boolean
+---@return HtmlStyleProps
+GameRowComponentProps._buildGameOpponentViewCss = FnUtil.memoize(function (isLeft)
+	local gridColumns = {'4ch', 'auto', 'minmax(0, 1fr)'}
+	local gridAreas = {'penalty', 'score', 'players'}
 	return {
 		display = 'grid',
-		['grid-template-columns'] = isLeft and 'minmax(0, 1fr) auto 4ch' or '4ch auto minmax(0, 1fr)',
-		['grid-template-areas'] = isLeft and "'players score penalty'" or "'penalty score players'",
+		['grid-template-columns'] = table.concat(
+			isLeft and Array.reverse(gridColumns) or gridColumns, ' '
+		),
+		['grid-template-areas'] = '\'' .. table.concat(
+			isLeft and Array.reverse(gridAreas) or gridAreas, ' '
+		) .. '\'',
 	}
-end
+end)
 
 ---@param game MatchGroupUtilGame
 ---@param opponentIndex integer
