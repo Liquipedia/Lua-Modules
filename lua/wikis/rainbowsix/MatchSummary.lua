@@ -53,7 +53,7 @@ function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
 end
 
-CustomMatchSummary.gameFilter = MatchGroupUtil.gameIsSet
+CustomMatchSummary.gameFilter = MatchGroupUtil.gameIsFilled
 
 ---@param games MatchGroupUtilGame[]
 ---@return table[]

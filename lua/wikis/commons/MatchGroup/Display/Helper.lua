@@ -107,7 +107,7 @@ function DisplayHelper.defaultMatchHasDetails(match)
 		or Logic.isNotEmpty(match.vod)
 		or Table.isNotEmpty(match.links)
 		or Logic.isNotEmpty(match.comment)
-		or Array.any(match.games, MatchUtil.gameIsSet)
+		or Array.any(match.games, MatchUtil.gameIsFilled)
 		or Info.config.match2.matchPage
 end
 

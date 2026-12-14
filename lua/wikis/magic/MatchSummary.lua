@@ -35,6 +35,6 @@ end
 
 function GameRowComponentProps.createGameOpponentView() end
 
-CustomMatchSummary.gameFilter = MatchGroupUtil.gameIsSet
+CustomMatchSummary.gameFilter = MatchGroupUtil.gameIsFilled
 
 return CustomMatchSummary

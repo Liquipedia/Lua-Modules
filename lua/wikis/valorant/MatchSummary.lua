@@ -56,7 +56,7 @@ function CustomMatchSummary.getByMatchId(args)
 	)
 end
 
-CustomMatchSummary.gameFilter = MatchGroupUtil.gameIsSet
+CustomMatchSummary.gameFilter = MatchGroupUtil.gameIsFilled
 
 ---@private
 ---@param game MatchGroupUtilGame

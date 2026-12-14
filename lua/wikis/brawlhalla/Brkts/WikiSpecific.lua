@@ -24,7 +24,7 @@ function WikiSpecific.matchHasDetails(match)
 		or Logic.isNotEmpty(match.vod)
 		or not Table.isEmpty(match.links)
 		or Logic.isNotEmpty(match.comment)
-		or Array.any(match.games, MatchUtil.gameIsSet)
+		or Array.any(match.games, MatchUtil.gameIsFilled)
 end
 
 return WikiSpecific

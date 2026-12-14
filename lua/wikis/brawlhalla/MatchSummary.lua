@@ -37,7 +37,7 @@ end
 ---@param game MatchGroupUtilGame
 ---@return boolean
 function CustomMatchSummary.gameFilter(game)
-	return game.status ~= STATUS_NOT_PLAYED and MatchGroupUtil.gameIsSet(game)
+	return game.status ~= STATUS_NOT_PLAYED and MatchGroupUtil.gameIsFilled(game)
 end
 
 ---@param props MatchSummaryGameRowProps

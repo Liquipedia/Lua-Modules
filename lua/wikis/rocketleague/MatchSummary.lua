@@ -34,7 +34,7 @@ end
 ---@param gameIndex integer
 ---@return Renderable?
 function CustomMatchSummary.createGame(game, gameIndex)
-	if not MatchGroupUtil.gameIsSet(game) then
+	if not MatchGroupUtil.gameIsFilled(game) then
 		return
 	end
 	local extradata = game.extradata or {}

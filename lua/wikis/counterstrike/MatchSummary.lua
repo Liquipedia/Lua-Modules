@@ -75,7 +75,7 @@ function CustomMatchSummary.createBody(match)
 	return WidgetUtil.collect(
 		MatchSummaryWidgets.GamesContainer{
 			children = Array.map(match.games, function (game, gameIndex)
-				if not MatchGroupUtil.gameIsSet(game) then
+				if not MatchGroupUtil.gameIsFilled(game) then
 					return
 				end
 				return CounterstrikeMatchSummaryGameRow{game = game, gameIndex = gameIndex}
