@@ -9,7 +9,7 @@
 ---@field name string
 ---@field count integer
 ---@field rank integer?
----@field percent integer?
+---@field ratio number?
 
 ---@class MapRepresentationTableProps
 ---@field maps MapRepresentationMap[]

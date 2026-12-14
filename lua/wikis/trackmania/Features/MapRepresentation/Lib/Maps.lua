@@ -9,18 +9,17 @@ local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
 local Logic = Lua.import('Module:Logic')
-local MathUtil = Lua.import('Module:MathUtil')
 
 local Maps = {}
 
 ---@param count integer
 ---@param total integer
----@return integer
-local function calculatePercentage(count, total)
+---@return number
+local function calculateRatio(count, total)
 	if total <= 0 then
 		return 0
 	end
-	return MathUtil.round(100 * count / total)
+	return count / total
 end
 
 ---@param first MapRepresentationMap
@@ -65,7 +64,7 @@ function Maps.countMaps(games)
 			rank, lastCount = index, map.count
 		end
 		map.rank = rank
-		map.percent = calculatePercentage(map.count, total)
+		map.ratio = calculateRatio(map.count, total)
 	end)
 
 	return mapList, total

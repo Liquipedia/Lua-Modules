@@ -21,8 +21,8 @@ local function MapRepresentationTable(props)
 			TableWidgets.Cell{children = map.rank},
 			TableWidgets.Cell{children = map.name},
 			TableWidgets.Cell{
-				attributes = {['data-sort-value'] = map.percent},
-				children = string.format('%d (%s)', map.count, MathUtil.formatPercentage(map.percent / 100)),
+				attributes = {['data-sort-value'] = map.ratio},
+				children = string.format('%d (%s)', map.count, MathUtil.formatPercentage(map.ratio)),
 			},
 		}}
 	end)
