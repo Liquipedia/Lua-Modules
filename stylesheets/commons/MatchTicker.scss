@@ -69,6 +69,12 @@ Template(s): MatchTicker
 		display: grid;
 		grid-row: 1 / -1;
 		grid-template-rows: subgrid;
+
+		// Share the rows across the cards, so the tournament rows line up
+		> .match-ticker-card {
+			grid-row: 1 / -1;
+			grid-template-rows: subgrid;
+		}
 	}
 }
 
@@ -117,8 +123,8 @@ Template(s): MatchTicker
 
 .match-ticker-card {
 	display: grid;
-	grid-row: 1 / -1;
-	grid-template-rows: subgrid;
+	// Own rows outside the carousel; the carousel replaces them with subgrid
+	grid-template-rows: [header-start] auto [header-end opponents-start] auto [opponents-end tournaments-start] auto [tournaments-end links-start] min-content [links-end];
 	min-width: 15.625rem;
 	height: stretch;
 	padding: 0.5rem;
@@ -444,10 +450,6 @@ Template(s): MatchTicker
 			min-width: auto;
 		}
 	}
-
-	@media ( width < $breakpoint-large-phone ) {
-		grid-template-rows: [header-start] auto [header-end opponents-start] auto [opponents-end tournaments-start] auto [tournaments-end links-start] min-content [links-end];
-	}
 }
 
 // Style overrides for cards with hidden results
@@ -732,10 +734,14 @@ body:not( .show-results ) {
 
 // Cards grouped by date, see MatchTicker.js
 .match-ticker-carousel {
-	display: grid;
 	grid-template-rows: [group-header-start] min-content [group-header-end header-start] auto [header-end opponents-start] auto [opponents-end tournaments-start] auto [tournaments-end links-start] min-content [links-end];
 	// Keep a scroll that reaches either end on the list; only the inline axis, so the page still scrolls
 	overscroll-behavior-x: contain;
+
+	// Small screens stay a flex row until the cards are grouped, as their items span no rows
+	@media ( width >= $breakpoint-large-phone ) {
+		display: grid;
+	}
 
 	.carousel-item:has( > .match-ticker-card ) {
 		width: 15.625rem;
@@ -747,6 +753,7 @@ body:not( .show-results ) {
 	}
 
 	&:has( > .match-ticker-card-group ) {
+		display: grid;
 		grid-auto-flow: column;
 		// Keep groups packed at the start when they do not fill the width
 		justify-content: start;
@@ -763,7 +770,6 @@ body:not( .show-results ) {
 		display: flex;
 		align-items: center;
 		grid-column: 1 / -1;
-		grid-row: group-header;
 		// The bottom border is drawn inside the 34px separator in the design
 		padding: 0.5rem 1rem 0.4375rem;
 		border-style: solid;
@@ -775,6 +781,11 @@ body:not( .show-results ) {
 		line-height: 1.125rem;
 		white-space: nowrap;
 		color: var( --match-ticker-card-group-header-text-color );
+
+		// Small screens may stack the groups without a grid, which leaves their subgrid without the named rows
+		@media ( width >= $breakpoint-large-phone ) {
+			grid-row: group-header;
+		}
 
 		// Ongoing matches are marked with a red dot instead of a date
 		&--live > .match-ticker-card-group__title::before {
