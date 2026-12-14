@@ -55,6 +55,22 @@ describe('Trackmania map representation', function()
 		assert.are_equal(1, maps[1].ratio)
 	end)
 
+	it('skips empty maps and falls back to display names', function()
+		local maps, total = Maps.countMaps({
+			{map = ''},
+			{},
+			{mapDisplayName = 'Display Only'},
+			{map = 'Map A', mapDisplayName = 'Display A'},
+		})
+
+		assert.are_equal(2, total)
+		assert.are_equal(2, #maps)
+		assert.are_equal('Display A', maps[1].name)
+		assert.are_equal(0.5, maps[1].ratio)
+		assert.are_equal('Display Only', maps[2].name)
+		assert.are_equal(0.5, maps[2].ratio)
+	end)
+
 	it('resolves map page and display names via map data', function()
 		mapsByPage['Ancient/cs2'] = {displayName = 'Ancient', pageName = 'Ancient/cs2'}
 		mapsByPage['Mirage/cs2'] = {displayName = 'Mirage', pageName = 'Mirage/cs2'}
