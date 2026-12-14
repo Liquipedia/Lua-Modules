@@ -11,7 +11,6 @@ local Array = Lua.import('Module:Array')
 local MathUtil = Lua.import('Module:MathUtil')
 
 local Component = Lua.import('Module:Widget/Component')
-local Html = Lua.import('Module:Widget/Html')
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
 
 ---@param props MapRepresentationTableProps
@@ -37,24 +36,22 @@ local function MapRepresentationTable(props)
 		},
 	})
 
-	return Html.Div{classes = {'table-responsive'}, children = {
-		TableWidgets.Table{
-			sortable = true,
-			columns = {
-				{align = 'left'},
-				{align = 'left'},
-				{align = 'right', sortType = 'number', css = {['padding-left'] = '0.75em'}},
-			},
-			children = {
-				TableWidgets.TableHeader{children = {
-					TableWidgets.CellHeader{children = '#'},
-					TableWidgets.CellHeader{children = 'Map'},
-					TableWidgets.CellHeader{children = 'Representation'},
-				}},
-				TableWidgets.TableBody{children = rows},
-			},
+	return TableWidgets.Table{
+		sortable = true,
+		columns = {
+			{align = 'left'},
+			{align = 'left'},
+			{align = 'right', sortType = 'number', css = {['padding-left'] = '0.75em'}},
 		},
-	}}
+		children = {
+			TableWidgets.TableHeader{children = {
+				TableWidgets.CellHeader{children = '#'},
+				TableWidgets.CellHeader{children = 'Map'},
+				TableWidgets.CellHeader{children = 'Representation'},
+			}},
+			TableWidgets.TableBody{children = rows},
+		},
+	}
 end
 
 return Component.component(MapRepresentationTable)
