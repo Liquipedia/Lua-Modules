@@ -31,6 +31,7 @@ function SeriesMedalStatisticsFetchPlacements.run(config)
 	})
 end
 
+---@package
 ---@param config SeriesMedalStatsConditionConfig
 ---@return string
 function SeriesMedalStatisticsFetchPlacements._getConditions(config)
