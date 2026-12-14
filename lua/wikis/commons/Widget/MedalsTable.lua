@@ -118,7 +118,8 @@ function MedalsTable._rows(props, dataColumns)
 		return rows
 	end
 
-	table.insert(rows, MedalsTable._row('Total', totalRowDataSet, dataColumns))
+	-- sortbottom keeps the total below the sorted rows
+	table.insert(rows, MedalsTable._row('Total', totalRowDataSet, dataColumns, {'sortbottom'}))
 
 	return rows
 end
@@ -127,8 +128,9 @@ end
 ---@param firstCellContent Renderable[]|Renderable?
 ---@param data table<string|integer, integer>
 ---@param dataColumns (string|integer)[]
+---@param classes string[]?
 ---@return VNode[]
-function MedalsTable._row(firstCellContent, data, dataColumns)
+function MedalsTable._row(firstCellContent, data, dataColumns, classes)
 	local dashIfZero = function(input)
 		if not input or input == 0 then
 			return '-'
@@ -136,6 +138,7 @@ function MedalsTable._row(firstCellContent, data, dataColumns)
 		return input
 	end
 	return TableWidgets.Row{
+		classes = classes,
 		children = WidgetUtil.collect(
 			TableWidgets.Cell{children = firstCellContent},
 			Array.map(dataColumns, function(column)

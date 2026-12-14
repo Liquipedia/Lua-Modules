@@ -76,6 +76,7 @@ Author(s): FO-nTTaX
 .collapsible.collapsed > thead > tr:nth-child( n+2 ),
 .collapsible.collapsed > thead + tbody,
 .collapsible.collapsed > tbody > tr:nth-child( n+2 ),
+.collapsible.collapsed > tbody ~ tbody,
 .collapsible.collapsed > tfoot,
 .collapsible.collapsed > tr:nth-child( n+2 ) {
 	display: none;
