@@ -121,9 +121,8 @@ end
 
 ---@param args table
 ---@param tableType 'swiss'|'group'
----@param options? {defaultTiebreakers: (fun(args: table): string[])?}
 ---@return Renderable
-function StandingTableLegacyNext.build(args, tableType, options)
+function StandingTableLegacyNext.build(args, tableType)
 	return StandingTable.fromTemplate(StandingTableLegacyNext.convertToNewArgs(args, tableType))
 end
 
