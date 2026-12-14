@@ -643,7 +643,11 @@ body:not( .show-results ) {
 
 			// Next to the groups, as tall as their header and cards together
 			&:has( > .match-ticker-show-all-card ) {
-				grid-row: 1 / -1;
+				display: contents;
+
+				> .match-ticker-show-all-card {
+					grid-row: 1 / -1;
+				}
 			}
 		}
 
