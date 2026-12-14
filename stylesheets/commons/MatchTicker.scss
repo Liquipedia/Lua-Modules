@@ -732,6 +732,8 @@ body:not( .show-results ) {
 
 // Cards grouped by date, see MatchTicker.js
 .match-ticker-carousel {
+	display: grid;
+	grid-template-rows: [group-header-start] min-content [group-header-end header-start] auto [header-end opponents-start] auto [opponents-end tournaments-start] auto [tournaments-end links-start] min-content [links-end];
 	// Keep a scroll that reaches either end on the list; only the inline axis, so the page still scrolls
 	overscroll-behavior-x: contain;
 
@@ -745,8 +747,6 @@ body:not( .show-results ) {
 	}
 
 	&:has( > .match-ticker-card-group ) {
-		display: grid;
-		grid-template-rows: [group-header-start] auto [group-header-end header-start] auto [header-end opponents-start] auto [opponents-end tournaments-start] auto [tournaments-end links-start] min-content [links-end];
 		grid-auto-flow: column;
 		// Keep groups packed at the start when they do not fill the width
 		justify-content: start;
