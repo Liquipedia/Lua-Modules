@@ -20,7 +20,9 @@ local function MapRepresentationTable(props)
 	local rows = Array.map(props.maps, function(map)
 		return TableWidgets.Row{children = {
 			TableWidgets.Cell{children = map.rank},
-			TableWidgets.Cell{children = Page.makeInternalLink(map.name, map.pageName)},
+			TableWidgets.Cell{
+				children = Page.makeInternalLink({onlyIfExists = true}, map.name, map.pageName) or map.name,
+			},
 			TableWidgets.Cell{
 				attributes = {['data-sort-value'] = map.ratio},
 				children = string.format('%d (%s)', map.count, MathUtil.formatPercentage(map.ratio)),
