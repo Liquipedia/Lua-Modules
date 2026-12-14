@@ -139,6 +139,7 @@ local playerVsPlayer = matchRecord{
 	finished = '0',
 	mode = 'solo',
 	section = 'Playoffs',
+	stream = {twitch_en_1 = 'esl_sc2'},
 	extradata = {timestamp = FUTURE_TIMESTAMP},
 	match2opponents = {
 		playerOpponent({{name = 'Serral', flag = 'fi'}}),
@@ -159,6 +160,22 @@ local duoVsDuo = matchRecord{
 	match2opponents = {
 		playerOpponent({{name = 'Reynor', flag = 'it'}, {name = 'MaxPax', flag = 'dk'}}, {score = '0', status = 'S'}),
 		playerOpponent({{name = 'Cure', flag = 'kr'}, {name = 'Dark', flag = 'kr'}}, {score = '2', status = 'S'}),
+	},
+}
+
+-- Same day as playerVsPlayer, but without a stream
+local upcomingTeamVsTeam = matchRecord{
+	match2id = 'TICKERTEST_R01-M006',
+	bestof = '3',
+	date = FUTURE_DATE_NEXT_HOUR,
+	dateexact = '1',
+	finished = '0',
+	mode = 'team',
+	section = 'Playoffs',
+	extradata = {timestamp = FUTURE_TIMESTAMP_NEXT_HOUR},
+	match2opponents = {
+		teamOpponent('team liquid'),
+		teamOpponent('heroic'),
 	},
 }
 
@@ -240,6 +257,7 @@ return {
 	teamVsTeam,
 	playerVsPlayer,
 	duoVsDuo,
+	upcomingTeamVsTeam,
 	upcomingBattleRoyale,
 	completedBattleRoyale,
 }
