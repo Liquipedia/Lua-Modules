@@ -10,7 +10,7 @@ local Lua = require('Module:Lua')
 local Component = Lua.import('Module:Widget/Component')
 local Html = Lua.import('Module:Widget/Html')
 
----@param props {statsType: string}
+---@param props {}
 ---@return VNode?
 local render = function(props)
 	return Html.Small{
