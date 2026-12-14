@@ -64,6 +64,12 @@ Template(s): MatchTicker
 	> .match-ticker-card {
 		flex-grow: 1;
 	}
+
+	@media ( width >= $breakpoint-large-phone ) {
+		display: grid;
+		grid-row: 1 / -1;
+		grid-template-rows: subgrid;
+	}
 }
 
 @keyframes match-ticker-live-blink {
@@ -111,7 +117,8 @@ Template(s): MatchTicker
 
 .match-ticker-card {
 	display: grid;
-	grid-template-rows: [header-start] auto [header-end opponents-start] auto [opponents-end tournaments-start] auto [tournaments-end links-start] 1.5rem [links-end];
+	grid-row: 1 / -1;
+	grid-template-rows: subgrid;
 	min-width: 15.625rem;
 	height: stretch;
 	padding: 0.5rem;
@@ -439,7 +446,7 @@ Template(s): MatchTicker
 	}
 
 	@media ( width < $breakpoint-large-phone ) {
-		grid-template-rows: [header-start] auto [header-end opponents-start] auto [opponents-end tournaments-start] auto [tournaments-end links-start] minmax( 0, 1.5rem ) [links-end];
+		grid-template-rows: [header-start] auto [header-end opponents-start] auto [opponents-end tournaments-start] auto [tournaments-end links-start] min-content [links-end];
 	}
 }
 
@@ -735,7 +742,7 @@ body:not( .show-results ) {
 
 	&:has( > .match-ticker-card-group ) {
 		display: grid;
-		grid-template-rows: auto auto;
+		grid-template-rows: [group-header-start] auto [group-header-end header-start] auto [header-end opponents-start] auto [opponents-end tournaments-start] auto [tournaments-end links-start] min-content [links-end];
 		grid-auto-flow: column;
 		// Keep groups packed at the start when they do not fill the width
 		justify-content: start;
@@ -804,5 +811,10 @@ body:not( .show-results ) {
 		grid-column: 1 / -1;
 		grid-auto-flow: column;
 		grid-template-columns: subgrid;
+
+		@media ( width >= $breakpoint-large-phone ) {
+			grid-row: 2 / -1;
+			grid-template-rows: subgrid;
+		}
 	}
 }
