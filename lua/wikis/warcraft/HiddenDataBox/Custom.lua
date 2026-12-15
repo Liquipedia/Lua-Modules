@@ -29,9 +29,6 @@ end
 function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	queryResult.extradata = queryResult.extradata or {}
 
-	--legacy variables
-	Variables.varDefine('tournament_tier', Variables.varDefault('tournament_liquipediatier', ''))
-
 	-- legacy date variables
 	Variables.varDefine('sdate', Variables.varDefault('tournament_startdate'))
 	Variables.varDefine('edate', Variables.varDefault('tournament_enddate'))

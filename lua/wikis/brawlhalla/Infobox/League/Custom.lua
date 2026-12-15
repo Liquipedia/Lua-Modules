@@ -56,7 +56,6 @@ end
 ---@param args table
 function CustomLeague:defineCustomPageVariables(args)
 	-- Legacy vars
-	Variables.varDefine('tournament_tier', Variables.varDefault('tournament_liquipediatier'))
 	Variables.varDefine('tournament_link', mw.title.getCurrentTitle().prefixedText)
 end
 

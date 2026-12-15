@@ -29,10 +29,6 @@ function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	Variables.varDefine('sdate', Variables.varDefault('tournament_startdate'))
 	Variables.varDefine('edate', Variables.varDefault('tournament_enddate'))
 
-	Variables.varDefine('tournament_tier', Variables.varDefault('tournament_liquipediatier'))
-	Variables.varDefine('tournament_tier_type', Variables.varDefault('tournament_liquipediatiertype'))
-	Variables.varDefine('tournament_tiertype', Variables.varDefault('tournament_liquipediatiertype'))
-
 	BasicHiddenDataBox.checkAndAssign('patch', args.patch, queryResult.patch)
 end
 

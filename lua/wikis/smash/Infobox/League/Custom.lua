@@ -277,7 +277,6 @@ function CustomLeague:defineCustomPageVariables(args)
 	Variables.varDefine('notranked', args.notranked)
 
 	-- Legacy vars
-	Variables.varDefine('tournament_tier', args.liquipediatier or '')
 	Variables.varDefine('prizepoolusd', self.data.prizepoolUsd)
 	Variables.varDefine('tournament_entrants', string.gsub(args.player_number or '', ',', ''))
 	Variables.varDefine('localcurrency', self.data.localCurrency)

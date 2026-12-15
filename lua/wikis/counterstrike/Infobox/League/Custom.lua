@@ -282,10 +282,6 @@ function CustomLeague:defineCustomPageVariables(args)
 		Variables.varDefine('edate', ReferenceCleaner.clean{input = args.edate})
 	end
 
-	-- Legacy tier vars
-	local tierName = Tier.toName(args.liquipediatier)
-	Variables.varDefine('tournament_tier', tierName) -- Stores as X-tier, not the integer
-
 	-- Wiki specific vars
 	local valveTier = (self.valveTier or {}).name
 	Variables.varDefine('tournament_valve_tier', valveTier)

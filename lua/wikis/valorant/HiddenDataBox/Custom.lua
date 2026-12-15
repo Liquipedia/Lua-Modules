@@ -30,9 +30,6 @@ end
 function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	queryResult.extradata = queryResult.extradata or {}
 
-	Variables.varDefine('tournament_parent_name', Variables.varDefault('tournament_parentname'))
-	Variables.varDefine('tournament_tier', Variables.varDefault('tournament_liquipediatier'))
-	Variables.varDefine('tournament_tiertype', Variables.varDefault('tournament_liquipediatiertype'))
 	Variables.varDefine('edate', Variables.varDefault('tournament_enddate'))
 	Variables.varDefine('tournament_icon_darkmode', Variables.varDefault('tournament_icondark'))
 	Variables.varDefine('mode', Variables.varDefault('tournament_mode', 'team'))

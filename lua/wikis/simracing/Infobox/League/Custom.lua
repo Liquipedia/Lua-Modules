@@ -64,7 +64,6 @@ end
 ---@param args table
 function CustomLeague:defineCustomPageVariables(args)
 	--Legacy vars
-	Variables.varDefine('tournament_tier', args.liquipediatier)
 	Variables.varDefine('mode', args.mode)
 
 	--Legacy date vars

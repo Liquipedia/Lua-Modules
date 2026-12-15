@@ -208,7 +208,6 @@ end
 function CustomLeague:defineCustomPageVariables(args)
 	--Legacy vars
 	Variables.varDefine('tournament_abbreviation', args.abbreviation or '')
-	Variables.varDefine('tournament_tier', self.data.liquipediatier)
 
 	--Legacy date vars
 	Variables.varDefine('date', self.data.endDate)

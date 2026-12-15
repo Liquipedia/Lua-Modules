@@ -24,7 +24,6 @@ end
 ---@param args table
 ---@param queryResult table
 function CustomHiddenDataBox.addCustomVariables(args, queryResult)
-	Variables.varDefine('tournament_tier', Variables.varDefault('tournament_liquipediatier'))
 	Variables.varDefine('edate', Variables.varDefault('tournament_enddate'))
 end
 

@@ -154,10 +154,6 @@ function CustomLeague:defineCustomPageVariables(args)
 	Variables.varDefine('tournament_riot_premier', args.riotpremier and 'true' or '')
 	Variables.varDefine('patch', args.patch or '')
 
-	--Legacy vars
-	Variables.varDefine('tournament_tier', self.data.liquipediatier)
-	Variables.varDefine('tournament_tiertype', self.data.liquipediatiertype)
-
 	--Legacy date vars
 	Variables.varDefine('date', self.data.endDate)
 	Variables.varDefine('sdate', self.data.startDate)

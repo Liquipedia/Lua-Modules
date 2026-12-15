@@ -38,8 +38,6 @@ function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	Variables.varDefine('tournament_entrants', queryResult.participantsnumber)
 	Variables.varDefine('tournament_mode', Variables.varDefault('tournament_mode', 'singles'))
 
-	Variables.varDefine('tournament_tier', Variables.varDefault('tournament_liquipediatier'))
-	Variables.varDefine('tournament_tiertype', Variables.varDefault('tournament_liquipediatiertype'))
 end
 
 return Class.export(CustomHiddenDataBox, {exports = {'run'}})

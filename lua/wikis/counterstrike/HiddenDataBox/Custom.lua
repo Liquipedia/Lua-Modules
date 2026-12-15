@@ -31,13 +31,10 @@ end
 ---@param args table
 ---@param queryResult table
 function CustomHiddenDataBox.addCustomVariables(args, queryResult)
-
 	Variables.varDefine('sdate', Variables.varDefault('tournament_startdate'))
 	Variables.varDefine('edate', Variables.varDefault('tournament_enddate'))
 	Variables.varDefine('date', Variables.varDefault('tournament_enddate'))
 
-	local tier = Tier.toName(Variables.varDefault('tournament_liquipediatier') or '')
-	Variables.varDefine('tournament_tier', tier)
 	Variables.varDefine('tournament_icon_darkmode', Variables.varDefault('tournament_icondark'))
 
 	Variables.varDefine('match_featured_override', args.featured)

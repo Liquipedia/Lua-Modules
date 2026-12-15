@@ -53,8 +53,6 @@ function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	Variables.varDefine('circuit2', queryResult.extradata.circuit2)
 	Variables.varDefine('circuit2_tier', queryResult.extradata.circuit2_tier or '')
 
-	Variables.varDefine('tournament_tier', Variables.varDefault('tournament_liquipediatier'))
-	Variables.varDefine('tournament_tiertype', Variables.varDefault('tournament_liquipediatiertype'))
 
 	Variables.varDefine('tournament_game', args.game or queryResult.game)
 
