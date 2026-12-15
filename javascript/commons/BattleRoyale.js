@@ -386,9 +386,9 @@ liquipedia.battleRoyale = {
 				`[data-js-battle-royale-content-id="${ matchContentId }"]`
 			);
 
-		await mw.loader.using( 'mediawiki.api' );
-		const api = new mw.Api();
 		try {
+			await mw.loader.using( 'mediawiki.api' );
+			const api = new mw.Api();
 			const data = await api.get( {
 				action: 'parse',
 				format: 'json',
