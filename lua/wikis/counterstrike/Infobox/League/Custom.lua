@@ -276,14 +276,11 @@ function CustomLeague:defineCustomPageVariables(args)
 
 	if String.isNotEmpty(args.sdate) and args.sdate:lower() ~= DATE_TBA then
 		Variables.varDefine('sdate', ReferenceCleaner.clean{input = args.sdate})
-		Variables.varDefine('tournament_sdate', ReferenceCleaner.clean{input = args.sdate or args.date})
 	end
 
 	if String.isNotEmpty(args.edate) and args.edate:lower() ~= DATE_TBA then
 		local cleandDate = ReferenceCleaner.clean{input = args.edate or args.date}
 		Variables.varDefine('edate', ReferenceCleaner.clean{input = args.edate})
-		Variables.varDefine('tournament_date', cleandDate)
-		Variables.varDefine('tournament_edate', cleandDate)
 	end
 
 	-- Legacy tier vars

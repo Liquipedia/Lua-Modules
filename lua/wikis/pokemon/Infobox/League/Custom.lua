@@ -78,8 +78,6 @@ end
 ---@param args table
 function CustomLeague:defineCustomPageVariables(args)
 	--Legacy Vars:
-	Variables.varDefine('tournament_sdate', self.data.startDate)
-	Variables.varDefine('tournament_edate', self.data.endDate)
 end
 
 ---@return string?

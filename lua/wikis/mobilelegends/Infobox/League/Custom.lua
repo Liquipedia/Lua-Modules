@@ -62,9 +62,6 @@ function CustomLeague:defineCustomPageVariables(args)
 	if args.team_number or (not String.isEmpty(args.team1)) then
 		Variables.varDefine('is_team_tournament', 1)
 	end
-
-	--Legacy Vars:
-	Variables.varDefine('tournament_edate', self.data.endDate)
 end
 
 ---@param args table

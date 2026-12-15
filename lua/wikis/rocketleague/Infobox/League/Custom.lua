@@ -119,10 +119,9 @@ end
 
 ---@param args table
 function CustomLeague:defineCustomPageVariables(args)
-	-- Legacy vars
-	Variables.varDefine('tournament_organizer', self:_concatArgs(args, 'organizer'))
-	Variables.varDefine('tournament_sponsors', self:_concatArgs(args, 'sponsor'))
 	Variables.varDefine('tournament_rlcs_premier', self.data.rlcsPremier)
+
+	-- Legacy vars
 	Variables.varDefine('date', ReferenceCleaner.clean{input = args.date})
 	Variables.varDefine('sdate', ReferenceCleaner.clean{input = args.sdate})
 	Variables.varDefine('edate', ReferenceCleaner.clean{input = args.edate})

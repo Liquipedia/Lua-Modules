@@ -32,9 +32,6 @@ function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 		Variables.varDefine('num_missing_dates', 7200 * tonumber(args.phase))
 	end
 
-	Variables.varDefine('tournament_sdate', Variables.varDefault('tournament_startdate'))
-	Variables.varDefine('tournament_edate', Variables.varDefault('tournament_enddate'))
-	Variables.varDefine('tournament_date', Variables.varDefault('tournament_enddate'))
 
 	Variables.varDefine('tournament_link', Variables.varDefault('tournament_parent'))
 	Variables.varDefine('tournament_region', (queryResult.extradata or {}).region)

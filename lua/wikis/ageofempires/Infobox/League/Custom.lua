@@ -123,9 +123,6 @@ end
 ---@param args table
 function CustomLeague:defineCustomPageVariables(args)
 	-- Legacy vars
-	Variables.varDefine('tournament_organizer', self:_concatArgs(args, 'organizer'))
-	Variables.varDefine('tournament_sponsors', args.sponsors)
-
 
 	local dateclean = ReferenceCleaner.clean{input = args.date}
 	local edateclean = ReferenceCleaner.clean{input = args.edate}
@@ -136,9 +133,6 @@ function CustomLeague:defineCustomPageVariables(args)
 					or dateclean
 	local enddate = (not String.isEmpty(args.edate)) and edateclean
 					or dateclean
-	Variables.varDefine('tournament_date', date)
-	Variables.varDefine('tournament_sdate', startdate)
-	Variables.varDefine('tournament_edate', enddate)
 	Variables.varDefine('date', date)
 	Variables.varDefine('sdate', startdate)
 	Variables.varDefine('edate', enddate)

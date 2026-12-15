@@ -214,8 +214,6 @@ function CustomLeague:defineCustomPageVariables(args)
 	Variables.varDefine('date', self.data.endDate)
 	Variables.varDefine('sdate', self.data.startDate)
 	Variables.varDefine('edate', self.data.endDate)
-	Variables.varDefine('formatted_tournament_date', self.data.startDate)
-	Variables.varDefine('formatted_tournament_edate', self.data.endDate)
 	Variables.varDefine('prizepooldate', self.data.endDate)
 	Variables.varDefine('lpdbtime', mw.getContentLanguage():formatDate('U', self.data.endDate))
 

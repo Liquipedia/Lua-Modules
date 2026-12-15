@@ -111,12 +111,6 @@ function CustomLeague:addToLpdb(lpdbData, args)
 end
 
 ---@param args table
-function CustomLeague:defineCustomPageVariables(args)
-	--Legacy Vars:
-	Variables.varDefine('tournament_edate', self.data.endDate)
-end
-
----@param args table
 ---@return string?
 function CustomLeague:_getGameMode(args)
 	if String.isEmpty(args.perspective) and String.isEmpty(args.mode) then

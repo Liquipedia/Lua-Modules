@@ -46,10 +46,4 @@ function CustomInjector:parse(id, widgets)
 	return widgets
 end
 
----@param args table
-function CustomLeague:defineCustomPageVariables(args)
-	--Legacy Vars:
-	Variables.varDefine('tournament_edate', self.data.endDate)
-end
-
 return CustomLeague
