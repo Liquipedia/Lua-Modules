@@ -297,7 +297,7 @@ liquipedia.battleRoyale = {
 	 *
 	 * Set loadTemplate to false if you don't want to load the template.
 	 */
-	handleGameTabChange: function( battleRoyaleId, matchContentId, gameTab, loadTemplate = true ) {
+	handleGameTabChange: async function( battleRoyaleId, matchContentId, gameTab, loadTemplate = true ) {
 		const matchButton = this.battleRoyaleMap[ battleRoyaleId ].matchButtons.find(
 			( button ) => button.dataset.targetId === matchContentId
 		);
@@ -305,7 +305,7 @@ liquipedia.battleRoyale = {
 		const gameId = gameTab.dataset.jsBattleRoyaleGameIdx;
 
 		if ( loadTemplate && !this.loadedTabs[ battleRoyaleId ][ matchContentId ] ) {
-			this.callTemplate( battleRoyaleId, matchId, gameId, matchContentId, () => {
+			await this.callTemplate( battleRoyaleId, matchId, gameId, matchContentId, async () => {
 				this.buildBattleRoyaleMapMatchContents(
 					battleRoyaleId, this.battleRoyaleInstances[ battleRoyaleId ].querySelector(
 						`[data-js-battle-royale-content-id="${ matchContentId }"]`
@@ -327,7 +327,7 @@ liquipedia.battleRoyale = {
 					} );
 
 				// Trigger countdown initialization since we have new dates
-				liquipedia.countdown.init();
+				await liquipedia.countdown.init();
 			}, this.battleRoyaleMap[ battleRoyaleId ].dev );
 		} else {
 			this.updateGameTabDisplay( battleRoyaleId, matchContentId, gameTab );
@@ -362,7 +362,7 @@ liquipedia.battleRoyale = {
 		this.recheckNavigationStates( battleRoyaleId );
 	},
 
-	callTemplate: function( battleRoyaleId, matchId, gameId, matchContentId, callback, dev ) {
+	callTemplate: async function( battleRoyaleId, matchId, gameId, matchContentId, callback, dev ) {
 		// Create a new object for the match if it doesn't exist
 		if ( !this.isLoading[ battleRoyaleId ] ) {
 			this.isLoading[ battleRoyaleId ] = {};
@@ -386,9 +386,10 @@ liquipedia.battleRoyale = {
 				`[data-js-battle-royale-content-id="${ matchContentId }"]`
 			);
 
-		mw.loader.using( [ 'mediawiki.api' ] ).then( () => {
+		try {
+			await mw.loader.using( 'mediawiki.api' );
 			const api = new mw.Api();
-			api.get( {
+			const data = await api.get( {
 				action: 'parse',
 				format: 'json',
 				contentmodel: 'wikitext',
@@ -399,18 +400,17 @@ liquipedia.battleRoyale = {
 				prop: 'text',
 				text: wikitext,
 				disabletoc: true
-			} ).then( ( data ) => {
-				if ( data.parse?.text?.[ '*' ] ) {
-					element.insertAdjacentHTML( 'beforeend', data.parse.text[ '*' ] );
-					if ( callback ) {
-						callback();
-					}
-				}
-				this.isLoading[ battleRoyaleId ][ matchId ] = false;
-			} ).catch( () => {
-				this.isLoading[ battleRoyaleId ][ matchId ] = false;
 			} );
-		} );
+			if ( data.parse?.text?.[ '*' ] ) {
+				element.insertAdjacentHTML( 'beforeend', data.parse.text[ '*' ] );
+				if ( callback ) {
+					await callback();
+				}
+			}
+		} catch {
+		} finally {
+			this.isLoading[ battleRoyaleId ][ matchId ] = false;
+		}
 	},
 
 	// Build and populate the battleRoyaleMap object with game tabs and panels.
@@ -698,12 +698,12 @@ liquipedia.battleRoyale = {
 		return element;
 	},
 
-	init: function() {
+	init: async function() {
 		Array.from( document.querySelectorAll( '[ data-js-battle-royale-id ]' ) ).forEach( ( battleRoyaleElement ) => {
 			this.battleRoyaleInstances[ battleRoyaleElement.dataset.jsBattleRoyaleId ] = battleRoyaleElement;
 		} );
 
-		Object.keys( this.battleRoyaleInstances ).forEach( ( battleRoyaleId ) => {
+		await Promise.all( Object.keys( this.battleRoyaleInstances ).map( async ( battleRoyaleId ) => {
 			this.loadedTabs[ battleRoyaleId ] = {};
 
 			// create object based on id
@@ -727,7 +727,7 @@ liquipedia.battleRoyale = {
 			this.handleActiveMatchChange(
 				battleRoyaleId, this.battleRoyaleMap[ battleRoyaleId ].matchButtons[ firstTab ]
 			);
-			this.battleRoyaleMap[ battleRoyaleId ].matchButtons.forEach( ( matchButton ) => {
+			await Promise.all( this.battleRoyaleMap[ battleRoyaleId ].matchButtons.map( async ( matchButton ) => {
 				// get match id
 				const matchId = matchButton.dataset.jsBattleRoyaleMatchid;
 				const matchContentId = matchButton.dataset.targetId;
@@ -736,11 +736,11 @@ liquipedia.battleRoyale = {
 
 				if ( matchId && matchContentId && Array.isArray( gameTabs ) && gameTabs.length ) {
 					// Set on first panel on init
-					this.handleGameTabChange( battleRoyaleId, matchContentId, gameTabs[ 0 ], false );
+					await this.handleGameTabChange( battleRoyaleId, matchContentId, gameTabs[ 0 ], false );
 				}
 
 				this.createBottomNav( battleRoyaleId, matchContentId, 0 );
-			} );
+			} ) );
 
 			if ( !this.isMobile() ) {
 				this.implementScrollendEvent( battleRoyaleId );
@@ -748,7 +748,7 @@ liquipedia.battleRoyale = {
 				this.implementOnElementResize( battleRoyaleId );
 				this.implementScrollWheelEvent();
 			}
-		} );
+		} ) );
 	}
 };
 liquipedia.core.modules.push( 'battleRoyale' );
