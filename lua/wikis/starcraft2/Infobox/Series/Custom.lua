@@ -17,7 +17,6 @@ local Namespace = Lua.import('Module:Namespace')
 local SeriesTotalPrize = Lua.import('Module:SeriesTotalPrize')
 local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
-local Tier = Lua.import('Module:Tier/Custom')
 local Variables = Lua.import('Module:Variables')
 
 local Injector = Lua.import('Module:Widget/Injector')
