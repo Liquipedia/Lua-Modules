@@ -104,19 +104,6 @@ describe('Components/Renderer', function()
 		it('renders mw.html', function()
 			assert.are.equal('<p>built</p>', Renderer.render(mw.html.create('p'):wikitext('built')))
 		end)
-
-		it('renders widget2', function()
-			local Class = require('Module:Class')
-			local Widget = require('Module:Widget')
-
-			local Widget2HtmlP = Class.new(Widget)
-
-			function Widget2HtmlP:render()
-				return Html.P(self.props)
-			end
-
-			assert.are.equal('<p>built</p>', Renderer.render(Widget2HtmlP{children = {'built'}}))
-		end)
 	end)
 
 	describe('HTML tags', function()

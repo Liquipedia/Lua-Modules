@@ -150,6 +150,8 @@ function mw.hash.hashValue(algo, value) end
 function mw.hash.listAlgorithms() end
 
 ---@class Html
+---@field private nodes Renderable[]
+---@field _build fun(self: Html, ret: string[]) Appends the rendered node to `ret`
 mw.html = {}
 
 ---Creates a new mw.html object containing a tagName html element. You can also pass an empty string or nil as tagName in order to create an empty mw.html object.
