@@ -23,7 +23,6 @@ local Variables = Lua.import('Module:Variables')
 
 local Injector = Lua.import('Module:Widget/Injector')
 local League = Lua.import('Module:Infobox/League')
-local ReferenceCleaner = Lua.import('Module:ReferenceCleaner')
 
 local Widgets = Lua.import('Module:Widget/Infobox/All')
 local Cell = Widgets.Cell

@@ -25,7 +25,6 @@ local HighlightConditions = Lua.import('Module:HighlightConditions')
 local InfoboxPrizePool = Lua.import('Module:Infobox/Extension/PrizePool')
 local Injector = Lua.import('Module:Widget/Injector')
 local League = Lua.import('Module:Infobox/League')
-local ReferenceCleaner = Lua.import('Module:ReferenceCleaner')
 local Tier = Lua.import('Module:Tier/Custom')
 
 local Widgets = Lua.import('Module:Widget/Infobox/All')
@@ -123,8 +122,6 @@ local RESTRICTIONS = {
 		data = 'national',
 	}
 }
-
-local DATE_TBA = 'tba'
 
 local MODE_1v1 = '1v1'
 local MODE_TEAM = 'team'
