@@ -31,10 +31,6 @@ end
 ---@param args table
 ---@param queryResult table
 function CustomHiddenDataBox.addCustomVariables(args, queryResult)
-	Variables.varDefine('sdate', Variables.varDefault('tournament_startdate'))
-	Variables.varDefine('edate', Variables.varDefault('tournament_enddate'))
-	Variables.varDefine('date', Variables.varDefault('tournament_enddate'))
-
 	Variables.varDefine('match_featured_override', args.featured)
 	BasicHiddenDataBox.checkAndAssign('tournament_valve_tier', args.publishertier, queryResult.publishertier)
 

@@ -10,7 +10,6 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
 local String = Lua.import('Module:StringUtils')
-local Variables = Lua.import('Module:Variables')
 
 local Injector = Lua.import('Module:Widget/Injector')
 local League = Lua.import('Module:Infobox/League')
@@ -70,14 +69,6 @@ function CustomLeague:addToLpdb(lpdbData, args)
 	lpdbData.extradata.individual = String.isNotEmpty(args.participants_number) or
 			String.isNotEmpty(args.individual) and 'true' or ''
 	return lpdbData
-end
-
----@param args table
-function CustomLeague:defineCustomPageVariables(args)
-	--Legacy date vars
-	Variables.varDefine('date', self.data.endDate)
-	Variables.varDefine('sdate', self.data.startDate)
-	Variables.varDefine('edate', self.data.endDate)
 end
 
 ---@param args table

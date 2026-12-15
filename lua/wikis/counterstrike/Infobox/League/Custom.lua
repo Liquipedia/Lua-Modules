@@ -266,19 +266,6 @@ function CustomLeague:defineCustomPageVariables(args)
 		Variables.varDefine('metadesc-valve', self.valveTier.meta)
 	end
 
-	-- Legacy vars
-	if String.isNotEmpty(args.date) and args.date:lower() ~= DATE_TBA then
-		Variables.varDefine('date', ReferenceCleaner.clean{input = args.date})
-	end
-
-	if String.isNotEmpty(args.sdate) and args.sdate:lower() ~= DATE_TBA then
-		Variables.varDefine('sdate', ReferenceCleaner.clean{input = args.sdate})
-	end
-
-	if String.isNotEmpty(args.edate) and args.edate:lower() ~= DATE_TBA then
-		Variables.varDefine('edate', ReferenceCleaner.clean{input = args.edate})
-	end
-
 	-- Wiki specific vars
 	local valveTier = (self.valveTier or {}).name
 	Variables.varDefine('tournament_valve_tier', valveTier)

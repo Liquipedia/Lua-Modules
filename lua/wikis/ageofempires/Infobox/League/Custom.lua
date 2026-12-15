@@ -123,19 +123,6 @@ end
 ---@param args table
 function CustomLeague:defineCustomPageVariables(args)
 	-- Legacy vars
-	local dateclean = ReferenceCleaner.clean{input = args.date}
-	local edateclean = ReferenceCleaner.clean{input = args.edate}
-	local sdateclean = ReferenceCleaner.clean{input = args.sdate}
-	local date = (not String.isEmpty(args.date)) and dateclean
-					or edateclean
-	local startdate = (not String.isEmpty(args.sdate)) and sdateclean
-					or dateclean
-	local enddate = (not String.isEmpty(args.edate)) and edateclean
-					or dateclean
-	Variables.varDefine('date', date)
-	Variables.varDefine('sdate', startdate)
-	Variables.varDefine('edate', enddate)
-
 	Variables.varDefine('game', GameLookup.getName({args.game}))
 	Variables.varDefine('tournament_game', GameLookup.getName({args.game}))
 	-- Currently, args.patch shall be used for official patches,

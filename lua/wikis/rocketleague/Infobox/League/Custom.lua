@@ -121,11 +121,6 @@ end
 function CustomLeague:defineCustomPageVariables(args)
 	Variables.varDefine('tournament_rlcs_premier', self.data.rlcsPremier)
 
-	-- Legacy vars
-	Variables.varDefine('date', ReferenceCleaner.clean{input = args.date})
-	Variables.varDefine('sdate', ReferenceCleaner.clean{input = args.sdate})
-	Variables.varDefine('edate', ReferenceCleaner.clean{input = args.edate})
-
 	Variables.varDefine('tournament_tiertype2', args.liquipediatiertype2)
 
 	-- Legacy notability vars

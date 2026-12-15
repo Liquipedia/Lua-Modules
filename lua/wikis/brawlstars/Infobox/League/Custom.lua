@@ -86,11 +86,6 @@ end
 function CustomLeague:defineCustomPageVariables(args)
 	--Legacy vars
 	Variables.varDefine('tournament_prizepool', args.prizepool or '')
-
-	--Legacy date vars
-	Variables.varDefine('date', self.data.endDate)
-	Variables.varDefine('sdate', self.data.startDate)
-	Variables.varDefine('edate', self.data.endDate)
 end
 
 ---@param organizer string?

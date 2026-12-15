@@ -46,13 +46,6 @@ function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 			Variables.varDefine('is_team_tournament', 1)
 		end
 	end
-
-	-- Legacy Vars
-	local startDate = Variables.varDefault('tournament_startdate', '')
-	local endDate = Variables.varDefault('tournament_enddate', '')
-	Variables.varDefine('date', endDate)
-	Variables.varDefine('edate', endDate)
-	Variables.varDefine('sdate', startDate)
 end
 
 return Class.export(CustomHiddenDataBox, {exports = {'run'}})

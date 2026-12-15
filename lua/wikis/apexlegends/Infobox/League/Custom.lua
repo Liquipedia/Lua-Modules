@@ -120,11 +120,6 @@ end
 
 ---@param args table
 function CustomLeague:defineCustomPageVariables(args)
-	--Legacy date vars
-	Variables.varDefine('date', self.data.endDate)
-	Variables.varDefine('sdate', self.data.startDate)
-	Variables.varDefine('edate', self.data.endDate)
-
 	--Apexs specific vars
 	Variables.varDefine('tournament_gamemode', string.lower(args.mode or ''))
 	Variables.varDefine('tournament_series2', args.series2 or '')

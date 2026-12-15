@@ -213,11 +213,6 @@ function CustomLeague:defineCustomPageVariables(args)
 	Variables.varDefine('prizepoolusd', self.data.prizepoolUsd)
 	Variables.varDefine('tournament_entrants', string.gsub(args.player_number or '', ',', ''))
 	Variables.varDefine('localcurrency', self.data.localCurrency)
-
-	-- Legacy date vars
-	Variables.varDefine('date', self.data.endDate)
-	Variables.varDefine('sdate', self.data.startDate)
-	Variables.varDefine('edate', self.data.endDate)
 end
 
 ---@param args table

@@ -31,11 +31,6 @@ end
 function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	queryResult.extradata = queryResult.extradata or {}
 
-	--legacy variables
-	Variables.varDefine('date', Variables.varDefault('tournament_enddate', ''))
-	Variables.varDefine('edate', Variables.varDefault('tournament_enddate', ''))
-	Variables.varDefine('sdate', Variables.varDefault('tournament_startdate', ''))
-
 	Variables.varDefine('tournament_game', args.game or queryResult.game)
 
 	--headtohead option
