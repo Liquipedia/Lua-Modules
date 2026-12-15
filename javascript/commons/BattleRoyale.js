@@ -404,7 +404,7 @@ liquipedia.battleRoyale = {
 			if ( data.parse?.text?.[ '*' ] ) {
 				element.insertAdjacentHTML( 'beforeend', data.parse.text[ '*' ] );
 				if ( callback ) {
-					callback();
+					await callback();
 				}
 			}
 		} catch {
