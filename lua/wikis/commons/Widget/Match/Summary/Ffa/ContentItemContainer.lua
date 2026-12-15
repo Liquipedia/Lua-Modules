@@ -70,7 +70,7 @@ local function MatchSummaryFfaContentItem(props)
 	return GeneralCollapsible{
 		classes = {'panel-content__collapsible'},
 		shouldCollapse = Logic.readBool(props.collapsed),
-		titleWidget = Html.H5{
+		titleWidget = Html.Span{
 			classes = {'panel-content__button'},
 			attributes = {
 				['data-collapsible-click-region'] = 'true',

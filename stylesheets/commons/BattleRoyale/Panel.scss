@@ -121,10 +121,8 @@ Author(s): Elysienna
 
 	&__button {
 		height: 3.5rem;
-		color: #282828;
+		color: var( --clr-on-background );
 		font-size: 0.9375rem;
-		margin: 0;
-		padding: 0;
 		display: flex;
 		align-items: center;
 		gap: 0.25rem;
@@ -145,16 +143,6 @@ Author(s): Elysienna
 
 		@media ( width < $breakpoint-tablet ) {
 			font-size: 0.8125rem;
-		}
-
-		html.theme--light &,
-		html.theme--dark & {
-			color: var( --clr-on-background );
-		}
-
-		&-icon {
-			margin: 0 1rem;
-			transition: transform linear 0.2s;
 		}
 	}
 
