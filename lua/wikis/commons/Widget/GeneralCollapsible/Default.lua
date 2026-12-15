@@ -22,6 +22,7 @@ local Div = Html.Div
 ---@field titleClasses string[]?
 ---@field titleWidget Renderable?
 ---@field collapseAreaClasses string[]?
+---@field collapseAreaAttributes? table<string, string|number?>
 ---@field collapseAreaCss HtmlStyleProps?
 ---@field children Renderable|Renderable[]?
 ---@field popoverCollapseArea boolean?
@@ -49,6 +50,7 @@ local function DefaultCollapsible(props)
 			},
 			Div{
 				children = props.children,
+				attributes = props.collapseAreaAttributes,
 				css = props.collapseAreaCss,
 				classes = Array.extend(
 					'should-collapse',

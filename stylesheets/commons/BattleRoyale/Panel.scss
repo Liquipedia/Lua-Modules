@@ -112,21 +112,10 @@ Author(s): Elysienna
 
 	&__collapsible {
 		border-bottom: 0.0625rem solid rgba( 0, 0, 0, 0.08 );
-
-		&.is--collapsed {
-			.panel-content__container {
-				max-height: 0;
-			}
-
-			.panel-content__button-icon {
-				transform: rotate( 180deg );
-			}
-		}
 	}
 
 	&__container {
 		overflow: hidden;
-		transition: max-height 0.2s linear;
 		padding: 0 1rem;
 	}
 
@@ -142,7 +131,7 @@ Author(s): Elysienna
 		transition: background-color 0.2s linear;
 
 		@media ( hover: hover ) {
-			.panel-content__collapsible.is--collapsed & {
+			.panel-content__collapsible.collapsed & {
 				&:hover {
 					background-color: rgba( 0, 0, 0, 0.08 );
 

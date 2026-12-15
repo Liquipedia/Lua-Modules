@@ -3,14 +3,13 @@
  * Author(s): Elysienna
  * Description: This script manages the Battle Royale interface, including
  *              navigation, tab handling, and dynamic content loading. It
- *              ensures proper display and interaction of game tabs, panels,
- *              and collapsible elements within the Battle Royale map.
+ *              ensures proper display and interaction of game tabs and
+ *              panels within the Battle Royale map.
  ******************************************************************************/
 /**
  * Example of a Battle Royale Map:
  * {
  *   "bxishKhYAc": {
- *     "collapsibles": [HTMLElement, HTMLElement, HTMLElement],
  *     "gamePanels": {
  *       "navigationContent1": {
  *         {"bxishKhYAc_R01-M001panel0": HTMLElement},
@@ -27,7 +26,6 @@
  *   }
  * }
  *
- * collapsibles: Array of collapsible elements within the Battle Royale instance.
  * gamePanels: Object containing game panels for each match.
  * gameTabs: Object containing the game tabs for each match.
  * matchButtons: Array of match buttons.
@@ -72,9 +70,9 @@
  * The table also includes swipe hint elements and side scroll buttons for horizontal scrolling.
  *
  * Collapsibles
- * Are created on init and when new game tabs are loaded, can be collapsed to show less information.
- * The wrapper element (`data-js-battle-royale="collapsible"`) contains the button
- * `data-js-battle-royale="collapsible-button"` and the content `data-js-battle-royale="collapsible-content"`.
+ * Are general-collapsibles whose header is a `data-collapsible-click-region` with a chevron toggle,
+ * handled by Collapse.js. Collapse.js only sets up the collapsibles present on page load, so the ones
+ * in loaded game tabs are set up after the api call.
  *
  * Bottom navigation
  * The bottom navigation is created dynamically on init for the first panel and for the rest of the panels after the
@@ -313,7 +311,8 @@ liquipedia.battleRoyale = {
 				);
 				this.loadedTabs[ battleRoyaleId ][ matchContentId ] = true;
 				this.updateGameTabDisplay( battleRoyaleId, matchContentId, gameTab );
-				this.makeCollapsibles( battleRoyaleId );
+				liquipedia.collapse.setupGeneralCollapsibleButtons();
+				liquipedia.collapse.setupClickableRegionCollapsibles();
 				this.battleRoyaleMap[ battleRoyaleId ].gameTabs[ matchContentId ].forEach(
 					( panel, index ) => {
 						if ( index !== 0 ) {
@@ -429,14 +428,6 @@ liquipedia.battleRoyale = {
 			this.battleRoyaleMap[ battleRoyaleId ]
 				.gamePanels[ matchContentId ][ targetId ] =
 				document.getElementById( targetId );
-
-			const panel = this.battleRoyaleMap[ battleRoyaleId ]
-				.gamePanels[ matchContentId ][ targetId ];
-
-			const collapsibleElements = panel ?
-				panel.querySelectorAll( '[data-js-battle-royale="collapsible"]' ) : [];
-
-			this.battleRoyaleMap[ battleRoyaleId ].collapsibles.push( ...collapsibleElements );
 		} );
 	},
 
@@ -450,7 +441,6 @@ liquipedia.battleRoyale = {
 					.querySelectorAll( '[data-js-battle-royale-content-id]' ) ),
 			gameTabs: {},
 			gamePanels: {},
-			collapsibles: [],
 			dev: this.battleRoyaleInstances[ battleRoyaleId ].dataset.jsBattleRoyaleDev
 		};
 
@@ -473,20 +463,6 @@ liquipedia.battleRoyale = {
 				} );
 			} );
 		} );
-	},
-
-	makeCollapsibles: function ( battleRoyaleId ) {
-		this.battleRoyaleMap[ battleRoyaleId ].collapsibles.forEach( ( element ) => {
-			const button = element.querySelector( '[data-js-battle-royale="collapsible-button"]' );
-			if ( button && element ) {
-				button.removeEventListener( 'click', this.toggleCollapse );
-				button.addEventListener( 'click', this.toggleCollapse );
-			}
-		} );
-	},
-
-	toggleCollapse: function( element ) {
-		element.target.closest( '[data-js-battle-royale="collapsible"]' ).classList.toggle( 'is--collapsed' );
 	},
 
 	createScrollHintElement: function( dir ) {
@@ -710,7 +686,6 @@ liquipedia.battleRoyale = {
 			this.buildBattleRoyaleMap( battleRoyaleId );
 
 			this.attachHandlers( battleRoyaleId );
-			this.makeCollapsibles( battleRoyaleId );
 			this.makeSortableTable( battleRoyaleId );
 
 			if ( !this.isMobile() ) {
