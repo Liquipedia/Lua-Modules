@@ -698,12 +698,12 @@ liquipedia.battleRoyale = {
 		return element;
 	},
 
-	init: function() {
+	init: async function() {
 		Array.from( document.querySelectorAll( '[ data-js-battle-royale-id ]' ) ).forEach( ( battleRoyaleElement ) => {
 			this.battleRoyaleInstances[ battleRoyaleElement.dataset.jsBattleRoyaleId ] = battleRoyaleElement;
 		} );
 
-		return Promise.all( Object.keys( this.battleRoyaleInstances ).map( async ( battleRoyaleId ) => {
+		await Promise.all( Object.keys( this.battleRoyaleInstances ).map( async ( battleRoyaleId ) => {
 			this.loadedTabs[ battleRoyaleId ] = {};
 
 			// create object based on id
