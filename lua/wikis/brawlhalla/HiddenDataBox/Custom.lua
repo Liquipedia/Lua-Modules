@@ -26,7 +26,7 @@ function CustomHiddenDataBox.run(args)
 end
 
 ---@param args table
----@param queryResult table
+---@param queryResult tournament
 function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	if tonumber(args.phase) then
 		Variables.varDefine('num_missing_dates', 7200 * tonumber(args.phase))

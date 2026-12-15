@@ -184,7 +184,7 @@ end
 
 -- overridable so that wikis can add custom vars
 ---@param args table
----@param queryResult table
+---@param queryResult tournament
 function HiddenDataBox.addCustomVariables(args, queryResult)
 end
 
