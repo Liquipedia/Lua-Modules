@@ -468,20 +468,23 @@ end
 ---@private
 ---@param args table
 function League:_definePageVariables(args)
-	Variables.varDefine('tournament_name', self.data.name)
-	Variables.varDefine('tournament_shortname', self.data.shortName)
-	Variables.varDefine('tournament_tickername', self.data.tickerName)
-	Variables.varDefine('tournament_series', self.data.series)
+	TournamentService.setContextFromTournament{
+		displayName = Logic.emptyOr(self.data.tickerName, self.data.name) or self.data.parent:gsub('_', ' '),
+		fullName = self.data.name,
+		shortName = self.data.shortName,
+		tickerName = self.data.tickerName,
+		pageName = self.data.parent,
+		series = self.data.series,
+		icon = self.data.icon,
+		iconDark = self.data.iconDark,
+		liquipediaTier = self.data.liquipediatier,
+		liquipediaTierType = self.data.liquipediatiertype,
+		publisherTier = self.data.publishertier and 'true' or nil,
+		type = args.type,
+		mode = self.data.mode,
+		game = self.data.game,
+	}
 
-	Variables.varDefine('tournament_icon', self.data.icon)
-	Variables.varDefine('tournament_icondark', self.data.iconDark)
-
-	Variables.varDefine('tournament_liquipediatier', self.data.liquipediatier)
-	Variables.varDefine('tournament_liquipediatiertype', self.data.liquipediatiertype)
-	Variables.varDefine('tournament_publishertier', tostring(self.data.publishertier or ''))
-
-	Variables.varDefine('tournament_type', args.type)
-	Variables.varDefine('tournament_mode', self.data.mode)
 	Variables.varDefine('tournament_status', self.data.status)
 
 	Variables.varDefine('tournament_region', args.region)
@@ -490,9 +493,6 @@ function League:_definePageVariables(args)
 	Variables.varDefine('tournament_location2', args.location2 or args.city2)
 	Variables.varDefine('tournament_venue', args.venue)
 
-	Variables.varDefine('tournament_game', self.data.game)
-
-	Variables.varDefine('tournament_parent', self.data.parent)
 	Variables.varDefine('tournament_parentname', args.parentname)
 	Variables.varDefine('tournament_subpage', args.subpage)
 
