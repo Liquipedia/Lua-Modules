@@ -50,8 +50,21 @@ local Organizers = Widgets.Organizers
 local Title = Widgets.Title
 local Venue = Widgets.Venue
 
+---@class InfoboxLeagueData: StandardTournamentPartial
+---@field status string?
+---@field startDate string?
+---@field startDateDisplay string
+---@field endDate string?
+---@field endDateDisplay string
+---@field patch string?
+---@field endPatch string?
+---@field prizepoolUsd number?
+---@field localCurrency string?
+---@field [string] any
+
 ---@class InfoboxLeague: BasicInfobox
 ---@operator call(Frame): InfoboxLeague
+---@field data InfoboxLeagueData
 local League = Class.new(BasicInfobox)
 
 ---@param frame Frame
@@ -178,7 +191,7 @@ function League:createInfobox()
 			args = args,
 			startDate = self.data.startDate,
 			endDate = self.data.endDate,
-			name = self.data.name,
+			name = self.data.fullName,
 		},
 	}
 
@@ -239,16 +252,23 @@ function League:_parseArgs()
 		args.venue = table.concat(splitVenue, ' ')
 	end
 
+	local fullName = TextSanitizer.stripHTML(args.name)
+	local tickerName = TextSanitizer.stripHTML(args.tickername)
+	-- If no parent is available, set pagename instead to ease querying
+	local pageName = (args.parent or mw.title.getCurrentTitle().prefixedText):gsub(' ', '_')
+
+	---@type InfoboxLeagueData
 	local data = {
-		name = TextSanitizer.stripHTML(args.name),
+		displayName = Logic.emptyOr(tickerName, fullName) or pageName:gsub('_', ' '),
+		fullName = fullName,
 		shortName = TextSanitizer.stripHTML(args.shortname or args.abbreviation),
-		tickerName = TextSanitizer.stripHTML(args.tickername),
+		tickerName = tickerName,
+		pageName = pageName,
 		series = mw.ext.TeamLiquidIntegration.resolve_redirect(args.series or ''),
 		--might be set before infobox
 		status = args.status or Variables.varDefault('tournament_status'),
 		game = Game.toIdentifier{game = args.game},
-		-- If no parent is available, set pagename instead to ease querying
-		parent = (args.parent or mw.title.getCurrentTitle().prefixedText):gsub(' ', '_'),
+		type = args.type,
 		startDate = ReferenceCleaner.cleanDateIfKnown{date = args.sdate}
 			or ReferenceCleaner.cleanDateIfKnown{date = args.date},
 		startDateDisplay = self:_standardiseRawDate(args.sdate or args.date),
@@ -258,10 +278,10 @@ function League:_parseArgs()
 		mode = args.mode,
 		patch = args.patch,
 		endPatch = args.endpatch or args.epatch or args.patch,
-		publishertier = Logic.readBool(args.highlighted),
+		publisherTier = Logic.readBool(args.highlighted),
 	}
 
-	data.liquipediatier, data.liquipediatiertype =
+	data.liquipediaTier, data.liquipediaTierType =
 		Tier.toValue(args.liquipediatier, args.liquipediatiertype)
 
 	self.data = data
@@ -468,22 +488,7 @@ end
 ---@private
 ---@param args table
 function League:_definePageVariables(args)
-	TournamentService.setContextFromTournament{
-		displayName = Logic.emptyOr(self.data.tickerName, self.data.name) or self.data.parent:gsub('_', ' '),
-		fullName = self.data.name,
-		shortName = self.data.shortName,
-		tickerName = self.data.tickerName,
-		pageName = self.data.parent,
-		series = self.data.series,
-		icon = self.data.icon,
-		iconDark = self.data.iconDark,
-		liquipediaTier = self.data.liquipediatier,
-		liquipediaTierType = self.data.liquipediatiertype,
-		publisherTier = self.data.publishertier and 'true' or nil,
-		type = args.type,
-		mode = self.data.mode,
-		game = self.data.game,
-	}
+	TournamentService.setContextFromTournament(self.data)
 
 	Variables.varDefine('tournament_status', self.data.status)
 
@@ -548,9 +553,9 @@ function League:_setLpdbData(args, links)
 		venue = args.venue,
 		locations = Locale.formatLocations(args),
 		prizepool = self.data.prizepoolUsd,
-		liquipediatier = self.data.liquipediatier,
-		liquipediatiertype = self.data.liquipediatiertype,
-		publishertier = tostring(self.data.publishertier or ''),
+		liquipediatier = self.data.liquipediaTier,
+		liquipediatiertype = self.data.liquipediaTierType,
+		publishertier = tostring(self.data.publisherTier or ''),
 		participantsnumber = tonumber(args.participants_number)
 			or tonumber(args.team_number)
 			or tonumber(args.player_number)

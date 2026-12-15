@@ -61,7 +61,7 @@ function CustomLeague:customParseArguments(args)
 	self.data.gameChangers = Logic.readBool(args.gc)
 
 	local publisherTier = (args.publishertier or ''):lower()
-	self.data.publishertier = Table.includes(VALID_PUBLISHERTIERS, publisherTier) and publisherTier
+	self.data.publisherTier = Table.includes(VALID_PUBLISHERTIERS, publisherTier) and publisherTier
 end
 
 ---@param id string
@@ -123,7 +123,7 @@ end
 ---@param args table
 ---@return string
 function CustomLeague:appendLiquipediatierDisplay(args)
-	if self.data.publishertier then
+	if self.data.publisherTier then
 		return ' ' .. RIOT_ICON
 	end
 	return ''
@@ -156,8 +156,8 @@ function CustomLeague:defineCustomPageVariables(args)
 
 	--Legacy vars
 	Variables.varDefine('tournament_ticker_name', self.data.tickerName)
-	Variables.varDefine('tournament_tier', self.data.liquipediatier)
-	Variables.varDefine('tournament_tiertype', self.data.liquipediatiertype)
+	Variables.varDefine('tournament_tier', self.data.liquipediaTier)
+	Variables.varDefine('tournament_tiertype', self.data.liquipediaTierType)
 
 	--Legacy date vars
 	Variables.varDefine('tournament_sdate', self.data.startDate)

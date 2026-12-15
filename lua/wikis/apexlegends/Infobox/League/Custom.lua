@@ -114,7 +114,7 @@ function CustomLeague:customParseArguments(args)
 	self.data.isIndividual = String.isNotEmpty(args.player_number) and 'true' or ''
 
 	local publisherTier = string.lower(args.publishertier or '')
-	self.data.publishertier = Logic.readBool(args.highlighted)
+	self.data.publisherTier = Logic.readBool(args.highlighted)
 		or publisherTier ~= 'online' and Logic.nilIfEmpty(publisherTier)
 end
 

@@ -67,7 +67,7 @@ end
 ---@param args table
 ---@return string
 function CustomLeague:appendLiquipediatierDisplay(args)
-	if self.data.publishertier then
+	if self.data.publisherTier then
 		return ' ' .. RIOT_ICON
 	end
 	return ''
@@ -80,7 +80,7 @@ function CustomLeague:customParseArguments(args)
 	self.data.mode = string.lower(args.mode)
 
 	local publisherTier = (args.publishertier or ''):lower()
-	self.data.publishertier = Table.includes(VALID_PUBLISHERTIERS, publisherTier) and publisherTier
+	self.data.publisherTier = Table.includes(VALID_PUBLISHERTIERS, publisherTier) and publisherTier
 end
 
 ---@param args table

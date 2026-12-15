@@ -45,7 +45,7 @@ end
 
 ---@param args table
 function CustomLeague:customParseArguments(args)
-	self.data.publishertier = self:_validPublisherTier(args.publishertier) and args.publishertier:lower()
+	self.data.publisherTier = self:_validPublisherTier(args.publishertier) and args.publishertier:lower()
 end
 
 ---@param id string
@@ -72,11 +72,11 @@ function CustomInjector:parse(id, widgets)
 			)
 		end
 	elseif id == 'liquipediatier' then
-		if caller.data.publishertier then
+		if caller.data.publisherTier then
 			table.insert(widgets,
 				Cell{
 					name = 'Blizzard Tier',
-					children = {'[['..BLIZZARD_TIERS[caller.data.publishertier]..']]'},
+					children = {'[['..BLIZZARD_TIERS[caller.data.publisherTier]..']]'},
 					classes = {'valvepremier-highlighted'}
 				}
 			)
@@ -113,7 +113,7 @@ function CustomLeague:defineCustomPageVariables(args)
 	Variables.varDefine('tournament_edate', self.data.endDate)
 	Variables.varDefine('tournament_date', self.data.endDate)
 
-	Variables.varDefine('tournament_blizzard_premier', tostring(self.data.publishertier or ''))
+	Variables.varDefine('tournament_blizzard_premier', tostring(self.data.publisherTier or ''))
 end
 
 ---@param args table

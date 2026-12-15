@@ -39,7 +39,7 @@ local TOURNAMENT_PHASE = {
 ---@field liquipediaTier string?
 ---@field liquipediaTierType string?
 ---@field game string?
----@field publisherTier string?
+---@field publisherTier string|boolean?
 ---@field type string?
 ---@field mode string?
 
