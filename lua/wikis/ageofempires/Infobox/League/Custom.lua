@@ -123,7 +123,6 @@ end
 ---@param args table
 function CustomLeague:defineCustomPageVariables(args)
 	-- Legacy vars
-
 	local dateclean = ReferenceCleaner.clean{input = args.date}
 	local edateclean = ReferenceCleaner.clean{input = args.edate}
 	local sdateclean = ReferenceCleaner.clean{input = args.sdate}

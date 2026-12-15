@@ -67,9 +67,4 @@ function CustomLeague:addToLpdb(lpdbData, args)
 	return lpdbData
 end
 
----@param args table
-function CustomLeague:defineCustomPageVariables(args)
-	--Legacy Vars:
-end
-
 return CustomLeague

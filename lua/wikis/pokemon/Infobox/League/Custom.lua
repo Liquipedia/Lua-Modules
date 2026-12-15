@@ -74,11 +74,6 @@ function CustomLeague:customParseArguments(args)
 	self.data.mode = self:_getGameMode()
 end
 
----@param args table
-function CustomLeague:defineCustomPageVariables(args)
-	--Legacy Vars:
-end
-
 ---@return string?
 function CustomLeague:_getGameMode()
 	return MODES[string.lower(self.args.mode or '')]
