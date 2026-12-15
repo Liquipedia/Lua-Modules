@@ -279,7 +279,6 @@ function CustomLeague:defineCustomPageVariables(args)
 	end
 
 	if String.isNotEmpty(args.edate) and args.edate:lower() ~= DATE_TBA then
-		local cleandDate = ReferenceCleaner.clean{input = args.edate or args.date}
 		Variables.varDefine('edate', ReferenceCleaner.clean{input = args.edate})
 	end
 

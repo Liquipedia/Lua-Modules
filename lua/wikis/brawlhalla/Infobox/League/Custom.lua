@@ -22,8 +22,6 @@ local Title = Widgets.Title
 local CustomLeague = Class.new(League)
 local CustomInjector = Class.new(Injector)
 
-local TODAY = os.date('%Y-%m-%d') --[[@as string]]
-
 ---@param frame Frame
 ---@return VNode
 function CustomLeague.run(frame)
