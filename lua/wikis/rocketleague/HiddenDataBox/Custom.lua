@@ -25,7 +25,6 @@ end
 ---@param queryResult table
 function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	Variables.varDefine('edate', Variables.varDefault('tournament_enddate'))
-	Variables.varDefine('tournament_icon_dark', Variables.varDefault('tournament_icondark'))
 	Variables.varDefine('showh2h', CustomLeague.parseShowHeadToHead(args))
 end
 

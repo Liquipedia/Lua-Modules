@@ -53,8 +53,6 @@ function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	Variables.varDefine('date', endDate)
 	Variables.varDefine('edate', endDate)
 	Variables.varDefine('sdate', startDate)
-
-	Variables.varDefine('tournament_abbreviation', Variables.varDefault('tournament_shortname'))
 end
 
 return Class.export(CustomHiddenDataBox, {exports = {'run'}})

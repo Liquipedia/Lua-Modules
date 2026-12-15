@@ -31,7 +31,6 @@ function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	queryResult.extradata = queryResult.extradata or {}
 
 	Variables.varDefine('edate', Variables.varDefault('tournament_enddate'))
-	Variables.varDefine('tournament_icon_darkmode', Variables.varDefault('tournament_icondark'))
 	Variables.varDefine('mode', Variables.varDefault('tournament_mode', 'team'))
 	Variables.varDefine('gamechangers', queryResult.extradata.gamechangers
 		or tostring(Logic.readBool(args.gc)))

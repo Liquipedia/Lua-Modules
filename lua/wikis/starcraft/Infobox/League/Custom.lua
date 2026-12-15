@@ -206,19 +206,13 @@ end
 
 ---@param args table
 function CustomLeague:defineCustomPageVariables(args)
-	--Legacy vars
-	Variables.varDefine('tournament_abbreviation', args.abbreviation or '')
-
 	--Legacy date vars
 	Variables.varDefine('date', self.data.endDate)
 	Variables.varDefine('sdate', self.data.startDate)
 	Variables.varDefine('edate', self.data.endDate)
-	Variables.varDefine('prizepooldate', self.data.endDate)
-	Variables.varDefine('lpdbtime', mw.getContentLanguage():formatDate('U', self.data.endDate))
 
 	--SC specific vars
 	Variables.varDefine('headtohead', args.headtohead or 'true')
-	Variables.varDefine('tournament_series_number', self.data.number and string.format('%05i', self.data.number) or nil)
 	-- do not resolve redirect on the series input
 	-- BW wiki has several series that are displayed on the same page
 	-- hence they need to not RR them

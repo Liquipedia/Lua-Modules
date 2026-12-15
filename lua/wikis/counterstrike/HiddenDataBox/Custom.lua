@@ -35,8 +35,6 @@ function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	Variables.varDefine('edate', Variables.varDefault('tournament_enddate'))
 	Variables.varDefine('date', Variables.varDefault('tournament_enddate'))
 
-	Variables.varDefine('tournament_icon_darkmode', Variables.varDefault('tournament_icondark'))
-
 	Variables.varDefine('match_featured_override', args.featured)
 	BasicHiddenDataBox.checkAndAssign('tournament_valve_tier', args.publishertier, queryResult.publishertier)
 

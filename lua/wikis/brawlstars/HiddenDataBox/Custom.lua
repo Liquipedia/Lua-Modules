@@ -23,7 +23,6 @@ end
 ---@param args table
 ---@param queryResult table
 function CustomHiddenDataBox.addCustomVariables(args, queryResult)
-
 	local endDate = Variables.varDefault('tournament_enddate')
 	local startDate = Variables.varDefault('tournament_startdate')
 	if startDate == endDate then

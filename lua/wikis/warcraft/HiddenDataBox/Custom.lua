@@ -34,13 +34,6 @@ function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	Variables.varDefine('edate', Variables.varDefault('tournament_enddate'))
 	Variables.varDefine('date', Variables.varDefault('tournament_enddate'))
 
-	BasicHiddenDataBox.checkAndAssign(
-		'tournament_icon_name',
-		args.abbreviation and args.abbreviation:lower() or nil,
-		queryResult.shortname
-	)
-	Variables.varDefine('tournament_icon_filename', Variables.varDefault('tournament_icon'))
-
 	if args.team_number then
 		Variables.varDefine('is_team_tournament', 1)
 		Variables.varDefine('participants_number', args.team_number)

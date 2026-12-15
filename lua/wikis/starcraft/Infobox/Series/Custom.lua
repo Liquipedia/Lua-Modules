@@ -114,37 +114,4 @@ function CustomSeries:_addCustomVariables()
 	end
 end
 
----@param lpdbData table
----@param args table
----@return table
-function CustomSeries:addToLpdb(lpdbData, args)
-	Variables.varDefine('tournament_icon', lpdbData.icon)
-	Variables.varDefine('tournament_icon_dark', lpdbData.icondark)
-	return lpdbData
-end
-
----@param date string?
----@param edate string?
----@param sdate string?
-function CustomSeries._setDateMatchVar(date, edate, sdate)
-	local endDate = CustomSeries._validDateOr(date, edate, sdate) or ''
-	local startDate = CustomSeries._validDateOr(date, sdate, edate) or ''
-
-	Variables.varDefine('tournament_enddate', endDate)
-	Variables.varDefine('tournament_startdate', startDate)
-end
-
----@param ... string
----@return string?
-function CustomSeries._validDateOr(...)
-	local regexString = '%d%d%d%d%-%d%d%-%d%d' --(i.e. YYYY-MM-DD)
-
-	for _, input in Table.iter.spairs({...}) do
-		local dateString = string.match(input, regexString)
-		if dateString then
-			return dateString
-		end
-	end
-end
-
 return CustomSeries

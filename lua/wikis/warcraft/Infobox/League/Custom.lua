@@ -137,9 +137,6 @@ end
 ---@param args table
 function CustomLeague:defineCustomPageVariables(args)
 	--Legacy vars
-	Variables.varDefine('tournament_icon_filename', self.data.icon)
-	Variables.varDefine('tournament_icon_name', (args.abbreviation or ''):lower())
-
 	Variables.varDefine('usd prize', self.data.prizepoolUsd)
 	Variables.varDefine('localcurrency', self.data.localCurrency)
 	Variables.varDefine('local prize', Variables.varDefault('tournament_prizepoollocal'))
@@ -159,7 +156,6 @@ function CustomLeague:defineCustomPageVariables(args)
 	Variables.varDefine('firstmatch', self.data.firstMatch)
 	Variables.varDefine('tournament_finished', tostring(self.data.isFinished or false))
 	Variables.varDefine('tournament_maps', Json.stringify(self.data.maps))
-	Variables.varDefine('tournament_series_number', self.data.number and string.format('%05i', self.data.number) or nil)
 end
 
 ---@param prefix string
