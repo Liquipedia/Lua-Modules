@@ -102,7 +102,7 @@ function MatchLegacy._convertParameters(match2)
 	---@cast match table
 	match.type = match.type and string.lower(match.type) or nil
 	match.header = DisplayHelper.expandHeader(Logic.emptyOr(bracketData.header, bracketData.inheritedheader) or '')[1]
-	match.tickername = Variables.varDefault('tournament_tickername', Variables.varDefault('tournament_ticker_name'))
+	match.tickername = Variables.varDefault('tournament_tickername')
 
 	match.staticid = match2.match2id
 

@@ -137,7 +137,6 @@ end
 ---@param args table
 function CustomLeague:defineCustomPageVariables(args)
 	--Legacy vars
-	Variables.varDefine('tournament_ticker_name', args.tickername or self.name)
 	Variables.varDefine('tournament_tier', self.data.liquipediatier)
 	Variables.varDefine('tournament_icon_filename', self.data.icon)
 	Variables.varDefine('tournament_icon_name', (args.abbreviation or ''):lower())

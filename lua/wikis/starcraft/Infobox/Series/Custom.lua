@@ -112,22 +112,6 @@ function CustomSeries:_addCustomVariables()
 		Logic.readBool(args.disable_storage)
 	then
 		Variables.varDefine('disable_LPDB_storage', 'true')
-	else
-		--needed for e.g. External Cups Lists
-		local name = args.name or self.pagename
-		Variables.varDefine('featured', args.featured or '')
-		Variables.varDefine('headtohead', args.headtohead or '')
-		local tier, tierType = Tier.toValue(args.liquipediatier, args.liquipediatiertype)
-		Variables.varDefine('tournament_liquipediatier', tier or '')
-		Variables.varDefine('tournament_liquipediatiertype', tierType or '')
-		Variables.varDefine('tournament_mode', args.mode or '1v1')
-		Variables.varDefine('tournament_ticker_name', args.tickername or name)
-		Variables.varDefine('tournament_shortname', args.shortname or '')
-		Variables.varDefine('tournament_name', name)
-		Variables.varDefine('tournament_abbreviation', args.abbreviation or args.shortname or '')
-		Variables.varDefine('tournament_game', args.game or '')
-		Variables.varDefine('tournament_type', args.type or '')
-		CustomSeries._setDateMatchVar(args.date, args.edate, args.sdate)
 	end
 end
 

@@ -123,7 +123,6 @@ end
 ---@param args table
 function CustomLeague:defineCustomPageVariables(args)
 	-- Legacy vars
-	Variables.varDefine('tournament_ticker_name', args.tickername)
 	Variables.varDefine('tournament_organizer', self:_concatArgs(args, 'organizer'))
 	Variables.varDefine('tournament_sponsors', args.sponsors)
 

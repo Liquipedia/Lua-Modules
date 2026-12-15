@@ -54,7 +54,6 @@ function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	Variables.varDefine('edate', endDate)
 	Variables.varDefine('sdate', startDate)
 
-	Variables.varDefine('tournament_ticker_name', Variables.varDefault('tournament_tickername'))
 	Variables.varDefine('tournament_abbreviation', Variables.varDefault('tournament_shortname'))
 end
 

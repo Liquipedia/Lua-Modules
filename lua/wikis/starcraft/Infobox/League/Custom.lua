@@ -207,8 +207,6 @@ end
 ---@param args table
 function CustomLeague:defineCustomPageVariables(args)
 	--Legacy vars
-	local name = self.name
-	Variables.varDefine('tournament_ticker_name', args.tickername or name)
 	Variables.varDefine('tournament_abbreviation', args.abbreviation or '')
 	Variables.varDefine('tournament_tier', self.data.liquipediatier)
 

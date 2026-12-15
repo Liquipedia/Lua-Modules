@@ -111,7 +111,6 @@ function CustomLeague:defineCustomPageVariables(args)
 	end
 
 	--Legacy vars
-	Variables.varDefine('tournament_ticker_name', args.tickername or '')
 	Variables.varDefine('tournament_tier', args.liquipediatier or '')
 	Variables.varDefine('tournament_tier_type', args.liquipediatiertype)
 	Variables.varDefine('tournament_prizepool', args.prizepool or '')

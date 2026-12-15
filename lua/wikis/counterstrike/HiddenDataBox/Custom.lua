@@ -41,7 +41,6 @@ function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 
 	local tier = Tier.toName(Variables.varDefault('tournament_liquipediatier') or '')
 	Variables.varDefine('tournament_tier', tier)
-	Variables.varDefine('tournament_ticker_name', Variables.varDefault('tournament_tickername'))
 	Variables.varDefine('tournament_icon_darkmode', Variables.varDefault('tournament_icondark'))
 
 	Variables.varDefine('match_featured_override', args.featured)

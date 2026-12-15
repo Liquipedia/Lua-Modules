@@ -155,7 +155,6 @@ function CustomLeague:defineCustomPageVariables(args)
 	Variables.varDefine('patch', args.patch or '')
 
 	--Legacy vars
-	Variables.varDefine('tournament_ticker_name', self.data.tickerName)
 	Variables.varDefine('tournament_tier', self.data.liquipediatier)
 	Variables.varDefine('tournament_tiertype', self.data.liquipediatiertype)
 

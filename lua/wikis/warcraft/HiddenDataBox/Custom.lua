@@ -30,7 +30,6 @@ function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	queryResult.extradata = queryResult.extradata or {}
 
 	--legacy variables
-	Variables.varDefine('tournament_ticker_name', Variables.varDefault('tournament_tickername', ''))
 	Variables.varDefine('tournament_tier', Variables.varDefault('tournament_liquipediatier', ''))
 
 	-- legacy date variables

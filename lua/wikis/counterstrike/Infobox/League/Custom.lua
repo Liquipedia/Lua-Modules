@@ -268,7 +268,6 @@ function CustomLeague:defineCustomPageVariables(args)
 
 	-- Legacy vars
 	Variables.varDefine('tournament_short_name', args.shortname)
-	Variables.varDefine('tournament_ticker_name', args.tickername or args.name)
 	Variables.varDefine('tournament_icon_darkmode', self.data.iconDark)
 
 	if String.isNotEmpty(args.date) and args.date:lower() ~= DATE_TBA then
