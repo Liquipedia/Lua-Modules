@@ -144,6 +144,11 @@ Author(s): Elysienna
 		@media ( width < $breakpoint-tablet ) {
 			font-size: 0.8125rem;
 		}
+
+		.general-collapsible-expand-button,
+		.general-collapsible-collapse-button {
+			outline: unset;
+		}
 	}
 
 	&__game-schedule {
