@@ -65,7 +65,7 @@ end
 ---@private
 ---@param child Renderable
 ---@param additionalClass string?
----@return Widget
+---@return VNode
 function AutomaticPointsTableWidget._createHeaderCell(child, additionalClass)
 	return Div{
 		classes = {'divCell', 'diagonal-header-div-cell', additionalClass},
@@ -77,7 +77,7 @@ function AutomaticPointsTableWidget._createHeaderCell(child, additionalClass)
 end
 
 ---@param props AutomaticPointsTableWidgetProps
----@return Widget
+---@return VNode
 function AutomaticPointsTableWidget.createHeader(props)
 	local tournaments = props.tournaments
 
