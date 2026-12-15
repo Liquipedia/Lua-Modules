@@ -127,6 +127,7 @@ function HiddenDataBox.run(args)
 	HiddenDataBox.checkAndAssign('tournament_startdate', startDate, queryResult.startdate)
 	HiddenDataBox.checkAndAssign('tournament_enddate', endDate, queryResult.enddate)
 
+	queryResult.extradata = queryResult.extradata or {}
 	HiddenDataBox.addCustomVariables(args, queryResult)
 
 	return Fragment{children = WidgetUtil.collect(

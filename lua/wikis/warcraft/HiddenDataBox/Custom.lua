@@ -17,8 +17,6 @@ local CustomHiddenDataBox = {}
 ---@param args table
 ---@return VNode
 function CustomHiddenDataBox.run(args)
-	args = args or {}
-
 	BasicHiddenDataBox.addCustomVariables = CustomHiddenDataBox.addCustomVariables
 
 	return BasicHiddenDataBox.run(args)
@@ -27,8 +25,6 @@ end
 ---@param args table
 ---@param queryResult tournament
 function CustomHiddenDataBox.addCustomVariables(args, queryResult)
-	queryResult.extradata = queryResult.extradata or {}
-
 	--legacy variables
 	Variables.varDefine('tournament_ticker_name', Variables.varDefault('tournament_tickername', ''))
 	Variables.varDefine('tournament_tier', Variables.varDefault('tournament_liquipediatier', ''))

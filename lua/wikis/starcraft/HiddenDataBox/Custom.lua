@@ -29,8 +29,6 @@ end
 ---@param args table
 ---@param queryResult tournament
 function CustomHiddenDataBox.addCustomVariables(args, queryResult)
-	queryResult.extradata = queryResult.extradata or {}
-
 	--custom stuff
 	Variables.varDefine('headtohead', args.headtohead)
 

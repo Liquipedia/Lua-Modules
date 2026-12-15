@@ -30,8 +30,6 @@ end
 ---@param args table
 ---@param queryResult tournament
 function CustomHiddenDataBox.addCustomVariables(args, queryResult)
-	queryResult.extradata = queryResult.extradata or {}
-
 	--custom stuff
 	Variables.varDefine('headtohead', args.headtohead)
 	if args.team_number then
@@ -47,7 +45,7 @@ function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 		end
 	end
 
-	BasicHiddenDataBox.checkAndAssign('tournament_mod', args.modname, (queryResult.extradata or {}).mod)
+	BasicHiddenDataBox.checkAndAssign('tournament_mod', args.modname, queryResult.extradata.mod)
 
 	--if specified also store in lpdb (custom for sc2)
 	if Logic.readBool(args.storage) then
