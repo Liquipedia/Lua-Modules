@@ -20,6 +20,7 @@ local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
 local TextSanitizer = Lua.import('Module:TextSanitizer')
 local Tier = Lua.import('Module:Tier/Custom')
+local TournamentService = Lua.import('Module:Tournament')
 local Variables = Lua.import('Module:Variables')
 
 local Html = Lua.import('Module:Widget/Html')
@@ -67,40 +68,58 @@ function HiddenDataBox.run(args)
 		end
 	end
 
-	HiddenDataBox.checkAndAssign('tournament_name', TextSanitizer.stripHTML(args.name), queryResult.name)
-	HiddenDataBox.checkAndAssign(
+	-- tournamentFromRecord needs a record with at least a pagename
+	local tournament = Logic.isNotEmpty(queryResult) and TournamentService.tournamentFromRecord(queryResult) or {}
+
+	tournament.fullName = HiddenDataBox._resolve(
+		'tournament_name',
+		TextSanitizer.stripHTML(args.name),
+		tournament.fullName
+	)
+	tournament.shortName = HiddenDataBox._resolve(
 		'tournament_shortname',
 		TextSanitizer.stripHTML(args.shortname),
-		queryResult.shortname
+		tournament.shortName
 	)
-	HiddenDataBox.checkAndAssign(
+	tournament.tickerName = HiddenDataBox._resolve(
 		'tournament_tickername',
 		TextSanitizer.stripHTML(args.tickername),
-		queryResult.tickername
+		tournament.tickerName
 	)
-	HiddenDataBox.checkAndAssign('tournament_icon', args.icon, queryResult.icon)
-	HiddenDataBox.checkAndAssign('tournament_icondark', args.icondark or args.icondarkmode, queryResult.icondark)
-	HiddenDataBox.checkAndAssign('tournament_series', args.series, queryResult.series)
-
-	HiddenDataBox.checkAndAssign('tournament_liquipediatier', args.liquipediatier, queryResult.liquipediatier)
-	HiddenDataBox.checkAndAssign('tournament_liquipediatiertype', args.liquipediatiertype, queryResult.liquipediatiertype)
-	HiddenDataBox.checkAndAssign(
+	tournament.pageName = HiddenDataBox._resolve('tournament_parent', parent)
+	tournament.series = HiddenDataBox._resolve('tournament_series', args.series, tournament.series)
+	tournament.icon = HiddenDataBox._resolve('tournament_icon', args.icon, tournament.icon)
+	tournament.iconDark = HiddenDataBox._resolve(
+		'tournament_icondark',
+		args.icondark or args.icondarkmode,
+		tournament.iconDark
+	)
+	tournament.liquipediaTier = HiddenDataBox._resolve(
+		'tournament_liquipediatier',
+		args.liquipediatier,
+		tournament.liquipediaTier
+	)
+	tournament.liquipediaTierType = HiddenDataBox._resolve(
+		'tournament_liquipediatiertype',
+		args.liquipediatiertype,
+		tournament.liquipediaTierType
+	)
+	tournament.publisherTier = HiddenDataBox._resolve(
 		'tournament_publishertier',
 		Logic.readBool(args.highlighted) and 'true' or args.publishertier,
-		queryResult.publishertier
+		tournament.publisherTier
 	)
-
-	HiddenDataBox.checkAndAssign('tournament_type', args.type, queryResult.type)
-	HiddenDataBox.checkAndAssign('tournament_status', args.status, queryResult.status)
-	HiddenDataBox.checkAndAssign('tournament_mode', args.mode, queryResult.mode)
-
-	HiddenDataBox.checkAndAssign(
+	tournament.type = HiddenDataBox._resolve('tournament_type', args.type, tournament.type)
+	tournament.mode = HiddenDataBox._resolve('tournament_mode', args.mode, tournament.mode)
+	tournament.game = HiddenDataBox._resolve(
 		'tournament_game',
 		Game.toIdentifier{game = args.game, useDefault = false},
-		queryResult.game
+		tournament.game
 	)
 
-	HiddenDataBox.checkAndAssign('tournament_parent', parent)
+	TournamentService.setContextFromTournament(tournament)
+
+	HiddenDataBox.checkAndAssign('tournament_status', args.status, tournament.status)
 	HiddenDataBox.checkAndAssign('tournament_parentname', args.parentname, queryResult.name)
 
 	local startDate = HiddenDataBox.cleanDate(args.sdate, args.date)
@@ -130,11 +149,22 @@ end
 ---@param valueFromArgs string|number|nil
 ---@param valueFromQuery string|number|nil
 function HiddenDataBox.checkAndAssign(variableName, valueFromArgs, valueFromQuery)
+	Variables.varDefine(variableName, HiddenDataBox._resolve(variableName, valueFromArgs, valueFromQuery))
+end
+
+---Resolves the value for a wiki variable: input from args takes precedence,
+---then the current value of the wiki variable, then the query result
+---@package
+---@generic T
+---@param variableName string
+---@param valueFromArgs T?
+---@param valueFromQuery T?
+---@return T|string
+function HiddenDataBox._resolve(variableName, valueFromArgs, valueFromQuery)
 	if Logic.isNotEmpty(valueFromArgs) then
-		Variables.varDefine(variableName, valueFromArgs)
-	elseif String.isEmpty(Variables.varDefault(variableName)) then
-		Variables.varDefine(variableName, valueFromQuery or '')
+		return valueFromArgs
 	end
+	return Logic.emptyOr(Variables.varDefault(variableName), valueFromQuery) or ''
 end
 
 ---Fetches participant information from the parent page
