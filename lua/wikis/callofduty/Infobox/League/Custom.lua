@@ -12,7 +12,6 @@ local Class = Lua.import('Module:Class')
 local Game = Lua.import('Module:Game')
 local PageLink = Lua.import('Module:Page')
 local String = Lua.import('Module:StringUtils')
-local Variables = Lua.import('Module:Variables')
 
 local Injector = Lua.import('Module:Widget/Injector')
 local League = Lua.import('Module:Infobox/League')
@@ -75,13 +74,6 @@ end
 ---@param args table
 function CustomLeague:customParseArguments(args)
 	self.data.mode = args.player_number and 'solo' or self.data.mode
-end
-
----@param args table
-function CustomLeague:defineCustomPageVariables(args)
-	--Legacy Vars:
-	Variables.varDefine('tournament_ticker_name', args.tickername)
-	Variables.varDefine('tournament_edate', self.data.endDate)
 end
 
 return CustomLeague

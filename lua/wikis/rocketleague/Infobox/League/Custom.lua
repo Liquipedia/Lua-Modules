@@ -18,7 +18,6 @@ local Variables = Lua.import('Module:Variables')
 
 local Injector = Lua.import('Module:Widget/Injector')
 local League = Lua.import('Module:Infobox/League')
-local ReferenceCleaner = Lua.import('Module:ReferenceCleaner')
 
 local Widgets = Lua.import('Module:Widget/Infobox/All')
 local Cell = Widgets.Cell
@@ -119,24 +118,9 @@ end
 
 ---@param args table
 function CustomLeague:defineCustomPageVariables(args)
-	-- Legacy vars
-	Variables.varDefine('tournament_ticker_name', args.tickername)
-	Variables.varDefine('tournament_organizer', self:_concatArgs(args, 'organizer'))
-	Variables.varDefine('tournament_sponsors', self:_concatArgs(args, 'sponsor'))
 	Variables.varDefine('tournament_rlcs_premier', self.data.rlcsPremier)
-	Variables.varDefine('date', ReferenceCleaner.clean{input = args.date})
-	Variables.varDefine('sdate', ReferenceCleaner.clean{input = args.sdate})
-	Variables.varDefine('edate', ReferenceCleaner.clean{input = args.edate})
 
-	-- Legacy tier vars
-	Variables.varDefine('tournament_lptier', args.liquipediatier)
-	Variables.varDefine('tournament_tier', args.liquipediatier)
-	Variables.varDefine('tournament_tiertype', args.liquipediatiertype)
 	Variables.varDefine('tournament_tiertype2', args.liquipediatiertype2)
-	Variables.varDefine('ltier', args.liquipediatier == 1 and 1 or
-		args.liquipediatier == 2 and 2 or
-		args.liquipediatier == 3 and 3 or 4
-	)
 
 	-- Legacy notability vars
 	Variables.varDefine('tournament_notability_mod', args.notabilitymod or 1)

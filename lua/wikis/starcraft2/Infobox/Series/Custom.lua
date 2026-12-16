@@ -17,7 +17,6 @@ local Namespace = Lua.import('Module:Namespace')
 local SeriesTotalPrize = Lua.import('Module:SeriesTotalPrize')
 local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
-local Tier = Lua.import('Module:Tier/Custom')
 local Variables = Lua.import('Module:Variables')
 
 local Injector = Lua.import('Module:Widget/Injector')
@@ -162,46 +161,7 @@ function CustomSeries:_addCustomVariables()
 		Logic.readBool(args.disable_storage)
 	then
 		Variables.varDefine('disable_LPDB_storage', 'true')
-	else
-		--needed for e.g. External Cups Lists
-		local name = args.name or self.pagename
-		Variables.varDefine('tournament_publishertier', tostring(Logic.readBool(args.highlighted)))
-		Variables.varDefine('headtohead', args.headtohead or '')
-		local tier, tierType = Tier.toValue(args.liquipediatier, args.liquipediatiertype)
-		Variables.varDefine('tournament_liquipediatier', tier or '')
-		Variables.varDefine('tournament_liquipediatiertype', tierType or '')
-		Variables.varDefine('tournament_mode', args.mode or '1v1')
-		Variables.varDefine('tournament_tickername', args.tickername or name)
-		Variables.varDefine('tournament_shortname', args.shortname or '')
-		Variables.varDefine('tournament_name', name)
-		Variables.varDefine('tournament_series', self.pagename)
-		Variables.varDefine('tournament_parent', (args.parent or self.pagename):gsub(' ', '_'))
-		Variables.varDefine('tournament_game', args.game)
-		Variables.varDefine('tournament_type', args.type or '')
-		--set patch variables
-		Variables.varDefine('patch', self.patchData.patch)
-		Variables.varDefine('epatch', self.patchData.endPatch)
-		CustomSeries._setDateMatchVar(args.date, args.edate, args.sdate)
 	end
-end
-
----@param lpdbData table
----@return table
-function CustomSeries:addToLpdb(lpdbData)
-	Variables.varDefine('tournament_icon', lpdbData.icon)
-	Variables.varDefine('tournament_icon_dark', lpdbData.icondark)
-	return lpdbData
-end
-
----@param date string?
----@param edate string?
----@param sdate string?
-function CustomSeries._setDateMatchVar(date, edate, sdate)
-	local endDate = CustomSeries._validDateOr(date, edate, sdate) or ''
-	local startDate = CustomSeries._validDateOr(date, sdate, edate) or ''
-
-	Variables.varDefine('tournament_enddate', endDate)
-	Variables.varDefine('tournament_startdate', startDate)
 end
 
 ---@param ... string
