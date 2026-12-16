@@ -65,7 +65,7 @@
  *
  * #### Filter popover with staged changes
  * Filter groups can be placed in a popover, where they are shown as checkboxes and only applied once confirmed.
- * A group with nothing checked is unrestricted, i.e. all of its filters are applied as active.
+ * A group with nothing checked selects nothing; template expansions receive `none` for it.
  * ```html
  * <div data-filter-popover>
  *   <div data-filter-popover-toggle>Filter <span data-filter-popover-count></span></div>
@@ -89,7 +89,7 @@
  * - `data-filter-popover-toggle` (required): replaced by a button opening the popover.
  * - `data-filter-popover-count` (optional): shows the number of applied filters.
  * - `data-filter-popover-category-count` / `data-filter-popover-toggle-all` (optional): the number of checked
- *     filters of a group, and a control to clear or check all of them.
+ *     filters of a group, and a control to check all of them, or to clear them once all are checked.
  *
  * #### Filterable items counters
  * Filterable items can be counted and the value updated in a separate counter location.
@@ -210,6 +210,9 @@ class FilterableItem {
  * A group of filter buttons and the filterable items they control.
  */
 class FilterGroup {
+	// Template parameter for a staged group with nothing checked; keep in sync with Module:MatchTicker/Custom
+	static NOTHING_SELECTED = 'none';
+
 	/**
 	 * @param {HTMLElement} buttonsDiv
 	 * @param {string} name
@@ -347,6 +350,10 @@ class FilterGroup {
 			return this.name + '=curated';
 		}
 		const activeFilters = Object.keys( this.filterStates ).filter( ( filter ) => this.filterStates[ filter ] );
+		// A blank parameter would read as unrestricted
+		if ( activeFilters.length === 0 && this.staged ) {
+			return this.name + '=' + FilterGroup.NOTHING_SELECTED;
+		}
 		return this.name + '=' + activeFilters.toString();
 	}
 
@@ -355,19 +362,6 @@ class FilterGroup {
 	 */
 	toStoredState() {
 		return { filterStates: this.filterStates, curated: this.curated };
-	}
-
-	/**
-	 * A staged group with every filter active is unrestricted, which is shown as nothing checked.
-	 *
-	 * @param {Object<string, boolean>} filterStates
-	 * @return {Object<string, boolean>}
-	 */
-	static toCheckedStates( filterStates ) {
-		const isUnrestricted = Object.values( filterStates ).every( Boolean );
-		return Object.fromEntries(
-			Object.entries( filterStates ).map( ( [ filter, active ] ) => [ filter, !isUnrestricted && active ] )
-		);
 	}
 
 	/**
@@ -395,11 +389,11 @@ class FilterGroup {
 	 * Starts editing a staged group from its applied filters.
 	 */
 	loadPendingStates() {
-		this.setPendingStates( FilterGroup.toCheckedStates( this.filterStates ), this.curated );
+		this.setPendingStates( this.filterStates, this.curated );
 	}
 
 	resetPendingStates() {
-		this.setPendingStates( FilterGroup.toCheckedStates( this.defaultStates ), this.defaultCurated );
+		this.setPendingStates( this.defaultStates, this.defaultCurated );
 	}
 
 	/**
@@ -417,14 +411,21 @@ class FilterGroup {
 	}
 
 	/**
-	 * Checks every filter if none is checked, and clears them otherwise, curated included.
+	 * Clears every filter if all are checked, and checks them all otherwise; curated is unchecked either way.
 	 */
 	togglePendingAll() {
-		const newState = this.countPending() === 0;
+		const newState = !this.isAllPending();
 		Object.keys( this.pendingStates ).forEach( ( filter ) => {
 			this.pendingStates[ filter ] = newState;
 		} );
 		this.pendingCurated = false;
+	}
+
+	/**
+	 * @return {boolean}
+	 */
+	isAllPending() {
+		return Object.values( this.pendingStates ).every( Boolean );
 	}
 
 	/**
@@ -435,17 +436,14 @@ class FilterGroup {
 	}
 
 	/**
-	 * @return {number} the number of applied options, counted the way they are shown
+	 * @return {number} the number of applied options, curated included
 	 */
 	countApplied() {
-		return this.curated ? 1 : FilterGroup.countChecked( FilterGroup.toCheckedStates( this.filterStates ) );
+		return this.curated ? 1 : FilterGroup.countChecked( this.filterStates );
 	}
 
 	applyPendingStates() {
-		const isUnrestricted = this.countPending() === 0;
-		Object.keys( this.filterStates ).forEach( ( filter ) => {
-			this.filterStates[ filter ] = isUnrestricted || this.pendingStates[ filter ];
-		} );
+		Object.assign( this.filterStates, this.pendingStates );
 		this.curated = this.pendingCurated;
 	}
 }
@@ -618,7 +616,9 @@ class FilterButtonsPopover {
 				return;
 			}
 			event.preventDefault();
-			callback();
+			if ( activatable.getAttribute( 'aria-disabled' ) !== 'true' ) {
+				callback();
+			}
 		};
 		activatable.addEventListener( 'click', handler );
 		activatable.addEventListener( 'keydown', handler );
@@ -693,10 +693,16 @@ class FilterButtonsPopover {
 			this.element.querySelectorAll(
 				'[data-filter-popover-toggle-all="' + group.name + '"]'
 			).forEach( ( toggleAll ) => {
-				toggleAll.textContent = checkedCount > 0 ?
+				toggleAll.textContent = group.isAllPending() ?
 					toggleAll.dataset.labelClear :
 					toggleAll.dataset.labelSelectAll;
 			} );
+		} );
+
+		// A category with nothing checked would select nothing at all
+		const canApply = this.groups.every( ( group ) => group.countPending() > 0 );
+		this.element.querySelectorAll( '[data-filter-popover-action="apply"]' ).forEach( ( apply ) => {
+			apply.setAttribute( 'aria-disabled', String( !canApply ) );
 		} );
 		this.renderCount();
 	}
