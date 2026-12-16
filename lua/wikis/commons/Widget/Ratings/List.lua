@@ -133,7 +133,8 @@ local function makeTeamChart(teamData, defaultMaxY, graphView, getAxisBounds)
 	}
 end
 
----@param props {teamLimit: integer?, showGraph: boolean?, isSmallerVersion: boolean?, storageType: string}
+---@param props {teamLimit: integer?, showGraph: boolean?, isSmallerVersion: boolean?, storageType: string?,
+---getRankings: RatingsDisplayGetRankings?}
 ---@return VNode
 local function RatingsList(props)
 	local teamLimit = tonumber(props.teamLimit) or defaultProps.teamLimit
@@ -142,6 +143,7 @@ local function RatingsList(props)
 
 	local getRankings = RatingsStorageFactory.createGetRankings {
 		storageType = props.storageType,
+		getRankings = props.getRankings,
 	}
 	local teams = getRankings(teamLimit)
 

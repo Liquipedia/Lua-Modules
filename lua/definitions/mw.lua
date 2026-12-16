@@ -150,6 +150,8 @@ function mw.hash.hashValue(algo, value) end
 function mw.hash.listAlgorithms() end
 
 ---@class Html
+---@field private nodes Renderable[]
+---@field _build fun(self: Html, ret: string[]) Appends the rendered node to `ret`
 mw.html = {}
 
 ---Creates a new mw.html object containing a tagName html element. You can also pass an empty string or nil as tagName in order to create an empty mw.html object.
@@ -1269,6 +1271,15 @@ mw.ext.Dota2Ranking = {}
 ---@alias Dota2RankingRecord {date: string, provisional: boolean, entries: Dota2RankingEntry[]}
 ---@return Dota2RankingRecord[]
 function mw.ext.Dota2Ranking.get() end
+
+mw.ext.StreamPage = {}
+
+---@param provider string
+---@param streamName string
+---@return string
+function mw.ext.StreamPage.resolve_stream(provider, streamName)
+	return streamName
+end
 
 mw.ext.VariablesLua = {}
 ---@alias wikiVariableKey string|number

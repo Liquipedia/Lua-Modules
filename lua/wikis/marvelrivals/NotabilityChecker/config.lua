@@ -20,7 +20,7 @@ return {
 				monthly = 0.5,
 				weekly = 0.5,
 				qualifier = {
-					{maxPlacement = 1, points = 3},
+					{maxPlacement = 3, points = 3},
 				},
 				showmatch = 0.5,
 				misc = 0.5,
@@ -40,7 +40,7 @@ return {
 				monthly = 0.5,
 				weekly = 0.5,
 				qualifier = {
-					{maxPlacement = 1, points = 2},
+					{maxPlacement = 3, points = 2},
 				},
 				showmatch = 0.5,
 				misc = 0.5,
@@ -59,7 +59,7 @@ return {
 				monthly = 0.5,
 				weekly = 0.5,
 				qualifier = {
-					{maxPlacement = 1, points = 1},
+					{maxPlacement = 3, points = 1},
 				},
 				showmatch = 0.5,
 				misc = 0.5,
