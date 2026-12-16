@@ -52,6 +52,7 @@ const jsModules = [
 	'Storage',
 	'HideResults',
 	'Analytics',
+	'AudioButtonDownload',
 	'BattleRoyale',
 	'Bracket',
 	'Brackets',
