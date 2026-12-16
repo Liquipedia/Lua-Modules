@@ -54,7 +54,7 @@ function GameRowComponentProps.createGameOverview(props)
 		children = {
 			'VOTE ',
 			IconFa{
-				additionalClasses = {'wiki-color-dark'},
+				additionalClasses = {'wiki-color'},
 				iconName = 'external-link'
 			},
 		}
