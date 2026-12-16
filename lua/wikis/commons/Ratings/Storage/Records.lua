@@ -30,19 +30,19 @@ local RatingsStorageRecords = {}
 ---@param getRecords RatingsRecordsProvider
 ---@return RatingsDisplayGetRankings
 function RatingsStorageRecords.createGetRankings(getRecords)
-	---@param teamLimit integer?
+	---@param limit integer?
 	---@return RatingsEntry[]
-	return function(teamLimit)
+	return function(limit)
 		local records = getRecords()
 		if not records then
 			return {}
 		end
-		return RatingsStorageUtil.createEntries(RatingsStorageRecords._mapDataToExpectedFormat(records), teamLimit)
+		return RatingsStorageUtil.createEntries(RatingsStorageRecords._mapDataToExpectedFormat(records), limit)
 	end
 end
 
 ---@param allRankings RatingsRecord[]
----@return RatingsTeam[]
+---@return RatingsRow[]
 function RatingsStorageRecords._mapDataToExpectedFormat(allRankings)
 	local nonProvisionalRankings = Array.filter(allRankings, function(ranking)
 		return not ranking.provisional
@@ -70,6 +70,7 @@ function RatingsStorageRecords._mapDataToExpectedFormat(allRankings)
 			if datedResults.date == dateOfNewestEntry then
 				teamData.rank = datedEntry.rank
 				teamData.rating = datedEntry.rating
+				teamData.extradata = datedEntry
 			end
 
 			table.insert(teamData.progression, {

@@ -10,16 +10,17 @@ local Lua = require('Module:Lua')
 local RatingsStorageJson = Lua.import('Module:Ratings/Storage/Json')
 local RatingsStorageRecords = Lua.import('Module:Ratings/Storage/Records')
 
+---@alias RatingsProgression {date: string, rating: number?, rank: integer?}[]
+
 ---@class RatingsEntry
 ---@field name string
----@field opponent standardOpponent
 ---@field rank integer
 ---@field rating number
----@field region string
 ---@field change integer? # nil = new, otherwise indicate change in rank
----@field progression {date: string, rating: number?, rank: integer?}[]
+---@field progression RatingsProgression
+---@field extradata table # the source record, for fields only some displays need
 
----@alias RatingsDisplayGetRankings fun(teamLimit: integer):RatingsEntry[]
+---@alias RatingsDisplayGetRankings fun(limit: integer):RatingsEntry[]
 
 ---@alias RatingsStorageProps {storageType: string?, dataPage: string?, getRankings: RatingsDisplayGetRankings?}
 

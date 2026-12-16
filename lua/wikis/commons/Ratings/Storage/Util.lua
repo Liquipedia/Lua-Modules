@@ -10,43 +10,56 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local Opponent = Lua.import('Module:Opponent/Custom')
 local Operator = Lua.import('Module:Operator')
+local Table = Lua.import('Module:Table')
 
 local Condition = Lua.import('Module:Condition')
 local ConditionNode = Condition.Node
 local Comparator = Condition.Comparator
 local ColumnName = Condition.ColumnName
 
----@alias RatingsTeam {name: string, rank: integer, rating: number,
----progression: {date: string, rating: number?, rank: integer?}[]}
+---@alias RatingsRow {name: string, rank: integer, rating: number, progression: RatingsProgression, extradata: table?}
+
+---@class RatingsTeamEntry: RatingsEntry
+---@field opponent standardOpponent
+---@field region string?
 
 local RatingsStorageUtil = {}
 
---- Sorts by rank, applies the team limit and creates the display entries
----@param teams RatingsTeam[]
----@param teamLimit integer?
+--- Sorts by rank, applies the limit and creates the entries
+---@param rows RatingsRow[]
+---@param limit integer?
 ---@return RatingsEntry[]
-function RatingsStorageUtil.createEntries(teams, teamLimit)
-	teams = Array.sortBy(teams, Operator.property('rank'))
-	teams = Array.sub(teams, 1, math.min(teamLimit or #teams))
-	return Array.map(teams, RatingsStorageUtil._createTeamEntry)
+function RatingsStorageUtil.createEntries(rows, limit)
+	rows = Array.sortBy(rows, Operator.property('rank'))
+	rows = Array.sub(rows, 1, limit or #rows)
+	return Array.map(rows, RatingsStorageUtil._createEntry)
 end
 
----@param team RatingsTeam
+---@param row RatingsRow
 ---@return RatingsEntry
-function RatingsStorageUtil._createTeamEntry(team)
-	local previous = team.progression[#team.progression - 1]
+function RatingsStorageUtil._createEntry(row)
+	local previous = row.progression[#row.progression - 1]
 	local previousRank = previous and previous.rank
 
 	---@type RatingsEntry
 	return {
-		name = team.name,
-		rank = team.rank,
-		rating = team.rating,
-		region = RatingsStorageUtil._fetchTeamInfo(team.name).region,
-		opponent = Opponent.resolve(Opponent.readOpponentArgs({ type = Opponent.team, team.name })),
-		change = previousRank and previousRank - team.rank or nil,
-		progression = team.progression,
+		name = row.name,
+		rank = row.rank,
+		rating = row.rating,
+		change = previousRank and previousRank - row.rank or nil,
+		progression = row.progression,
+		extradata = row.extradata or {},
 	}
+end
+
+--- Adds the team opponent and the region from the team page
+---@param entry RatingsEntry
+---@return RatingsTeamEntry
+function RatingsStorageUtil.toTeamEntry(entry)
+	return Table.merge(entry, {
+		region = RatingsStorageUtil._fetchTeamInfo(entry.name).region,
+		opponent = Opponent.resolve(Opponent.readOpponentArgs({ type = Opponent.team, entry.name })),
+	})
 end
 
 --- Fetch team information from Team Page

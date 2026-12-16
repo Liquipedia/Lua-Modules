@@ -62,6 +62,8 @@ insulate('Ratings json storage', function()
 		assert.are_equal(10, #teams[6].progression)
 		assert.is_nil(teams[6].progression[1].rank)
 		assert.are_equal('2025-05-03', teams[6].progression[10].date)
+		assert.are_equal('ranked', teams[1].extradata.status)
+		assert.is_nil(teams[1].extradata.history)
 
 		assert.are_equal(2, #getRankings(2))
 	end)

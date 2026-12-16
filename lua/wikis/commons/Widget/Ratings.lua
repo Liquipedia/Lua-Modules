@@ -20,7 +20,7 @@ local defaultProps = {
 }
 
 ---@param props {teamLimit: integer?, storageType: string?, dataPage: string?, getRankings: RatingsDisplayGetRankings?,
----showGraph: boolean?, isSmallerVersion: boolean?, dataProviderLogo: string?}
+---showGraph: boolean?, isSmallerVersion: boolean?, dataProviderLogo: string?, rankingsPage: string?}
 ---@return VNode
 local function Ratings(props)
 	return Html.Div {
@@ -38,6 +38,7 @@ local function Ratings(props)
 						showGraph = props.showGraph,
 						isSmallerVersion = props.isSmallerVersion,
 						dataProviderLogo = props.dataProviderLogo,
+						rankingsPage = props.rankingsPage,
 					},
 				},
 				fallback = function()
