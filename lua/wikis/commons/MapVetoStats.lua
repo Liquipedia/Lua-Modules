@@ -141,21 +141,22 @@ function MapVetoStats.collect(args)
 	return opponents
 end
 
---- Returns which opponent (1 or 2) picked each map of the veto.
+--- Returns, for each map of the veto, the opponent (1 or 2) who picked it, or 'decider'.
 ---@param vetoes table[]
----@return table<string, integer>
+---@return table<string, integer|'decider'>
 function MapVetoStats._getPickers(vetoes)
 	local pickedBy = {}
 	Array.forEach(vetoes, function(veto)
-		if veto.type ~= 'pick' then
-			return
+		if veto.type == 'decider' and Logic.isNotEmpty(veto.decider) then
+			pickedBy[veto.decider] = 'decider'
+		elseif veto.type == 'pick' then
+			Array.forEach({1, 2}, function(opponentIndex)
+				local map = veto['team' .. opponentIndex]
+				if Logic.isNotEmpty(map) then
+					pickedBy[map] = opponentIndex
+				end
+			end)
 		end
-		Array.forEach({1, 2}, function(opponentIndex)
-			local map = veto['team' .. opponentIndex]
-			if Logic.isNotEmpty(map) then
-				pickedBy[map] = opponentIndex
-			end
-		end)
 	end)
 	return pickedBy
 end
@@ -163,7 +164,7 @@ end
 ---@param entry MapVetoStatsOpponent
 ---@param games table[]
 ---@param opponentIndex integer
----@param pickedBy table<string, integer>
+---@param pickedBy table<string, integer|'decider'>
 function MapVetoStats._addGames(entry, games, opponentIndex, pickedBy)
 	Array.forEach(games, function(game)
 		local winner = tonumber(game.winner)
@@ -173,14 +174,19 @@ function MapVetoStats._addGames(entry, games, opponentIndex, pickedBy)
 
 		local result = winner == DRAW_WINNER and 'draws' or winner == opponentIndex and 'wins' or 'losses'
 		local picker = pickedBy[game.map]
-		local pickType = 'decider'
-		if picker then
+		local pickType
+		if picker == 'decider' then
+			pickType = 'decider'
+		elseif picker then
 			pickType = picker == opponentIndex and 'ownPick' or 'opponentPick'
 		end
 
 		local mapStats = getMap(entry, game.map)
 		mapStats.total[result] = mapStats.total[result] + 1
-		mapStats[pickType][result] = mapStats[pickType][result] + 1
+		-- a map missing from the veto only counts in the total
+		if pickType then
+			mapStats[pickType][result] = mapStats[pickType][result] + 1
+		end
 	end)
 end
 
@@ -292,16 +298,20 @@ end
 ---@param props {opponents: MapVetoStatsOpponent[]}
 ---@return Renderable
 local function Overview(props)
+	local sortKeys = {}
+	Array.forEach(props.opponents, function(entry)
+		sortKeys[entry] = {total = totalRecord(entry), name = Opponent.toName(entry.opponent)}
+	end)
 	local entries = Array.copy(props.opponents)
 	table.sort(entries, function(a, b)
-		local totalA, totalB = totalRecord(a), totalRecord(b)
-		if totalA.wins ~= totalB.wins then
-			return totalA.wins > totalB.wins
+		local keyA, keyB = sortKeys[a], sortKeys[b]
+		if keyA.total.wins ~= keyB.total.wins then
+			return keyA.total.wins > keyB.total.wins
 		end
-		if totalA.losses ~= totalB.losses then
-			return totalA.losses < totalB.losses
+		if keyA.total.losses ~= keyB.total.losses then
+			return keyA.total.losses < keyB.total.losses
 		end
-		return Opponent.toName(a.opponent) < Opponent.toName(b.opponent)
+		return keyA.name < keyB.name
 	end)
 	local maps = playedMaps(props.opponents)
 
