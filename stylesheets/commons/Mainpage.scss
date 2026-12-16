@@ -638,24 +638,6 @@ table.infobox_matches_content {
 	padding: 2px 5px;
 }
 
-.infobox_matches_content .versus-lower {
-	font-size: 80%;
-	padding-bottom: 1px;
-}
-
-.infobox_matches_content .tournament {
-	min-width: 100px;
-	max-width: 155px;
-	float: right;
-	white-space: nowrap;
-}
-
-.infobox_matches_content a.hasStream {
-	background-position: right;
-	padding-left: 0;
-	padding-right: 15px;
-}
-
 .infobox_matches_content td.match-filler {
 	border-bottom: 1px solid var( --clr-border, #bbbbbb );
 
@@ -671,10 +653,6 @@ table.infobox_matches_content {
 
 .infobox_matches_content:last-child {
 	margin-bottom: 0;
-}
-
-.infobox_matches_content .table {
-	background-color: var( --clr-surface-2, #ffffff ) !important;
 }
 
 span.countdown.match-countdown-countdown.EventIsLive {
@@ -695,15 +673,6 @@ div.match-countdown-wrapper {
 	gap: 5px;
 	align-items: center;
 	justify-content: space-between;
-}
-
-.infobox_matches_content .has-matchpage div.match-countdown-wrapper {
-	width: calc( 50% + 18px );
-}
-
-.infobox_matches_content .has-matchpage .match-countdown-wrapper .button--secondary {
-	min-height: 1.5rem;
-	padding: 0 0.75rem;
 }
 
 /* result gradients for match boxes */
