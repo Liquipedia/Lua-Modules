@@ -20,6 +20,8 @@ local CustomAwardPrizePool = Lua.import('Module:PrizePool/Award/Custom')
 
 local Opponent = Lua.import('Module:Opponent/Custom')
 
+local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
+
 local LegacyPrizePool = {}
 
 local SPECIAL_PLACES = {dq = 'dq', dnf = 'dnf', dnp = 'dnp', w = 'w', d = 'd', l = 'l'}
@@ -36,7 +38,7 @@ local CUSTOM_HANDLER
 
 local IS_SOLO = false
 
-LegacyPrizePool.BASE_CURRENCY = 'USD'
+LegacyPrizePool.BASE_CURRENCY = PrizePoolTypes.BASE_CURRENCY
 
 ---@param dependency table<string, function>?
 ---@return VNode

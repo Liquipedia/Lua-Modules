@@ -28,6 +28,9 @@ local LpdbInjector = Lua.import('Module:Lpdb/Injector')
 local Opponent = Lua.import('Module:Opponent/Custom')
 local OpponentDisplay = Lua.import('Module:OpponentDisplay/Custom')
 
+local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
+local PrizeType = PrizePoolTypes.PrizeType
+
 local Html = Lua.import('Module:Widget/Html')
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
 local TableCell = TableWidgets.Cell
@@ -47,26 +50,11 @@ local pageVars = PageVariableNamespace('PrizePool')
 --- @field _lpdbInjector LpdbInjector?
 local BasePrizePool = Class.new(function(self, ...) self:init(...) end)
 
----@class BasePrizePoolPrize
----@field id string
----@field type string
----@field index integer
----@field data table
-
 local LANG = mw.language.getContentLanguage()
 local DASH = '&#045;'
 local NON_BREAKING_SPACE = '&nbsp;'
-local BASE_CURRENCY = 'USD'
+local BASE_CURRENCY = PrizePoolTypes.BASE_CURRENCY
 local EXCHANGE_SUMMARY_PRECISION = 5
-
-local PRIZE_TYPE_BASE_CURRENCY = 'BASE_CURRENCY'
-local PRIZE_TYPE_LOCAL_CURRENCY = 'LOCAL_CURRENCY'
-local PRIZE_TYPE_PLAYER_SHARE = 'PLAYER_SHARE'
-local PRIZE_TYPE_CLUB_SHARE = 'CLUB_SHARE'
-local PRIZE_TYPE_QUALIFIES = 'QUALIFIES'
-local PRIZE_TYPE_POINTS = 'POINTS'
-local PRIZE_TYPE_PERCENTAGE = 'PERCENT'
-local PRIZE_TYPE_FREETEXT = 'FREETEXT'
 
 -- Alignment for the fixed (non-prize) columns; prize columns carry `align` on their prize type.
 local PLACE_COLUMN_ALIGN = 'center'
@@ -172,7 +160,7 @@ BasePrizePool.config = {
 }
 
 BasePrizePool.prizeTypes = {
-	[PRIZE_TYPE_BASE_CURRENCY] = {
+	[PrizeType.BASE_CURRENCY] = {
 		sortOrder = 10,
 		align = 'right',
 
@@ -194,7 +182,7 @@ BasePrizePool.prizeTypes = {
 			end
 		end,
 	},
-	[PRIZE_TYPE_LOCAL_CURRENCY] = {
+	[PrizeType.LOCAL_CURRENCY] = {
 		sortOrder = 20,
 		align = 'right',
 
@@ -247,7 +235,7 @@ BasePrizePool.prizeTypes = {
 			return (tonumber(data) or 0) * rate
 		end,
 	},
-	[PRIZE_TYPE_PERCENTAGE] = {
+	[PrizeType.PERCENTAGE] = {
 		sortOrder = 30,
 		align = 'right',
 
@@ -275,7 +263,7 @@ BasePrizePool.prizeTypes = {
 			end
 		end,
 	},
-	[PRIZE_TYPE_QUALIFIES] = {
+	[PrizeType.QUALIFIES] = {
 		sortOrder = 40,
 		align = 'left',
 
@@ -329,7 +317,7 @@ BasePrizePool.prizeTypes = {
 
 		mergeDisplayColumns = true,
 	},
-	[PRIZE_TYPE_POINTS] = {
+	[PrizeType.POINTS] = {
 		sortOrder = 50,
 		align = 'right',
 
@@ -383,7 +371,7 @@ BasePrizePool.prizeTypes = {
 			end
 		end,
 	},
-	[PRIZE_TYPE_PLAYER_SHARE] = {
+	[PrizeType.PLAYER_SHARE] = {
 		sortOrder = 22,
 		align = 'right',
 
@@ -407,7 +395,7 @@ BasePrizePool.prizeTypes = {
 			end
 		end,
 	},
-	[PRIZE_TYPE_CLUB_SHARE] = {
+	[PrizeType.CLUB_SHARE] = {
 		sortOrder = 24,
 		align = 'right',
 
@@ -424,7 +412,7 @@ BasePrizePool.prizeTypes = {
 			end
 		end,
 	},
-	[PRIZE_TYPE_FREETEXT] = {
+	[PrizeType.FREETEXT] = {
 		sortOrder = 60,
 		align = 'left',
 
@@ -489,17 +477,17 @@ function BasePrizePool:create()
 
 	if self:_hasBaseCurrency() then
 		self:setConfig('showBaseCurrency', true)
-		self:addPrize(PRIZE_TYPE_BASE_CURRENCY, 1, {roundPrecision = self.options.currencyRoundPrecision})
+		self:addPrize(PrizeType.BASE_CURRENCY, 1, {roundPrecision = self.options.currencyRoundPrecision})
 
 		if self.options.autoExchange then
 			local canConvertCurrency = function(prize)
-				return prize.type == PRIZE_TYPE_LOCAL_CURRENCY
+				return prize.type == PrizeType.LOCAL_CURRENCY
 			end
 			local hasLocalCurrency1 = Array.any(self.prizes, function(prize)
 				return canConvertCurrency(prize) and prize.index == 1
 			end)
 			local hasPercentage1 = Array.any(self.prizes, function(prize)
-				return prize.type == PRIZE_TYPE_PERCENTAGE and prize.index == 1
+				return prize.type == PrizeType.PERCENTAGE and prize.index == 1
 			end)
 
 			for _, placement in ipairs(self.placements) do
@@ -527,13 +515,13 @@ function BasePrizePool:_buildShareColumns()
 	-- Currency order is built explicitly (USD-first) because self.prizes is not yet
 	-- sorted at this point in create(), so _getCurrencies() would not be USD-first.
 	local localPrizes = Array.filter(self.prizes, function(prize)
-		return prize.type == PRIZE_TYPE_LOCAL_CURRENCY
+		return prize.type == PrizeType.LOCAL_CURRENCY
 	end)
 	Array.sortInPlaceBy(localPrizes, function(prize) return prize.index end)
 	local inputPrize = localPrizes[1]
 
 	local currencyEntries = WidgetUtil.collect(
-		{code = BASE_CURRENCY, totalKey = PRIZE_TYPE_BASE_CURRENCY .. 1},
+		{code = BASE_CURRENCY, totalKey = PrizeType.BASE_CURRENCY .. 1},
 		inputPrize and {code = inputPrize.data.currency, totalKey = inputPrize.id} or nil
 	)
 
@@ -542,9 +530,9 @@ function BasePrizePool:_buildShareColumns()
 	local roundPrecision = self.options.currencyRoundPrecision
 
 	Array.forEach(currencyEntries, function(entry, shareIndex)
-		self:addPrize(PRIZE_TYPE_PLAYER_SHARE, shareIndex,
+		self:addPrize(PrizeType.PLAYER_SHARE, shareIndex,
 			{currency = entry.code, roundPrecision = roundPrecision})
-		self:addPrize(PRIZE_TYPE_CLUB_SHARE, shareIndex,
+		self:addPrize(PrizeType.CLUB_SHARE, shareIndex,
 			{currency = entry.code, roundPrecision = roundPrecision, title = Logic.emptyOr(self.args.clubshare)})
 	end)
 
@@ -698,11 +686,11 @@ end
 ---@param prize BasePrizePoolPrize
 ---@return string?
 function BasePrizePool:_prizeCurrencyCode(prize)
-	if prize.type == PRIZE_TYPE_BASE_CURRENCY then
+	if prize.type == PrizeType.BASE_CURRENCY then
 		return BASE_CURRENCY
-	elseif prize.type == PRIZE_TYPE_LOCAL_CURRENCY
-		or prize.type == PRIZE_TYPE_PLAYER_SHARE
-		or prize.type == PRIZE_TYPE_CLUB_SHARE then
+	elseif prize.type == PrizeType.LOCAL_CURRENCY
+		or prize.type == PrizeType.PLAYER_SHARE
+		or prize.type == PrizeType.CLUB_SHARE then
 		return prize.data.currency
 	end
 	return nil
@@ -977,7 +965,10 @@ function BasePrizePool:_getPrizeSummaryText()
 	local displayText = {baseMoneyDisplay}
 
 	if tournamentCurrency and tournamentCurrency:upper() ~= BASE_CURRENCY then
-		local localMoneyRaw = Variables.varDefault(self.options.prizePoolVariable .. 'local', tba)
+		local localMoneyRaw = Variables.varDefault(
+			self.options.prizePoolVariable .. PrizePoolTypes.LOCAL_CURRENCY_VARIABLE_SUFFIX,
+			tba
+		)
 		local localMoneyDisplay = Currency.display(tournamentCurrency, localMoneyRaw, {formatValue = true})
 
 		table.insert(displayText, 1, localMoneyDisplay)
@@ -1024,7 +1015,7 @@ end
 ---@param prize BasePrizePoolPrize
 ---@return string
 function BasePrizePool._CurrencyConvertionText(prize)
-	local exchangeRate = BasePrizePool.prizeTypes[PRIZE_TYPE_LOCAL_CURRENCY].convertToBaseCurrency(
+	local exchangeRate = BasePrizePool.prizeTypes[PrizeType.LOCAL_CURRENCY].convertToBaseCurrency(
 		prize.data, 1, DateExt.getContextualDateOrNow()
 	)
 
@@ -1040,7 +1031,7 @@ function BasePrizePool:_hasBaseCurrency()
 	return (Array.any(self.placements, function (placement)
 		return placement.hasBaseCurrency or placement.hasPercentage
 	end)) or (self.options.autoExchange and Array.any(self.prizes, function (prize)
-		return prize.type == PRIZE_TYPE_LOCAL_CURRENCY
+		return prize.type == PrizeType.LOCAL_CURRENCY
 	end))
 end
 
