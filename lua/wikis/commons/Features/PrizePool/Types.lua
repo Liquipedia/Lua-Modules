@@ -38,7 +38,8 @@ local Types = {}
 
 ---@class PrizePoolTablePlacement
 ---@field placeCell VNode
----@field backgroundClass string?
+---@field statusName string? active special status of the slot
+---@field placeStart integer?
 ---@field opponents PrizePoolTableOpponent[]
 
 ---@class PrizePoolImportConfig

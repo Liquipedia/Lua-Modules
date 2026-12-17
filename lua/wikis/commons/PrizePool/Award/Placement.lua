@@ -134,9 +134,4 @@ function AwardPlacement:_getLpdbData(...)
 	return entries
 end
 
--- No BG for awards
-function AwardPlacement:getBackground()
-	return
-end
-
 return AwardPlacement

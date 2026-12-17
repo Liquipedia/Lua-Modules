@@ -613,7 +613,8 @@ function BasePrizePool:_tablePlacements()
 
 		table.insert(placements, {
 			placeCell = self:placeOrAwardCell(placement),
-			backgroundClass = placement:getBackground(),
+			statusName = placement:getActiveStatus(),
+			placeStart = placement.placeStart,
 			opponents = Array.map(placement.opponents, function(opponent)
 				local rewards = {}
 				for _, prize in ipairs(self.prizes) do

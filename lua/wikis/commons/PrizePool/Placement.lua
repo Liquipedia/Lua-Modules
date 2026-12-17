@@ -134,7 +134,7 @@ function Placement:create(lastPlacement)
 	end
 
 	assert(#self.opponents <= self.count,
-		'Placement: Too many opponents in place ' .. self:_displayPlace():gsub('&#045;', '-'))
+		'Placement: Too many opponents in place ' .. self:_lpdbValue())
 
 	return self
 end
@@ -241,39 +241,16 @@ function Placement:_getLpdbData(...)
 end
 
 --- The active special status; read from the class at call time, as wikis may replace the status table.
----@private
 ---@return string? statusName
 ---@return PrizePoolSpecialStatus? status
-function Placement:_activeStatus()
+function Placement:getActiveStatus()
 	return Place.activeStatus(Placement.specialStatuses, self.args)
 end
 
 ---@return string|number
 function Placement:_lpdbValue()
-	local _, status = self:_activeStatus()
+	local _, status = self:getActiveStatus()
 	return Place.lpdbValue(status, self.placeStart, self.placeEnd)
-end
-
----@return string?
-function Placement:_displayPlace()
-	local _, status = self:_activeStatus()
-	return Place.display(status, self.placeStart, self.placeEnd)
-end
-
----@return string?
-function Placement:getBackground()
-	return Place.backgroundClass(self:_activeStatus(), self.placeStart)
-end
-
----@return string?
-function Placement:getBadgeClass()
-	return Place.badgeClass(self:_activeStatus(), self.placeStart)
-end
-
----@return string?
-function Placement:getSpecialStatus()
-	local statusName = self:_activeStatus()
-	return statusName and statusName:lower() or nil
 end
 
 return Placement
