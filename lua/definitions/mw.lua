@@ -744,7 +744,14 @@ end
 ---@param pattern string?
 ---@param plain boolean?
 ---@return function
-function mw.text.gsplit(s, pattern, plain) end
+function mw.text.gsplit(s, pattern, plain)
+	local parts = mw.text.split(s, pattern, plain)
+	local index = 0
+	return function()
+		index = index + 1
+		return parts[index]
+	end
+end
 
 ---Generates an HTML-style tag for name.
 ---@param name string
