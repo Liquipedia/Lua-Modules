@@ -52,7 +52,7 @@ local CONTENT = {
 	},
 	rating = {
 		heading = 'Liquipedia Rating',
-		boxid = 1520,
+		boxid = MainPageLayoutUtil.BoxId.RANKINGS,
 		body = Html.Fragment{
 			children = {
 				RatingsDisplay.graph{id = 'rating'},

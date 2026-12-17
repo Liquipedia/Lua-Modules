@@ -37,6 +37,7 @@ insulate('Rankings', function()
 		local fromInjected = tostring(RatingWidget{
 			storageType = 'nope',
 			getRankings = getRankings,
+			dataProviderLogo = 'SAP_logo.svg',
 			teamLimit = 20,
 		})
 
