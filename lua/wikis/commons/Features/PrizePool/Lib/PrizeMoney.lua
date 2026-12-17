@@ -1,6 +1,6 @@
 ---
 -- @Liquipedia
--- page=Module:Features/PrizePool/Lib/Money
+-- page=Module:Features/PrizePool/Lib/PrizeMoney
 --
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
@@ -19,14 +19,14 @@ local PrizeType = PrizePoolTypes.PrizeType
 ---@field code string
 ---@field totalKey string prize id holding the total in this currency
 
-local Money = {}
+local PrizeMoney = {}
 
 --- An opponent's reward for a prize, falling back to the slot's.
 ---@param opponentRewards table
 ---@param slotRewards table
 ---@param prizeId string
 ---@return any
-function Money.reward(opponentRewards, slotRewards, prizeId)
+function PrizeMoney.reward(opponentRewards, slotRewards, prizeId)
 	return opponentRewards[prizeId] or slotRewards[prizeId]
 end
 
@@ -35,7 +35,7 @@ end
 ---@param x BasePrizePoolPrize
 ---@param y BasePrizePoolPrize
 ---@return boolean
-function Money.comparePrizes(prizeTypes, x, y)
+function PrizeMoney.comparePrizes(prizeTypes, x, y)
 	local sortX = prizeTypes[x.type].sortOrder
 	local sortY = prizeTypes[y.type].sortOrder
 	return sortX == sortY and x.index < y.index or sortX < sortY
@@ -44,7 +44,7 @@ end
 --- The currency of a money prize, nil for other prizes.
 ---@param prize BasePrizePoolPrize
 ---@return string?
-function Money.currencyCode(prize)
+function PrizeMoney.currencyCode(prize)
 	if prize.type == PrizeType.BASE_CURRENCY then
 		return BASE_CURRENCY
 	elseif prize.type == PrizeType.LOCAL_CURRENCY
@@ -58,11 +58,11 @@ end
 --- Ordered, distinct currency codes used by the money prizes.
 ---@param prizes BasePrizePoolPrize[]
 ---@return string[]
-function Money.currencies(prizes)
+function PrizeMoney.currencies(prizes)
 	local currencies = {}
 	local seen = {}
 	for _, prize in ipairs(prizes) do
-		local code = Money.currencyCode(prize)
+		local code = PrizeMoney.currencyCode(prize)
 		if code and not seen[code] then
 			seen[code] = true
 			table.insert(currencies, code)
@@ -77,7 +77,7 @@ end
 ---@param prizes BasePrizePoolPrize[]
 ---@param autoExchange boolean
 ---@return boolean
-function Money.hasBaseCurrency(placements, prizes, autoExchange)
+function PrizeMoney.hasBaseCurrency(placements, prizes, autoExchange)
 	return (Array.any(placements, function (placement)
 		return placement.hasBaseCurrency or placement.hasPercentage or false
 	end)) or (autoExchange and Array.any(prizes, function (prize)
@@ -92,7 +92,7 @@ end
 ---@return PrizePoolShareEntry[] entries
 ---@return string inputCode currency the player share is entered in
 ---@return table? localData currency data of the input currency, if it is not the base currency
-function Money.sharePlan(prizes)
+function PrizeMoney.sharePlan(prizes)
 	local localPrizes = Array.filter(prizes, function(prize)
 		return prize.type == PrizeType.LOCAL_CURRENCY
 	end)
@@ -113,9 +113,9 @@ end
 ---@param slotRewards table
 ---@param prizePoolMoney number
 ---@return number?
-function Money.fromPercentage(opponentRewards, slotRewards, prizePoolMoney)
+function PrizeMoney.fromPercentage(opponentRewards, slotRewards, prizePoolMoney)
 	local function reward(prizeId)
-		return Money.reward(opponentRewards, slotRewards, prizeId)
+		return PrizeMoney.reward(opponentRewards, slotRewards, prizeId)
 	end
 
 	if reward(PrizeType.BASE_CURRENCY .. 1) or reward(PrizeType.LOCAL_CURRENCY .. 1)
@@ -133,15 +133,15 @@ end
 ---@param convert fun(prize: BasePrizePoolPrize, amount: number): number
 ---@return number? baseReward
 ---@return boolean converted whether any local reward was converted
-function Money.baseFromLocal(opponentRewards, slotRewards, localPrizes, convert)
-	if Money.reward(opponentRewards, slotRewards, PrizeType.BASE_CURRENCY .. 1) then
+function PrizeMoney.baseFromLocal(opponentRewards, slotRewards, localPrizes, convert)
+	if PrizeMoney.reward(opponentRewards, slotRewards, PrizeType.BASE_CURRENCY .. 1) then
 		return nil, false
 	end
 
 	local baseReward = 0
 	local converted = false
 	Array.forEach(localPrizes, function(prize)
-		local localMoney = Money.reward(opponentRewards, slotRewards, prize.id)
+		local localMoney = PrizeMoney.reward(opponentRewards, slotRewards, prize.id)
 
 		if not localMoney or localMoney <= 0 then
 			return
@@ -164,11 +164,11 @@ end
 ---@param inputCode string
 ---@param convertToBase (fun(amount: number): number)?
 ---@return table<string, number>
-function Money.shares(opponentRewards, slotRewards, playerShare, entries, inputCode, convertToBase)
+function PrizeMoney.shares(opponentRewards, slotRewards, playerShare, entries, inputCode, convertToBase)
 	local shares = {}
 
 	Array.forEach(entries, function(entry)
-		local total = tonumber(Money.reward(opponentRewards, slotRewards, entry.totalKey))
+		local total = tonumber(PrizeMoney.reward(opponentRewards, slotRewards, entry.totalKey))
 		if not total or total <= 0 then
 			return
 		end
@@ -190,4 +190,4 @@ function Money.shares(opponentRewards, slotRewards, playerShare, entries, inputC
 	return shares
 end
 
-return Money
+return PrizeMoney
