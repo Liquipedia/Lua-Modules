@@ -12,6 +12,7 @@ local Array = Lua.import('Module:Array')
 local FnUtil = Lua.import('Module:FnUtil')
 local Logic = Lua.import('Module:Logic')
 local Map = Lua.import('Module:Map')
+local Table = Lua.import('Module:Table')
 local VodLink = Lua.import('Module:VodLink')
 
 local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
@@ -106,7 +107,9 @@ function MatchSummary.createDefaultBody(match, CustomMatchSummary, options)
 			nodes = Array.map(sets, function(set)
 				return MatchSummaryWidgets.GamesContainer{
 					gamesSectionName = set.header or ('Set ' .. set.subgroup),
-					gamesSectionResult = MatchSummaryWidgets.SetHeader{set = set},
+					gamesSectionResult = MatchSummaryWidgets.SetHeader{
+						set = Table.merge(set, {games = Array.filter(set.games, gameFilterFunction)}),
+					},
 					children = Array.map(set.games, function(game, gameIndex)
 						if not gameFilterFunction(game) then
 							return
@@ -131,7 +134,7 @@ function MatchSummary.createDefaultBody(match, CustomMatchSummary, options)
 		nodes = Array.map(match.games, createGame)
 	end
 
-	nodes = MatchSummary._createBodyWithDetail(match, nodes, GameDetail, options)
+	nodes = MatchSummary._createBodyWithDetail(match, nodes, GameDetail, options, CustomMatchSummary.gameFilter)
 
 	return WidgetUtil.collect(
 		nodes,
@@ -148,8 +151,9 @@ end
 ---@param overview? Renderable|Renderable[]
 ---@param gameDetail? fun(game: MatchGroupUtilGame, index: integer): Renderable?
 ---@param options MatchSummaryOptions
+---@param gameFilter? fun(game: MatchGroupUtilGame): boolean
 ---@return Renderable|Renderable[]?
-function MatchSummary._createBodyWithDetail(match, overview, gameDetail, options)
+function MatchSummary._createBodyWithDetail(match, overview, gameDetail, options, gameFilter)
 	if gameDetail == nil then
 		return overview
 	end
@@ -185,6 +189,9 @@ function MatchSummary._createBodyWithDetail(match, overview, gameDetail, options
 	}
 
 	Array.forEach(match.games, function (game, index)
+		if gameFilter and not gameFilter(game) then
+			return
+		end
 		local gameDetailDisplay = gameDetail(game, index)
 		if gameDetailDisplay == nil then
 			return
