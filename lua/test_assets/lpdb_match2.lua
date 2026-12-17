@@ -1,8 +1,8 @@
 --- Triple Comment to Enable our LLS Plugin
 
 --[[
-Sample match2 records originally created for the match ticker card snapshot.
-Records only include fields that are relevant to the snapshot generation.
+Sample match2 records for the match ticker card snapshots and the prize pool import.
+Records only include fields that are relevant to those tests.
 ]]
 ---@diagnostic disable: missing-fields
 
@@ -251,13 +251,49 @@ local completedBattleRoyale = matchRecord{
 	},
 }
 
---- In display order.
----@type match2[]
+---@param matchId string
+---@param winner integer
+---@param names string[]
+---@param bracketData table?
+---@return match2
+local function soloBracketMatch(matchId, winner, names, bracketData)
+	local function opponent(index)
+		local won = winner == index
+		return playerOpponent({{name = names[index]}}, {
+			score = won and 2 or 0, status = 'S', placement = won and 1 or 2, extradata = {},
+		})
+	end
+	return matchRecord{
+		match2id = matchId,
+		date = '2024-01-05 12:00:00',
+		dateexact = '1',
+		finished = '1',
+		winner = tostring(winner),
+		bestof = '3',
+		mode = 'solo',
+		extradata = {},
+		match2bracketdata = bracketData or {type = 'bracket'},
+		match2opponents = {opponent(1), opponent(2)},
+	}
+end
+
+--- A four player single elimination bracket with a third place match.
+local importBracket = {
+	soloBracketMatch('IMPORTTEST_R01-M001', 1, {'Serral', 'Reynor'}),
+	soloBracketMatch('IMPORTTEST_R01-M002', 2, {'Clem', 'Maru'}),
+	soloBracketMatch('IMPORTTEST_R02-M001', 1, {'Serral', 'Maru'}, {
+		type = 'bracket',
+		header = 'Final',
+		thirdplace = 'IMPORTTEST_RxMTP',
+		lowerMatchIds = {'IMPORTTEST_R01-M001', 'IMPORTTEST_R01-M002'},
+	}),
+	soloBracketMatch('IMPORTTEST_RxMTP', 2, {'Reynor', 'Clem'}, {type = 'bracket', header = 'Third Place'}),
+}
+
+--- Ticker records are in display order.
+---@type table<string, match2[]>
 return {
-	teamVsTeam,
-	playerVsPlayer,
-	duoVsDuo,
-	upcomingTeamVsTeam,
-	upcomingBattleRoyale,
-	completedBattleRoyale,
+	matchTicker = {teamVsTeam, playerVsPlayer, duoVsDuo, upcomingTeamVsTeam},
+	matchTickerFfa = {upcomingBattleRoyale, completedBattleRoyale},
+	prizePoolImport = importBracket,
 }
