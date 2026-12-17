@@ -19,6 +19,23 @@ local Types = {}
 ---@field additionalData table?
 ---@field date osdate|osdateparam|string?
 
+---@class PrizePoolTableColumn
+---@field prize BasePrizePoolPrize
+---@field headerDisplay fun(data: table): VNode
+---@field rowDisplay fun(headerData: table, value: any): VNode?
+---@field align ('left'|'right'|'center')?
+---@field mergeDisplayColumns boolean?
+---@field toggleIndex integer? currency toggle area of the column, if the table has a currency switch
+
+---@class PrizePoolTableOpponent
+---@field opponentData standardOpponent
+---@field rewards table<string, any> reward per prize id
+
+---@class PrizePoolTablePlacement
+---@field placeCell VNode
+---@field backgroundClass string?
+---@field opponents PrizePoolTableOpponent[]
+
 ---@class PrizePoolImportConfig
 ---@field ignoreNonScoreEliminations boolean
 ---@field importLimit integer

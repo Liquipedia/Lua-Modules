@@ -19,10 +19,7 @@ local Placement = Lua.import('Module:PrizePool/Placement')
 local TeamTemplate = Lua.import('Module:TeamTemplate')
 local Opponent = Lua.import('Module:Opponent/Custom')
 
-local Html = Lua.import('Module:Widget/Html')
-local Span = Html.Span
-local TableWidgets = Lua.import('Module:Widget/Table2/All')
-local TableCell = TableWidgets.Cell
+local PlaceCell = Lua.import('Module:Features/PrizePool/Components/PlaceCell')
 
 ---@class PrizePool: BasePrizePool
 ---@operator call(...): PrizePool
@@ -50,17 +47,11 @@ end
 
 ---@protected
 ---@param placement PrizePoolPlacement
----@return Renderable
+---@return VNode
 function PrizePool:placeOrAwardCell(placement)
-	local badgeClass = placement:getBadgeClass()
-	local placeDisplay = placement:_displayPlace()
-	local content = badgeClass
-		and Span{classes = {'prizepooltable-badge', badgeClass}, children = placeDisplay}
-		or placeDisplay
-
-	return TableCell{
-		children = {content},
-		classes = {'prizepooltable-place'},
+	return PlaceCell{
+		placeDisplay = placement:_displayPlace(),
+		badgeClass = placement:getBadgeClass(),
 		rowspan = #placement.opponents,
 	}
 end
