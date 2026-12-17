@@ -295,7 +295,7 @@ end
 ---@param spec MatchGroupsSpec
 ---@return table
 function TournamentStructure.fetchGroupTables(spec)
-	local pageData = Array.flatten(Array.map(spec.pageNames, function(pageName, groupIndex)
+	local pageData = Array.flatMap(spec.pageNames, function(pageName, groupIndex)
 		return Array.map(
 			TournamentStructure.fetchGroupsFromFilter(TournamentStructure.getPageNamesFilter('standingstable', pageName)),
 			function(standingsGroup)
@@ -303,7 +303,7 @@ function TournamentStructure.fetchGroupTables(spec)
 				return standingsGroup
 			end
 		)
-	end))
+	end)
 
 	local groups = Array.filter(pageData, Table.isNotEmpty)
 
@@ -421,7 +421,7 @@ function TournamentStructure.fetchBrackets(spec)
 			return TournamentStructure.fetchBracketsFromFilter(TournamentStructure.getMatchGroupFilter(matchGroupId))
 		end)
 
-	local pageData = Array.flatten(Array.map(spec.pageNames, function(pageName, stageIndex)
+	local pageData = Array.flatMap(spec.pageNames, function(pageName, stageIndex)
 		local groupedData = Array.groupBy(Array.map(
 			TournamentStructure.fetchBracketsFromFilter(TournamentStructure.getPageNamesFilter('bracket', pageName)),
 			function(bracketMatch)
@@ -433,7 +433,7 @@ function TournamentStructure.fetchBrackets(spec)
 			end
 		)
 		return groupedData
-	end))
+	end)
 
 	return Array.extend(idData, pageData)
 end
