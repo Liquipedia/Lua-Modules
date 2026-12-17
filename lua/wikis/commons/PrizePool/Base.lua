@@ -17,7 +17,6 @@ local MathUtil = Lua.import('Module:MathUtil')
 local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
 local Tournament = Lua.import('Module:Tournament')
-local Variables = Lua.import('Module:Variables')
 
 local Currency = Lua.import('Module:Currency')
 local LpdbInjector = Lua.import('Module:Lpdb/Injector')
@@ -27,6 +26,7 @@ local Opponent = Lua.import('Module:Opponent/Custom')
 local ParseInput = Lua.import('Module:Features/PrizePool/Lib/ParseInput')
 local PrizeMoney = Lua.import('Module:Features/PrizePool/Lib/PrizeMoney')
 local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
+local PageContext = Lua.import('Module:Features/PrizePool/Api/PageContext')
 local Store = Lua.import('Module:Features/PrizePool/Api/Store')
 local PrizeType = PrizePoolTypes.PrizeType
 
@@ -126,7 +126,7 @@ BasePrizePool.config = {
 	lpdbPrefix = {
 		default = '',
 		read = function(args)
-			return args.lpdb_prefix or Variables.varDefault('lpdb_prefix')
+			return args.lpdb_prefix or PageContext.lpdbPrefix()
 		end
 	},
 	fillPlaceRange = {
@@ -170,7 +170,7 @@ BasePrizePool.prizeTypes = {
 
 			local currencyRate = Currency.getExchangeRate{
 				currency = currencyData.code,
-				currencyRate = Variables.varDefault('exchangerate_' .. currencyData.code),
+				currencyRate = PageContext.exchangeRate(currencyData.code),
 				date = prizePool.date,
 				setVariables = true,
 			}
@@ -506,7 +506,7 @@ function BasePrizePool:_shouldDisplayPrizeSummary()
 		return false
 	end
 
-	local baseMoney = tonumber(Variables.varDefault(self.options.prizePoolVariable .. BASE_CURRENCY:lower()))
+	local baseMoney = tonumber(PageContext.prizePoolAmount(self.options.prizePoolVariable, BASE_CURRENCY:lower()))
 	-- if we have currency conversion (i.e. entered `localcurrency`) or entered usd values display it
 	-- if we have baseMoney being not 0 display it
 	-- if we have unset baseMoney display it (usually TBA/TBD case)
@@ -570,12 +570,9 @@ function BasePrizePool:_buildTable(isAward)
 		return prizePoolTable
 	end
 
-	local switchGroupId = (tonumber(Variables.varDefault('prizePoolCurrencySwitchGroupId')) or 0) + 1
-	Variables.varDefine('prizePoolCurrencySwitchGroupId', switchGroupId)
-
 	return CurrencySwitch{
 		currencies = currencies,
-		switchGroupId = switchGroupId,
+		switchGroupId = PageContext.nextCurrencySwitchGroupId(),
 		children = prizePoolTable,
 	}
 end
@@ -675,9 +672,11 @@ end
 ---@return VNode
 function BasePrizePool:_buildPrizeSummary()
 	return Summary{
-		baseMoney = Variables.varDefault(self.options.prizePoolVariable .. BASE_CURRENCY:lower()),
-		localMoney = Variables.varDefault(self.options.prizePoolVariable .. PrizePoolTypes.LOCAL_CURRENCY_VARIABLE_SUFFIX),
-		localCurrency = Variables.varDefault('tournament_currency'),
+		baseMoney = PageContext.prizePoolAmount(self.options.prizePoolVariable, BASE_CURRENCY:lower()),
+		localMoney = PageContext.prizePoolAmount(
+			self.options.prizePoolVariable, PrizePoolTypes.LOCAL_CURRENCY_VARIABLE_SUFFIX
+		),
+		localCurrency = PageContext.tournamentCurrency(),
 	}
 end
 
@@ -700,7 +699,7 @@ function BasePrizePool:_buildExchangeInfo()
 	end)
 
 	return ExchangeInfo{
-		providerTitle = Variables.varDefault('tournament_currency_text'),
+		providerTitle = PageContext.exchangeRateProvider(),
 		-- The exchange date should not be in the future, as the extension uses the current date for those.
 		timestamp = math.min(DateExt.getCurrentTimestamp(), DateExt.readTimestamp(self.date)),
 		rates = rates,
