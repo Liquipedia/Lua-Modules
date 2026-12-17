@@ -9,7 +9,7 @@ Author(s): Elysienna
 	margin-bottom: 1.5rem;
 	overflow-x: auto;
 
-	@media ( min-width: 1440px ) {
+	@media ( width >= $breakpoint-medium-desktop ) {
 		padding: 0.75rem 0;
 	}
 
@@ -37,7 +37,7 @@ Author(s): Elysienna
 		cursor: pointer;
 		border: 0.0625rem solid rgba( 0, 0, 0, 0.2 );
 
-		@media ( max-width: 767px ) {
+		@media ( width < $breakpoint-tablet ) {
 			font-size: 0.75rem;
 		}
 

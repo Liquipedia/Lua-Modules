@@ -117,6 +117,15 @@ function WikiCopyPaste.getFfaOpponent(mode, mapCount)
 		return '{{SoloOpponent||flag=' .. mapScores .. '}}'
 	elseif mode == Opponent.team then
 		return '{{TeamOpponent|' .. mapScores .. '}}'
+	elseif Opponent.typeIsParty(mode) then
+		local partySize = Opponent.partySize(mode)
+		---@cast partySize -nil
+		local parts = {'{{' .. mw.getContentLanguage():ucfirst(mode) .. 'Opponent'}
+		Array.forEach(Array.range(1, partySize), function(playerIndex)
+			local prefix = '|p' .. playerIndex
+			Array.appendWith(parts, prefix .. '=', prefix .. 'flag=')
+		end)
+		return table.concat(Array.append(parts, mapScores .. '}}'))
 	elseif mode == Opponent.literal then
 		return '{{Literal|}}'
 	end

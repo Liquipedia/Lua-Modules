@@ -28,9 +28,6 @@ Widgets.ShopMerch = Lua.import('Module:Widget/Infobox/ShopMerch')
 Widgets.Title = Lua.import('Module:Widget/Infobox/Title')
 Widgets.Venue = Lua.import('Module:Widget/Infobox/Venue')
 
---- Data Table Widgets (html-table)
-Widgets.DataTable = Lua.import('Module:Widget/Basic/DataTable')
-
 --- Base Html Widgets
 local Html = Lua.import('Module:Widget/Html')
 Widgets.Div = Html.Div

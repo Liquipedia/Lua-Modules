@@ -3,7 +3,7 @@
 	grid-template-columns: 1fr;
 	gap: 1rem;
 
-	@media ( min-width: 768px ) {
+	@media ( width >= $breakpoint-tablet ) {
 		grid-template-columns: 1fr 1fr;
 	}
 
@@ -88,15 +88,15 @@
 				padding: calc( #{$_gutterx} * 0.5 );
 				margin-bottom: 0;
 
-				@media ( min-width: 576px ) {
+				@media ( width >= $breakpoint-large-phone ) {
 					width: calc( 100% / 4 );
 				}
 
-				@media ( min-width: 768px ) {
+				@media ( width >= $breakpoint-tablet ) {
 					width: calc( 100% / 6 );
 				}
 
-				@media ( min-width: 1024px ) {
+				@media ( width >= $breakpoint-small-desktop ) {
 					width: calc( 100% / 8 );
 				}
 			}

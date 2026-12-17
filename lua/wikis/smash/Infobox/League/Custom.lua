@@ -69,6 +69,7 @@ function CustomLeague.run(frame)
 	-- Clean numeric inputs
 	args.prizepool = CustomLeague._cleanNumericInput(args.prizepool)
 	args.doublesprizepool = CustomLeague._cleanNumericInput(args.doublesprizepool)
+	args.doublesprizepoolusd = CustomLeague._cleanNumericInput(args.doublesprizepoolusd)
 	args.player_number = CustomLeague._cleanNumericInput(args.player_number)
 	args.doubles_number = CustomLeague._cleanNumericInput(args.doubles_number)
 	args.singlesfee = CustomLeague._cleanNumericInput(args.singlesfee)
@@ -272,6 +273,7 @@ function CustomLeague:defineCustomPageVariables(args)
 	Variables.varDefine('doubles_entrants', args.doubles_number)
 	Variables.varDefine('doublesprizepool', args.doublesprizepool)
 	Variables.varDefine('doublesprizepoolusd', args.doublesprizepoolusd)
+	Variables.varDefine('doublesprizepoollocal', args.doublesprizepool)
 	Variables.varDefine('notranked', args.notranked)
 
 	-- Legacy vars
@@ -371,7 +373,7 @@ function CustomLeague:_currencyConversion(localPrize, currency, exchangeDate)
 end
 
 --- Removes commas from a string
----@param value string?
+---@param value string|number?
 ---@return string?
 function CustomLeague._cleanNumericInput(value)
 	if Logic.isEmpty(value) then
@@ -379,7 +381,7 @@ function CustomLeague._cleanNumericInput(value)
 	end
 	---@cast value -nil
 
-	return (string.gsub(value, ',', ''))
+	return (string.gsub(tostring(value), ',', ''))
 end
 
 --- @param widgets Renderable[]

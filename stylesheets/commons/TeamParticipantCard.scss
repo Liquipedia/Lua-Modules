@@ -34,7 +34,7 @@ $hover-selector: '[data-switch-group="team-cards-hover-roster"]';
 .switch-toggle-container:has(#{ $compact-selector }) {
 	display: none;
 
-	@media ( min-width: 768px ) {
+	@media ( width >= $breakpoint-tablet ) {
 		display: flex;
 	}
 }
@@ -42,7 +42,7 @@ $hover-selector: '[data-switch-group="team-cards-hover-roster"]';
 .switch-toggle-container:has( #{ $hover-selector } ) {
 	display: none;
 
-	@media ( min-width: 768px ) and ( hover: hover ) and ( pointer: fine ) {
+	@media ( width >= $breakpoint-tablet ) and ( hover: hover ) and ( pointer: fine ) {
 		display: flex;
 	}
 }
@@ -68,7 +68,7 @@ $hover-selector: '[data-switch-group="team-cards-hover-roster"]';
 	gap: 0.25rem;
 	grid-template-columns: repeat( auto-fill, minmax( $participant-card-min-width, 1fr ) );
 
-	@media ( min-width: 1024px ) {
+	@media ( width >= $breakpoint-small-desktop ) {
 		gap: 0.5rem;
 	}
 }
@@ -155,7 +155,7 @@ table .team-participant__grid {
 					$participant-icon-size-expanded
 				);
 
-				@media ( max-width: 767px ) {
+				@media ( width < $breakpoint-tablet ) {
 					@include set-participant-icon-size(
 						$participant-icon-wrapper-size-mobile,
 						$participant-icon-size-mobile
@@ -257,7 +257,7 @@ table .team-participant__grid {
 		}
 	}
 
-	@media ( min-width: 768px ) {
+	@media ( width >= $breakpoint-tablet ) {
 		&__header {
 			position: relative;
 			flex-direction: column;
@@ -490,7 +490,7 @@ body:has( .switch-toggle-active#{ $compact-selector } ) {
 						$participant-icon-size-compact
 					);
 
-					@media ( max-width: 767px ) {
+					@media ( width < $breakpoint-tablet ) {
 						@include set-participant-icon-size(
 							$participant-icon-wrapper-size-mobile,
 							$participant-icon-size-mobile

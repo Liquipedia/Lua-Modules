@@ -8,7 +8,7 @@
 		--carousel-fade-color-default: var( --clr-background, #121212 );
 	}
 
-	@media ( min-width: 1024px ) {
+	@media ( width >= $breakpoint-small-desktop ) {
 		--carousel-face-width: 5rem;
 	}
 
@@ -73,7 +73,7 @@
 		&--left {
 			left: 0;
 
-			@media ( min-width: 1024px ) {
+			@media ( width >= $breakpoint-small-desktop ) {
 				left: 1.25rem;
 			}
 		}
@@ -81,7 +81,7 @@
 		&--right {
 			right: 0;
 
-			@media ( min-width: 1024px ) {
+			@media ( width >= $breakpoint-small-desktop ) {
 				right: 1.25rem;
 			}
 		}

@@ -315,7 +315,7 @@ Author(s): Elysienna, Nadox
 		}
 
 		// Single column on small screens (same breakpoint as .mobile-only)
-		@media ( max-width: 600px ) {
+		@media ( width < $breakpoint-large-phone ) {
 			width: 100%;
 			border-right: 0;
 			border-bottom: 1px solid var( --filter-popover-divider-color );

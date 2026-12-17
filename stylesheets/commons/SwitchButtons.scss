@@ -95,7 +95,7 @@
 				border-radius: 0.5rem;
 			}
 
-			@media ( max-width: 1023px ) {
+			@media ( width < $breakpoint-small-desktop ) {
 				border-radius: 0.625rem;
 			}
 		}
@@ -167,7 +167,7 @@
 			border-radius: 0.25rem;
 		}
 
-		@media ( max-width: 1023px ) {
+		@media ( width < $breakpoint-small-desktop ) {
 			&.switch-pill-small .switch-pill-option,
 			&.switch-pill-extrasmall .switch-pill-option {
 				font-size: 0.875rem;

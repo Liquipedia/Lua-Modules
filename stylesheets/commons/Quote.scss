@@ -30,7 +30,7 @@ blockquote.quote {
 		text-align: right;
 	}
 
-	@media ( max-width: 767px ) {
+	@media ( width < $breakpoint-tablet ) {
 		padding: 15px 30px;
 
 		&::before {

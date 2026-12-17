@@ -43,17 +43,6 @@ function MatchFunctions.calculateMatchScore(maps)
 	return FnUtil.curry(MatchGroupInputUtil.computeMatchScoreFromMapWinners, maps)
 end
 
----@param match table
----@param games table[]
----@param opponents MGIParsedOpponent[]
----@return table
-function MatchFunctions.getExtraData(match, games, opponents)
-	return {
-		mapveto = MatchGroupInputUtil.getMapVeto(match),
-		mvp = MatchGroupInputUtil.readMvp(match, opponents),
-	}
-end
-
 --
 -- map related functions
 --
@@ -102,18 +91,7 @@ function MapFunctions._cleanWeaponName(weaponRaw)
 	return assert(WeaponNames[string.lower(weaponRaw)], 'Unsupported weapon input: ' .. weaponRaw)
 end
 
----@param map table
----@return fun(opponentIndex: integer): integer?
-function MapFunctions.calculateMapScore(map)
-	local winner = tonumber(map.winner)
-	return function(opponentIndex)
-		-- TODO Better to check if map has started, rather than finished, for a more correct handling
-		if not winner then
-			return
-		end
-		return winner == opponentIndex and 1 or 0
-	end
-end
+MapFunctions.calculateMapScore = MatchGroupInputUtil.computeMapScoreFromWinner
 
 ---@param props {walkover: string|integer?, winner: string|integer?, score: string|integer?, opponentIndex: integer}
 ---@param autoScore? fun(opponentIndex: integer): integer?

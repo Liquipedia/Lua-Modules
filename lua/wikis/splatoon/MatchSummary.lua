@@ -12,13 +12,22 @@ local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 local Operator = Lua.import('Module:Operator')
 local WeaponIcon = Lua.import('Module:WeaponIcon')
 
+local MatchSummary = Lua.import('Module:MatchSummary/Base')
+
 local Html = Lua.import('Module:Widget/Html')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
-local MatchSummary = Lua.import('Module:MatchSummary/Base')
-local WidgetUtil = Lua.import('Module:Widget/Util')
 
+---@class SplatoonMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+local GameRowComponentProps = {
+	createGameOverview = MatchSummaryWidgets.GameRow.mapAndModeDisplay,
+}
 
-local CustomMatchSummary = {}
+local SplatoonMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+
+---@class SplatoonMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = SplatoonMatchSummaryGameRow,
+}
 
 ---@param args table
 ---@return Renderable
@@ -27,58 +36,41 @@ function CustomMatchSummary.getByMatchId(args)
 end
 
 ---@param game MatchGroupUtilGame
----@param gameIndex integer
----@return Renderable?
-function CustomMatchSummary.createGame(game, gameIndex)
-	if not game.map then
-		return
+---@return boolean
+function CustomMatchSummary.gameFilter(game)
+	return game.map ~= nil
+end
+
+---@param props MatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return Renderable[]
+function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
+	local game = props.game
+	local opponent = game.opponents[opponentIndex] or {}
+
+	---@type string|integer
+	local score = opponent.score
+	if score and game.mode == 'turf war' then
+		score = score .. '%'
 	end
 
-	local function makeTeamSection(opponentIndex)
-		local opponent = game.opponents[opponentIndex] or {}
-		local weaponsData = Array.map(opponent.players or {}, Operator.property('weapon'))
-
-		---@type string|integer
-		local score = opponent.score
-		if score and game.mode == 'turf war' then
-			score = score .. '%'
-		end
-		local scoreDisplay = DisplayHelper.MapScore({score = score}, game.status)
-
-		return {
-			CustomMatchSummary._createWeaponsDisplay{
-				data = weaponsData,
-				flip = (opponentIndex == 2),
-				game = game.game
-			},
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = opponentIndex},
-			Html.Div{
-				css = {['min-width'] = '24px', ['text-align'] = 'center'},
-				children = scoreDisplay,
-			}
+	return {
+		GameRowComponentProps._createWeaponsDisplay{
+			data = Array.map(opponent.players or {}, Operator.property('weapon')),
+			flip = opponentIndex == 2,
+			game = game.game
+		},
+		Html.Div{
+			css = {['min-width'] = '24px', ['text-align'] = 'center'},
+			children = DisplayHelper.MapScore({score = score}, game.status),
 		}
-	end
-
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game'},
-		children = WidgetUtil.collect(
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(1)},
-			MatchSummaryWidgets.GameCenter{
-				css = {
-					width = '100px',
-					['text-overflow'] = 'ellipsis',
-				},
-				children = DisplayHelper.MapAndMode(game)
-			},
-			MatchSummaryWidgets.GameTeamWrapper{children = makeTeamSection(2), flipped = true},
-			MatchSummaryWidgets.GameComment{children = game.comment}
-		)
 	}
 end
 
+---@private
 ---@param props {data: string[], flip: boolean, game: string}
 ---@return VNode
-function CustomMatchSummary._createWeaponsDisplay(props)
+function GameRowComponentProps._createWeaponsDisplay(props)
 	local weaponIcons = Array.map(props.data, function(weapon)
 		return Html.Div{
 			classes = {'brkts-champion-icon'},
@@ -94,13 +86,8 @@ function CustomMatchSummary._createWeaponsDisplay(props)
 		weaponIcons = Array.reverse(weaponIcons)
 	end
 
-	local classes = {'brkts-popup-body-element-thumbs'}
-	if props.flip then
-		table.insert(classes, 'brkts-popup-body-element-thumbs-right')
-	end
-
 	return Html.Div{
-		classes = classes,
+		classes = {'brkts-popup-body-element-thumbs', props.flip and 'brkts-popup-body-element-thumbs-right' or nil},
 		children = weaponIcons
 	}
 end

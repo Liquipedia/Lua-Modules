@@ -16,6 +16,7 @@ local TeamTemplate = Lua.import('Module:TeamTemplate')
 
 local Component = Lua.import('Module:Widget/Component')
 local Html = Lua.import('Module:Widget/Html')
+local RevealButton = Lua.import('Module:Widget/Match/Ticker/RevealButton')
 local Trophy = Lua.import('Module:Widget/Match/Summary/Ffa/Trophy')
 local Div = Html.Div
 
@@ -77,7 +78,10 @@ function FFAMatchTickerCardOpponents.buildFfaMatchResultsDisplay(match)
 
 	return Div {
 		classes = { 'match-ticker-card__results-ffa' },
-		children = positionRows
+		children = WidgetUtil.collect(
+			positionRows,
+			#positionRows > 0 and RevealButton{label = 'View results'} or nil
+		)
 	}
 end
 

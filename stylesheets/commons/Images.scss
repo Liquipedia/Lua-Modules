@@ -36,7 +36,7 @@ div.thumbinner {
 	margin: 0;
 }
 
-@media ( max-width: 575.98px ) {
+@media ( width < $breakpoint-large-phone ) {
 	div.tright,
 	div.floatright,
 	table.floatright {

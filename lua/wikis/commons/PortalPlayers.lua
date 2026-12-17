@@ -234,6 +234,7 @@ function PortalPlayers:buildCountryTable(args)
 	local isPlayer = args.isPlayer
 
 	return TableWidgets.Table{
+		striped = false,
 		css = {width = self.width},
 		tableClasses = {'collapsible', not isPlayer and 'collapsed' or nil},
 		columns = self:columns(),
