@@ -25,6 +25,7 @@ local LpdbInjector = Lua.import('Module:Lpdb/Injector')
 
 local Opponent = Lua.import('Module:Opponent/Custom')
 
+local ParseInput = Lua.import('Module:Features/PrizePool/Lib/ParseInput')
 local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
 local PrizeType = PrizePoolTypes.PrizeType
 
@@ -155,7 +156,7 @@ BasePrizePool.prizeTypes = {
 
 		row = BASE_CURRENCY:lower() .. 'prize',
 		rowParse = function (placement, input, context, index)
-			return BasePrizePool._parseInteger(input)
+			return ParseInput.readNumeric(input)
 		end,
 		rowDisplay = PrizeCells[PrizeType.BASE_CURRENCY].content,
 	},
@@ -186,7 +187,7 @@ BasePrizePool.prizeTypes = {
 
 		row = 'localprize',
 		rowParse = function (placement, input, context, index)
-			return BasePrizePool._parseInteger(input)
+			return ParseInput.readNumeric(input)
 		end,
 		rowDisplay = PrizeCells[PrizeType.LOCAL_CURRENCY].content,
 
@@ -216,7 +217,7 @@ BasePrizePool.prizeTypes = {
 
 		row = 'percentage',
 		rowParse = function (placement, input, context, index)
-			local value = BasePrizePool._parseInteger(input)
+			local value = ParseInput.readNumeric(input)
 			if value then
 				placement.hasPercentage = true
 			end
@@ -274,7 +275,7 @@ BasePrizePool.prizeTypes = {
 
 		row = 'points',
 		rowParse = function (placement, input, context, index)
-			return BasePrizePool._parseInteger(input)
+			return ParseInput.readNumeric(input)
 		end,
 		rowDisplay = PrizeCells[PrizeType.POINTS].content,
 	},
@@ -288,7 +289,7 @@ BasePrizePool.prizeTypes = {
 		--- PLAYER_SHARE columns are derived from it later in _setSharesFromPlayerShare.
 		row = 'playershare',
 		rowParse = function (placement, input, context, index)
-			return BasePrizePool._parseInteger(input)
+			return ParseInput.readNumeric(input)
 		end,
 		rowDisplay = PrizeCells[PrizeType.PLAYER_SHARE].content,
 	},
@@ -758,18 +759,6 @@ function BasePrizePool:_hasBaseCurrency()
 	end)) or (self.options.autoExchange and Array.any(self.prizes, function (prize)
 		return prize.type == PrizeType.LOCAL_CURRENCY
 	end))
-end
-
---- Remove all non-numeric characters from an input and changes it to a number.
--- Most commonly used on money inputs, as they often contain , or .
----@param input number|string
----@return number?
-function BasePrizePool._parseInteger(input)
-	if type(input) == 'number' then
-		return input
-	elseif type(input) == 'string' then
-		return tonumber((input:gsub('[^%d.]', '')))
-	end
 end
 
 --- Asserts that an Opponent Struct is valid and has a valid type

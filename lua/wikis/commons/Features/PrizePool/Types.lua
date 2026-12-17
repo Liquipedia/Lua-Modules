@@ -19,6 +19,11 @@ local Types = {}
 ---@field additionalData table?
 ---@field date osdate|osdateparam|string?
 
+---@class PrizePoolSpecialStatus
+---@field active fun(args: table): boolean
+---@field display fun(): string
+---@field lpdb string
+
 ---@class PrizePoolTableColumn
 ---@field prize BasePrizePoolPrize
 ---@field headerDisplay fun(data: table): VNode
