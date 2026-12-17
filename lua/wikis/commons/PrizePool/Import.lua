@@ -159,7 +159,7 @@ function Import:_mergePlacement(lpdbEntries, placement)
 	assert(
 		#placement.opponents <= placement.count,
 		'Import: Too many opponents returned from query for placement range '
-			.. placement:_displayPlace():gsub('&#045;', '-')
+			.. placement:_lpdbValue()
 	)
 
 	return placement

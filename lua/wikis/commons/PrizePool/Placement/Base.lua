@@ -159,6 +159,13 @@ function BasePlacement:parseOpponentArgs(input, date)
 	return Opponent.resolve(opponentData, date, {syncPlayer = self.parent.options.syncPlayers, overwritePageVars = true})
 end
 
+--- The active special status (DQ, DNF, …) of the slot; slots without special statuses have none.
+---@return string? statusName
+---@return PrizePoolSpecialStatus? status
+function BasePlacement:getActiveStatus()
+	return nil
+end
+
 ---@param opponent BasePlacementOpponent
 ---@param prize string
 ---@return string|number|boolean?

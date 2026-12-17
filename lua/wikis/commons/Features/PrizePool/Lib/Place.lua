@@ -5,12 +5,6 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
-local Lua = require('Module:Lua')
-
-local PlacementInfo = Lua.import('Module:Placement')
-
-local DASH = '&#045;'
-
 local Place = {}
 
 --- The first active special status (DQ, DNF, …) of a slot.
@@ -41,41 +35,6 @@ function Place.lpdbValue(status, placeStart, placeEnd)
 	end
 
 	return placeStart
-end
-
----@param status PrizePoolSpecialStatus?
----@param placeStart integer
----@param placeEnd integer
----@return string
-function Place.display(status, placeStart, placeEnd)
-	if status then
-		return status.display()
-	end
-
-	if placeEnd > placeStart then
-		return placeStart .. DASH .. placeEnd
-	end
-
-	return tostring(placeStart)
-end
-
----@param statusName string?
----@param placeStart integer
----@return string?
-function Place.backgroundClass(statusName, placeStart)
-	return PlacementInfo.getBgClass{placement = statusName and statusName:lower() or placeStart}
-end
-
---- The placement badge class for top 3 placements and special statuses, colored by the top of the range.
----@param statusName string?
----@param placeStart integer
----@return string?
-function Place.badgeClass(statusName, placeStart)
-	local specialStatus = statusName and statusName:lower() or nil
-	if (not specialStatus) and placeStart > 3 then
-		return nil
-	end
-	return PlacementInfo.raw(specialStatus or placeStart).backgroundClass
 end
 
 --- Whether a slot gets a TBD opponent at an index without input.
