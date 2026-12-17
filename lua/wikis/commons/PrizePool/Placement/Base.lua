@@ -10,12 +10,13 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
 local Json = Lua.import('Module:Json')
-local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
 local Variables = Lua.import('Module:Variables')
 
 local Opponent = Lua.import('Module:Opponent/Custom')
 
+local ParseInput = Lua.import('Module:Features/PrizePool/Lib/ParseInput')
+local Place = Lua.import('Module:Features/PrizePool/Lib/Place')
 local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
 local PrizeType = PrizePoolTypes.PrizeType
 
@@ -99,14 +100,14 @@ function BasePlacement:parseOpponents(args)
 		local opponentInput = Json.parseIfString(args[opponentIndex])
 		local opponent = {opponentData = {}, prizeRewards = {}, additionalData = {}}
 		if not opponentInput then
-			if self:_shouldAddTbdOpponent(opponentIndex) then
+			if Place.shouldAddTbdOpponent(opponentIndex, self.count, self.parent.options.fillPlaceRange) then
 				opponent.opponentData = Opponent.tbd(self.parent.opponentType)
 			else
 				return
 			end
 		else
 			-- Set the date
-			if not BasePlacement._isValidDateFormat(opponentInput.date) then
+			if not ParseInput.isValidDate(opponentInput.date) then
 				opponentInput.date = self.date
 			end
 
@@ -126,25 +127,6 @@ function BasePlacement:parseOpponents(args)
 		end
 		return opponent
 	end)
-end
-
----@param opponentIndex integer
----@param place any
----@return boolean
-function BasePlacement:_shouldAddTbdOpponent(opponentIndex, place)
-	-- We want at least 1 opponent present for all placements
-	if opponentIndex == 1 then
-		return true
-	end
-	-- If the fillPlaceRange option is disabled or we do not have a give placeRange do not fill up further
-	if not self.parent.options.fillPlaceRange or not self.count then
-		return false
-	end
-	-- Only fill up further with TBD's if there is free space in the placeRange/slot
-	if opponentIndex <= self.count then
-		return true
-	end
-	return false
 end
 
 ---@protected
@@ -268,16 +250,6 @@ function BasePlacement:_calculateFromPercentage(prizeTypes, hasLocalCurrency)
 		opponent.prizeRewards[(hasLocalCurrency and PrizeType.LOCAL_CURRENCY or PrizeType.BASE_CURRENCY) .. 1]
 			= baseMoney * percentage / 100
 	end)
-end
-
---- Returns true if the input matches the format of a date
----@param date string|osdate
----@return boolean
-function BasePlacement._isValidDateFormat(date)
-	if type(date) ~= 'string' or String.isEmpty(date) then
-		return false
-	end
-	return date:match('%d%d%d%d%-%d%d%-%d%d') and true or false
 end
 
 return BasePlacement
