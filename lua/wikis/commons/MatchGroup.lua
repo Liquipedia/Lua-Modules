@@ -125,6 +125,7 @@ function MatchGroup.MatchGroupById(args)
 		bracketId = ShortenBracket.adjustMatchesAndBracketId{
 			bracketId = bracketId,
 			shortTemplate = args.shortTemplate,
+			hideMatches = args.hideMatches,
 		}
 	end
 
