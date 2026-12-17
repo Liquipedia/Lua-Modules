@@ -51,6 +51,9 @@ Called from MatchGroup
 
 -- @returns module
 ]]
+---@param matchGroupType string
+---@param maxOpponentCount integer
+---@return fun(props: {bracketId: string, config: table?}): Renderable
 function WikiSpecificBase.getMatchGroupContainer(matchGroupType, maxOpponentCount)
 	if (maxOpponentCount > 2 or not Lua.moduleExists('Module:MatchSummary')) and
 		Lua.moduleExists('Module:MatchSummary/Ffa') then
