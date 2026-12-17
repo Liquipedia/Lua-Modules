@@ -20,141 +20,127 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local DASH = '&#045;'
 
--- Alignment for the fixed (non-prize) columns; prize columns carry their own alignment.
-local PLACE_COLUMN_ALIGN = 'center'
-local OPPONENT_COLUMN_ALIGN = 'left'
+local OPPONENT_COLUMN_INDEX = 2
+local FIRST_PRIZE_COLUMN_INDEX = 3
 
 local TableCell = TableWidgets.Cell
 local TableCellHeader = TableWidgets.CellHeader
 local TableRow = TableWidgets.Row
 
----@param align ('left'|'right'|'center')?
----@return VNode<Table2CellProps>
-local function emptyCell(align)
-	return TableCell{children = DASH, align = align}
+---@class PrizePoolDisplayColumn
+---@field columns PrizePoolTableColumn[] prize columns shown in this table column
+---@field columnIndex integer
+
+--- Groups the prize columns into table columns: prize types that merge their columns share one.
+---@param columns PrizePoolTableColumn[]
+---@return PrizePoolDisplayColumn[]
+local function displayColumns(columns)
+	local result = {}
+	local mergedByType = {}
+	for _, column in ipairs(columns) do
+		local prizeType = column.prize.type
+		if column.mergeDisplayColumns and mergedByType[prizeType] then
+			table.insert(mergedByType[prizeType].columns, column)
+		else
+			local displayColumn = {columns = {column}, columnIndex = FIRST_PRIZE_COLUMN_INDEX + #result}
+			table.insert(result, displayColumn)
+			if column.mergeDisplayColumns then
+				mergedByType[prizeType] = displayColumn
+			end
+		end
+	end
+	return result
 end
 
----@param cell VNode
----@param toggleIndex integer?
-local function tagCurrencyColumn(cell, toggleIndex)
-	if not toggleIndex then
-		return
-	end
-	cell.props.attributes = cell.props.attributes or {}
-	cell.props.attributes['data-toggle-area-content'] = toggleIndex
+--- Column definitions of the table: alignment and currency toggle area of the prize columns.
+---@param prizeColumns PrizePoolDisplayColumn[]
+---@return Table2ColumnDef[]
+local function columnDefinitions(prizeColumns)
+	return Array.extend(
+		{{}, {align = 'left'}},
+		Array.map(prizeColumns, function(displayColumn)
+			local column = displayColumn.columns[1]
+			return {
+				align = column.align,
+				attributes = column.toggleIndex and {['data-toggle-area-content'] = column.toggleIndex} or nil,
+			}
+		end)
+	)
 end
 
 ---@param isAward boolean?
----@param columns PrizePoolTableColumn[]
+---@param prizeColumns PrizePoolDisplayColumn[]
 ---@return VNode
-local function headerRow(isAward, columns)
-	local children = {
-		TableCellHeader{children = isAward and 'Award' or 'Place', align = PLACE_COLUMN_ALIGN},
-		TableCellHeader{children = 'Participant', classes = {'prizepooltable-col-team'}, align = OPPONENT_COLUMN_ALIGN},
-	}
-
-	local previousOfType = {}
-	for _, column in ipairs(columns) do
-		local prize = column.prize
-		if not column.mergeDisplayColumns or not previousOfType[prize.type] then
-			local cell = column.headerDisplay(prize.data)
-			cell.props.align = cell.props.align or column.align
-			tagCurrencyColumn(cell, column.toggleIndex)
-			table.insert(children, cell)
-			previousOfType[prize.type] = cell
-		end
-	end
-
-	return TableRow{classes = {'prizepooltable-header'}, children = children}
+local function headerRow(isAward, prizeColumns)
+	return TableRow{classes = {'prizepooltable-header'}, children = WidgetUtil.collect(
+		TableCellHeader{children = isAward and 'Award' or 'Place', align = 'center'},
+		TableCellHeader{children = 'Participant'},
+		Array.map(prizeColumns, function(displayColumn)
+			local column = displayColumn.columns[1]
+			return column.headerDisplay(column.prize.data)
+		end)
+	)}
 end
 
----@param columns PrizePoolTableColumn[]
+--- The content of an opponent's cell in a table column, joining merged prize columns with a line.
+---@param displayColumn PrizePoolDisplayColumn
 ---@param rewards table<string, any>
----@return VNode[]
-local function opponentPrizeCells(columns, rewards)
-	local previousOfPrizeType = {}
-	local prizeCells = Array.map(columns, function(column)
-		local prize = column.prize
-		local reward = rewards[prize.id]
-		local cell = reward and column.rowDisplay(prize.data, reward) or TableCell{}
-		cell.props.align = cell.props.align or column.align
-		tagCurrencyColumn(cell, column.toggleIndex)
-
-		local lastCellOfType = previousOfPrizeType[prize.type]
-		if lastCellOfType and column.mergeDisplayColumns then
-			if Logic.isNotEmpty(lastCellOfType.props.children) and Logic.isNotEmpty(cell.props.children) then
-				table.insert(lastCellOfType.props.children, Html.Hr{css = {width = '100%'}})
-			end
-			Array.extendWith(lastCellOfType.props.children, cell.props.children)
-			return nil
+---@return Renderable[]
+local function prizeCellContent(displayColumn, rewards)
+	local content = {}
+	for _, column in ipairs(displayColumn.columns) do
+		local reward = rewards[column.prize.id]
+		local cell = reward and column.rowDisplay(column.prize.data, reward) or nil
+		local cellContent = cell and cell.props.children or {}
+		if Logic.isNotEmpty(content) and Logic.isNotEmpty(cellContent) then
+			table.insert(content, Html.Hr{css = {width = '100%'}})
 		end
-
-		previousOfPrizeType[prize.type] = cell
-		return cell
-	end)
-
-	return Array.map(prizeCells, function(cell)
-		---@cast cell -nil
-		if Logic.isNotEmpty(cell.props.children) then
-			return cell
-		end
-		-- Keep the currency toggle attribute so the empty cell hides with its column.
-		local emptyPrizeCell = emptyCell(cell.props.align)
-		emptyPrizeCell.props.attributes = cell.props.attributes
-		return emptyPrizeCell
-	end)
+		Array.extendWith(content, cellContent)
+	end
+	return Logic.isNotEmpty(content) and content or {DASH}
 end
 
----@param columns PrizePoolTableColumn[]
+---@param prizeColumns PrizePoolDisplayColumn[]
 ---@param placement PrizePoolTablePlacement
 ---@return VNode[]
-local function placementRows(columns, placement)
+local function placementRows(prizeColumns, placement)
 	local opponents = placement.opponents
 
-	-- prizeMatrix[opponentIndex] = {cell, …} in display column order
-	local prizeMatrix = Array.map(opponents, function(opponent)
-		return opponentPrizeCells(columns, opponent.rewards)
+	-- Cells of each table column, one per opponent; consecutive equal cells merge into the first,
+	-- which spans them.
+	local cellsByColumn = Array.map(prizeColumns, function(displayColumn)
+		local contents = Array.map(opponents, function(opponent)
+			return prizeCellContent(displayColumn, opponent.rewards)
+		end)
+		local cells = {}
+		local opponentIndex = 1
+		Array.forEach(Array.groupAdjacentBy(contents, function(content) return content end, Table.deepEquals),
+			function(run)
+				cells[opponentIndex] = TableCell{
+					children = run[1],
+					columnIndex = displayColumn.columnIndex,
+					rowspan = #run > 1 and #run or nil,
+				}
+				opponentIndex = opponentIndex + #run
+			end
+		)
+		return cells
 	end)
 
-	-- Vertically merge consecutive equal prize cells per column: the first cell of
-	-- each run spans the run, the rest are dropped (tracked by cell identity).
-	local numCols = prizeMatrix[1] and #prizeMatrix[1] or 0
-	local omittedCells = {}
-	for col = 1, numCols do
-		local columnCells = Array.map(prizeMatrix, function(row) return row[col] end)
-		local runs = Array.groupAdjacentBy(columnCells, function(cell)
-			return cell.props.children
-		end, Table.deepEquals)
-		Array.forEach(runs, function(run)
-			if #run <= 1 then
-				return
-			end
-			run[1].props.rowspan = #run
-			Array.forEach(Array.sub(run, 2), function(cell)
-				omittedCells[cell] = true
-			end)
-		end)
-	end
-
 	return Array.map(opponents, function(opponent, opponentIndex)
-		local opponentCell = TableCell{
-			children = OpponentDisplay.BlockOpponent{
-				opponent = opponent.opponentData,
-				showPlayerTeam = true,
-			},
-			classes = {'prizepooltable-col-team'},
-			align = OPPONENT_COLUMN_ALIGN,
-			nowrap = false,
-		}
-		local prizeCells = Array.filter(prizeMatrix[opponentIndex], function(cell)
-			return not omittedCells[cell]
-		end)
-
 		return TableRow{
 			children = WidgetUtil.collect(
 				opponentIndex == 1 and placement.placeCell or nil,
-				opponentCell,
-				prizeCells
+				TableCell{
+					children = OpponentDisplay.BlockOpponent{
+						opponent = opponent.opponentData,
+						showPlayerTeam = true,
+					},
+					classes = {'prizepooltable-col-team'},
+					columnIndex = OPPONENT_COLUMN_INDEX,
+					nowrap = false,
+				},
+				Array.map(cellsByColumn, function(cells) return cells[opponentIndex] end)
 			),
 			classes = {placement.backgroundClass},
 		}
@@ -171,19 +157,22 @@ end
 ---@param props PrizePoolTableProps
 ---@return VNode
 local function PrizePoolTable(props)
+	local prizeColumns = displayColumns(props.columns)
+
 	return TableWidgets.Table{
 		classes = {'prizepool-table-wrapper'},
 		tableClasses = {
 			'prizepooltable',
 			'prizepooltable-' .. (props.isAward and 'award' or 'placement'),
 		},
+		columns = columnDefinitions(prizeColumns),
 		collapseAfter = props.collapseAfter,
 		expandText = props.collapseText and props.collapseText.opentext or nil,
 		collapseText = props.collapseText and props.collapseText.closetext or nil,
 		children = {
-			TableWidgets.TableHeader{children = {headerRow(props.isAward, props.columns)}},
+			TableWidgets.TableHeader{children = {headerRow(props.isAward, prizeColumns)}},
 			TableWidgets.TableBody{children = Array.flatMap(props.placements, function(placement)
-				return placementRows(props.columns, placement)
+				return placementRows(prizeColumns, placement)
 			end)},
 		},
 	}
