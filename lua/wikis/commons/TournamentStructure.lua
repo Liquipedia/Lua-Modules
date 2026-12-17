@@ -262,9 +262,9 @@ function TournamentStructure.fetchBracketsFromFilter(filter)
 		filter
 	}
 	local matches = mw.ext.LiquipediaDB.lpdb('match2', {
-			conditions = tostring(condition),
-			limit = 5000,
-		})
+		conditions = tostring(condition),
+		limit = 5000,
+	})
 
 	---@param match match2
 	---@return boolean
@@ -285,10 +285,10 @@ end
 ---@return table
 function TournamentStructure.fetchGroupsFromFilter(filter)
 	return mw.ext.LiquipediaDB.lpdb('standingstable', {
-			query = 'namespace, pagename, standingsindex, title, extradata, matches, type, config',
-			conditions = tostring(filter),
-			limit = 5000,
-		})
+		query = 'namespace, pagename, standingsindex, title, extradata, matches, type, config',
+		conditions = tostring(filter),
+		limit = 5000,
+	})
 end
 
 --- Fetch group table results from standings table.
@@ -296,13 +296,14 @@ end
 ---@return table
 function TournamentStructure.fetchGroupTables(spec)
 	local pageData = Array.flatten(Array.map(spec.pageNames, function(pageName, groupIndex)
-				return Array.map(
-					TournamentStructure.fetchGroupsFromFilter(TournamentStructure.getPageNamesFilter('standingstable', pageName)),
-					function(standingsGroup)
-						standingsGroup.stageIndex = groupIndex
-						return standingsGroup
-					end)
-			end))
+		return Array.map(
+			TournamentStructure.fetchGroupsFromFilter(TournamentStructure.getPageNamesFilter('standingstable', pageName)),
+			function(standingsGroup)
+				standingsGroup.stageIndex = groupIndex
+				return standingsGroup
+			end
+		)
+	end))
 
 	local groups = Array.filter(pageData, Table.isNotEmpty)
 
@@ -406,8 +407,8 @@ end
 ---@return ConditionTree
 function TournamentStructure.getGroupTableFilter(spec)
 	local whereClauses = Array.map(spec.pageNames, function(pageName)
-			return TournamentStructure.getPageNamesFilter('standingstable', pageName)
-		end)
+		return TournamentStructure.getPageNamesFilter('standingstable', pageName)
+	end)
 
 	return ConditionTree(BooleanOperator.any):add(whereClauses)
 end
@@ -421,14 +422,18 @@ function TournamentStructure.fetchBrackets(spec)
 		end)
 
 	local pageData = Array.flatten(Array.map(spec.pageNames, function(pageName, stageIndex)
-				local groupedData = Array.groupBy(Array.map(
-						TournamentStructure.fetchBracketsFromFilter(TournamentStructure.getPageNamesFilter('bracket', pageName)),
-						function(bracketMatch)
-							bracketMatch.stageIndex = stageIndex
-							return bracketMatch
-						end), function(record) return record.match2bracketid end)
-				return groupedData
-			end))
+		local groupedData = Array.groupBy(Array.map(
+			TournamentStructure.fetchBracketsFromFilter(TournamentStructure.getPageNamesFilter('bracket', pageName)),
+			function(bracketMatch)
+				bracketMatch.stageIndex = stageIndex
+				return bracketMatch
+			end),
+			function(record)
+				return record.match2bracketid
+			end
+		)
+		return groupedData
+	end))
 
 	return Array.extend(idData, pageData)
 end
