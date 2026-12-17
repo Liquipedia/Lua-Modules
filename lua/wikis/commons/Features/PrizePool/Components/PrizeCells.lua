@@ -7,7 +7,6 @@
 
 local Lua = require('Module:Lua')
 
-local Abbreviation = Lua.import('Module:Abbreviation')
 local Currency = Lua.import('Module:Currency')
 local LeagueIcon = Lua.import('Module:LeagueIcon')
 local Logic = Lua.import('Module:Logic')
@@ -16,6 +15,7 @@ local String = Lua.import('Module:StringUtils')
 local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
 
 local Html = Lua.import('Module:Widget/Html')
+local Link = Lua.import('Module:Widget/Basic/Link')
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
 
 local BASE_CURRENCY = PrizePoolTypes.BASE_CURRENCY
@@ -103,11 +103,7 @@ PrizeCells[PrizeType.QUALIFIES] = {
 			table.insert(content, NON_BREAKING_SPACE)
 		end
 
-		if String.isNotEmpty(headerData.title) then
-			table.insert(content, '[[' .. headerData.link .. '|' .. headerData.title .. ']]')
-		else
-			table.insert(content, '[[' .. headerData.link .. ']]')
-		end
+		table.insert(content, Link{link = headerData.link, children = headerData.title})
 
 		return TableCell{children = Div{children = content}}
 	end,
@@ -126,18 +122,11 @@ PrizeCells[PrizeType.POINTS] = {
 		end
 
 		if String.isNotEmpty(data.title) then
-			local text
-			if String.isNotEmpty(data.titleLong) then
-				text = Abbreviation.make{text = data.title, title = data.titleLong}
-			elseif String.isNotEmpty(data.title) then
-				text = data.title
-			end
+			local text = String.isNotEmpty(data.titleLong)
+				and Html.Abbr{title = data.titleLong, children = data.title}
+				or data.title
 
-			if String.isNotEmpty(data.link) then
-				text = '[[' .. data.link .. '|' .. text .. ']]'
-			end
-
-			table.insert(headerDisplay, text)
+			table.insert(headerDisplay, String.isNotEmpty(data.link) and Link{link = data.link, children = text} or text)
 		end
 
 		return TableCellHeader{children = headerDisplay}

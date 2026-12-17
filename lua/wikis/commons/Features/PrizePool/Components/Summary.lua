@@ -7,7 +7,6 @@
 
 local Lua = require('Module:Lua')
 
-local Abbreviation = Lua.import('Module:Abbreviation')
 local Currency = Lua.import('Module:Currency')
 
 local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
@@ -21,7 +20,8 @@ local BASE_CURRENCY = PrizePoolTypes.BASE_CURRENCY
 ---@param props {baseMoney: string?, localMoney: string?, localCurrency: string?}
 ---@return VNode
 local function PrizePoolSummary(props)
-	local tba = Abbreviation.make{text = 'TBA', title = 'To Be Announced'}
+	-- a string: Currency.display concatenates the value
+	local tba = tostring(Html.Abbr{title = 'To Be Announced', children = 'TBA'})
 	local baseMoneyDisplay = Currency.display(BASE_CURRENCY, props.baseMoney or tba, {formatValue = true})
 
 	local displayText = {baseMoneyDisplay}
