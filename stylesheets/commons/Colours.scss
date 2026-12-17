@@ -825,9 +825,7 @@ ul.nav-tabs li.game-wiiu,
 }
 
 /* WIKI COLOURS */
-.wiki-color,
-.wiki-color-light,
-.wiki-color-dark {
+.wiki-color {
 	color: var( --clr-wiki-theme-10 );
 
 	.theme--dark & {
@@ -835,9 +833,7 @@ ul.nav-tabs li.game-wiiu,
 	}
 }
 
-.wiki-backgroundcolor,
-.wiki-backgroundcolor-light,
-.wiki-backgroundcolor-dark {
+.wiki-backgroundcolor {
 	background-color: var( --clr-wiki-primary-container );
 }
 
