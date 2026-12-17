@@ -20,8 +20,10 @@ local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local Placement = Lua.import('Module:PrizePool/Placement')
 
 local FetchLastMatches = Lua.import('Module:Features/PrizePool/Api/FetchLastMatches')
+local FetchStages = Lua.import('Module:Features/PrizePool/Api/FetchStages')
 local ImportConfig = Lua.import('Module:Features/PrizePool/Lib/ImportConfig')
 local ImportPlacements = Lua.import('Module:Features/PrizePool/Lib/ImportPlacements')
+local Stages = Lua.import('Module:Features/PrizePool/Lib/Stages')
 
 local AUTOMATION_START_DATE = '2023-01-01'
 
@@ -78,11 +80,23 @@ function Import._enableImport(importInput)
 	)
 end
 
+--- The group tables and brackets of the spec, grouped by tournament stage.
+---@param spec MatchGroupsSpec
+---@return table
+function Import._fetchStages(spec)
+	local standingsTables = Array.filter(FetchStages.standingsTables(spec), Table.isNotEmpty)
+	local groupTables = Array.map(standingsTables, function(standingsTable)
+		return Stages.groupTable(standingsTable, FetchStages.standingsEntries(standingsTable))
+	end)
+	local brackets = Stages.brackets(FetchStages.bracketMatches(spec))
+	return Stages.groupByStage(groupTables, brackets, spec)
+end
+
 -- fills in placements and opponents using data fetched from LPDB
 ---@param inputPlacements PrizePoolPlacement[]
 ---@return PrizePoolPlacement[]
 function Import:_importPlacements(inputPlacements)
-	local stages = TournamentStructure.fetchStages(self.config.matchGroupsSpec)
+	local stages = Import._fetchStages(self.config.matchGroupsSpec)
 
 	local placementEntries = Array.flatten(Array.map(Array.reverse(stages), function(stage, reverseStageIndex)
 		local stageIndex = #stages + 1 - reverseStageIndex
@@ -104,7 +118,7 @@ end
 ---@return table[][]
 function Import:_computeStagePlacementEntries(stage, options)
 	return ImportPlacements.mergeStage(Array.map(stage, function(matchGroup)
-		if TournamentStructure.isGroupTable(matchGroup) then
+		if Stages.isGroupTable(matchGroup) then
 			return ImportPlacements.fromGroupTable(matchGroup, options, self.config.allGroupsUseWdl)
 		end
 		return ImportPlacements.fromBracket(
