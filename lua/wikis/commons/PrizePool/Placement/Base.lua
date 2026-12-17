@@ -15,9 +15,9 @@ local Variables = Lua.import('Module:Variables')
 
 local Opponent = Lua.import('Module:Opponent/Custom')
 
-local Money = Lua.import('Module:Features/PrizePool/Lib/Money')
 local ParseInput = Lua.import('Module:Features/PrizePool/Lib/ParseInput')
 local Place = Lua.import('Module:Features/PrizePool/Lib/Place')
+local PrizeMoney = Lua.import('Module:Features/PrizePool/Lib/PrizeMoney')
 local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
 local PrizeType = PrizePoolTypes.PrizeType
 
@@ -170,14 +170,14 @@ end
 ---@param prize string
 ---@return string|number|boolean?
 function BasePlacement:getPrizeRewardForOpponent(opponent, prize)
-	return Money.reward(opponent.prizeRewards, self.prizeRewards, prize)
+	return PrizeMoney.reward(opponent.prizeRewards, self.prizeRewards, prize)
 end
 
 --- Sets each opponent's base currency reward from its local currency rewards, unless entered.
 ---@param localPrizes BasePrizePoolPrize[]
 function BasePlacement:_setBaseFromRewards(localPrizes)
 	Array.forEach(self.opponents, function(opponent)
-		local baseReward, converted = Money.baseFromLocal(
+		local baseReward, converted = PrizeMoney.baseFromLocal(
 			opponent.prizeRewards, self.prizeRewards, localPrizes,
 			function(prize, amount)
 				return self.prizeTypes[prize.type].convertToBaseCurrency(
@@ -200,7 +200,7 @@ end
 ---@param localData table?
 function BasePlacement:_setSharesFromPlayerShare(entries, inputCode, localData)
 	Array.forEach(self.opponents, function(opponent)
-		local playerShare = Money.reward(opponent.prizeRewards, self.prizeRewards, RAW_PLAYER_SHARE_KEY)
+		local playerShare = PrizeMoney.reward(opponent.prizeRewards, self.prizeRewards, RAW_PLAYER_SHARE_KEY)
 		if not playerShare then
 			return
 		end
@@ -210,7 +210,9 @@ function BasePlacement:_setSharesFromPlayerShare(entries, inputCode, localData)
 				localData, amount, opponent.date, self.parent.options.currencyRatePerOpponent)
 		end or nil
 
-		local shares = Money.shares(opponent.prizeRewards, self.prizeRewards, playerShare, entries, inputCode, convertToBase)
+		local shares = PrizeMoney.shares(
+			opponent.prizeRewards, self.prizeRewards, playerShare, entries, inputCode, convertToBase
+		)
 		for prizeId, value in pairs(shares) do
 			opponent.prizeRewards[prizeId] = value
 		end
@@ -226,7 +228,7 @@ function BasePlacement:_calculateFromPercentage(hasLocalCurrency)
 	)) or 0
 
 	Array.forEach(self.opponents, function(opponent)
-		local money = Money.fromPercentage(opponent.prizeRewards, self.prizeRewards, prizePoolMoney)
+		local money = PrizeMoney.fromPercentage(opponent.prizeRewards, self.prizeRewards, prizePoolMoney)
 		if money then
 			opponent.prizeRewards[(hasLocalCurrency and PrizeType.LOCAL_CURRENCY or PrizeType.BASE_CURRENCY) .. 1] = money
 		end

@@ -25,8 +25,8 @@ local LpdbInjector = Lua.import('Module:Lpdb/Injector')
 
 local Opponent = Lua.import('Module:Opponent/Custom')
 
-local Money = Lua.import('Module:Features/PrizePool/Lib/Money')
 local ParseInput = Lua.import('Module:Features/PrizePool/Lib/ParseInput')
+local PrizeMoney = Lua.import('Module:Features/PrizePool/Lib/PrizeMoney')
 local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
 local PrizeType = PrizePoolTypes.PrizeType
 
@@ -389,7 +389,7 @@ end
 --- and derives each opponent's player and club amounts. Requires a player share input.
 ---@protected
 function BasePrizePool:_buildShareColumns()
-	local entries, inputCode, localData = Money.sharePlan(self.prizes)
+	local entries, inputCode, localData = PrizeMoney.sharePlan(self.prizes)
 	local roundPrecision = self.options.currencyRoundPrecision
 
 	Array.forEach(entries, function(entry)
@@ -498,7 +498,7 @@ end
 ---@param y BasePrizePoolPrize
 ---@return boolean
 function BasePrizePool._comparePrizes(x, y)
-	return Money.comparePrizes(BasePrizePool.prizeTypes, x, y)
+	return PrizeMoney.comparePrizes(BasePrizePool.prizeTypes, x, y)
 end
 
 ---@return boolean?
@@ -541,13 +541,13 @@ end
 ---@param prize BasePrizePoolPrize
 ---@return string?
 function BasePrizePool:_prizeCurrencyCode(prize)
-	return Money.currencyCode(prize)
+	return PrizeMoney.currencyCode(prize)
 end
 
 ---Ordered, distinct currency codes used by the money columns (USD first).
 ---@return string[]
 function BasePrizePool:_getCurrencies()
-	return Money.currencies(self.prizes)
+	return PrizeMoney.currencies(self.prizes)
 end
 
 ---@param isAward boolean?
@@ -714,7 +714,7 @@ end
 -- or if there is a money reward in another currency whilst currency conversion is active
 ---@return boolean
 function BasePrizePool:_hasBaseCurrency()
-	return Money.hasBaseCurrency(self.placements, self.prizes, self.options.autoExchange)
+	return PrizeMoney.hasBaseCurrency(self.placements, self.prizes, self.options.autoExchange)
 end
 
 --- Asserts that an Opponent Struct is valid and has a valid type
