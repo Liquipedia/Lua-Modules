@@ -19,6 +19,7 @@ local TournamentStructure = Lua.import('Module:TournamentStructure')
 local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local Placement = Lua.import('Module:PrizePool/Placement')
 
+local FetchLastMatches = Lua.import('Module:Features/PrizePool/Api/FetchLastMatches')
 local ImportConfig = Lua.import('Module:Features/PrizePool/Lib/ImportConfig')
 local ImportPlacements = Lua.import('Module:Features/PrizePool/Lib/ImportPlacements')
 
@@ -223,21 +224,11 @@ end
 ---@return {date: string?, lastVs: standardOpponent?, score:string|number?, vsScore:string|number?, matchId: string?}
 function Import:_groupLastVsAdditionalData(lpdbEntry)
 	local opponentName = Opponent.toName(lpdbEntry.opponent)
-	local matchConditions = {}
-	for _, matchId in pairs(lpdbEntry.matches) do
-		table.insert(matchConditions, '[[match2id::' .. matchId .. ']]')
-	end
-
-	local conditions = table.concat(matchConditions, ' OR ')
+	local conditions = FetchLastMatches.conditions(lpdbEntry.matches)
 
 	if conditions ~= self.lastVsGroupCache.conditions then
 		self.lastVsGroupCache.conditions = conditions
-		self.lastVsGroupCache.data = ImportPlacements.lastMatchByOpponent(mw.ext.LiquipediaDB.lpdb('match2', {
-			conditions = conditions,
-			order = 'date desc, match2id desc',
-			query = 'match2id, date, match2opponents, winner',
-			limit = 1000,
-		}))
+		self.lastVsGroupCache.data = ImportPlacements.lastMatchByOpponent(FetchLastMatches.fetch(conditions))
 	end
 
 	local matchData = self.lastVsGroupCache.data[opponentName]
