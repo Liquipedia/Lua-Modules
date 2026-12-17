@@ -13,6 +13,7 @@ local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
 
 local Component = Lua.import('Module:Widget/Component')
 local Html = Lua.import('Module:Widget/Html')
+local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local BASE_CURRENCY = PrizePoolTypes.BASE_CURRENCY
 
@@ -24,21 +25,18 @@ local function PrizePoolSummary(props)
 	local tba = tostring(Html.Abbr{title = 'To Be Announced', children = 'TBA'})
 	local baseMoneyDisplay = Currency.display(BASE_CURRENCY, props.baseMoney or tba, {formatValue = true})
 
-	local displayText = {baseMoneyDisplay}
-
 	local localCurrency = props.localCurrency
+	local money = {baseMoneyDisplay}
 	if localCurrency and localCurrency:upper() ~= BASE_CURRENCY then
 		local localMoneyDisplay = Currency.display(localCurrency, props.localMoney or tba, {formatValue = true})
-
-		table.insert(displayText, 1, localMoneyDisplay)
-		table.insert(displayText, 2,' (≃ ')
-		table.insert(displayText, ')')
+		money = {localMoneyDisplay, ' (≃ ', baseMoneyDisplay, ')'}
 	end
 
-	table.insert(displayText, ' are spread among the participants as seen below:')
-	table.insert(displayText, Html.Br{})
-
-	return Html.Span{children = displayText}
+	return Html.Span{children = WidgetUtil.collect(
+		money,
+		' are spread among the participants as seen below:',
+		Html.Br{}
+	)}
 end
 
 return Component.component(PrizePoolSummary)

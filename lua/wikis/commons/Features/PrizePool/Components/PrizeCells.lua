@@ -17,6 +17,7 @@ local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
 local Html = Lua.import('Module:Widget/Html')
 local Link = Lua.import('Module:Widget/Basic/Link')
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
+local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local BASE_CURRENCY = PrizePoolTypes.BASE_CURRENCY
 local PrizeType = PrizePoolTypes.PrizeType
@@ -39,6 +40,19 @@ local function moneyCell(currency, value, roundPrecision)
 	return TableCell{children = Currency.display(
 		currency, value, {formatValue = true, formatPrecision = roundPrecision, displayCurrencyCode = false}
 	)}
+end
+
+--- The league icon followed by a space, nothing without an icon.
+---@param data {icon: string?, iconDark: string?, link: string?, title: string?}
+---@return string[]
+local function iconWithSpace(data)
+	if String.isEmpty(data.icon) then
+		return {}
+	end
+	return {
+		LeagueIcon.display{link = data.link, name = data.title, iconDark = data.iconDark, icon = data.icon},
+		NON_BREAKING_SPACE,
+	}
 end
 
 ---@param headerData table
@@ -93,33 +107,16 @@ PrizeCells[PrizeType.QUALIFIES] = {
 			return
 		end
 
-		local content = {}
-		if String.isNotEmpty(headerData.icon) then
-			local icon = LeagueIcon.display{
-				link = headerData.link, name = headerData.title,
-				iconDark = headerData.iconDark, icon = headerData.icon,
-			}
-			table.insert(content, icon)
-			table.insert(content, NON_BREAKING_SPACE)
-		end
-
-		table.insert(content, Link{link = headerData.link, children = headerData.title})
-
-		return TableCell{children = Div{children = content}}
+		return TableCell{children = Div{children = WidgetUtil.collect(
+			iconWithSpace(headerData),
+			Link{link = headerData.link, children = headerData.title}
+		)}}
 	end,
 }
 
 PrizeCells[PrizeType.POINTS] = {
 	header = function(data)
-		local headerDisplay = {}
-
-		if String.isNotEmpty(data.icon) then
-			local icon = LeagueIcon.display{
-				link = data.link, icon = data.icon, iconDark = data.iconDark, name = data.title
-			}
-			table.insert(headerDisplay, icon)
-			table.insert(headerDisplay, NON_BREAKING_SPACE)
-		end
+		local headerDisplay = iconWithSpace(data)
 
 		if String.isNotEmpty(data.title) then
 			local text = String.isNotEmpty(data.titleLong)

@@ -19,7 +19,7 @@ return function(props)
 		or props.placeDisplay
 
 	return TableWidgets.Cell{
-		children = {content},
+		children = content,
 		classes = {'prizepooltable-place'},
 		rowspan = props.rowspan,
 	}

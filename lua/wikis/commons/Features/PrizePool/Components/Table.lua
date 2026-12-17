@@ -31,7 +31,7 @@ local TableRow = TableWidgets.Row
 ---@param align ('left'|'right'|'center')?
 ---@return VNode<Table2CellProps>
 local function emptyCell(align)
-	return TableCell{children = {DASH}, align = align}
+	return TableCell{children = DASH, align = align}
 end
 
 ---@param cell VNode
@@ -49,8 +49,8 @@ end
 ---@return VNode
 local function headerRow(isAward, columns)
 	local children = {
-		TableCellHeader{children = {isAward and 'Award' or 'Place'}, align = PLACE_COLUMN_ALIGN},
-		TableCellHeader{children = {'Participant'}, classes = {'prizepooltable-col-team'}, align = OPPONENT_COLUMN_ALIGN},
+		TableCellHeader{children = isAward and 'Award' or 'Place', align = PLACE_COLUMN_ALIGN},
+		TableCellHeader{children = 'Participant', classes = {'prizepooltable-col-team'}, align = OPPONENT_COLUMN_ALIGN},
 	}
 
 	local previousOfType = {}
@@ -138,10 +138,10 @@ local function placementRows(columns, placement)
 
 	return Array.map(opponents, function(opponent, opponentIndex)
 		local opponentCell = TableCell{
-			children = {OpponentDisplay.BlockOpponent{
+			children = OpponentDisplay.BlockOpponent{
 				opponent = opponent.opponentData,
 				showPlayerTeam = true,
-			}},
+			},
 			classes = {'prizepooltable-col-team'},
 			align = OPPONENT_COLUMN_ALIGN,
 			nowrap = false,
