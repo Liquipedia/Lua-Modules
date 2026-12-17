@@ -125,7 +125,12 @@ tr + tr > .navbox-list {
 
 /* hide images in navbox on mobile */
 @media ( width < $breakpoint-large-phone ) {
+	// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 	.navbox .image {
+		display: none;
+	}
+
+	.navbox .mw-file-description {
 		display: none;
 	}
 }

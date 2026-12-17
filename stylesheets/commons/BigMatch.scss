@@ -209,7 +209,12 @@ span.slash {
 		background-color: var( --clr-secondary-16 );
 	}
 
-	> img {
+	> [ typeof~="mw:File" ],
+	> [ typeof~="mw:File" ] > span {
+		display: contents;
+	}
+
+	img {
 		margin-left: 0.75rem;
 		max-height: 2.5rem;
 		width: auto;
@@ -543,7 +548,12 @@ span.slash {
 			}
 		}
 
-		> img {
+		> [ typeof~="mw:File" ],
+		> [ typeof~="mw:File" ] > span {
+			display: contents;
+		}
+
+		img {
 			width: 100%;
 			height: auto;
 		}
@@ -636,9 +646,14 @@ span.slash {
 				height: 100%;
 				width: 100%;
 
+				// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 				&[ title="Empty" ] {
 					opacity: 0;
 				}
+			}
+
+			span[ title="Empty" ] > img {
+				opacity: 0;
 			}
 		}
 
@@ -931,7 +946,12 @@ span.slash {
 			height: 1rem;
 		}
 
-		> img {
+		> [ typeof~="mw:File" ],
+		> [ typeof~="mw:File" ] > span {
+			display: contents;
+		}
+
+		img {
 			max-width: 100%;
 			height: auto;
 		}

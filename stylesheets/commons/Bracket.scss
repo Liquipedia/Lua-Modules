@@ -923,7 +923,14 @@ Author(s): FO-nTTaX, salle
 	width: 35px;
 }
 
+// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 .draft:not( .no-hover ) > a > img:hover {
+	-ms-transform: scale( 2, 2 );
+	-webkit-transform: scale( 2, 2 );
+	transform: scale( 2, 2 );
+}
+
+.draft:not( .no-hover ) > [ typeof~="mw:File" ] > a > img:hover {
 	-ms-transform: scale( 2, 2 );
 	-webkit-transform: scale( 2, 2 );
 	transform: scale( 2, 2 );
