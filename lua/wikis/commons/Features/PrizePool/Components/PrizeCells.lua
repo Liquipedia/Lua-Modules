@@ -36,9 +36,9 @@ local PrizeCells = {}
 ---@param roundPrecision integer?
 ---@return VNode
 local function moneyCell(currency, value, roundPrecision)
-	return TableCell{children = {
-		Currency.display(currency, value, {formatValue = true, formatPrecision = roundPrecision, displayCurrencyCode = false})
-	}}
+	return TableCell{children = Currency.display(
+		currency, value, {formatValue = true, formatPrecision = roundPrecision, displayCurrencyCode = false}
+	)}
 end
 
 ---@param headerData table
@@ -53,7 +53,7 @@ end
 
 PrizeCells[PrizeType.BASE_CURRENCY] = {
 	header = function(data)
-		return TableCellHeader{children = {Currency.display(BASE_CURRENCY)}}
+		return TableCellHeader{children = Currency.display(BASE_CURRENCY)}
 	end,
 	cell = function(headerData, data)
 		if data > 0 then
@@ -64,7 +64,7 @@ PrizeCells[PrizeType.BASE_CURRENCY] = {
 
 PrizeCells[PrizeType.LOCAL_CURRENCY] = {
 	header = function(data)
-		return TableCellHeader{children = {Currency.display(data.currency)}}
+		return TableCellHeader{children = Currency.display(data.currency)}
 	end,
 	cell = function(headerData, data)
 		if data > 0 then
@@ -75,18 +75,18 @@ PrizeCells[PrizeType.LOCAL_CURRENCY] = {
 
 PrizeCells[PrizeType.PERCENTAGE] = {
 	header = function(data)
-		return TableCellHeader{children = {data.title}}
+		return TableCellHeader{children = data.title}
 	end,
 	cell = function(headerData, data)
 		if String.isNotEmpty(data) then
-			return TableCell{children = {data .. '%'}}
+			return TableCell{children = {data, '%'}}
 		end
 	end,
 }
 
 PrizeCells[PrizeType.QUALIFIES] = {
 	header = function(data)
-		return TableCellHeader{children = {'Qualifies To'}}
+		return TableCellHeader{children = 'Qualifies To'}
 	end,
 	cell = function(headerData, data)
 		if not data then
@@ -109,7 +109,7 @@ PrizeCells[PrizeType.QUALIFIES] = {
 			table.insert(content, '[[' .. headerData.link .. ']]')
 		end
 
-		return TableCell{children = {Div{children = content}}}
+		return TableCell{children = Div{children = content}}
 	end,
 }
 
@@ -144,32 +144,32 @@ PrizeCells[PrizeType.POINTS] = {
 	end,
 	cell = function(headerData, data)
 		if data > 0 then
-			return TableCell{children = {LANG:formatNum(data)}}
+			return TableCell{children = LANG:formatNum(data)}
 		end
 	end,
 }
 
 PrizeCells[PrizeType.PLAYER_SHARE] = {
 	header = function(data)
-		return TableCellHeader{children = {data.title or 'Player Prize'}}
+		return TableCellHeader{children = data.title or 'Player Prize'}
 	end,
 	cell = shareCell,
 }
 
 PrizeCells[PrizeType.CLUB_SHARE] = {
 	header = function(data)
-		return TableCellHeader{children = {data.title or 'Club Reward'}}
+		return TableCellHeader{children = data.title or 'Club Reward'}
 	end,
 	cell = shareCell,
 }
 
 PrizeCells[PrizeType.FREETEXT] = {
 	header = function(data)
-		return TableCellHeader{children = {data.title}}
+		return TableCellHeader{children = data.title}
 	end,
 	cell = function(headerData, data)
 		if String.isNotEmpty(data) then
-			return TableCell{children = {data}}
+			return TableCell{children = data}
 		end
 	end,
 }

@@ -38,7 +38,7 @@ local function PrizePoolSummary(props)
 	table.insert(displayText, ' are spread among the participants as seen below:')
 	table.insert(displayText, '<br>')
 
-	return Html.Span{children = {table.concat(displayText)}}
+	return Html.Span{children = displayText}
 end
 
 return Component.component(PrizePoolSummary)

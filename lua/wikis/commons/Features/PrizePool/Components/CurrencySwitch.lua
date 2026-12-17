@@ -15,11 +15,12 @@ local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
 local Component = Lua.import('Module:Widget/Component')
 local Html = Lua.import('Module:Widget/Html')
 local SwitchPill = Lua.import('Module:Widget/ContentSwitch/Pill')
+local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local BASE_CURRENCY = PrizePoolTypes.BASE_CURRENCY
 
 --- Wraps the table in a switch between its currencies; the money columns carry the matching toggle index.
----@param props {currencies: string[], switchGroupId: integer, children: Renderable}
+---@param props {currencies: string[], switchGroupId: integer, children: Renderable|Renderable[]}
 ---@return VNode
 local function PrizePoolCurrencySwitch(props)
 	local currencies = props.currencies
@@ -30,7 +31,7 @@ local function PrizePoolCurrencySwitch(props)
 	return Html.Div{
 		classes = {'prizepool-currency-switch', 'toggle-area', 'toggle-area-' .. defaultActive},
 		attributes = {['data-toggle-area'] = defaultActive},
-		children = {
+		children = WidgetUtil.collect(
 			SwitchPill{
 				switchGroup = 'prize-pool-currency-' .. props.switchGroupId,
 				storeValue = false,
@@ -41,8 +42,8 @@ local function PrizePoolCurrencySwitch(props)
 					return {label = Currency.display(code), value = code:lower()}
 				end),
 			},
-			props.children,
-		},
+			props.children
+		),
 	}
 end
 
