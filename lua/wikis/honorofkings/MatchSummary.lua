@@ -12,6 +12,7 @@ local Logic = Lua.import('Module:Logic')
 
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
+local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local MAX_NUM_BANS = 5
 local NUM_CHAMPIONS_PICK = 5
@@ -46,6 +47,16 @@ function CustomMatchSummary.gameFilter(game)
 		end)
 	end
 	return Logic.isNotEmpty(game.length) or Logic.isNotEmpty(game.winner) or hasCharacterData()
+end
+
+function CustomMatchSummary.createFooter(match)
+    local location = match.extradata.location
+    return WidgetUtil.collect(
+        Logic.isNotEmpty(location) and MatchSummaryWidgets.MatchComment{
+            children = {'Match was held in ' .. location .. '.'},
+        } or nil,
+        MatchSummary.createDefaultFooter(match)
+    )
 end
 
 ---@param props MatchSummaryGameRowProps
