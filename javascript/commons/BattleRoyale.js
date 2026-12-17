@@ -624,13 +624,13 @@ liquipedia.battleRoyale = {
 	},
 
 	createBottomNav( instanceId, navigationTab, currentPanelIndex ) {
-		const contentPanel = Object.values(
-			this.battleRoyaleMap[ instanceId ].gamePanels[ navigationTab ]
-		)[ currentPanelIndex ];
 		const navPanels = this.battleRoyaleMap[ instanceId ].gameTabs[ navigationTab ];
 		if ( navPanels.length <= 1 ) {
 			return;
 		}
+		const contentPanel = Object.values(
+			this.battleRoyaleMap[ instanceId ].gamePanels[ navigationTab ]
+		)[ currentPanelIndex ];
 
 		const element = document.createElement( 'div' );
 		element.classList.add( 'panel-content__bottom-navigation' );
