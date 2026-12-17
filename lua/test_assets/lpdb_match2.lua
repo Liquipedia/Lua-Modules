@@ -251,13 +251,9 @@ local completedBattleRoyale = matchRecord{
 	},
 }
 
---- In display order.
----@type match2[]
+--- Ticker records are in display order.
+---@type table<string, match2[]>
 return {
-	teamVsTeam,
-	playerVsPlayer,
-	duoVsDuo,
-	upcomingTeamVsTeam,
-	upcomingBattleRoyale,
-	completedBattleRoyale,
+	matchTicker = {teamVsTeam, playerVsPlayer, duoVsDuo, upcomingTeamVsTeam},
+	matchTickerFfa = {upcomingBattleRoyale, completedBattleRoyale},
 }
