@@ -101,11 +101,9 @@ end
 ---@param hideMatches string?
 ---@return table<string, true>
 function ShortenBracket._parseHiddenMatches(hideMatches)
-	local hidden = {}
-	for _, matchId in ipairs(Array.parseCommaSeparatedString(hideMatches)) do
-		hidden[matchId] = true
-	end
-	return hidden
+	return Table.map(Array.parseCommaSeparatedString(hideMatches), function(_, matchId)
+		return matchId, true
+	end)
 end
 
 ---@param matchId string
@@ -126,7 +124,7 @@ end
 ---@return table<string, string>
 function ShortenBracket._buildIdMap(matches, idLength, skipRounds, bracketDatasById, hiddenMatchIds)
 	local keptByRound = {}
-	for _, match in ipairs(matches) do
+	Array.forEach(matches, function(match)
 		local matchId = string.sub(match.match2id, idLength + 2)
 		local round = getRound(matchId)
 		if round and round > skipRounds and not hiddenMatchIds[matchId] then
@@ -134,7 +132,7 @@ function ShortenBracket._buildIdMap(matches, idLength, skipRounds, bracketDatasB
 			keptByRound[newRound] = keptByRound[newRound] or {}
 			table.insert(keptByRound[newRound], matchId)
 		end
-	end
+	end)
 
 	local templateByRound = {}
 	for templateMatchId in pairs(bracketDatasById) do
@@ -153,9 +151,9 @@ function ShortenBracket._buildIdMap(matches, idLength, skipRounds, bracketDatasB
 		assert(#matchIds == #templateIds, 'bracket <--> short bracket mismatch: round ' .. newRound
 			.. ' of the short template has ' .. #templateIds .. ' matches, but ' .. #matchIds
 			.. ' matches remain (' .. table.concat(matchIds, ', ') .. ')')
-		for index, matchId in ipairs(matchIds) do
+		Array.forEach(matchIds, function(matchId, index)
 			idMap[matchId] = templateIds[index]
-		end
+		end)
 	end
 
 	return idMap

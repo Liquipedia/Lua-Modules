@@ -13,6 +13,8 @@ local FnUtil = Lua.import('Module:FnUtil')
 ---@field matchHasDetails? fun(match: MatchGroupUtilMatch): boolean
 local WikiSpecificBase = {}
 
+---@alias MatchGroupConfig BracketConfigOptions|MatchlistConfigOptions|HorizontallistConfig
+
 -- called from Module:MatchGroup
 -- used to alter match related parameters, e.g. automatically setting the winner
 -- @parameter match - a match
@@ -48,12 +50,10 @@ To customize matchlists and brackets for a wiki, override this to return
 a display component with the wiki-specific customizations.
 
 Called from MatchGroup
-
--- @returns module
 ]]
 ---@param matchGroupType string
 ---@param maxOpponentCount integer
----@return fun(props: {bracketId: string, config: table?}): Renderable
+---@return fun(props: {bracketId: string, config: MatchGroupConfig?}): Renderable
 function WikiSpecificBase.getMatchGroupContainer(matchGroupType, maxOpponentCount)
 	if (maxOpponentCount > 2 or not Lua.moduleExists('Module:MatchSummary')) and
 		Lua.moduleExists('Module:MatchSummary/Ffa') then
