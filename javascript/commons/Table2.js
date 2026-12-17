@@ -7,10 +7,10 @@
 const TABLE2_CONFIG = {
 	SELECTORS: {
 		TABLE: '.table2 .table2__table',
-		OWN_ROWS: ':scope > tbody > tr'
+		OWN_ROWS: ':scope > tbody > tr',
+		HEADER_ROW: '.table2__row--head-title, .table2__row--head-columns'
 	},
 	CLASSES: {
-		BODY: 'table2__row--body',
 		GROUP: 'table2__group',
 		HEAD: 'table2__row--head',
 		SORTABLE: 'table2__table--sortable',
@@ -83,10 +83,9 @@ class Table2Sorter {
 	}
 
 	init() {
-		const rows = Array.from( this.table.querySelectorAll( TABLE2_CONFIG.SELECTORS.OWN_ROWS ) );
-		const firstBodyIndex = rows.findIndex( ( row ) => row.classList.contains( TABLE2_CONFIG.CLASSES.BODY ) );
-		const headRows = ( firstBodyIndex === -1 ? rows : rows.slice( 0, firstBodyIndex ) )
-			.filter( ( row ) => row.classList.contains( TABLE2_CONFIG.CLASSES.HEAD ) );
+		// The TableHeader rows; a subheader right below them is not one
+		const headRows = Array.from( this.table.querySelectorAll( TABLE2_CONFIG.SELECTORS.OWN_ROWS ) )
+			.filter( ( row ) => row.matches( TABLE2_CONFIG.SELECTORS.HEADER_ROW ) );
 
 		// Headers reaching the last header row sort by their first column; title and group headers above don't
 		columnStarts( headRows ).forEach( ( column, cell ) => {
@@ -180,7 +179,7 @@ class Table2Grouper {
 	}
 
 	/**
-	 * Header-only and `sortbottom` body rows stay put between groups, like jquery.tablesorter's footer rows.
+	 * Header-only and `sortbottom` rows stay put between groups, like jquery.tablesorter's footer rows.
 	 *
 	 * @param {HTMLTableRowElement} row
 	 * @return {boolean}
@@ -201,7 +200,8 @@ class Table2Grouper {
 		let groupRemaining = 0;
 
 		rows.forEach( ( row ) => {
-			const isBodyRow = row.classList.contains( TABLE2_CONFIG.CLASSES.BODY ) &&
+			// Also plain data rows without the body class, e.g. a ResultsTable's manualContent
+			const isBodyRow = !row.classList.contains( TABLE2_CONFIG.CLASSES.HEAD ) &&
 				( groupRemaining > 0 || Table2Grouper.canStartGroup( row ) );
 			// Consecutive header rows share a tbody, so header rowspans keep spanning them
 			const startsBody = isBodyRow ?

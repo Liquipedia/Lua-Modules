@@ -122,7 +122,9 @@ describe( 'Table2 module', () => {
 			<div class="table2">
 				<table class="table2__table table2__table--sortable">
 					<tbody>
-						<tr class="table2__row--head"><th colspan="2">Team</th><th>Flag</th></tr>
+						<tr class="table2__row--head table2__row--head-title">
+							<th colspan="2">Team</th><th>Flag</th>
+						</tr>
 						<tr class="table2__row--body"><td>b</td><td>x</td><td><img alt="Denmark"></td></tr>
 						<tr class="table2__row--body"><td>a</td><td>y</td><td><img alt="Sweden"></td></tr>
 					</tbody>
@@ -145,8 +147,10 @@ describe( 'Table2 module', () => {
 			<div class="table2">
 				<table class="table2__table table2__table--sortable">
 					<tbody>
-						<tr class="table2__row--head"><th colspan="2">Group</th><th rowspan="2">Details</th></tr>
-						<tr class="table2__row--head"><th>A</th><th>B</th></tr>
+						<tr class="table2__row--head table2__row--head-title">
+							<th colspan="2">Group</th><th rowspan="2">Details</th>
+						</tr>
+						<tr class="table2__row--head table2__row--head-columns"><th>A</th><th>B</th></tr>
 						<tr class="table2__row--body"><td>1</td><td>2</td><td>3</td></tr>
 					</tbody>
 				</table>
@@ -158,14 +162,37 @@ describe( 'Table2 module', () => {
 			.toEqual( [ 'Details', 'A', 'B' ] );
 	} );
 
+	test( 'should find the headers above a subheader and sort plain data rows', () => {
+		document.body.innerHTML = `
+			<div class="table2">
+				<table class="table2__table table2__table--sortable">
+					<tbody>
+						<tr class="table2__row--head table2__row--head-title"><th>Name</th></tr>
+						<tr class="table2__row--head sortbottom"><th>2025</th></tr>
+						<tr class="table2__row--body"><td>b</td></tr>
+						<tr><td>a</td></tr>
+						<tr><th>footer</th></tr>
+					</tbody>
+				</table>
+			</div>
+		`;
+		globalThis.liquipedia.table2.init();
+		const name = document.querySelector( 'th' );
+
+		expect( name.classList.contains( 'table2__sort-header' ) ).toBe( true );
+		name.click();
+		expect( [ ...document.querySelectorAll( 'td' ) ].map( ( td ) => td.textContent ) ).toEqual( [ 'a', 'b' ] );
+		expect( bodyLayout() ).toEqual( [ 'plain:2', 'group:1', 'group:1', 'plain:1' ] );
+	} );
+
 	describe( 'sorting', () => {
 		beforeEach( () => {
 			document.body.innerHTML = `
 				<div class="table2">
 					<table class="table2__table table2__table--sortable">
 						<tbody>
-							<tr class="table2__row--head"><th colspan="3">Title</th></tr>
-							<tr class="table2__row--head">
+							<tr class="table2__row--head table2__row--head-title"><th colspan="3">Title</th></tr>
+							<tr class="table2__row--head table2__row--head-columns">
 								<th>Name</th><th>Prize</th><th class="unsortable">Note</th>
 							</tr>
 							<tr class="table2__row--body" data-rowspan-count="2">
