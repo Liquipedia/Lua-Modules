@@ -17,7 +17,7 @@ local DASH = '&#045;'
 ---@param status PrizePoolSpecialStatus?
 ---@param placeStart integer
 ---@param placeEnd integer
----@return string
+---@return Renderable
 local function placeDisplay(status, placeStart, placeEnd)
 	if status then
 		return status.display()

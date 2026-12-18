@@ -7,12 +7,13 @@
 
 local Lua = require('Module:Lua')
 
-local Abbreviation = Lua.import('Module:Abbreviation')
 local Logic = Lua.import('Module:Logic')
 local Tournament = Lua.import('Module:Tournament')
 local Variables = Lua.import('Module:Variables')
 
 local Controller = Lua.import('Module:Features/PrizePool/Controller')
+
+local Html = Lua.import('Module:Widget/Html')
 
 local TIER_VALUE = {8, 4, 2}
 
@@ -38,7 +39,7 @@ local CustomConfig = {
 				return Logic.readBool(args.dns)
 			end,
 			display = function()
-				return Abbreviation.make{text = 'DNS', title = 'Did not start'}
+				return Html.Abbr{title = 'Did not start', children = 'DNS'}
 			end,
 			lpdb = 'DNS',
 		},
@@ -47,7 +48,7 @@ local CustomConfig = {
 				return Logic.readBool(args.dnpq)
 			end,
 			display = function()
-				return Abbreviation.make{text = 'DNPQ', title = 'Did not pre-qualify'}
+				return Html.Abbr{title = 'Did not pre-qualify', children = 'DNPQ'}
 			end,
 			lpdb = 'DNPQ',
 		},
@@ -56,7 +57,7 @@ local CustomConfig = {
 				return Logic.readBool(args.dnq)
 			end,
 			display = function()
-				return Abbreviation.make{text = 'DNQ', title = 'Did not qualify'}
+				return Html.Abbr{title = 'Did not qualify', children = 'DNQ'}
 			end,
 			lpdb = 'DNQ',
 		},
@@ -65,7 +66,7 @@ local CustomConfig = {
 				return Logic.readBool(args.nc)
 			end,
 			display = function()
-				return Abbreviation.make{text = 'NC', title = 'Not classified'}
+				return Html.Abbr{title = 'Not classified', children = 'NC'}
 			end,
 			lpdb = 'NC',
 		},
