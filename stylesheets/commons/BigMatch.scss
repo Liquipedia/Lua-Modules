@@ -209,7 +209,7 @@ span.slash {
 		background-color: var( --clr-secondary-16 );
 	}
 
-	> span,
+	> span:has( > span ),
 	> span > span {
 		display: contents;
 	}
@@ -548,7 +548,7 @@ span.slash {
 			}
 		}
 
-		> span,
+		> span:has( > span ),
 		> span > span {
 			display: contents;
 		}
@@ -946,7 +946,7 @@ span.slash {
 			height: 1rem;
 		}
 
-		> span,
+		> span:has( > span ),
 		> span > span {
 			display: contents;
 		}
