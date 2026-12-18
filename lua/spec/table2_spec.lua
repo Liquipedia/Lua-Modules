@@ -89,6 +89,25 @@ describe('Table2', function()
 			assert.are_same({'A3', 'A4'}, hiddenRows(html))
 		end)
 
+		it('counts rows joined by a rowspan as one group', function()
+			---@param name string
+			---@param rowspan integer?
+			---@return VNode
+			local function row(name, rowspan)
+				return TableWidgets.Row{children = {
+					TableWidgets.Cell{children = name},
+					rowspan and TableWidgets.Cell{children = 'span', rowspan = rowspan} or nil,
+				}}
+			end
+			local groupedBody = TableWidgets.TableBody{children = {
+				row('A1', 2), row('A2'), row('B1'), row('C1', 3), row('C2'), row('C3'),
+			}}
+			assert.are_same({'B1', 'C1', 'C2', 'C3'},
+				hiddenRows(tostring(TableWidgets.Table{collapseAfter = 1, children = {groupedBody}})))
+			assert.are_same({'C1', 'C2', 'C3'},
+				hiddenRows(tostring(TableWidgets.Table{collapseAfter = 2, children = {groupedBody}})))
+		end)
+
 		it('does not keep the cut of a reused body', function()
 			local reusedBody = body{'A1', 'A2', 'A3'}
 			assert.are_same({'A2', 'A3'}, hiddenRows(tostring(TableWidgets.Table{collapseAfter = 1, children = {reusedBody}})))
