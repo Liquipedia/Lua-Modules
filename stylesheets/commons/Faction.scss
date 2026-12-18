@@ -68,6 +68,7 @@ Author(s): hjpalpha
 
 [ data-darkreader-scheme="dark" ],
 .theme--dark {
+	// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 	img[ title="Human" ],
 	img[ title="Infernal" ],
 	img[ title="Vanguard" ],
@@ -81,6 +82,22 @@ Author(s): hjpalpha
 	img[ title="Zerg" ],
 	img[ title="Terran" ],
 	img[ title="Random" ] {
+		filter: grayscale( 100% ) brightness( 40 );
+	}
+
+	span[ title="Human" ] > img,
+	span[ title="Infernal" ] > img,
+	span[ title="Vanguard" ] > img,
+	span[ title="Orc" ] > img,
+	span[ title="Undead" ] > img,
+	span[ title="Celestial" ] > img,
+	span[ title="Night Elf" ] > img,
+	span[ title="Nightelf" ] > img,
+	span[ title="Multiple" ] > img,
+	span[ title="Protoss" ] > img,
+	span[ title="Zerg" ] > img,
+	span[ title="Terran" ] > img,
+	span[ title="Random" ] > img {
 		filter: grayscale( 100% ) brightness( 40 );
 	}
 
