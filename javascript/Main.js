@@ -67,6 +67,7 @@ const jsModules = [
 	'Dropdown',
 	'ExportImage',
 	'FilterButtons',
+	'Gallery',
 	'Liquipedia_links',
 	'Mainpage',
 	'MatchTicker',

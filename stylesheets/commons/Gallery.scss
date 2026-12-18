@@ -2,8 +2,8 @@
 Template(s): <gallery> tag and Module:Gallery
 *******************************************************************************/
 // MediaWiki sets item, thumb and caption widths inline and budgets the space
-// around each item: 8px for traditional (perrow= max-width), 4px for nolines
-// and 5px for packed (row justification), so item margins must stay within it.
+// around each item: 8px for traditional (perrow= max-width) and 4px for nolines,
+// so item margins must stay within it. Gallery.js reads packed item margins.
 ul.gallery {
 	display: flex;
 	flex-wrap: wrap;
