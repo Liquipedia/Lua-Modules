@@ -43,7 +43,7 @@ describe( 'Table2 module', () => {
 		( body ) => `${ body.classList.contains( 'table2__group' ) ? 'group' : 'plain' }:${ body.rows.length }`
 	);
 
-	test( 'should wrap each rowspan group of a non-sortable table in its own tbody', () => {
+	test( 'should wrap each rowspan group in its own tbody', () => {
 		document.body.innerHTML = groupedTable();
 
 		globalThis.liquipedia.table2.init();
@@ -76,28 +76,22 @@ describe( 'Table2 module', () => {
 
 	test( 'should leave an empty table alone', () => {
 		document.body.innerHTML = `
-			<div class="table2"><table class="table2__table table2__table--sort-groups"></table></div>
-			<div class="table2"><table class="table2__table table2__table--sort-groups"><tbody></tbody></table></div>
+			<div class="table2"><table class="table2__table table2__table--sortable"></table></div>
+			<div class="table2"><table class="table2__table table2__table--sortable"><tbody></tbody></table></div>
 		`;
 
 		expect( () => globalThis.liquipedia.table2.init() ).not.toThrow();
 	} );
 
-	test( 'should keep a single tbody for jquery.tablesorter tables', () => {
-		document.body.innerHTML = groupedTable( 'sortable' );
-
-		globalThis.liquipedia.table2.init();
-
-		expect( bodyLayout() ).toEqual( [ 'plain:7' ] );
-	} );
-
-	test( 'should keep a single tbody for tables without rowspan groups', () => {
+	test( 'should give every other row its own tbody, keeping header-only and sortbottom rows apart', () => {
 		document.body.innerHTML = `
 			<div class="table2">
 				<table class="table2__table">
 					<tbody>
 						<tr class="table2__row--body"><td>a</td></tr>
 						<tr class="table2__row--body"><td>b</td></tr>
+						<tr class="table2__row--body"><th>footer</th></tr>
+						<tr class="table2__row--body sortbottom"><td>total</td></tr>
 					</tbody>
 				</table>
 			</div>
@@ -105,12 +99,12 @@ describe( 'Table2 module', () => {
 
 		globalThis.liquipedia.table2.init();
 
-		expect( bodyLayout() ).toEqual( [ 'plain:2' ] );
+		expect( bodyLayout() ).toEqual( [ 'group:1', 'group:1', 'plain:2' ] );
 	} );
 
 	test( 'should ignore standalone tables without .table2 wrapper', () => {
 		document.body.innerHTML = `
-			<table class="table2__table table2__table--sort-groups">
+			<table class="table2__table table2__table--sortable">
 				<tbody>
 					<tr class="table2__row--body" data-rowspan-count="2"><td rowspan="2">a</td></tr>
 					<tr class="table2__row--body"></tr>
@@ -123,14 +117,82 @@ describe( 'Table2 module', () => {
 		expect( bodyLayout() ).toEqual( [ 'plain:2' ] );
 	} );
 
-	describe( 'group sorting', () => {
+	test( 'should sort by a spanning header\'s first column and by image alt text', () => {
+		document.body.innerHTML = `
+			<div class="table2">
+				<table class="table2__table table2__table--sortable">
+					<tbody>
+						<tr class="table2__row--head table2__row--head-title">
+							<th colspan="2">Team</th><th>Flag</th>
+						</tr>
+						<tr class="table2__row--body"><td>b</td><td>x</td><td><img alt="Denmark"></td></tr>
+						<tr class="table2__row--body"><td>a</td><td>y</td><td><img alt="Sweden"></td></tr>
+					</tbody>
+				</table>
+			</div>
+		`;
+		globalThis.liquipedia.table2.init();
+		const [ team, flag ] = document.querySelectorAll( 'th' );
+		const firstCells = () => [ ...document.querySelectorAll( '.table2__row--body' ) ]
+			.map( ( row ) => row.cells[ 0 ].textContent );
+
+		team.click();
+		expect( firstCells() ).toEqual( [ 'a', 'b' ] );
+		flag.click();
+		expect( firstCells() ).toEqual( [ 'b', 'a' ] );
+	} );
+
+	test( 'should map headers across header rowspans', () => {
+		document.body.innerHTML = `
+			<div class="table2">
+				<table class="table2__table table2__table--sortable">
+					<tbody>
+						<tr class="table2__row--head table2__row--head-title">
+							<th colspan="2">Group</th><th rowspan="2">Details</th>
+						</tr>
+						<tr class="table2__row--head table2__row--head-columns"><th>A</th><th>B</th></tr>
+						<tr class="table2__row--body"><td>1</td><td>2</td><td>3</td></tr>
+					</tbody>
+				</table>
+			</div>
+		`;
+		globalThis.liquipedia.table2.init();
+
+		expect( [ ...document.querySelectorAll( 'th.table2__sort-header' ) ].map( ( th ) => th.textContent ) )
+			.toEqual( [ 'Details', 'A', 'B' ] );
+	} );
+
+	test( 'should find the headers above a subheader and sort plain data rows', () => {
+		document.body.innerHTML = `
+			<div class="table2">
+				<table class="table2__table table2__table--sortable">
+					<tbody>
+						<tr class="table2__row--head table2__row--head-title"><th>Name</th></tr>
+						<tr class="table2__row--head sortbottom"><th>2025</th></tr>
+						<tr class="table2__row--body"><td>b</td></tr>
+						<tr><td>a</td></tr>
+						<tr><th>footer</th></tr>
+					</tbody>
+				</table>
+			</div>
+		`;
+		globalThis.liquipedia.table2.init();
+		const name = document.querySelector( 'th' );
+
+		expect( name.classList.contains( 'table2__sort-header' ) ).toBe( true );
+		name.click();
+		expect( [ ...document.querySelectorAll( 'td' ) ].map( ( td ) => td.textContent ) ).toEqual( [ 'a', 'b' ] );
+		expect( bodyLayout() ).toEqual( [ 'plain:2', 'group:1', 'group:1', 'plain:1' ] );
+	} );
+
+	describe( 'sorting', () => {
 		beforeEach( () => {
 			document.body.innerHTML = `
 				<div class="table2">
-					<table class="table2__table table2__table--sort-groups">
+					<table class="table2__table table2__table--sortable">
 						<tbody>
-							<tr class="table2__row--head"><th colspan="3">Title</th></tr>
-							<tr class="table2__row--head">
+							<tr class="table2__row--head table2__row--head-title"><th colspan="3">Title</th></tr>
+							<tr class="table2__row--head table2__row--head-columns">
 								<th>Name</th><th>Prize</th><th class="unsortable">Note</th>
 							</tr>
 							<tr class="table2__row--body" data-rowspan-count="2">
@@ -156,7 +218,7 @@ describe( 'Table2 module', () => {
 		const header = ( text ) => [ ...document.querySelectorAll( 'th' ) ]
 			.find( ( th ) => th.textContent === text );
 
-		test( 'should mark only single-column sortable headers', () => {
+		test( 'should mark the sortable headers of the last header row', () => {
 			const sortHeaders = [ ...document.querySelectorAll( 'th.table2__sort-header' ) ]
 				.map( ( th ) => th.textContent );
 			expect( sortHeaders ).toEqual( [ 'Name', 'Prize' ] );
