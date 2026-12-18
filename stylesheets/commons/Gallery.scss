@@ -143,15 +143,16 @@ ul.gallery {
 		text-align: center;
 	}
 
-	// The inline caption width is the image width minus 20px of padding
+	// MediaWiki makes packed items 2px wider than their image. Sizing the caption from
+	// the item keeps it on the image when it shrinks; !important beats LakesideView's width.
 	&.mw-gallery-packed-hover,
 	&.mw-gallery-packed-overlay {
 		li.gallerybox div.gallerytextwrapper {
 			position: absolute;
 			bottom: 0;
 			left: 0;
-			box-sizing: content-box;
-			max-width: calc( 100% - 20px );
+			box-sizing: border-box;
+			width: calc( 100% - 2px ) !important;
 			height: auto;
 			margin: 0;
 			padding: 0.25rem 10px;
