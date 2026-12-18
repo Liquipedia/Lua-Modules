@@ -19,7 +19,8 @@ local defaultProps = {
 	isSmallerVersion = false,
 }
 
----@param props {teamLimit: integer?, storageType: string?, showGraph: boolean?, isSmallerVersion: boolean?}
+---@param props {teamLimit: integer?, storageType: string?, dataPage: string?, getRankings: RatingsDisplayGetRankings?,
+---showGraph: boolean?, isSmallerVersion: boolean?, dataProviderLogo: string?}
 ---@return VNode
 local function Ratings(props)
 	return Html.Div {
@@ -32,8 +33,11 @@ local function Ratings(props)
 					RatingsList {
 						teamLimit = props.teamLimit,
 						storageType = props.storageType,
+						dataPage = props.dataPage,
+						getRankings = props.getRankings,
 						showGraph = props.showGraph,
 						isSmallerVersion = props.isSmallerVersion,
+						dataProviderLogo = props.dataProviderLogo,
 					},
 				},
 				fallback = function()

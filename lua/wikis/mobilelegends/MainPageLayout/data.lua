@@ -13,6 +13,7 @@ local TournamentsTicker = Lua.import('Module:Widget/MainPage/TournamentsTicker')
 
 local LiquipediaApp = Lua.import('Module:Widget/MainPage/LiquipediaApp')
 local MatchTicker = Lua.import('Module:Widget/MainPage/MatchTicker')
+local Rankings = Lua.import('Module:Widget/Ratings')
 local ThisDayWidgets = Lua.import('Module:Widget/MainPage/ThisDay')
 local TransfersList = Lua.import('Module:Widget/MainPage/TransfersList')
 local WantToHelp = Lua.import('Module:Widget/MainPage/WantToHelp')
@@ -54,15 +55,26 @@ local CONTENT = {
 	},
 	matches = {
 		noPanel = true,
-		body = MatchTicker{filterGroupPrefix = MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX},
+		body = MatchTicker{},
 		boxid = MainPageLayoutUtil.BoxId.MATCH_TICKER,
+	},
+	rankings = {
+		heading = 'Liquipedia Rankings',
+		body = Rankings{
+			teamLimit = 5,
+			storageType = 'json',
+			dataPage = 'Module:Ratings/Data.json',
+			showGraph = false,
+			isSmallerVersion = true,
+		},
+		padding = false,
+		boxid = MainPageLayoutUtil.BoxId.RANKINGS,
 	},
 	tournaments = {
 		noPanel = true,
 		body = TournamentsTicker{
 			upcomingDays = 75,
 			completedDays = 45,
-			filterGroupPrefix = MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX,
 		},
 		boxid = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 	},
@@ -170,14 +182,18 @@ return {
 					},
 					{
 						mobileOrder = 5,
+						content = CONTENT.rankings,
+					},
+					{
+						mobileOrder = 6,
 						content = CONTENT.transfers,
 					},
 					{
-						mobileOrder = 8,
+						mobileOrder = 9,
 						content = CONTENT.wantToHelp,
 					},
 					{
-						mobileOrder = 9,
+						mobileOrder = 10,
 						content = CONTENT.liquipediaApp,
 					},
 				}
@@ -190,11 +206,11 @@ return {
 						content = CONTENT.tournaments,
 					},
 					{
-						mobileOrder = 7,
+						mobileOrder = 8,
 						content = CONTENT.thisDay,
 					},
 					{
-						mobileOrder = 6,
+						mobileOrder = 7,
 						content = CONTENT.usefulArticles,
 					},
 				},

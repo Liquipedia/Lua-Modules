@@ -263,21 +263,21 @@ function TransferRef.createReferenceIconDisplay(reference)
 	if refType == WEB_TYPE then
 		return Page.makeExternalLink(Icon.makeIcon{
 			iconName = 'reference',
-			color = 'wiki-color-dark',
+			color = 'wiki-color',
 		}, link)
 	elseif refType == TOURNAMENT_TYPE or refType == TOURNAMENT_LEAVE_TYPE then
 		return Page.makeInternalLink(Abbreviation.make{
-			text = Icon.makeIcon{iconName = 'link', color = 'wiki-color-dark'},
+			text = Icon.makeIcon{iconName = 'link', color = 'wiki-color'},
 			title = text,
 		}, link)
 	elseif refType == INSIDE_TYPE then
 		return Abbreviation.make{
-			text = Icon.makeIcon{iconName = 'insidesource', color = 'wiki-color-dark'},
+			text = Icon.makeIcon{iconName = 'insidesource', color = 'wiki-color'},
 			title = text,
 		}
 	elseif refType == CONTRACT_TYPE then
 		return Page.makeExternalLink(Abbreviation.make{
-			text = Icon.makeIcon{iconName = 'transferdatabase', color = 'wiki-color-dark'},
+			text = Icon.makeIcon{iconName = 'transferdatabase', color = 'wiki-color'},
 			title = text,
 		}, link)
 	end

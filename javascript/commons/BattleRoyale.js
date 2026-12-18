@@ -3,14 +3,13 @@
  * Author(s): Elysienna
  * Description: This script manages the Battle Royale interface, including
  *              navigation, tab handling, and dynamic content loading. It
- *              ensures proper display and interaction of game tabs, panels,
- *              and collapsible elements within the Battle Royale map.
+ *              ensures proper display and interaction of game tabs and
+ *              panels within the Battle Royale map.
  ******************************************************************************/
 /**
  * Example of a Battle Royale Map:
  * {
  *   "bxishKhYAc": {
- *     "collapsibles": [HTMLElement, HTMLElement, HTMLElement],
  *     "gamePanels": {
  *       "navigationContent1": {
  *         {"bxishKhYAc_R01-M001panel0": HTMLElement},
@@ -27,7 +26,6 @@
  *   }
  * }
  *
- * collapsibles: Array of collapsible elements within the Battle Royale instance.
  * gamePanels: Object containing game panels for each match.
  * gameTabs: Object containing the game tabs for each match.
  * matchButtons: Array of match buttons.
@@ -72,9 +70,9 @@
  * The table also includes swipe hint elements and side scroll buttons for horizontal scrolling.
  *
  * Collapsibles
- * Are created on init and when new game tabs are loaded, can be collapsed to show less information.
- * The wrapper element (`data-js-battle-royale="collapsible"`) contains the button
- * `data-js-battle-royale="collapsible-button"` and the content `data-js-battle-royale="collapsible-content"`.
+ * Are general-collapsibles whose header is a `data-collapsible-click-region` with a chevron toggle,
+ * handled by Collapse.js. Collapse.js only sets up the collapsibles present on page load, so the ones
+ * in loaded game tabs are set up after the api call.
  *
  * Bottom navigation
  * The bottom navigation is created dynamically on init for the first panel and for the rest of the panels after the
@@ -297,7 +295,7 @@ liquipedia.battleRoyale = {
 	 *
 	 * Set loadTemplate to false if you don't want to load the template.
 	 */
-	handleGameTabChange: function( battleRoyaleId, matchContentId, gameTab, loadTemplate = true ) {
+	handleGameTabChange: async function( battleRoyaleId, matchContentId, gameTab, loadTemplate = true ) {
 		const matchButton = this.battleRoyaleMap[ battleRoyaleId ].matchButtons.find(
 			( button ) => button.dataset.targetId === matchContentId
 		);
@@ -305,7 +303,7 @@ liquipedia.battleRoyale = {
 		const gameId = gameTab.dataset.jsBattleRoyaleGameIdx;
 
 		if ( loadTemplate && !this.loadedTabs[ battleRoyaleId ][ matchContentId ] ) {
-			this.callTemplate( battleRoyaleId, matchId, gameId, matchContentId, () => {
+			await this.callTemplate( battleRoyaleId, matchId, gameId, matchContentId, async () => {
 				this.buildBattleRoyaleMapMatchContents(
 					battleRoyaleId, this.battleRoyaleInstances[ battleRoyaleId ].querySelector(
 						`[data-js-battle-royale-content-id="${ matchContentId }"]`
@@ -313,7 +311,8 @@ liquipedia.battleRoyale = {
 				);
 				this.loadedTabs[ battleRoyaleId ][ matchContentId ] = true;
 				this.updateGameTabDisplay( battleRoyaleId, matchContentId, gameTab );
-				this.makeCollapsibles( battleRoyaleId );
+				liquipedia.collapse.setupGeneralCollapsibleButtons();
+				liquipedia.collapse.setupClickableRegionCollapsibles();
 				this.battleRoyaleMap[ battleRoyaleId ].gameTabs[ matchContentId ].forEach(
 					( panel, index ) => {
 						if ( index !== 0 ) {
@@ -327,7 +326,7 @@ liquipedia.battleRoyale = {
 					} );
 
 				// Trigger countdown initialization since we have new dates
-				liquipedia.countdown.init();
+				await liquipedia.countdown.init();
 			}, this.battleRoyaleMap[ battleRoyaleId ].dev );
 		} else {
 			this.updateGameTabDisplay( battleRoyaleId, matchContentId, gameTab );
@@ -362,7 +361,7 @@ liquipedia.battleRoyale = {
 		this.recheckNavigationStates( battleRoyaleId );
 	},
 
-	callTemplate: function( battleRoyaleId, matchId, gameId, matchContentId, callback, dev ) {
+	callTemplate: async function( battleRoyaleId, matchId, gameId, matchContentId, callback, dev ) {
 		// Create a new object for the match if it doesn't exist
 		if ( !this.isLoading[ battleRoyaleId ] ) {
 			this.isLoading[ battleRoyaleId ] = {};
@@ -386,9 +385,10 @@ liquipedia.battleRoyale = {
 				`[data-js-battle-royale-content-id="${ matchContentId }"]`
 			);
 
-		mw.loader.using( [ 'mediawiki.api' ] ).then( () => {
+		try {
+			await mw.loader.using( 'mediawiki.api' );
 			const api = new mw.Api();
-			api.get( {
+			const data = await api.get( {
 				action: 'parse',
 				format: 'json',
 				contentmodel: 'wikitext',
@@ -399,18 +399,17 @@ liquipedia.battleRoyale = {
 				prop: 'text',
 				text: wikitext,
 				disabletoc: true
-			} ).then( ( data ) => {
-				if ( data.parse?.text?.[ '*' ] ) {
-					element.insertAdjacentHTML( 'beforeend', data.parse.text[ '*' ] );
-					if ( callback ) {
-						callback();
-					}
-				}
-				this.isLoading[ battleRoyaleId ][ matchId ] = false;
-			} ).catch( () => {
-				this.isLoading[ battleRoyaleId ][ matchId ] = false;
 			} );
-		} );
+			if ( data.parse?.text?.[ '*' ] ) {
+				element.insertAdjacentHTML( 'beforeend', data.parse.text[ '*' ] );
+				if ( callback ) {
+					await callback();
+				}
+			}
+		} catch {
+		} finally {
+			this.isLoading[ battleRoyaleId ][ matchId ] = false;
+		}
 	},
 
 	// Build and populate the battleRoyaleMap object with game tabs and panels.
@@ -429,14 +428,6 @@ liquipedia.battleRoyale = {
 			this.battleRoyaleMap[ battleRoyaleId ]
 				.gamePanels[ matchContentId ][ targetId ] =
 				document.getElementById( targetId );
-
-			const panel = this.battleRoyaleMap[ battleRoyaleId ]
-				.gamePanels[ matchContentId ][ targetId ];
-
-			const collapsibleElements = panel ?
-				panel.querySelectorAll( '[data-js-battle-royale="collapsible"]' ) : [];
-
-			this.battleRoyaleMap[ battleRoyaleId ].collapsibles.push( ...collapsibleElements );
 		} );
 	},
 
@@ -450,7 +441,6 @@ liquipedia.battleRoyale = {
 					.querySelectorAll( '[data-js-battle-royale-content-id]' ) ),
 			gameTabs: {},
 			gamePanels: {},
-			collapsibles: [],
 			dev: this.battleRoyaleInstances[ battleRoyaleId ].dataset.jsBattleRoyaleDev
 		};
 
@@ -473,20 +463,6 @@ liquipedia.battleRoyale = {
 				} );
 			} );
 		} );
-	},
-
-	makeCollapsibles: function ( battleRoyaleId ) {
-		this.battleRoyaleMap[ battleRoyaleId ].collapsibles.forEach( ( element ) => {
-			const button = element.querySelector( '[data-js-battle-royale="collapsible-button"]' );
-			if ( button && element ) {
-				button.removeEventListener( 'click', this.toggleCollapse );
-				button.addEventListener( 'click', this.toggleCollapse );
-			}
-		} );
-	},
-
-	toggleCollapse: function( element ) {
-		element.target.closest( '[data-js-battle-royale="collapsible"]' ).classList.toggle( 'is--collapsed' );
 	},
 
 	createScrollHintElement: function( dir ) {
@@ -648,13 +624,13 @@ liquipedia.battleRoyale = {
 	},
 
 	createBottomNav( instanceId, navigationTab, currentPanelIndex ) {
-		const contentPanel = Object.values(
-			this.battleRoyaleMap[ instanceId ].gamePanels[ navigationTab ]
-		)[ currentPanelIndex ];
 		const navPanels = this.battleRoyaleMap[ instanceId ].gameTabs[ navigationTab ];
 		if ( navPanels.length <= 1 ) {
 			return;
 		}
+		const contentPanel = Object.values(
+			this.battleRoyaleMap[ instanceId ].gamePanels[ navigationTab ]
+		)[ currentPanelIndex ];
 
 		const element = document.createElement( 'div' );
 		element.classList.add( 'panel-content__bottom-navigation' );
@@ -698,19 +674,18 @@ liquipedia.battleRoyale = {
 		return element;
 	},
 
-	init: function() {
+	init: async function() {
 		Array.from( document.querySelectorAll( '[ data-js-battle-royale-id ]' ) ).forEach( ( battleRoyaleElement ) => {
 			this.battleRoyaleInstances[ battleRoyaleElement.dataset.jsBattleRoyaleId ] = battleRoyaleElement;
 		} );
 
-		Object.keys( this.battleRoyaleInstances ).forEach( ( battleRoyaleId ) => {
+		await Promise.all( Object.keys( this.battleRoyaleInstances ).map( async ( battleRoyaleId ) => {
 			this.loadedTabs[ battleRoyaleId ] = {};
 
 			// create object based on id
 			this.buildBattleRoyaleMap( battleRoyaleId );
 
 			this.attachHandlers( battleRoyaleId );
-			this.makeCollapsibles( battleRoyaleId );
 			this.makeSortableTable( battleRoyaleId );
 
 			if ( !this.isMobile() ) {
@@ -727,7 +702,7 @@ liquipedia.battleRoyale = {
 			this.handleActiveMatchChange(
 				battleRoyaleId, this.battleRoyaleMap[ battleRoyaleId ].matchButtons[ firstTab ]
 			);
-			this.battleRoyaleMap[ battleRoyaleId ].matchButtons.forEach( ( matchButton ) => {
+			await Promise.all( this.battleRoyaleMap[ battleRoyaleId ].matchButtons.map( async ( matchButton ) => {
 				// get match id
 				const matchId = matchButton.dataset.jsBattleRoyaleMatchid;
 				const matchContentId = matchButton.dataset.targetId;
@@ -736,11 +711,11 @@ liquipedia.battleRoyale = {
 
 				if ( matchId && matchContentId && Array.isArray( gameTabs ) && gameTabs.length ) {
 					// Set on first panel on init
-					this.handleGameTabChange( battleRoyaleId, matchContentId, gameTabs[ 0 ], false );
+					await this.handleGameTabChange( battleRoyaleId, matchContentId, gameTabs[ 0 ], false );
 				}
 
 				this.createBottomNav( battleRoyaleId, matchContentId, 0 );
-			} );
+			} ) );
 
 			if ( !this.isMobile() ) {
 				this.implementScrollendEvent( battleRoyaleId );
@@ -748,7 +723,7 @@ liquipedia.battleRoyale = {
 				this.implementOnElementResize( battleRoyaleId );
 				this.implementScrollWheelEvent();
 			}
-		} );
+		} ) );
 	}
 };
 liquipedia.core.modules.push( 'battleRoyale' );

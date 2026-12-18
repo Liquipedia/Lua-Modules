@@ -32,7 +32,7 @@ insulate('Match Ticker Card', function()
 	---@param finished boolean
 	---@return {match: MatchGroupUtilMatch, gameData: MatchTickerGameData?}[]
 	local function buildTickerMatches(finished)
-		local records = Array.filter(Array.sub(require('test_assets.lpdb_match2'), 1, 3), function (record)
+		local records = Array.filter(require('test_assets.lpdb_match2').matchTicker, function (record)
 			return (record.finished == '1') == finished
 		end)
 		-- Split matches whose games are played on different dates into one card per game, as the ticker does

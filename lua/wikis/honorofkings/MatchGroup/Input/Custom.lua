@@ -70,13 +70,13 @@ function MatchFunctions.getBestOf(bestofInput)
 end
 
 ---@param match table
----@param games table[]
+---@param games table
 ---@param opponents MGIParsedOpponent[]
 ---@return table
 function MatchFunctions.getExtraData(match, games, opponents)
-	return {
-		mvp = MatchGroupInputUtil.readMvp(match, opponents),
-	}
+    return {
+        location = match.location,
+    }
 end
 
 --

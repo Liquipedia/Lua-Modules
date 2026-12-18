@@ -5,7 +5,7 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
----@alias Renderable string|Html|Widget|number|VNode
+---@alias Renderable string|Html|number|VNode
 
 ---@alias ContextDef<T> {defaultValue: T}
 ---@alias ContextParam<T> {def: ContextDef<T>, value: T, children?: Renderable|Renderable[]}
@@ -68,13 +68,12 @@ local function isSingleNode(node)
 
 	---@cast node -VNode
 
-	-- Widget (render) and mw.html (_build)
-	if node.render ~= nil or node._build ~= nil then
+	-- mw.html
+	if node._build ~= nil then
 		return true
 	end
 
 	---@cast node -Html
-	---@cast node -Widget
 
 	-- Array is the only allowed type of Renderable left
 	return false
