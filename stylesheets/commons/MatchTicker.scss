@@ -146,7 +146,14 @@ Template(s): MatchTicker
 		gap: 0.25rem;
 		grid-row: header;
 		justify-content: space-between;
+		min-width: 0;
 		width: 100%;
+
+		&-info {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: pre;
+		}
 	}
 
 	&__opponents,
