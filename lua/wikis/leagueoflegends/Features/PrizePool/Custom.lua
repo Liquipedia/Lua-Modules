@@ -39,7 +39,7 @@ end
 ---@type PrizePoolCustomConfig
 local CustomConfig = {
 	adjustArgs = function(args)
-		args.allGroupsUseWdl = true
+		args.allGroupsUseWdl = Logic.nilOr(Logic.readBoolOrNil(args.allGroupsUseWdl), true)
 	end,
 	adjustLpdbData = function(record, slot)
 		local tournamentContext = Tournament.partialTournamentFromContext()
