@@ -21,7 +21,7 @@ local Types = {}
 
 ---@class PrizePoolSpecialStatus
 ---@field active fun(args: table): boolean
----@field display fun(): string
+---@field display fun(): Renderable
 ---@field lpdb string
 
 ---@class PrizePoolTableColumn
