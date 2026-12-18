@@ -146,7 +146,7 @@ tr + tr > .navbox-list {
 
 	&-title {
 		.theme--light & {
-			background-color: var( --clr-wiki-primary-container );
+			background-color: var( --clr-wiki-primary-container, var( --clr-wiki-theme-90 ) );
 		}
 
 		.theme--dark & {
@@ -156,7 +156,7 @@ tr + tr > .navbox-list {
 
 	&-group {
 		.theme--light & {
-			background-color: var( --clr-wiki-primary-container );
+			background-color: var( --clr-wiki-primary-container, var( --clr-wiki-theme-90 ) );
 		}
 
 		.theme--dark & {
