@@ -32,6 +32,11 @@ local RAW_PLAYER_SHARE_KEY = 'playerShareInput'
 --- @field parent BasePrizePool
 --- @field count integer
 --- @field opponents BasePlacementOpponent[]
+--- @field placeStart integer? set by placement slots
+--- @field placeEnd integer? set by placement slots
+--- @field award string? set by award slots
+--- @field _view PrizePoolSlotView?
+--- @field _opponentViews table<BasePlacementOpponent, PrizePoolOpponentView>?
 local BasePlacement = Class.new(function(self, ...) self:init(...) end)
 
 --- @param args table Input information
@@ -164,6 +169,38 @@ end
 ---@return PrizePoolSpecialStatus? status
 function BasePlacement:getActiveStatus()
 	return nil
+end
+
+--- A read-only view of the slot, for the wiki's customization.
+---@return PrizePoolSlotView
+function BasePlacement:view()
+	if not self._view then
+		self._view = {
+			args = self.args,
+			placeStart = self.placeStart,
+			placeEnd = self.placeEnd,
+			award = self.award,
+			specialStatus = (self:getActiveStatus()),
+			opponents = Array.map(self.opponents, function(opponent) return self:opponentView(opponent) end),
+		}
+	end
+	return self._view
+end
+
+--- A read-only view of an opponent in the slot, for the wiki's customization.
+---@param opponent BasePlacementOpponent
+---@return PrizePoolOpponentView
+function BasePlacement:opponentView(opponent)
+	self._opponentViews = self._opponentViews or {}
+	if not self._opponentViews[opponent] then
+		self._opponentViews[opponent] = {
+			opponentData = opponent.opponentData,
+			additionalData = opponent.additionalData or {},
+			date = opponent.date,
+			reward = function(prizeId) return self:getPrizeRewardForOpponent(opponent, prizeId) end,
+		}
+	end
+	return self._opponentViews[opponent]
 end
 
 ---@param opponent BasePlacementOpponent
