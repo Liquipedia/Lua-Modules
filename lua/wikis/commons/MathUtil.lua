@@ -158,4 +158,10 @@ function MathUtil.formatPercentage(ratio, precision)
 	return MathUtil.formatRounded{value = ratio * 100, precision = precision} .. '%'
 end
 
+---@param input integer|string
+---@return integer|string
+function MathUtil.dashIfZero(input)
+	return input == 0 and '-' or input
+end
+
 return MathUtil
