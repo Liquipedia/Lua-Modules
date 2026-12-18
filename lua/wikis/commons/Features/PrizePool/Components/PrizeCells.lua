@@ -26,18 +26,17 @@ local LANG = mw.language.getContentLanguage()
 local NON_BREAKING_SPACE = '&nbsp;'
 
 local Div = Html.Div
-local TableCell = TableWidgets.Cell
 local TableCellHeader = TableWidgets.CellHeader
 
---- Header and value cells per prize type. Plain functions: the table mutates the returned cells' props.
+--- Per prize type: the header cell, and the content of an opponent's cell (the table builds the cell).
 local PrizeCells = {}
 
 ---@param currency string
 ---@param value number
 ---@param roundPrecision integer?
----@return VNode
-local function moneyCell(currency, value, roundPrecision)
-	return TableCell{children = Currency.display(
+---@return Renderable[]
+local function moneyContent(currency, value, roundPrecision)
+	return {Currency.display(
 		currency, value, {formatValue = true, formatPrecision = roundPrecision, displayCurrencyCode = false}
 	)}
 end
@@ -57,11 +56,11 @@ end
 
 ---@param headerData table
 ---@param data number|string
----@return VNode?
-local function shareCell(headerData, data)
+---@return Renderable[]?
+local function shareContent(headerData, data)
 	if Logic.isNumeric(data) then
 		---@cast data number
-		return moneyCell(headerData.currency, data, headerData.roundPrecision)
+		return moneyContent(headerData.currency, data, headerData.roundPrecision)
 	end
 end
 
@@ -69,9 +68,9 @@ PrizeCells[PrizeType.BASE_CURRENCY] = {
 	header = function(data)
 		return TableCellHeader{children = Currency.display(BASE_CURRENCY)}
 	end,
-	cell = function(headerData, data)
+	content = function(headerData, data)
 		if data > 0 then
-			return moneyCell(BASE_CURRENCY, data, headerData.roundPrecision)
+			return moneyContent(BASE_CURRENCY, data, headerData.roundPrecision)
 		end
 	end,
 }
@@ -80,9 +79,9 @@ PrizeCells[PrizeType.LOCAL_CURRENCY] = {
 	header = function(data)
 		return TableCellHeader{children = Currency.display(data.currency)}
 	end,
-	cell = function(headerData, data)
+	content = function(headerData, data)
 		if data > 0 then
-			return moneyCell(headerData.currency, data, headerData.roundPrecision)
+			return moneyContent(headerData.currency, data, headerData.roundPrecision)
 		end
 	end,
 }
@@ -91,9 +90,9 @@ PrizeCells[PrizeType.PERCENTAGE] = {
 	header = function(data)
 		return TableCellHeader{children = data.title}
 	end,
-	cell = function(headerData, data)
+	content = function(headerData, data)
 		if String.isNotEmpty(data) then
-			return TableCell{children = {data, '%'}}
+			return {data, '%'}
 		end
 	end,
 }
@@ -102,12 +101,12 @@ PrizeCells[PrizeType.QUALIFIES] = {
 	header = function(data)
 		return TableCellHeader{children = 'Qualifies To'}
 	end,
-	cell = function(headerData, data)
+	content = function(headerData, data)
 		if not data then
 			return
 		end
 
-		return TableCell{children = Div{children = WidgetUtil.collect(
+		return {Div{children = WidgetUtil.collect(
 			iconWithSpace(headerData),
 			Link{link = headerData.link, children = headerData.title}
 		)}}
@@ -128,9 +127,9 @@ PrizeCells[PrizeType.POINTS] = {
 
 		return TableCellHeader{children = headerDisplay}
 	end,
-	cell = function(headerData, data)
+	content = function(headerData, data)
 		if data > 0 then
-			return TableCell{children = LANG:formatNum(data)}
+			return {LANG:formatNum(data)}
 		end
 	end,
 }
@@ -139,23 +138,23 @@ PrizeCells[PrizeType.PLAYER_SHARE] = {
 	header = function(data)
 		return TableCellHeader{children = data.title or 'Player Prize'}
 	end,
-	cell = shareCell,
+	content = shareContent,
 }
 
 PrizeCells[PrizeType.CLUB_SHARE] = {
 	header = function(data)
 		return TableCellHeader{children = data.title or 'Club Reward'}
 	end,
-	cell = shareCell,
+	content = shareContent,
 }
 
 PrizeCells[PrizeType.FREETEXT] = {
 	header = function(data)
 		return TableCellHeader{children = data.title}
 	end,
-	cell = function(headerData, data)
+	content = function(headerData, data)
 		if String.isNotEmpty(data) then
-			return TableCell{children = data}
+			return {data}
 		end
 	end,
 }

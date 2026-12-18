@@ -90,8 +90,7 @@ local function prizeCellContent(displayColumn, rewards)
 	local content = {}
 	for _, column in ipairs(displayColumn.columns) do
 		local reward = rewards[column.prize.id]
-		local cell = reward and column.rowDisplay(column.prize.data, reward) or nil
-		local cellContent = cell and cell.props.children or {}
+		local cellContent = reward and column.rowDisplay(column.prize.data, reward) or {}
 		if Logic.isNotEmpty(content) and Logic.isNotEmpty(cellContent) then
 			table.insert(content, Html.Hr{css = {width = '100%'}})
 		end

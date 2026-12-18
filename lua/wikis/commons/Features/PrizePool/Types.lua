@@ -22,7 +22,7 @@ local Types = {}
 ---@class PrizePoolTableColumn
 ---@field prize BasePrizePoolPrize
 ---@field headerDisplay fun(data: table): VNode
----@field rowDisplay fun(headerData: table, value: any): VNode?
+---@field rowDisplay fun(headerData: table, value: any): Renderable[]?
 ---@field align ('left'|'right'|'center')?
 ---@field mergeDisplayColumns boolean?
 ---@field toggleIndex integer? currency toggle area of the column, if the table has a currency switch

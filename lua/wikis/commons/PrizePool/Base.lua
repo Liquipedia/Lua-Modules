@@ -157,7 +157,7 @@ BasePrizePool.prizeTypes = {
 		rowParse = function (placement, input, context, index)
 			return BasePrizePool._parseInteger(input)
 		end,
-		rowDisplay = PrizeCells[PrizeType.BASE_CURRENCY].cell,
+		rowDisplay = PrizeCells[PrizeType.BASE_CURRENCY].content,
 	},
 	[PrizeType.LOCAL_CURRENCY] = {
 		sortOrder = 20,
@@ -188,7 +188,7 @@ BasePrizePool.prizeTypes = {
 		rowParse = function (placement, input, context, index)
 			return BasePrizePool._parseInteger(input)
 		end,
-		rowDisplay = PrizeCells[PrizeType.LOCAL_CURRENCY].cell,
+		rowDisplay = PrizeCells[PrizeType.LOCAL_CURRENCY].content,
 
 		convertToBaseCurrency = function (headerData, data, date, perOpponent)
 			local rate = headerData.rate
@@ -223,7 +223,7 @@ BasePrizePool.prizeTypes = {
 
 			return value
 		end,
-		rowDisplay = PrizeCells[PrizeType.PERCENTAGE].cell,
+		rowDisplay = PrizeCells[PrizeType.PERCENTAGE].content,
 	},
 	[PrizeType.QUALIFIES] = {
 		sortOrder = 40,
@@ -251,7 +251,7 @@ BasePrizePool.prizeTypes = {
 		rowParse = function (placement, input, context, index)
 			return Logic.readBool(input)
 		end,
-		rowDisplay = PrizeCells[PrizeType.QUALIFIES].cell,
+		rowDisplay = PrizeCells[PrizeType.QUALIFIES].content,
 
 		mergeDisplayColumns = true,
 	},
@@ -276,7 +276,7 @@ BasePrizePool.prizeTypes = {
 		rowParse = function (placement, input, context, index)
 			return BasePrizePool._parseInteger(input)
 		end,
-		rowDisplay = PrizeCells[PrizeType.POINTS].cell,
+		rowDisplay = PrizeCells[PrizeType.POINTS].content,
 	},
 	[PrizeType.PLAYER_SHARE] = {
 		sortOrder = 22,
@@ -290,14 +290,14 @@ BasePrizePool.prizeTypes = {
 		rowParse = function (placement, input, context, index)
 			return BasePrizePool._parseInteger(input)
 		end,
-		rowDisplay = PrizeCells[PrizeType.PLAYER_SHARE].cell,
+		rowDisplay = PrizeCells[PrizeType.PLAYER_SHARE].content,
 	},
 	[PrizeType.CLUB_SHARE] = {
 		sortOrder = 24,
 		align = 'right',
 
 		headerDisplay = PrizeCells[PrizeType.CLUB_SHARE].header,
-		rowDisplay = PrizeCells[PrizeType.CLUB_SHARE].cell,
+		rowDisplay = PrizeCells[PrizeType.CLUB_SHARE].content,
 	},
 	[PrizeType.FREETEXT] = {
 		sortOrder = 60,
@@ -313,7 +313,7 @@ BasePrizePool.prizeTypes = {
 		rowParse = function (placement, input, context, index)
 			return input
 		end,
-		rowDisplay = PrizeCells[PrizeType.FREETEXT].cell,
+		rowDisplay = PrizeCells[PrizeType.FREETEXT].content,
 	}
 }
 
