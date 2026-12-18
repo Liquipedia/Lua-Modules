@@ -49,9 +49,18 @@ describe('prize pool controller', function()
 		assert.are_equal(expected, tostring(Controller.run(Table.deepCopy(placementArgs))))
 	end)
 
-	it('renders an award prize pool like the class pipeline', function()
-		local expected = tostring(AwardPrizePool(Table.deepCopy(awardArgs)):create():build(IS_AWARD))
+	it('renders an award prize pool like the class pipeline, with the award defaults', function()
+		local awardDefaults = {configDefaults = {prizeSummary = false, syncPlayers = true}}
+		local expected = tostring(AwardPrizePool(Table.deepCopy(awardArgs), awardDefaults):create():build(IS_AWARD))
 		assert.are_equal(expected, tostring(Controller.runAward(Table.deepCopy(awardArgs))))
+	end)
+
+	it('lets the template and the wiki override the award defaults', function()
+		local fromTemplate = tostring(Controller.runAward(Table.merge(awardArgs, {prizesummary = true})))
+		local fromWiki = tostring(Controller.runAward(Table.deepCopy(awardArgs), {configDefaults = {prizeSummary = true}}))
+		assert.truthy(fromTemplate:find('are spread among the participants', 1, true))
+		assert.truthy(fromWiki:find('are spread among the participants', 1, true))
+		assert.falsy(tostring(Controller.runAward(Table.deepCopy(awardArgs))):find('are spread among', 1, true))
 	end)
 
 	it('passes the custom config on', function()
