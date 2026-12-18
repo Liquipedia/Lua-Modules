@@ -1188,8 +1188,10 @@ function MatchGroupInputUtil.standardProcessMatch(match, Parser, FfaParser, mapP
 		match.links.headtohead_lh = h2hLinkLighthouse
 	end
 
-	local autoScoreFunction = (Parser.calculateMatchScore and MatchGroupInputUtil.canUseAutoScore(match, games))
-		and Parser.calculateMatchScore(games, opponents)
+	-- Unfilled games must not turn an unplayed match into a 0-0 draw
+	local filledGames = Array.filter(games, MatchGroupUtil.gameIsFilled)
+	local autoScoreFunction = (Parser.calculateMatchScore and MatchGroupInputUtil.canUseAutoScore(match, filledGames))
+		and Parser.calculateMatchScore(filledGames, opponents)
 		or nil
 	Array.forEach(opponents, function(opponent, opponentIndex)
 		opponent.score, opponent.status = MatchGroupInputUtil.computeOpponentScore({
