@@ -79,7 +79,6 @@ end
 
 ---@param props {conditions: string, process: fun(record: match2)}
 function Api.getMatchData(props)
-
 	Lpdb.executeMassQuery('match2', {
 		conditions = props.conditions,
 		query = 'match2id, bestof, match2opponents, winner, type',

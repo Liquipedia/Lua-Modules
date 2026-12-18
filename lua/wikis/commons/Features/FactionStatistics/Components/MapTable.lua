@@ -22,8 +22,8 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 local MatchupDisplay = Lua.import('Module:Features/FactionStatistics/Components/MatchupDisplay')
 local Types = Lua.import('Module:Features/FactionStatistics/Types')
 
-local SUM_ABBR = Html.Abbr{title = 'Sum of', children = 'Σ'}
 local NUMBER_OF_ABBR = Html.Abbr{title = 'Number of', children = '#'}
+local SUM_ABBR = Html.Abbr{title = 'Sum of', children = 'Σ'}
 
 ---@param matchUps FactionStatisticsMapMatchUps
 ---@return VNode
