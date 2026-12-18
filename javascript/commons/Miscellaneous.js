@@ -334,6 +334,7 @@ liquipedia.tracker = {
 				liquipedia.tracker.track( 'Share link clicked (whatsapp)' );
 			} );
 		} );
+		// MediaWiki only. Remove when MediaWiki is gone.
 		document.querySelectorAll( '#mw-fr-submit-accept' ).forEach( ( node ) => {
 			if ( !node.disabled ) {
 				node.addEventListener( 'click', () => {
