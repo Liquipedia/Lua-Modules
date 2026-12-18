@@ -311,9 +311,9 @@ function ImportPlacements.mergeStage(groupPlacementEntries, options)
 		or maxPlacementCount
 
 	return Array.mapRange(startingPlacement, maxPlacementCount, function(placementIndex)
-		return Array.flatten(Array.map(groupPlacementEntries, function(placementEntries)
+		return Array.flatMap(groupPlacementEntries, function(placementEntries)
 			return placementEntries[placementIndex]
-		end))
+		end)
 	end)
 end
 
