@@ -9,6 +9,7 @@ Tests for Module:MatchGroup/ShortenBracket, the id mapping of a full bracket ont
 
 insulate('MatchGroup/ShortenBracket', function()
 	local Array = require('Module:Array')
+	local Set = require('Module:Set')
 	local Table = require('Module:Table')
 
 	---@param ids string[]
@@ -33,7 +34,7 @@ insulate('MatchGroup/ShortenBracket', function()
 				['R02-M001'] = 'R01-M001',
 				['R02-M002'] = 'R01-M002',
 				['R03-M001'] = 'R02-M001',
-			}, ShortenBracket._buildIdMap(matches, 3, 1, bracketDatas, {}))
+			}, ShortenBracket._buildIdMap(matches, 1, bracketDatas, Set()))
 		end)
 
 		it('maps the lower matches of a column onto the template once its upper matches are hidden', function()
@@ -49,7 +50,7 @@ insulate('MatchGroup/ShortenBracket', function()
 				['R02-M002'] = 'R01-M001',
 				['R02-M003'] = 'R01-M002',
 				['R03-M001'] = 'R02-M001',
-			}, ShortenBracket._buildIdMap(matches, 3, 1, bracketDatas, {['R02-M001'] = true}))
+			}, ShortenBracket._buildIdMap(matches, 1, bracketDatas, Set{'R02-M001'}))
 		end)
 
 		it('errors when a round keeps a different number of matches than the template has', function()
@@ -58,18 +59,17 @@ insulate('MatchGroup/ShortenBracket', function()
 			local bracketDatas = makeBracketDatas{'R01-M001', 'R01-M002', 'R02-M001'}
 
 			assert.has_error(function()
-				ShortenBracket._buildIdMap(matches, 3, 1, bracketDatas, {})
+				ShortenBracket._buildIdMap(matches, 1, bracketDatas, Set())
 			end, 'bracket <--> short bracket mismatch: round 1 of the short template has 2 matches,'
 				.. ' but 3 matches remain (R02-M001, R02-M002, R02-M003)')
 		end)
 	end)
 
 	describe('_parseHiddenMatches', function()
-		it('builds a set from a comma separated list', function()
+		it('builds a set of match ids from comma separated match keys', function()
 			local ShortenBracket = require('Module:MatchGroup/ShortenBracket')
-			assert.are_same({['R02-M001'] = true, ['R02-M002'] = true},
-				ShortenBracket._parseHiddenMatches('R02-M001, R02-M002'))
-			assert.are_same({}, ShortenBracket._parseHiddenMatches(nil))
+			assert.is_true(Set{'R02-M001', 'R02-M012'}:equals(ShortenBracket._parseHiddenMatches('R2M1, R2M12')))
+			assert.is_true(ShortenBracket._parseHiddenMatches(nil):isEmpty())
 		end)
 	end)
 end)

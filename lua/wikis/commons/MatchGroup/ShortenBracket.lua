@@ -10,6 +10,7 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local Json = Lua.import('Module:Json')
 local Logic = Lua.import('Module:Logic')
+local Set = Lua.import('Module:Set')
 local Table = Lua.import('Module:Table')
 local Variables = Lua.import('Module:Variables')
 
@@ -37,14 +38,12 @@ function ShortenBracket.adjustMatchesAndBracketId(props)
 
 	local bracketDatasById = MatchGroupInput._fetchBracketDatas(shortTemplate, newBracketId)
 
-	local idLength = string.len(props.bracketId)
 	local skipRounds = ShortenBracket._getSkipRoundValue(shortTemplate, props.bracketId, matches[1], bracketDatasById)
 	local hiddenMatchIds = ShortenBracket._parseHiddenMatches(props.hideMatches)
 
 	local newMatches = ShortenBracket._processMatches(
 		matches,
-		idLength,
-		ShortenBracket._buildIdMap(matches, idLength, skipRounds, bracketDatasById, hiddenMatchIds),
+		ShortenBracket._buildIdMap(matches, skipRounds, bracketDatasById, hiddenMatchIds),
 		newBracketId,
 		bracketDatasById
 	)
@@ -99,17 +98,15 @@ function ShortenBracket._getSkipRoundValue(shortTemplate, bracketId, firstMatch,
 end
 
 ---@param hideMatches string?
----@return table<string, true>
+---@return Set<string>
 function ShortenBracket._parseHiddenMatches(hideMatches)
-	return Table.map(Array.parseCommaSeparatedString(hideMatches), function(_, matchId)
-		return matchId, true
-	end)
+	return Set(Array.map(Array.parseCommaSeparatedString(hideMatches), MatchGroupUtil.matchIdFromKey))
 end
 
 ---@param matchId string
 ---@return integer?
 local function getRound(matchId)
-	return tonumber(string.sub(matchId, 2, 3))
+	return tonumber(matchId:match('^R(%d+)%-M%d+$'))
 end
 
 --- Maps the kept match ids of the full bracket onto the match ids of the short template.
@@ -117,17 +114,17 @@ end
 --- so hiding e.g. an upper round that shares its column with a lower round shifts the
 --- remaining matches onto the template's slots.
 ---@param matches match2[]
----@param idLength integer
 ---@param skipRounds integer
 ---@param bracketDatasById table<string, table>
----@param hiddenMatchIds table<string, true>
+---@param hiddenMatchIds Set<string>
 ---@return table<string, string>
-function ShortenBracket._buildIdMap(matches, idLength, skipRounds, bracketDatasById, hiddenMatchIds)
+function ShortenBracket._buildIdMap(matches, skipRounds, bracketDatasById, hiddenMatchIds)
 	local keptByRound = {}
 	Array.forEach(matches, function(match)
-		local matchId = string.sub(match.match2id, idLength + 2)
+		local _, matchId = MatchGroupUtil.splitMatchId(match.match2id)
+		---@cast matchId -nil
 		local round = getRound(matchId)
-		if round and round > skipRounds and not hiddenMatchIds[matchId] then
+		if round and round > skipRounds and not hiddenMatchIds:contains(matchId) then
 			local newRound = round - skipRounds
 			keptByRound[newRound] = keptByRound[newRound] or {}
 			table.insert(keptByRound[newRound], matchId)
@@ -160,15 +157,15 @@ function ShortenBracket._buildIdMap(matches, idLength, skipRounds, bracketDatasB
 end
 
 ---@param matches match2[]
----@param idLength integer
 ---@param idMap table<string, string>
 ---@param newBracketId string
 ---@param bracketDatasById table<string, table>
 ---@return match2[]
-function ShortenBracket._processMatches(matches, idLength, idMap, newBracketId, bracketDatasById)
+function ShortenBracket._processMatches(matches, idMap, newBracketId, bracketDatasById)
 	return Array.map(matches, function(match)
 		local originalMatchId = match.match2id
-		local matchId = string.sub(originalMatchId, idLength + 2)
+		local _, matchId = MatchGroupUtil.splitMatchId(originalMatchId)
+		---@cast matchId -nil
 
 		-- keep reset/3rd place match, i.e. last round
 		if not getRound(matchId) then
