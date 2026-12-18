@@ -539,7 +539,7 @@ body.page-Main_Page .mainpage-transfer .divRow:nth-of-type( n + 17 ) {
 /* Matches box */
 .matches-toggle-button {
 	background-color: var( --matches-toggle-button-background-color, --wiki-backgroundcolor-light-3 );
-	color: var( --matches-toggle-button-color, --wiki-color-dark );
+	color: var( --matches-toggle-button-color );
 }
 
 .matches-toggle-button:hover {
@@ -665,13 +665,13 @@ table.infobox_matches_content.publisher-match.winner-draw {
 .panel-box-heading h2,
 .panel-box-heading h3 {
 	font-size: 18px;
-	color: var( --wiki-color-dark );
+	color: var( --wiki-color-dark, var( --clr-wiki-theme-10 ) );
 }
 
 .portal-pills h2,
 .portal-pills h3 {
 	font-size: 0.875rem;
-	color: var( --wiki-color-medium );
+	color: var( --wiki-color-medium, var( --clr-wiki-theme-30 ) );
 }
 
 /* Big Game Portal design */
