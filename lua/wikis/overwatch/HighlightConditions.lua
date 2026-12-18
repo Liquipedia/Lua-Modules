@@ -16,7 +16,8 @@ local HighlightConditions = {}
 ---@param options table?
 ---@return boolean
 function HighlightConditions.tournament(data, options)
-	return String.isNotEmpty(data.publishertier or data.publisherTier) and tonumber(data.liquipediatier) == 1
+	return String.isNotEmpty(data.publishertier or data.publisherTier)
+		and tonumber(data.liquipediatier or data.liquipediaTier) == 1
 end
 
 return HighlightConditions

@@ -105,7 +105,7 @@ function CustomLeague:customParseArguments(args)
 	self.data.styles = Array.map(self:getAllArgsForBase(self.args, 'style'),
 		function(input) return Info.styles[string.lower(input)] end)
 
-	self.data.publishertier = self.data.publishertier or Array.any(self:getAllArgsForBase(args, 'organizer'),
+	self.data.publisherTier = self.data.publisherTier or Array.any(self:getAllArgsForBase(args, 'organizer'),
 		function(organizer)
 			return organizer:find('Nadeo', 1, true) or organizer:find('Ubisoft', 1, true)
 		end)
@@ -121,7 +121,7 @@ function CustomLeague:getWikiCategories(args)
 	end)
 
 	return Array.append(categories,
-		self.data.publishertier and 'Ubisoft Tournaments' or nil,
+		self.data.publisherTier and 'Ubisoft Tournaments' or nil,
 		Logic.isEmpty(self.data.modes) and 'Tournaments without mode' or nil,
 		Logic.isEmpty(self.data.styles) and 'Tournaments without style' or nil
 	)
