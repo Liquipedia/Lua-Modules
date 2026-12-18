@@ -22,6 +22,7 @@ local Ratings = {}
 
 -- Parameters related to LPDB
 local STATIC_CONDITIONS_MATCH = '[[mode::3v3]] AND [[finished::1]] AND [[liquipediatiertype::!School]]'
+	.. ' AND [[liquipediatiertype::!Showmatch]]'
 local STATIC_CONDITIONS_LPR_TRANSFER = '[[namespace::4]] AND [[type::LPR_TRANSFER]]'
 local STATIC_CONDITIONS_LPR_SNAPSHOT = '[[namespace::4]] AND [[type::LPR_SNAPSHOT]]'
 
@@ -257,7 +258,7 @@ function Ratings._processMatch(ratingTable, match)
 	local extradata = match.extradata or {}
 
 	-- check match for validity
-	if not tonumber(match.liquipediatier) or not op1 or not op2 or op1.status ~= 'S' or op1.status ~= 'S' or
+	if not tonumber(match.liquipediatier) or not op1 or not op2 or op1.status ~= 'S' or op2.status ~= 'S' or
 			String.isEmpty(op1.name) or String.isEmpty(op2.name) or (op1.score == 0 and op2.score == 0)
 			or extradata.liquipediatiertype2 == 'School' then
 		return
