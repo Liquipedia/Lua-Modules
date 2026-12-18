@@ -209,8 +209,8 @@ span.slash {
 		background-color: var( --clr-secondary-16 );
 	}
 
-	> [ typeof~="mw:File" ],
-	> [ typeof~="mw:File" ] > span {
+	> span,
+	> span > span {
 		display: contents;
 	}
 
@@ -548,8 +548,8 @@ span.slash {
 			}
 		}
 
-		> [ typeof~="mw:File" ],
-		> [ typeof~="mw:File" ] > span {
+		> span,
+		> span > span {
 			display: contents;
 		}
 
@@ -946,8 +946,8 @@ span.slash {
 			height: 1rem;
 		}
 
-		> [ typeof~="mw:File" ],
-		> [ typeof~="mw:File" ] > span {
+		> span,
+		> span > span {
 			display: contents;
 		}
 

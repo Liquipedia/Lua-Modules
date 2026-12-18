@@ -930,7 +930,7 @@ Author(s): FO-nTTaX, salle
 	transform: scale( 2, 2 );
 }
 
-.draft:not( .no-hover ) > [ typeof~="mw:File" ] > a > img:hover {
+.draft:not( .no-hover ) > span > a > img:hover {
 	-ms-transform: scale( 2, 2 );
 	-webkit-transform: scale( 2, 2 );
 	transform: scale( 2, 2 );
