@@ -1,6 +1,6 @@
 --- Triple Comment to Enable our LLS Plugin
--- Markup follows what MediaWiki's <gallery> tag renders for each mode, with inline
--- SVG images so the layout does not depend on image hosting
+-- Markup follows what MediaWiki's <gallery> tag renders for each mode, in the legacy
+-- and the new media DOM, with inline SVG images so the layout does not depend on image hosting
 insulate('Gallery snapshots', function()
 	local Array = require('Module:Array')
 
@@ -20,28 +20,54 @@ insulate('Gallery snapshots', function()
 	---@param index integer
 	---@param width number
 	---@param height number
+	---@param newDom boolean?
 	---@return string
-	local function imageTag(index, width, height)
+	local function imageTag(index, width, height, newDom)
 		local svg = table.concat{
 			"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ", width, ' ', height, "'>",
 			"<rect width='100%' height='100%' fill='%23", COLOURS[index], "'/></svg>",
 		}
-		return '<img src="data:image/svg+xml;utf8,' .. svg .. '" width="' .. width .. '" height="' .. height .. '">'
+		return table.concat{
+			'<img src="data:image/svg+xml;utf8,', svg, '" width="', width, '" height="', height, '"',
+			newDom and ' class="mw-file-element"' or '', '>',
+		}
 	end
 
-	---@param box number
-	---@param thumb number
-	---@param verticalMargin number
-	---@param image string
-	---@param text string
+	-- The legacy DOM wraps the thumb in a classless div and centres the image with an
+	-- inline margin; the new media DOM sets the thumb height instead
+	---@param item {box: number, thumb: number, thumbHeight: number?, verticalMargin: number,
+	---image: string, text: string, newDom: boolean?}
 	---@return string
-	local function galleryBox(box, thumb, verticalMargin, image, text)
+	local function galleryBox(item)
+		if item.newDom then
+			local height = item.thumbHeight and (' height: ' .. item.thumbHeight .. 'px;') or ''
+			return table.concat{
+				'<li class="gallerybox" style="width: ', item.box, 'px">',
+				'<div class="thumb" style="width: ', item.thumb, 'px;', height, '">',
+				'<span typeof="mw:File"><a href="#" class="mw-file-description">', item.image, '</a></span></div>',
+				item.text,
+				'</li>',
+			}
+		end
 		return table.concat{
-			'<li class="gallerybox" style="width: ', box, 'px"><div style="width: ', box, 'px">',
-			'<div class="thumb" style="width: ', thumb, 'px;"><div style="margin:', verticalMargin, 'px auto;">',
-			'<a href="#" class="image">', image, '</a></div></div>',
-			text,
+			'<li class="gallerybox" style="width: ', item.box, 'px"><div style="width: ', item.box, 'px">',
+			'<div class="thumb" style="width: ', item.thumb, 'px;"><div style="margin:', item.verticalMargin, 'px auto;">',
+			'<a href="#" class="image">', item.image, '</a></div></div>',
+			item.text,
 			'</div></li>',
+		}
+	end
+
+	---@param size {width: integer, height: integer}
+	---@return string
+	local function missingFileBox(size)
+		return table.concat{
+			'<li class="gallerybox" style="width: ', size.width + 35, 'px">',
+			'<div class="thumb" style="height: ', size.height + 30, 'px;"><span typeof="mw:Error mw:File">',
+			'<a href="#" class="new"><span class="mw-file-element mw-broken-media" data-width="', size.width,
+			'" data-height="', size.height, '">Missing file.png</span></a></span></div>',
+			'<div class="gallerytext">Missing file</div>',
+			'</li>',
 		}
 	end
 
@@ -62,31 +88,35 @@ insulate('Gallery snapshots', function()
 	-- Traditional and nolines fit each image into a widths x heights box
 	---@param mode 'traditional'|'nolines'
 	---@param size {width: integer, height: integer}
-	---@param showFilename boolean?
+	---@param options {showFilename: boolean?, newDom: boolean?}?
 	---@return string[]
-	local function boxedItems(mode, size, showFilename)
+	local function boxedItems(mode, size, options)
+		options = options or {}
 		local padding = mode == 'traditional' and 30 or 0
 		return Array.map(IMAGES, function(image, index)
 			local scale = math.min(size.width / image.width, size.height / image.height)
 			local width = math.floor(image.width * scale + 0.5)
 			local height = math.floor(image.height * scale + 0.5)
-			local filename = showFilename
+			local filename = options.showFilename
 				and ('<a href="#" class="galleryfilename galleryfilename-truncate">Example image ' .. index .. '.png</a>\n')
 				or ''
-			return galleryBox(
-				size.width + padding + 5,
-				size.width + padding,
-				mode == 'traditional' and (size.height + padding - height) / 2 or 0,
-				imageTag(index, width, height),
-				'<div class="gallerytext">' .. filename .. image.caption .. '</div>'
-			)
+			return galleryBox{
+				box = size.width + padding + 5,
+				thumb = size.width + padding,
+				thumbHeight = mode == 'traditional' and (size.height + padding) or nil,
+				verticalMargin = mode == 'traditional' and (size.height + padding - height) / 2 or 0,
+				image = imageTag(index, width, height, options.newDom),
+				text = '<div class="gallerytext">' .. filename .. image.caption .. '</div>',
+				newDom = options.newDom,
+			}
 		end)
 	end
 
 	-- Packed modes render every image at the gallery height
 	---@param overlay boolean
+	---@param newDom boolean?
 	---@return string[]
-	local function packedItems(overlay)
+	local function packedItems(overlay, newDom)
 		local height = 120
 		return Array.map(IMAGES, function(image, index)
 			local width = math.floor(image.width * height / image.height + 0.5)
@@ -94,7 +124,14 @@ insulate('Gallery snapshots', function()
 			if overlay then
 				text = '<div class="gallerytextwrapper" style="width: ' .. (width - 20) .. 'px">' .. text .. '</div>'
 			end
-			return galleryBox(width + 2, width, 0, imageTag(index, width, height), text)
+			return galleryBox{
+				box = width + 2,
+				thumb = width,
+				verticalMargin = 0,
+				image = imageTag(index, width, height, newDom),
+				text = text,
+				newDom = newDom,
+			}
 		end)
 	end
 
@@ -117,7 +154,7 @@ insulate('Gallery snapshots', function()
 	it('perrow with file names', function()
 		GoldenTest('gallery_perrow', gallery(
 			'traditional',
-			boxedItems('traditional', {width = 100, height = 80}, true),
+			boxedItems('traditional', {width = 100, height = 80}, {showFilename = true}),
 			{caption = 'Three per row', style = 'max-width: ' .. 3 * (100 + 43) .. 'px;'}
 		))
 	end)
@@ -140,6 +177,20 @@ insulate('Gallery snapshots', function()
 			gallery('packed-overlay', packedItems(true), {caption = 'Packed overlay'}),
 			nil,
 			375
+		)
+	end)
+
+	it('traditional in the new media DOM', function()
+		local size = {width = 120, height = 120}
+		local items = boxedItems('traditional', size, {newDom = true})
+		table.insert(items, missingFileBox(size))
+		GoldenTest('gallery_traditional_new_media_dom', gallery('traditional', items, {caption = 'Traditional'}))
+	end)
+
+	it('packed overlay in the new media DOM', function()
+		GoldenTest(
+			'gallery_packed_overlay_new_media_dom',
+			gallery('packed-overlay', packedItems(true, true), {caption = 'Packed overlay'})
 		)
 	end)
 
