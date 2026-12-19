@@ -160,17 +160,17 @@ end
 function Import:_importPlacements(inputPlacements)
 	local stages = TournamentStructure.fetchStages(self.config.matchGroupsSpec)
 
-	local placementEntries = Array.flatten(Array.map(Array.reverse(stages), function(stage, reverseStageIndex)
-				local stageIndex = #stages + 1 - reverseStageIndex
-				return self:_computeStagePlacementEntries(stage, {
-						importWinners = self.config.stageImportWinners[stageIndex] or
-							(self.config.stageImportWinners[stageIndex] == nil and reverseStageIndex == 1),
-						groupElimStatuses = self.config.stageGroupElimStatuses[stageIndex] or
-							self.config.groupElimStatuses,
-						importLimit = self.config.stageImportLimits[stageIndex] or 0,
-						placementsToSkip = self.config.stagePlacementsToSkip[stageIndex],
-					})
-			end))
+	local placementEntries = Array.flatMap(Array.reverse(stages), function(stage, reverseStageIndex)
+		local stageIndex = #stages + 1 - reverseStageIndex
+		return self:_computeStagePlacementEntries(stage, {
+			importWinners = self.config.stageImportWinners[stageIndex] or
+				(self.config.stageImportWinners[stageIndex] == nil and reverseStageIndex == 1),
+			groupElimStatuses = self.config.stageGroupElimStatuses[stageIndex] or
+				self.config.groupElimStatuses,
+			importLimit = self.config.stageImportLimits[stageIndex] or 0,
+			placementsToSkip = self.config.stagePlacementsToSkip[stageIndex],
+		})
+	end)
 
 	placementEntries = Array.sub(placementEntries, 1 + (self.config.placementsToSkip or 0))
 
@@ -216,9 +216,9 @@ function Import:_computeStagePlacementEntries(stage, options)
 		or maxPlacementCount
 
 	return Array.mapRange(startingPlacement, maxPlacementCount, function(placementIndex)
-		return Array.flatten(Array.map(groupPlacementEntries, function(placementEntries)
+		return Array.flatMap(groupPlacementEntries, function(placementEntries)
 			return placementEntries[placementIndex]
-		end))
+		end)
 	end)
 end
 
