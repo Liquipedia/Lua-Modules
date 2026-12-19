@@ -16,15 +16,12 @@ local Table = Lua.import('Module:Table')
 local TeamTemplate = Lua.import('Module:TeamTemplate')
 
 local BasePlacement = Lua.import('Module:PrizePool/Placement/Base')
+local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
+local PrizeType = PrizePoolTypes.PrizeType
 
 local Opponent = Lua.import('Module:Opponent/Custom')
 
 local DASH = '&#045;'
-
-local PRIZE_TYPE_BASE_CURRENCY = 'BASE_CURRENCY'
-local PRIZE_TYPE_PLAYER_SHARE = 'PLAYER_SHARE'
-local PRIZE_TYPE_POINTS = 'POINTS'
-local PRIZE_TYPE_QUALIFIES = 'QUALIFIES'
 
 -- Allowed none-numeric score values.
 local SPECIAL_SCORES = {'W', 'FF' , 'L', 'DQ', 'D'}
@@ -221,11 +218,11 @@ function Placement:_getLpdbData(...)
 			players = {p1 = p1.pageName, p1dn = p1.displayName, p1flag = p1.flag, p1team = p1.team}
 		end
 
-		local prizeMoney = tonumber(self:getPrizeRewardForOpponent(opponent, PRIZE_TYPE_BASE_CURRENCY .. 1)) or 0
-		local playerShare = tonumber(self:getPrizeRewardForOpponent(opponent, PRIZE_TYPE_PLAYER_SHARE .. 1))
-		local pointsReward = self:getPrizeRewardForOpponent(opponent, PRIZE_TYPE_POINTS .. 1)
-		local pointsReward2 = self:getPrizeRewardForOpponent(opponent, PRIZE_TYPE_POINTS .. 2)
-		local isQualified = self:getPrizeRewardForOpponent(opponent, PRIZE_TYPE_QUALIFIES .. '1')
+		local prizeMoney = tonumber(self:getPrizeRewardForOpponent(opponent, PrizeType.BASE_CURRENCY .. 1)) or 0
+		local playerShare = tonumber(self:getPrizeRewardForOpponent(opponent, PrizeType.PLAYER_SHARE .. 1))
+		local pointsReward = self:getPrizeRewardForOpponent(opponent, PrizeType.POINTS .. 1)
+		local pointsReward2 = self:getPrizeRewardForOpponent(opponent, PrizeType.POINTS .. 2)
+		local isQualified = self:getPrizeRewardForOpponent(opponent, PrizeType.QUALIFIES .. '1')
 
 		local lpdbData = {
 			image = image,
