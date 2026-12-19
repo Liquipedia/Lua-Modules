@@ -4,7 +4,7 @@
 ---@diagnostic disable: missing-fields
 
 --[[
-Characterization tests for Module:PrizePool/Import, with TournamentStructure.fetchStages stubbed.
+Characterization tests for Module:PrizePool/Import, with Import._fetchStages stubbed.
 Tests read opponents' additionalData directly because wiki customs read it too
 (LASTVS, LASTVSMATCHID); commons never stores LASTVSMATCHID.
 ]]
@@ -15,7 +15,7 @@ describe('prize pool import', function()
 	local Opponent = require('Module:Opponent/Custom')
 	local PrizePool = require('Module:PrizePool')
 	local Table = require('Module:Table')
-	local TournamentStructure = require('Module:TournamentStructure')
+	local Import = require('Module:PrizePool/Import')
 	local Variables = require('Module:Variables')
 	local tournamentData = require('test_assets.tournaments').dummy
 	local TeamTemplateMock = require('wikis.commons.Mock.TeamTemplate')
@@ -88,7 +88,7 @@ describe('prize pool import', function()
 
 	---@param stages table
 	local function stubStages(stages)
-		FetchStagesStub = stub(TournamentStructure, 'fetchStages', function() return stages end)
+		FetchStagesStub = stub(Import, '_fetchStages', function() return stages end)
 	end
 
 	---@param prizePool PrizePool

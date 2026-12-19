@@ -14,11 +14,9 @@ local Json = Lua.import('Module:Json')
 local Logic = Lua.import('Module:Logic')
 local Lpdb = Lua.import('Module:Lpdb')
 local MathUtil = Lua.import('Module:MathUtil')
-local PageVariableNamespace = Lua.import('Module:PageVariableNamespace')
 local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
 local Tournament = Lua.import('Module:Tournament')
-local Variables = Lua.import('Module:Variables')
 
 local Currency = Lua.import('Module:Currency')
 local LpdbInjector = Lua.import('Module:Lpdb/Injector')
@@ -28,6 +26,8 @@ local Opponent = Lua.import('Module:Opponent/Custom')
 local ParseInput = Lua.import('Module:Features/PrizePool/Lib/ParseInput')
 local PrizeMoney = Lua.import('Module:Features/PrizePool/Lib/PrizeMoney')
 local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
+local PageContext = Lua.import('Module:Features/PrizePool/Api/PageContext')
+local Store = Lua.import('Module:Features/PrizePool/Api/Store')
 local PrizeType = PrizePoolTypes.PrizeType
 
 local CurrencySwitch = Lua.import('Module:Features/PrizePool/Components/CurrencySwitch')
@@ -36,8 +36,6 @@ local PrizeCells = Lua.import('Module:Features/PrizePool/Components/PrizeCells')
 local PrizePoolTable = Lua.import('Module:Features/PrizePool/Components/Table')
 local Summary = Lua.import('Module:Features/PrizePool/Components/Summary')
 local Wrapper = Lua.import('Module:Features/PrizePool/Components/Wrapper')
-
-local pageVars = PageVariableNamespace('PrizePool')
 
 --- @class BasePrizePool
 --- @operator call(...): BasePrizePool
@@ -128,7 +126,7 @@ BasePrizePool.config = {
 	lpdbPrefix = {
 		default = '',
 		read = function(args)
-			return args.lpdb_prefix or Variables.varDefault('lpdb_prefix')
+			return args.lpdb_prefix or PageContext.lpdbPrefix()
 		end
 	},
 	fillPlaceRange = {
@@ -172,7 +170,7 @@ BasePrizePool.prizeTypes = {
 
 			local currencyRate = Currency.getExchangeRate{
 				currency = currencyData.code,
-				currencyRate = Variables.varDefault('exchangerate_' .. currencyData.code),
+				currencyRate = PageContext.exchangeRate(currencyData.code),
 				date = prizePool.date,
 				setVariables = true,
 			}
@@ -508,7 +506,7 @@ function BasePrizePool:_shouldDisplayPrizeSummary()
 		return false
 	end
 
-	local baseMoney = tonumber(Variables.varDefault(self.options.prizePoolVariable .. BASE_CURRENCY:lower()))
+	local baseMoney = tonumber(PageContext.prizePoolAmount(self.options.prizePoolVariable, BASE_CURRENCY:lower()))
 	-- if we have currency conversion (i.e. entered `localcurrency`) or entered usd values display it
 	-- if we have baseMoney being not 0 display it
 	-- if we have unset baseMoney display it (usually TBA/TBD case)
@@ -572,12 +570,9 @@ function BasePrizePool:_buildTable(isAward)
 		return prizePoolTable
 	end
 
-	local switchGroupId = (tonumber(Variables.varDefault('prizePoolCurrencySwitchGroupId')) or 0) + 1
-	Variables.varDefine('prizePoolCurrencySwitchGroupId', switchGroupId)
-
 	return CurrencySwitch{
 		currencies = currencies,
-		switchGroupId = switchGroupId,
+		switchGroupId = PageContext.nextCurrencySwitchGroupId(),
 		children = prizePoolTable,
 	}
 end
@@ -677,9 +672,11 @@ end
 ---@return VNode
 function BasePrizePool:_buildPrizeSummary()
 	return Summary{
-		baseMoney = Variables.varDefault(self.options.prizePoolVariable .. BASE_CURRENCY:lower()),
-		localMoney = Variables.varDefault(self.options.prizePoolVariable .. PrizePoolTypes.LOCAL_CURRENCY_VARIABLE_SUFFIX),
-		localCurrency = Variables.varDefault('tournament_currency'),
+		baseMoney = PageContext.prizePoolAmount(self.options.prizePoolVariable, BASE_CURRENCY:lower()),
+		localMoney = PageContext.prizePoolAmount(
+			self.options.prizePoolVariable, PrizePoolTypes.LOCAL_CURRENCY_VARIABLE_SUFFIX
+		),
+		localCurrency = PageContext.tournamentCurrency(),
 	}
 end
 
@@ -702,7 +699,7 @@ function BasePrizePool:_buildExchangeInfo()
 	end)
 
 	return ExchangeInfo{
-		providerTitle = Variables.varDefault('tournament_currency_text'),
+		providerTitle = PageContext.exchangeRateProvider(),
 		-- The exchange date should not be in the future, as the extension uses the current date for those.
 		timestamp = math.min(DateExt.getCurrentTimestamp(), DateExt.readTimestamp(self.date)),
 		rates = rates,
@@ -730,62 +727,17 @@ end
 
 ---@return self
 function BasePrizePool:storeData()
-	local prizePoolIndex = (tonumber(Variables.varDefault('prizepool_index')) or 0) + 1
-	Variables.varDefine('prizepool_index', prizePoolIndex)
+	-- the index is set before building the records, as LpdbInjectors may read it
+	local prizePoolIndex = Store.nextPrizePoolIndex()
+	local tournamentFields = Store.tournamentFields(prizePoolIndex)
 
-	local tournamentContext = Tournament.partialTournamentFromContext()
-
-	local lpdbTournamentData = {
-		tournament = tournamentContext.fullName,
-		parent = tournamentContext.pageName,
-		series = tournamentContext.series,
-		shortname = tournamentContext.tickerName,
-		startdate = Variables.varDefault('tournament_startdate'),
-		mode = tournamentContext.mode,
-		type = tournamentContext.type,
-		liquipediatier = tostring(tournamentContext.liquipediaTier),
-		liquipediatiertype = tournamentContext.liquipediaTierType,
-		publishertier = tournamentContext.publisherTier,
-		icon = tournamentContext.icon,
-		icondark = tournamentContext.iconDark,
-		game = tournamentContext.game,
-		prizepoolindex = prizePoolIndex,
-	}
-
-	local lpdbData = {}
-	for _, placement in ipairs(self.placements) do
-		local lpdbEntries = placement:_getLpdbData(prizePoolIndex, self.options.lpdbPrefix)
-
-		lpdbEntries = Array.map(lpdbEntries, function(lpdbEntry)
-			return Table.merge(
-				lpdbTournamentData,
-				{
-					lastvsdata = {},
-					opponentplayers = {},
-					players = {},
-					extradata = {},
-				},
-				lpdbEntry
-			)
+	local records = Array.flatMap(self.placements, function(placement)
+		return Array.map(placement:_getLpdbData(prizePoolIndex, self.options.lpdbPrefix), function(entry)
+			return Store.completeRecord(tournamentFields, entry)
 		end)
+	end)
 
-		Array.extendWith(lpdbData, lpdbEntries)
-	end
-
-	if self.options.storeLpdb then
-		pageVars:set('placementRecords.' .. prizePoolIndex, Json.stringify(lpdbData))
-	end
-
-	for _, lpdbEntry in ipairs(lpdbData) do
-		lpdbEntry = Json.stringifySubTables(lpdbEntry)
-		local objectName = Table.extract(lpdbEntry, 'objectName')
-
-		if self.options.storeLpdb then
-			mw.ext.LiquipediaDB.lpdb_placement(objectName, lpdbEntry)
-		end
-
-		Variables.varDefine(objectName .. '_placementdate', lpdbEntry.date)
-	end
+	Store.save(records, prizePoolIndex, self.options.storeLpdb)
 
 	return self
 end
