@@ -95,6 +95,7 @@ function MatchTickerCard.buildSectionAndBestOf(match)
 	end
 
 	return Html.Div{
+		classes = {'match-ticker-card__header-info'},
 		children = Array.interleave(children, ' - ')
 	}
 end

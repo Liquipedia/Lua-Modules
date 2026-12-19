@@ -20,11 +20,6 @@ local TickerData = Lua.import('Module:TournamentsTicker/Data')
 ---@field displayGameIcons boolean?
 ---@field filterGroupPrefix string? has to match the `filterGroupPrefix` of the filter buttons controlling this ticker
 
-local defaultProps = {
-	upcomingDays = 5,
-	completedDays = 5,
-}
-
 ---@type {key: 'ongoing'|'upcoming'|'completed', label: string, collapsed: boolean?}[]
 local PHASES = {
 	{key = 'ongoing', label = 'Ongoing'},
@@ -54,4 +49,4 @@ local function TournamentsTicker(props)
 	}
 end
 
-return Component.component(TournamentsTicker, defaultProps)
+return Component.component(TournamentsTicker)

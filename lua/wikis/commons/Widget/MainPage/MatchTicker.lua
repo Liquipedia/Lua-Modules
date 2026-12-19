@@ -14,13 +14,14 @@ local Component = Lua.import('Module:Widget/Component')
 local defaultProps = {
 	matchesPortal = 'Liquipedia:Matches',
 	showMatchesPortal = true,
+	filterGroupPrefix = 'matchticker',
 }
 
 ---@class MainPageMatchTickerProps
 ---@field matchesPortal string?
 ---@field displayGameIcons boolean?
 ---@field showMatchesPortal boolean?
----@field filterGroupPrefix string? if set, renders its own filter popover with this prefix
+---@field filterGroupPrefix string?
 
 ---@param props MainPageMatchTickerProps
 ---@return VNode
@@ -28,7 +29,7 @@ local function MainPageMatchTicker(props)
 	return MatchTickerContainer{
 		displayGameIcons = props.displayGameIcons,
 		filterGroupPrefix = props.filterGroupPrefix,
-		showFilterButtons = props.filterGroupPrefix ~= nil,
+		showFilterButtons = true,
 		showAllLink = props.showMatchesPortal and props.matchesPortal or nil,
 	}
 end

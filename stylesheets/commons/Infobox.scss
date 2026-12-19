@@ -5,12 +5,14 @@ Author(s): FO-nTTaX
 .fo-nttax-infobox-wrapper,
 .fo-nttax-infobox-adbox,
 .fo-nttax-infobox {
-	.theme--light & {
-		--infobox-header-background-color: var( --clr-wiki-primary-container, var( --clr-wiki-theme-90 ) );
-	}
+	--infobox-header-background-color: var( --clr-wiki-primary-container, var( --clr-wiki-theme-90 ) );
 
 	.theme--dark & {
 		--infobox-header-background-color: var( --clr-wiki-theme-20 );
+	}
+
+	.infobox-header {
+		background-color: var( --infobox-header-background-color );
 	}
 }
 
@@ -47,7 +49,6 @@ $infobox-padding: 10px;
 		font-weight: bold;
 		text-align: center;
 		font-size: 155%;
-		background-color: var( --infobox-header-background-color );
 
 		&-2 {
 			font-size: 130%;

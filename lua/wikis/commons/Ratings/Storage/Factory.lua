@@ -7,7 +7,11 @@
 
 local Lua = require('Module:Lua')
 
+local RatingsStorageJson = Lua.import('Module:Ratings/Storage/Json')
+local RatingsStorageRecords = Lua.import('Module:Ratings/Storage/Records')
+
 ---@class RatingsEntry
+---@field name string
 ---@field opponent standardOpponent
 ---@field rank integer
 ---@field rating number
@@ -17,18 +21,35 @@ local Lua = require('Module:Lua')
 
 ---@alias RatingsDisplayGetRankings fun(teamLimit: integer):RatingsEntry[]
 
+---@alias RatingsStorageProps {storageType: string?, dataPage: string?, getRankings: RatingsDisplayGetRankings?}
+
 local RatingsStorageFactory = {}
 
----@param props {storageType: 'extension'}
+---@type table<string, fun(props: RatingsStorageProps): RatingsDisplayGetRankings>
+local STORAGES = {
+	extension = function()
+		return RatingsStorageRecords.createGetRankings(function()
+			return mw.ext.Dota2Ranking.get()
+		end)
+	end,
+	json = function(props)
+		assert(props.dataPage, 'dataPage is required for storage type json')
+		return RatingsStorageJson.createGetRankings(props.dataPage)
+	end,
+}
+
+--- An injected `getRankings` takes precedence over `storageType`.
+---@param props RatingsStorageProps
 ---@return RatingsDisplayGetRankings
 function RatingsStorageFactory.createGetRankings(props)
-	local storageType = props.storageType
-	if storageType == 'extension' then
-		local RatingsStorageExtension = Lua.import('Module:Ratings/Storage/Extension')
-		return RatingsStorageExtension.getRankings
+	if props.getRankings then
+		return props.getRankings
 	end
-
-	error('Unknown storage type: ' .. (storageType or ''))
+	local createStorage = STORAGES[props.storageType]
+	if not createStorage then
+		error('Unknown storage type: ' .. (props.storageType or ''))
+	end
+	return createStorage(props)
 end
 
 return RatingsStorageFactory

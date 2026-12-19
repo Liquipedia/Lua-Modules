@@ -20,9 +20,6 @@ local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
----@class CounterstrikeCustomMatchSummary: CustomMatchSummaryInterface
-local CustomMatchSummary = {}
-
 ---@class CounterstrikeMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
 local GameRowComponentProps = {
 	createGameOverview = MatchSummaryWidgets.GameRow.mapDisplay,
@@ -30,15 +27,46 @@ local GameRowComponentProps = {
 
 local CounterstrikeMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
 
+---@class CounterstrikeCustomMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = CounterstrikeMatchSummaryGameRow,
+}
+
 ---@param args table
 ---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
 end
 
+---@param game MatchGroupUtilGame
+---@return boolean
+function CustomMatchSummary.gameFilter(game)
+	return Logic.isNotEmpty(game.map)
+end
+
+---@param match MatchGroupUtilMatch
+---@return Renderable[]
+function CustomMatchSummary.createFooter(match)
+	local matchStatusText
+	if Logic.isNotEmpty(match.extradata.status) then
+		-- Hides stream links in the button bar, which is built after the footer
+		match.stream = {rawdatetime = true}
+		matchStatusText = Html.B{children = {
+			'Match ',
+			String.upperCaseFirst(match.extradata.status)
+		}}
+	end
+
+	return WidgetUtil.collect(
+		matchStatusText and MatchSummaryWidgets.MatchComment{children = {matchStatusText}} or nil,
+		CustomMatchSummary._createFooterWithVods(match)
+	)
+end
+
+---@private
 ---@param match MatchGroupUtilMatch
 ---@return Renderable
-function CustomMatchSummary.createFooter(match)
+function CustomMatchSummary._createFooterWithVods(match)
 	local vods = {}
 	local secondVods = {}
 	if Logic.isNotEmpty(match.links.vod2) then
@@ -59,30 +87,6 @@ function CustomMatchSummary.createFooter(match)
 	end
 
 	return MatchSummary.createDefaultFooter(match)
-end
-
----@param match MatchGroupUtilMatch
----@return VNode[]
-function CustomMatchSummary.createBody(match)
-	if Logic.isNotEmpty(match.extradata.status) then
-		match.stream = {rawdatetime = true}
-	end
-	local matchStatusText = match.extradata.status and Html.B{children = {
-		'Match ',
-		String.upperCaseFirst(match.extradata.status)
-	}} or nil
-	return WidgetUtil.collect(
-		MatchSummaryWidgets.GamesContainer{
-			children = Array.map(match.games, function (game, gameIndex)
-				if Logic.isEmpty(game.map) then
-					return
-				end
-				return CounterstrikeMatchSummaryGameRow{game = game, gameIndex = gameIndex}
-			end)
-		},
-		MatchSummaryWidgets.MapVeto(MatchSummary.preProcessMapVeto(match.extradata.mapveto, {game = match.game})),
-		MatchSummaryWidgets.MatchComment{children = {matchStatusText}} or nil
-	)
 end
 
 ---@param match MatchGroupUtilMatch

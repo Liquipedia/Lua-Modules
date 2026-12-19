@@ -17,6 +17,7 @@
 }
 
 /* thumbnails */
+// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 .thumbcaption {
 	border: 0 solid var( --clr-on-surface );
 	line-height: 1.4;
@@ -26,19 +27,28 @@
 	margin-top: 0.3125rem;
 }
 
+// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 div.thumbinner {
 	background-color: var( --clr-surface );
-	border-top: 0.125rem solid var( --clr-wiki-primary );
-	border-bottom: 0.125rem solid var( --clr-wiki-primary );
+	border-top: 0.125rem solid var( --clr-wiki-theme-40 );
+	border-bottom: 0.125rem solid var( --clr-wiki-theme-40 );
 	border-right: 0;
 	border-left: 0;
 	padding: 0.625rem 0;
 	margin: 0;
+
+	.theme--dark & {
+		border-color: var( --clr-wiki-theme-80 );
+	}
 }
 
 @media ( width < $breakpoint-large-phone ) {
+	// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 	div.tright,
-	div.floatright,
+	div.floatright {
+		float: none;
+	}
+
 	table.floatright {
 		float: none;
 	}
@@ -53,12 +63,43 @@ div.thumbinner {
 	}
 }
 
+// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 .thumbimage {
 	border: 0;
 }
 
+// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 .tright .thumbinner {
 	min-width: 6.25rem;
+}
+
+/* thumbnails, new media DOM */
+figure[ typeof~="mw:File/Thumb" ],
+figure[ typeof~="mw:File/Frame" ] {
+	background-color: var( --clr-surface );
+	border: 0;
+	border-top: 0.125rem solid var( --clr-wiki-theme-40 );
+
+	.theme--dark & {
+		border-top-color: var( --clr-wiki-theme-80 );
+	}
+
+	> :not( figcaption ) .mw-file-element {
+		border: 0;
+		margin: 0.625rem 0.25rem 0;
+	}
+
+	> figcaption {
+		background-color: var( --clr-surface );
+		border: 0;
+		border-bottom: 0.125rem solid var( --clr-wiki-theme-40 );
+		line-height: 1.4;
+		padding: 0.5rem 0.1875rem 0.625rem;
+
+		.theme--dark & {
+			border-bottom-color: var( --clr-wiki-theme-80 );
+		}
+	}
 }
 
 /*******************************************************************************
