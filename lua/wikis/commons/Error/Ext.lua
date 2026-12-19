@@ -74,14 +74,14 @@ end
 function ErrorExt.makeFullStackTrace(error)
 	local parts = Array.extend(
 		error.stacks,
-		Array.flatten(Array.map(tableOrEmpty(error.originalErrors), function(originalError)
+		Array.flatMap(tableOrEmpty(error.originalErrors), function(originalError)
 			return {
 				'',
 				'Error was thrown while handling:',
 				originalError.message,
 				ErrorExt.makeFullStackTrace(originalError),
 			}
-		end))
+		end)
 	)
 	return table.concat(parts, '\n')
 end
@@ -110,7 +110,9 @@ function Stash.retrieve()
 	local count = tonumber(pageVars:get('count')) or 0
 	pageVars:delete('count')
 	for i = 1, count do
-		Array.extendWith(errors, Array.map(Json.parse(pageVars:get(i)), Error))
+		Array.extendWith(errors, Array.map(Json.parse(pageVars:get(i)), function(errorData)
+			return Error(errorData)
+		end))
 		pageVars:delete(i)
 	end
 
