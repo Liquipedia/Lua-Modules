@@ -110,7 +110,9 @@ function Stash.retrieve()
 	local count = tonumber(pageVars:get('count')) or 0
 	pageVars:delete('count')
 	for i = 1, count do
-		Array.extendWith(errors, Array.map(Json.parse(pageVars:get(i)), Error))
+		Array.extendWith(errors, Array.map(Json.parse(pageVars:get(i)), function(errorData)
+			return Error(errorData)
+		end))
 		pageVars:delete(i)
 	end
 
