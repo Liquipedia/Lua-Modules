@@ -19,6 +19,11 @@ local Types = {}
 ---@field additionalData table?
 ---@field date osdate|osdateparam|string?
 
+---@class PrizePoolSpecialStatus
+---@field active fun(args: table): boolean
+---@field display fun(): string
+---@field lpdb string
+
 ---@class PrizePoolTableColumn
 ---@field prize BasePrizePoolPrize
 ---@field headerDisplay fun(data: table): VNode
@@ -33,7 +38,8 @@ local Types = {}
 
 ---@class PrizePoolTablePlacement
 ---@field placeCell VNode
----@field backgroundClass string?
+---@field statusName string? active special status of the slot
+---@field placeStart integer?
 ---@field opponents PrizePoolTableOpponent[]
 
 ---@class PrizePoolImportConfig
