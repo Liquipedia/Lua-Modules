@@ -8,11 +8,14 @@
 local Lua = require('Module:Lua')
 
 local Logic = Lua.import('Module:Logic')
-local MatchSummary = Lua.import('Module:MatchSummary/Base')
+
 local Html = Lua.import('Module:Widget/Html')
 local Link = Lua.import('Module:Widget/Basic/Link')
-local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
+
+local MatchSummary = Lua.import('Module:MatchSummary/Base')
+local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
+
 
 ---@class GeoguessrMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
 local GameRowComponentProps = {
