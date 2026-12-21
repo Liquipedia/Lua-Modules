@@ -9,6 +9,8 @@ local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
 local FnUtil = Lua.import('Module:FnUtil')
+local Logic = Lua.import('Module:Logic')
+local ModeList = Lua.import('Module:ModeList', {loadData = true})
 local Operator = Lua.import('Module:Operator')
 
 local MatchGroupInputUtil = Lua.import('Module:MatchGroup/Input/Util')
@@ -57,6 +59,38 @@ end
 ---@return fun(opponentIndex: integer): integer
 function MatchFunctions.calculateMatchScore(maps)
 	return FnUtil.curry(MatchGroupInputUtil.computeMatchScoreFromMapWinners, maps)
+end
+
+--
+-- map related functions
+--
+
+---The mode has to be one of `Module:ModeList` (or one of its aliases), it is stored as the name used there.
+---@param match table
+---@param map table
+---@param opponents MGIParsedOpponent[]
+---@return string?
+function MapFunctions.getMapMode(match, map, opponents)
+	if Logic.isEmpty(map.mode) then
+		return nil
+	end
+	local mode = ModeList[map.mode]
+	assert(mode, 'Unknown mode "' .. map.mode .. '", it is not in Module:ModeList')
+	return mode
+end
+
+---@param match table
+---@param map table
+---@param opponents MGIParsedOpponent[]
+---@return table
+function MapFunctions.getExtraData(match, map, opponents)
+	return {
+		mode = map.mode,
+		round = map.round,
+		maxround = map.maxround,
+		multi1 = map.multi1,
+		multi2 = map.multi2,
+	}
 end
 
 --- FFA Match
