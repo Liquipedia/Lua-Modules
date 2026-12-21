@@ -16,11 +16,8 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 
-
 ---@class GeoguessrMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
-local GameRowComponentProps = {
-	createGameOverview = MatchSummaryWidgets.GameRow.mapDisplay,
-}
+local GameRowComponentProps = {}
 
 local GeoguessrMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
 
@@ -33,6 +30,16 @@ local CustomMatchSummary = {
 ---@return Renderable
 function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
+end
+
+---The map of the game, `Game N` if there is no map.
+---@param props MatchSummaryGameRowProps
+---@return Renderable
+function GameRowComponentProps.createGameOverview(props)
+	if Logic.isEmpty(props.game.map) then
+		return 'Game ' .. props.gameIndex
+	end
+	return MatchSummaryWidgets.GameRow.mapDisplay(props)
 end
 
 ---The score, with the multiplier of the opponent (if any) in the top corner next to it: on the right of the score of

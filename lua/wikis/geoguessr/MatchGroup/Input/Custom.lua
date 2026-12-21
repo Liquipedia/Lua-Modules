@@ -47,11 +47,14 @@ function MatchFunctions.extractMaps(match, opponents)
 	return MatchGroupInputUtil.standardProcessMaps(match, opponents, MapFunctions)
 end
 
+---A game without a `|map=` is kept as long as it has a result, it is shown as `Game N` then.
 ---@param games table[]
 ---@return table[]
 function MatchFunctions.removeUnsetMaps(games)
 	return Array.filter(games, function(map)
-		return map.map ~= nil
+		return map.map ~= nil or map.finished or Array.any(map.opponents, function(opponent)
+			return opponent.score ~= nil
+		end)
 	end)
 end
 
@@ -74,7 +77,7 @@ function MapFunctions.getMapMode(match, map, opponents)
 	if Logic.isEmpty(map.mode) then
 		return nil
 	end
-	local mode = ModeList[map.mode]
+	local mode = ModeList[map.mode:lower()]
 	assert(mode, 'Unknown mode "' .. map.mode .. '", it is not in Module:ModeList')
 	return mode
 end
