@@ -31,6 +31,16 @@ local FfaMatchFunctions = {
 }
 local FfaMapFunctions = {}
 
+local ModeList = {
+	Moving = 'Moving',
+	Move = 'Moving',
+	M = 'Moving',
+	['No Move'] = 'No Move',
+	['No Moving'] = 'No Move',
+	NM = 'No Move',
+	NMPZ = 'NMPZ',
+}
+
 ---@param match table
 ---@param options table?
 ---@return table
