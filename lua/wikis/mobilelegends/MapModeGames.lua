@@ -23,7 +23,6 @@ local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local Opponent = Lua.import('Module:Opponent/Custom')
 local OpponentDisplay = Lua.import('Module:OpponentDisplay')
 
-local Html = Lua.import('Module:Widget/Html')
 local Link = Lua.import('Module:Widget/Basic/Link')
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
 local VodButton = Lua.import('Module:Widget/Match/VodButton')
@@ -221,7 +220,7 @@ function MapModeGames._vodDisplay(entry)
 end
 
 ---@param entries MobileLegendsMapModeGamesEntry[]
----@return Widget
+---@return Renderable
 function MapModeGames._display(entries)
 	return TableWidgets.Table{
 		sortable = false,
