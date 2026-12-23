@@ -180,7 +180,8 @@ end
 function Ratings._storeRatingTable(ratingTable, date, name)
 	local placementsToStore = {}
 	local ratingTableToStore = {}
-	for team, data in Table.iter.spairs(ratingTable, function(tbl, a, b) return tbl[a].rating > tbl[b].rating end) do
+	local teams = ratingTable --[[@as table<string, {rating: number, matches: integer}>]]
+	for team, data in Table.iter.spairs(teams, function(tbl, a, b) return tbl[a].rating > tbl[b].rating end) do
 		if data.matches >= MIN_MATCHES_TO_STORE then
 			table.insert(placementsToStore, team)
 			ratingTableToStore[team] = data
@@ -201,12 +202,13 @@ function Ratings._storeRatingTable(ratingTable, date, name)
 	)
 end
 
+---@param date integer
 function Ratings._storeTransfer(from, to, date, mod)
-	date = os.date('!%x', date)
+	local dateString = os.date('!%x', date) --[[@as string]]
 	mw.ext.LiquipediaDB.lpdb_datapoint(
-		'LPR_TRANSFER_' .. date .. '_' .. from .. '_' .. to,
+		'LPR_TRANSFER_' .. dateString .. '_' .. from .. '_' .. to,
 		{
-			date = date,
+			date = dateString,
 			type = 'LPR_TRANSFER',
 			extradata = Json.stringify({
 				from = from,
