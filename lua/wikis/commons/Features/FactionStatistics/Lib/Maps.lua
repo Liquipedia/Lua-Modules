@@ -125,6 +125,7 @@ function MapsUtil.process(props, gameData)
 	if Logic.isEmpty(map) or string.lower(map) == 'tbd' then
 		map = Types.DEFAULT_MAP_NAME
 	end
+	gameData.map = map
 	data[map] = data[map] or MapsUtil.makeInitialMapData(props.matchUps, gameData)
 
 	local winnerFaction = gameData.extradata.winnerfaction
