@@ -378,7 +378,7 @@ BaseMatchPage.getMatchContext = FnUtil.memoize(function (self)
 end)
 
 ---@protected
----@return Widget
+---@return VNode
 function BaseMatchPage:getTournamentIcon()
 	return IconImage{
 		imageLight = self:getMatchContext().icon,
@@ -388,7 +388,7 @@ function BaseMatchPage:getTournamentIcon()
 end
 
 ---@protected
----@return Widget[]
+---@return VNode[]
 function BaseMatchPage:renderMapVeto()
 	local match = self.matchData
 	if not match.extradata or not match.extradata.mapveto then

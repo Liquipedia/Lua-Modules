@@ -41,8 +41,8 @@ function CustomCharacter.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	local args = self.caller.args
 	if id == 'role' then
@@ -57,7 +57,7 @@ function CustomInjector:parse(id, widgets)
 	return widgets
 end
 
----@return Widget[]
+---@return VNode[]
 function CustomCharacter:_getTypeCells()
 	local args = self.args
 	return {
@@ -77,8 +77,8 @@ function CustomCharacter:_getTypeCells()
 	}
 end
 
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomCharacter:_getEsportsStats(widgets)
 	local args = self.args
 	local wins, loses = CharacterWinLoss.run(args.name)

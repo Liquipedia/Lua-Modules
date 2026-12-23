@@ -43,26 +43,6 @@ local BYE_OPPONENT_NAME = 'bye'
 ---@field config PrizePoolImportConfig
 local Import = Class.new(function(self, ...) self:init(...) end)
 
----@class PrizePoolImportConfig
----@field ignoreNonScoreEliminations boolean
----@field importLimit integer
----@field placementsToSkip integer
----@field matchGroupsSpec MatchGroupsSpec
----@field groupElimStatuses string[]
----@field groupScoreDelimiter string
----@field allGroupsUseWdl boolean
----@field stageImportLimits table<integer, integer>
----@field stagePlacementsToSkip table<integer, integer>
----@field stageImportWinners table<integer, boolean>
----@field stageGroupElimStatuses table<integer, string[]>
----@field shiftPlacementsBy integer
-
----@class PrizePoolImportStageConfig
----@field importWinners boolean
----@field groupElimStatuses string[]
----@field importLimit integer
----@field placementsToSkip integer?
-
 ---@param parent PrizePool
 ---@return PrizePoolPlacement[]
 function Import.run(parent)

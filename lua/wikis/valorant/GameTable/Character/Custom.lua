@@ -146,7 +146,7 @@ end
 ---@return Html
 function CustomCharacterGameTable:headerRow()
 	---@param text string?
-	---@return Widget
+	---@return VNode
 	local makeHeaderCell = function(text)
 		return TableWidgets.CellHeader{children = text}
 	end
@@ -250,7 +250,7 @@ function CustomCharacterGameTable:displayGame(match, game)
 end
 
 ---@param frame Frame
----@return Widget
+---@return VNode
 function CustomCharacterGameTable.results(frame)
 	local args = Arguments.getArgs(frame)
 

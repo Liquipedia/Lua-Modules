@@ -25,7 +25,7 @@ local function adjustLpdb(squadData, squadPlayer)
 end
 
 ---@param frame Frame
----@return Widget
+---@return VNode
 function CustomSquad.run(frame)
 	return Squad.run(frame, adjustLpdb)
 end
@@ -34,7 +34,7 @@ end
 ---@param squadStatus SquadStatus
 ---@param squadType SquadType
 ---@param customTitle string?
----@return Widget
+---@return VNode
 function CustomSquad.runAuto(players, squadStatus, squadType, customTitle)
 	return Squad.runAuto(players, squadStatus, squadType, customTitle, adjustLpdb)
 end

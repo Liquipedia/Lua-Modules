@@ -52,11 +52,11 @@ function PlacementStats.run(args)
 	end
 
 	return Html.Div{
-		classes = {'fo-nttax-infobox', 'wiki-bordercolor-light'},
+		classes = {'fo-nttax-infobox'},
 		children = {
 			Html.Div{
 				children = Html.Div{
-					classes = {'infobox-header', 'wiki-backgroundcolor-light'},
+					classes = {'infobox-header'},
 					children = 'Placement Summary',
 				},
 			},

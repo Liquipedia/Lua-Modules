@@ -14,7 +14,7 @@ local Html = Lua.import('Module:Widget/Html')
 
 local BirthCategories = {}
 
----@return Widget
+---@return VNode
 function BirthCategories.get()
 	local yearString = string.gsub(mw.title.getCurrentTitle().text, ' births', '')
 	local year = tonumber(yearString)

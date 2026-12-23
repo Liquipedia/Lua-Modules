@@ -26,7 +26,7 @@ function OmegaStrikersCharacterStats:getSides()
 end
 
 ---@param frame Frame
----@return Widget
+---@return VNode
 function OmegaStrikersCharacterStats.run(frame)
 	local args = Arguments.getArgs(frame)
 	local stats = OmegaStrikersCharacterStats(args)

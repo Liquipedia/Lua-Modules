@@ -7,20 +7,30 @@
 
 local Lua = require('Module:Lua')
 
-local Abbreviation = Lua.import('Module:Abbreviation')
 local Array = Lua.import('Module:Array')
+local FnUtil = Lua.import('Module:FnUtil')
 local Logic = Lua.import('Module:Logic')
 
-local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
+local Html = Lua.import('Module:Widget/Html')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local OpponentDisplay = Lua.import('Module:OpponentDisplay/Custom')
 
-local NO_CHECK = '[[File:NoCheck.png|link=]]'
+---@class EafcMatchSummaryGameRowComponentProps: MatchSummaryGameRowComponentProps
+local GameRowComponentProps = {}
 
-local CustomMatchSummary = {}
+---@class EafcMatchSummaryGameRowProps: MatchSummaryGameRowProps
+---@field players standardPlayer[][]?
+
+---@type Component<EafcMatchSummaryGameRowProps>
+local EafcMatchSummaryGameRow = MatchSummaryWidgets.GameRow.createComponent(GameRowComponentProps)
+
+---@class EafcCustomMatchSummary: CustomMatchSummaryInterface
+local CustomMatchSummary = {
+	GameRow = EafcMatchSummaryGameRow,
+}
 
 ---@param args table
 ---@return Renderable
@@ -29,65 +39,26 @@ function CustomMatchSummary.getByMatchId(args)
 end
 
 ---@param match MatchGroupUtilMatch
----@return Renderable[]
-function CustomMatchSummary.createGames(match)
+---@param game MatchGroupUtilGame
+---@param gameIndex integer
+---@return EafcMatchSummaryGameRowProps
+function CustomMatchSummary.buildGameRowProps(match, game, gameIndex)
 	local hasSubMatches = Logic.readBool((match.extradata or {}).hassubmatches)
-
-	return WidgetUtil.collect(
-		Array.map(match.games, function(game)
-			if hasSubMatches then
-				return CustomMatchSummary._createSubMatch(game, match)
-			end
-			return CustomMatchSummary._createGame(game)
-		end)
-	)
-end
-
----@param game MatchGroupUtilGame
----@return Renderable
-function CustomMatchSummary._createGame(game)
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game'},
-		children = WidgetUtil.collect(
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = 1},
-			DisplayHelper.MapScore(game.opponents[1], game.status),
-			MatchSummaryWidgets.GameCenter{children = DisplayHelper.Map(game)},
-			DisplayHelper.MapScore(game.opponents[2], game.status),
-			MatchSummaryWidgets.GameWinLossIndicator{winner = game.winner, opponentIndex = 2},
-			MatchSummaryWidgets.GameComment{children = game.comment}
-		)
+	return {
+		game = game,
+		gameIndex = gameIndex,
+		players = hasSubMatches and CustomMatchSummary._extractPlayersFromGame(match.opponents, game) or nil,
 	}
 end
 
+---@param opponents standardOpponent[]
 ---@param game MatchGroupUtilGame
----@param match MatchGroupUtilMatch
----@return Renderable
-function CustomMatchSummary._createSubMatch(game, match)
-	local players = CustomMatchSummary._extractPlayersFromGame(game, match)
-
-	return MatchSummaryWidgets.Row{
-		classes = {'brkts-popup-body-game'},
-		children = WidgetUtil.collect(
-			CustomMatchSummary._players(players[1], 1, game.winner),
-			DisplayHelper.MapScore(game.opponents[1], game.status),
-			CustomMatchSummary._score(CustomMatchSummary._subMatchPenaltyScore(game, 1)),
-			MatchSummaryWidgets.GameCenter{children = ' vs '},
-			CustomMatchSummary._score(CustomMatchSummary._subMatchPenaltyScore(game, 2)),
-			DisplayHelper.MapScore(game.opponents[2], game.status),
-			CustomMatchSummary._players(players[2], 2, game.winner),
-			MatchSummaryWidgets.GameComment{children = game.comment}
-		)
-	}
-end
-
----@param game MatchGroupUtilGame
----@param match MatchGroupUtilMatch
----@return table[][]
-function CustomMatchSummary._extractPlayersFromGame(game, match)
+---@return standardPlayer[][]
+function CustomMatchSummary._extractPlayersFromGame(opponents, game)
 	return Array.map(game.opponents, function(opponent, opponentIndex)
 		return Array.map(opponent.players, function(player, playerIndex)
 			if not player.played then return end
-			local matchPlayer = match.opponents[opponentIndex].players[playerIndex]
+			local matchPlayer = opponents[opponentIndex].players[playerIndex]
 			return matchPlayer or {
 				displayName = player.displayname,
 				pageName = player.name,
@@ -96,49 +67,83 @@ function CustomMatchSummary._extractPlayersFromGame(game, match)
 	end)
 end
 
----@param score number|string|nil
----@return Html?
-function CustomMatchSummary._score(score)
-	if not score then return end
-
-	return mw.html.create('div')
-		:addClass('brkts-popup-body-element-vertical-centered')
-		:wikitext(score)
+---@param props EafcMatchSummaryGameRowProps
+---@return Renderable
+function GameRowComponentProps.createGameOverview(props)
+	if props.players then
+		return 'vs'
+	end
+	return MatchSummaryWidgets.GameRow.mapDisplay(props)
 end
+
+---@param props EafcMatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return Renderable|Renderable[]
+function GameRowComponentProps.createGameOpponentView(props, opponentIndex)
+	local score = MatchSummaryWidgets.GameRow.scoreDisplay(props.game, opponentIndex)
+	if not props.players then
+		return score
+	end
+
+	return WidgetUtil.collect(
+		Html.Div{
+			css = {['grid-area'] = 'players', ['min-width'] = '0'},
+			children = OpponentDisplay.BlockPlayers{
+				opponent = {players = props.players[opponentIndex], type = 'solo', extradata = {}},
+				overflow = 'ellipsis',
+				showLink = true,
+				flip = opponentIndex == 1,
+			},
+		},
+		Html.Span{
+			css = {['grid-area'] = 'score'},
+			children = score,
+		},
+		CustomMatchSummary._subMatchPenaltyScore(props.game, opponentIndex)
+	)
+end
+
+---Align scores and optional penalty score
+---@param props EafcMatchSummaryGameRowProps
+---@param opponentIndex integer
+---@return HtmlStyleProps?
+function GameRowComponentProps.getGameOpponentViewCss(props, opponentIndex)
+	if not props.players then
+		return
+	end
+	return GameRowComponentProps._buildGameOpponentViewCss(opponentIndex == 1)
+end
+
+---@param isLeft boolean
+---@return HtmlStyleProps
+GameRowComponentProps._buildGameOpponentViewCss = FnUtil.memoize(function (isLeft)
+	local gridColumns = {'4ch', 'auto', 'minmax(0, 1fr)'}
+	local gridAreas = {'penalty', 'score', 'players'}
+	return {
+		display = 'grid',
+		['grid-template-columns'] = table.concat(
+			isLeft and Array.reverse(gridColumns) or gridColumns, ' '
+		),
+		['grid-template-areas'] = '\'' .. table.concat(
+			isLeft and Array.reverse(gridAreas) or gridAreas, ' '
+		) .. '\'',
+	}
+end)
 
 ---@param game MatchGroupUtilGame
 ---@param opponentIndex integer
----@return string?
+---@return Renderable?
 function CustomMatchSummary._subMatchPenaltyScore(game, opponentIndex)
 	local scores = (game.extradata or {}).penaltyscores
+	if not scores then
+		return
+	end
 
-	if not scores then return NO_CHECK end
-
-	return Abbreviation.make{
-		text = '(' .. (scores[opponentIndex] or 0) .. ')',
+	return Html.Abbr{
+		css = {['grid-area'] = 'penalty'},
+		children = '(' .. (scores[opponentIndex] or 0) .. ')',
 		title = 'Penalty shoot-out',
 	}
-end
-
----@param players table[]
----@param opponentIndex integer
----@param winner integer
----@return Html
-function CustomMatchSummary._players(players, opponentIndex, winner)
-	local flip = opponentIndex == 1
-
-	return mw.html.create('div')
-		:addClass(winner == opponentIndex and 'bg-win' or winner == 0 and 'bg-draw' or nil)
-		:css('align-items', 'center')
-		:css('border-radius', flip and '0 12px 12px 0' or '12px 0 0 12px')
-		:css('padding', '2px 8px')
-		:css('text-align', flip and 'right' or 'left')
-		:css('width', '35%')
-		:node(OpponentDisplay.BlockPlayers{
-			opponent = {players = players, type = 'solo', extradata = {}},
-			overflow = 'ellipsis',
-			showLink = true,
-		})
 end
 
 return CustomMatchSummary

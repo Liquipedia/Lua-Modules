@@ -70,13 +70,13 @@ function MatchFunctions.getBestOf(bestofInput)
 end
 
 ---@param match table
----@param games table[]
+---@param games table
 ---@param opponents MGIParsedOpponent[]
 ---@return table
 function MatchFunctions.getExtraData(match, games, opponents)
-	return {
-		mvp = MatchGroupInputUtil.readMvp(match, opponents),
-	}
+    return {
+        location = match.location,
+    }
 end
 
 --
@@ -117,17 +117,6 @@ function MapFunctions.getExtraData(match, map, opponents)
 	return extraData
 end
 
----@param map table
----@return fun(opponentIndex: integer): integer?
-function MapFunctions.calculateMapScore(map)
-	local winner = tonumber(map.winner)
-	return function(opponentIndex)
-		-- TODO Better to check if map has started, rather than finished, for a more correct handling
-		if not winner then
-			return
-		end
-		return winner == opponentIndex and 1 or 0
-	end
-end
+MapFunctions.calculateMapScore = MatchGroupInputUtil.computeMapScoreFromWinner
 
 return CustomMatchGroupInput

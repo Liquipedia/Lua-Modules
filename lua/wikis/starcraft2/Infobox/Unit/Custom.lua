@@ -206,7 +206,7 @@ function CustomUnit:setLpdbData(args)
 end
 
 ---@param index number
----@return Widget[]
+---@return VNode[]
 function CustomUnit:_getAttack(index)
 	local args = self.args
 	local attackHeader = 'Attack ' .. index

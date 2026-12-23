@@ -36,6 +36,7 @@ local TBD = Abbreviation.make{text = 'TBD', title = 'To Be Determined'}
 ---match: MatchGroupUtilMatch, game: MatchGroupUtilGame, gameIndex: integer): T: MatchSummaryGameRowProps
 ---@field GameDetail? fun(game: MatchGroupUtilGame, index: integer): Renderable?
 ---@field gameFilter? fun(game: MatchGroupUtilGame): boolean
+---@field buildCharacterBanData? fun(games: MatchGroupUtilGame[], maxNumberOfBans?: integer): table[]
 ---@field createFooter? fun(match: MatchGroupUtilMatch): Renderable|Renderable[]
 
 ---@class MatchSummaryOptions
@@ -77,7 +78,8 @@ end
 function MatchSummary.createDefaultBody(match, CustomMatchSummary, options)
 	options = options or {}
 
-	local characterBansData = MatchSummary.buildCharacterBanData(match.games, options.maxBans or 0)
+	local buildCharacterBanData = CustomMatchSummary.buildCharacterBanData or MatchSummary.buildCharacterBanData
+	local characterBansData = buildCharacterBanData(match.games, options.maxBans or 0)
 
 	local createGames = CustomMatchSummary.createGames
 	local createGame = CustomMatchSummary.createGame

@@ -29,7 +29,7 @@ Author(s): Elysienna
 		border-bottom-color: rgba( 0, 0, 0, 0.2 );
 		transition: background-color 0.2s linear;
 
-		@media ( max-width: 767px ) {
+		@media ( width < $breakpoint-tablet ) {
 			font-size: 0.75rem;
 		}
 
@@ -57,7 +57,7 @@ Author(s): Elysienna
 
 		@media ( hover: hover ) {
 			&:hover:not( .is--active ) {
-				background-color: rgba( 0, 0, 0, 0.08 );
+				background-color: var( --clr-on-surface-light-primary-8 );
 
 				.theme--dark & {
 					background-color: var( --clr-secondary-16 );
@@ -97,7 +97,7 @@ Author(s): Elysienna
 	border-top: 0;
 	box-shadow: 0 -0.0625rem 0 0 rgba( 0, 0, 0, 0.2 );
 
-	@media ( max-width: 767px ) {
+	@media ( width < $breakpoint-tablet ) {
 		font-size: 0.75rem;
 	}
 
@@ -111,60 +111,43 @@ Author(s): Elysienna
 	}
 
 	&__collapsible {
-		border-bottom: 0.0625rem solid rgba( 0, 0, 0, 0.08 );
-
-		&.is--collapsed {
-			.panel-content__container {
-				max-height: 0;
-			}
-
-			.panel-content__button-icon {
-				transform: rotate( 180deg );
-			}
-		}
+		border-bottom: 0.0625rem solid var( --clr-on-surface-light-primary-8 );
 	}
 
 	&__container {
 		overflow: hidden;
-		transition: max-height 0.2s linear;
 		padding: 0 1rem;
 	}
 
 	&__button {
 		height: 3.5rem;
-		color: #282828;
+		color: var( --clr-on-background );
 		font-size: 0.9375rem;
-		margin: 0;
-		padding: 0;
 		display: flex;
 		align-items: center;
+		gap: 0.25rem;
 		cursor: pointer;
 		transition: background-color 0.2s linear;
 
 		@media ( hover: hover ) {
-			.panel-content__collapsible.is--collapsed & {
+			.panel-content__collapsible.collapsed & {
 				&:hover {
-					background-color: rgba( 0, 0, 0, 0.08 );
+					background-color: var( --clr-on-surface-light-primary-8 );
 
 					.theme--dark & {
-						background-color: rgba( 255, 255, 255, 0.08 );
+						background-color: var( --clr-on-surface-dark-primary-8 );
 					}
 				}
 			}
 		}
 
-		@media ( max-width: 767px ) {
+		@media ( width < $breakpoint-tablet ) {
 			font-size: 0.8125rem;
 		}
 
-		html.theme--light &,
-		html.theme--dark & {
-			color: var( --clr-on-background );
-		}
-
-		&-icon {
-			margin: 0 1rem;
-			transition: transform linear 0.2s;
+		.general-collapsible-expand-button,
+		.general-collapsible-collapse-button {
+			outline: unset;
 		}
 	}
 
@@ -180,7 +163,7 @@ Author(s): Elysienna
 			display: flex;
 			align-items: center;
 
-			@media ( max-width: 767px ) {
+			@media ( width < $breakpoint-tablet ) {
 				flex-wrap: wrap;
 				margin-bottom: 0.5rem;
 			}
@@ -224,7 +207,7 @@ Author(s): Elysienna
 			.timer-object {
 				display: inline-flex;
 
-				@media ( max-width: 767px ) {
+				@media ( width < $breakpoint-tablet ) {
 					flex-wrap: wrap;
 				}
 			}
@@ -314,7 +297,7 @@ Author(s): Elysienna
 		}
 
 		&__icon {
-			color: var( --clr-wiki-theme-primary, var( --clr-wiki-on-primary ) );
+			color: var( --clr-wiki-theme-primary );
 			width: 1.5rem;
 			display: flex;
 			justify-content: center;

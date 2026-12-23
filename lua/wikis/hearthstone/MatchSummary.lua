@@ -92,7 +92,7 @@ function CustomMatchSummary.Game(options, game, gameIndex)
 	local rowWidget = options.isPartOfSubMatch and Html.Div or MatchSummaryWidgets.Row
 
 	---@param opponentIndex any
-	---@return Widget[]
+	---@return Renderable[]
 	local function createOpponentDisplay(opponentIndex)
 		return WidgetUtil.collect(
 			CustomMatchSummary.DisplayClass(game.opponents[opponentIndex], opponentIndex == 1),

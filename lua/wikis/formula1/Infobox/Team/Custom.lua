@@ -79,7 +79,7 @@ function CustomInjector:parse(id, widgets)
 end
 
 ---@param args table
----@return Widget[]
+---@return VNode[]
 function CustomTeam._statisticsCells(args)
 	if Array.all(STATISTICS, function(statsData) return args[statsData.key] == nil end) then
 		return {}

@@ -66,7 +66,7 @@ function CustomTournamentsListing:buildConditions()
 end
 
 ---@param args table
----@return Widget?
+---@return VNode?
 function CustomTournamentsListing.byYear(args)
 	args = args or {}
 
@@ -95,7 +95,7 @@ function CustomTournamentsListing.byYear(args)
 end
 
 ---@param frame Frame
----@return Html|Widget?
+---@return VNode?
 function CustomTournamentsListing.run(frame)
 	local args = Arguments.getArgs(frame)
 

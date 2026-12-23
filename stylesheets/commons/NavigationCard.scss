@@ -4,15 +4,15 @@
 	gap: 0.5rem;
 	position: relative;
 
-	@media ( min-width: 576px ) {
+	@media ( width >= $breakpoint-large-phone ) {
 		grid-template-columns: repeat( 4, 1fr );
 	}
 
-	@media ( min-width: 768px ) {
+	@media ( width >= $breakpoint-tablet ) {
 		grid-template-columns: repeat( 5, 1fr );
 	}
 
-	@media ( min-width: 1024px ) {
+	@media ( width >= $breakpoint-small-desktop ) {
 		display: flex;
 	}
 }

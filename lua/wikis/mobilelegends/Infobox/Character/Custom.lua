@@ -42,8 +42,8 @@ function CustomCharacter.run(frame)
 end
 
 ---@param id string
----@param widgets Widget[]
----@return Widget[]
+---@param widgets Renderable[]
+---@return Renderable[]
 function CustomInjector:parse(id, widgets)
 	if id == 'country' then
 		return {
@@ -76,7 +76,7 @@ end
 
 ---@param key string
 ---@param dataModule string
----@return Widget?
+---@return VNode?
 function CustomInjector:_toCellContent(key, dataModule)
 	local args = self.caller.args
 	if String.isEmpty(args[key]) then return end
@@ -96,7 +96,7 @@ function CustomInjector:_toCellContent(key, dataModule)
 	} or nil
 end
 
----@return Widget
+---@return VNode
 function CustomCharacter:_getPriceCell()
 	local args = self.args
 	local costchildren = WidgetUtil.collect(
@@ -116,7 +116,7 @@ function CustomCharacter:_getPriceCell()
 	return Cell{name = 'Price', children = costchildren}
 end
 
----@return Widget[]
+---@return VNode[]
 function CustomCharacter:_getCustomCells()
 	local args = self.args
 	local widgets = {}

@@ -24,7 +24,7 @@ local LANE_ROLE_BY_ORDER = {'exp lane', 'jungler', 'middle', 'gold lane', 'roame
 local CustomLegacyTeamCard = {}
 
 -- Template entry point
----@return Widget
+---@return VNode
 function CustomLegacyTeamCard.run()
 	return LegacyTeamCard.run(CustomLegacyTeamCard)
 end

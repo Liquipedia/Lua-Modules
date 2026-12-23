@@ -34,6 +34,7 @@ return {
 		match2 = {
 			status = 2,
 			matchWidth = 180,
+			gameScoresIfBo1 = true,
 		},
 		infoboxPlayer = {
 			autoTeam = true,
@@ -49,6 +50,7 @@ return {
 				swiss = {'matchscore', 'gamescore'},
 				group = {'matchscore', 'gamescore'},
 			},
+			overtime = {regulationRounds = 24},
 		},
 	},
 }

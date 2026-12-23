@@ -91,7 +91,7 @@ function AutoTeamNavbox._makeLinksChild(pageName)
 
 	---@param subPage string
 	---@param displayText string
-	---@return Widget?
+	---@return VNode?
 	local makeLink = function(subPage, displayText)
 		if not linkConfig[subPage] then return end
 		return Link{link = pageName .. '/' .. linkConfig[subPage], children = displayText}

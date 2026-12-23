@@ -24,7 +24,7 @@ local PAGE_TO_SECTION = {
 }
 
 ---@param args table
----@return Widget
+---@return VNode
 function CustomHiddenDataBox.run(args)
 	args = args or {}
 	args.liquipediatier = Tier.toNumber(args.liquipediatier)

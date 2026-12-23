@@ -50,7 +50,7 @@ function CustomTournamentsListing:buildConditions()
 end
 
 ---@param frame Frame
----@return Html|Widget?
+---@return VNode?
 function CustomTournamentsListing.run(frame)
 	local args = Arguments.getArgs(frame)
 

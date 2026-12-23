@@ -69,7 +69,7 @@ end
 
 ---@param base string
 ---@param title string?
----@return Widget[]
+---@return VNode[]
 function CustomUnofficialWorldChampion:_buildCellsFromBase(base, title)
 	local args = self.args
 	if String.isEmpty(args[base .. ' 1']) then

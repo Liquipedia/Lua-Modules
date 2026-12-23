@@ -22,6 +22,7 @@ MainPageLayoutUtil.BoxId = {
 	THIS_DAY = 1510,
 	HEADLINES = 1511,
 	SPECIAL_EVENTS = 1516,
+	RANKINGS = 1520,
 }
 
 ---@return string

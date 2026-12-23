@@ -17,7 +17,7 @@ local DEFAULT_MAX_PLAYER_INDEX = 20
 local CustomLegacyTeamCard = {}
 
 -- Template entry point
----@return Widget
+---@return VNode
 function CustomLegacyTeamCard.run()
 	return LegacyTeamCard.run(CustomLegacyTeamCard)
 end

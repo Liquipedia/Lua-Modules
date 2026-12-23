@@ -33,7 +33,7 @@ local Title = Widgets.Title
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 ---@param label string
----@return Widget
+---@return VNode
 local function createPriceLabel(label)
 	return Html.Sup{
 		children = {
@@ -208,7 +208,7 @@ function CustomInjector:parse(id, widgets)
 end
 
 ---@param args table
----@return Widget[]
+---@return Renderable[]
 function CustomCharacter:_getTeam(args)
 	local team = (args.team or ''):lower()
 	if team == 'attack' then
@@ -223,7 +223,7 @@ function CustomCharacter:_getTeam(args)
 end
 
 ---@param args table
----@return (Widget|string)[]
+---@return (VNode|string)[]
 function CustomCharacter:_getTeamRainbow(args)
 	local teamRainbow = (args['team rainbow'] or ''):lower()
 	if teamRainbow == 'wolfguard' then
@@ -243,7 +243,7 @@ end
 
 ---@param teamName string
 ---@param allmode boolean?
----@return (Widget|string)[]
+---@return (VNode|string)[]
 function CustomCharacter:_buildTeamRainbowWidgets(teamName, allmode)
 	return {
 		IconImageWidget{
@@ -256,7 +256,7 @@ function CustomCharacter:_buildTeamRainbowWidgets(teamName, allmode)
 end
 
 ---@param args table<string, any>
----@return Widget[]
+---@return VNode[]
 function CustomCharacter:_getAdditionalInfo(args)
 	return WidgetUtil.collect(
 		Logic.isNotEmpty(args.height) and Cell{
@@ -317,7 +317,7 @@ function CustomCharacter:_getAdditionalInfo(args)
 end
 
 ---@param input string
----@return Widget[]|nil
+---@return VNode[]|nil
 function CustomCharacter:_getPriceCells(input)
 	local lowerInput = (input or ''):lower()
 	if (lowerInput == 'launch') then
@@ -358,7 +358,7 @@ end
 
 ---@param currency string
 ---@param price integer
----@return Widget
+---@return VNode
 function CustomCharacter:_getPriceCell(currency, price)
 	local lang = mw.getContentLanguage()
 	return Cell{
@@ -377,7 +377,7 @@ function CustomCharacter:_getPriceCell(currency, price)
 end
 
 ---@param args table<string, any>
----@return Widget[]
+---@return VNode[]
 function CustomCharacter:_getBaseStats(args)
 	return WidgetUtil.collect(
 		Title{ children = 'Base Stats' },

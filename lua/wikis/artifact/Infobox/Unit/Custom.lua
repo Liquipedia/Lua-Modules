@@ -160,7 +160,7 @@ function CustomUnit:setLpdbData(args)
 	mw.ext.LiquipediaDB.lpdb_datapoint('card_' .. self.name, Json.stringifySubTables(lpdbData))
 end
 
----@return Widget?
+---@return VNode?
 function CustomUnit:_buildDescription()
 	local args = self.args
 	if not Logic.readBool(args['generate description']) then return end

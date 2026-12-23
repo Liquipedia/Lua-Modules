@@ -1,132 +1,72 @@
 /*******************************************************************************
- * Description: Handles dynamic striping for Table2 widgets,
- *              applying odd/even classes with rowspan grouping support.
+ * Description: Wraps each rowspan group of a Table2 in its own tbody, so CSS
+ *              can style and stripe it as one block.
  ******************************************************************************/
 
 const TABLE2_CONFIG = {
 	SELECTORS: {
 		TABLE: '.table2 .table2__table',
-		BODY_ROW: 'tbody tr.table2__row--body',
-		ALL_ROWS: 'tbody tr'
+		OWN_ROWS: ':scope > tbody > tr'
 	},
 	CLASSES: {
-		EVEN: 'table2__row--even',
-		HEAD: 'table2__row--head',
-		GROUP_JOINED_ABOVE: 'table2__row--group-joined-above',
-		GROUP_JOINED_BELOW: 'table2__row--group-joined-below'
+		BODY: 'table2__row--body',
+		GROUP: 'table2__group'
 	}
 };
 
-class Table2Striper {
+class Table2Grouper {
 	/**
 	 * @param {HTMLTableElement} table
 	 */
 	constructor( table ) {
 		this.table = table;
-		this.isSortable = table.classList.contains( 'sortable' );
-		this.shouldStripe = table.dataset.striped !== 'false';
-		this.groupCounter = 0;
 	}
 
 	init() {
-		if ( this.shouldStripe ) {
-			this.restripe();
-
-			if ( this.isSortable ) {
-				this.setupSortListener();
-			}
+		// jquery.tablesorter only sorts the first tbody and splits rowspans, so its tables stay flat
+		if ( this.table.classList.contains( 'sortable' ) ) {
+			return;
 		}
-		this.setupHoverListeners();
+
+		this.groupRows();
 	}
 
-	async setupSortListener() {
-		await mw.loader.using( 'jquery.tablesorter' );
-		$( this.table ).on( 'sortEnd.tablesorter', () => this.restripe() );
-	}
+	groupRows() {
+		const rows = Array.from( this.table.querySelectorAll( TABLE2_CONFIG.SELECTORS.OWN_ROWS ) );
+		if ( !rows.some( ( row ) => row.dataset.rowspanCount ) ) {
+			return;
+		}
 
-	restripe() {
-		const rows = this.table.querySelectorAll( TABLE2_CONFIG.SELECTORS.ALL_ROWS );
-		let isEven = true;
+		const fragment = document.createDocumentFragment();
+		let body;
 		let groupRemaining = 0;
-		this.groupCounter = 0;
 
 		rows.forEach( ( row ) => {
-			const isBodyRow = row.classList.contains( 'table2__row--body' );
-			const isSubheader = row.classList.contains( TABLE2_CONFIG.CLASSES.HEAD );
+			const isBodyRow = row.classList.contains( TABLE2_CONFIG.CLASSES.BODY );
+			// Consecutive header rows share a tbody, so header rowspans keep spanning them
+			const startsBody = isBodyRow ?
+				groupRemaining === 0 :
+				!body || body.classList.contains( TABLE2_CONFIG.CLASSES.GROUP );
 
-			if ( isSubheader ) {
-				isEven = true;
+			if ( startsBody ) {
+				body = document.createElement( 'tbody' );
+				body.classList.toggle( TABLE2_CONFIG.CLASSES.GROUP, isBodyRow );
+				fragment.appendChild( body );
+			}
+			if ( !isBodyRow ) {
 				groupRemaining = 0;
-				delete row.dataset.groupId;
-				return;
 			}
+			body.appendChild( row );
 
-			if ( !isBodyRow || row.style.display === 'none' ) {
-				return;
+			if ( isBodyRow ) {
+				const rowspanCount = parseInt( row.dataset.rowspanCount, 10 ) || 1;
+				groupRemaining = Math.max( groupRemaining, rowspanCount ) - 1;
 			}
-
-			const isGroupStart = groupRemaining === 0;
-			if ( isGroupStart ) {
-				isEven = !isEven;
-				this.groupCounter++;
-			}
-
-			const rowspanCount = parseInt( row.dataset.rowspanCount, 10 ) || 1;
-			groupRemaining = Math.max( groupRemaining, rowspanCount );
-
-			row.classList.toggle( TABLE2_CONFIG.CLASSES.EVEN, isEven );
-			row.dataset.groupId = this.groupCounter;
-
-			groupRemaining--;
-
-			// Flag which group neighbours a row touches, so the shared edge's padding
-			// can be collapsed and the group reads as one block.
-			row.classList.toggle( TABLE2_CONFIG.CLASSES.GROUP_JOINED_ABOVE, !isGroupStart );
-			row.classList.toggle( TABLE2_CONFIG.CLASSES.GROUP_JOINED_BELOW, groupRemaining > 0 );
 		} );
-	}
 
-	setupHoverListeners() {
-		const bodyRows = this.table.querySelectorAll( TABLE2_CONFIG.SELECTORS.BODY_ROW );
-
-		bodyRows.forEach( ( row ) => {
-			row.addEventListener( 'mouseenter', ( e ) => this.onRowHoverEnter( e ) );
-			row.addEventListener( 'mouseleave', ( e ) => this.onRowHoverLeave( e ) );
-		} );
-	}
-
-	onRowHoverEnter( event ) {
-		const row = event.target.closest( TABLE2_CONFIG.SELECTORS.BODY_ROW );
-		if ( !row ) {
-			return;
-		}
-
-		const groupId = row.dataset.groupId;
-		if ( !groupId ) {
-			return;
-		}
-
-		const groupRows = this.table.querySelectorAll(
-			`${ TABLE2_CONFIG.SELECTORS.BODY_ROW }[data-group-id="${ groupId }"]`
-		);
-		groupRows.forEach( ( r ) => r.classList.add( 'table2__row--group-hover' ) );
-	}
-
-	onRowHoverLeave( event ) {
-		const row = event.target.closest( TABLE2_CONFIG.SELECTORS.BODY_ROW );
-		if ( !row ) {
-			return;
-		}
-
-		const groupId = row.dataset.groupId;
-		if ( !groupId ) {
-			return;
-		}
-
-		const groupRows = this.table.querySelectorAll(
-			`${ TABLE2_CONFIG.SELECTORS.BODY_ROW }[data-group-id="${ groupId }"]`
-		);
-		groupRows.forEach( ( r ) => r.classList.remove( 'table2__row--group-hover' ) );
+		const oldBodies = Array.from( this.table.tBodies );
+		oldBodies[ 0 ].before( fragment );
+		oldBodies.forEach( ( oldBody ) => oldBody.remove() );
 	}
 }
 
@@ -135,7 +75,7 @@ class Table2Module {
 		const tables = document.querySelectorAll( TABLE2_CONFIG.SELECTORS.TABLE );
 
 		tables.forEach( ( table ) => {
-			new Table2Striper( table ).init();
+			new Table2Grouper( table ).init();
 		} );
 	}
 }

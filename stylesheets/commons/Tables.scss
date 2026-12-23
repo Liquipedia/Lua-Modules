@@ -33,7 +33,8 @@ $table-green-border-color--dark: var( --clr-semantic-positive-20 );
 $publisher-premier-highlight-background-color--light: #ffffcc;
 $publisher-premier-highlight-background-color--dark: var( --clr-sun-10 );
 
-.theme--light {
+// On body: Lighthouse sets the wiki palette shades there
+.theme--light body {
 	--table-background-color: #{$table-background-color--light};
 	--table-variant-background-color: #{$table-variant-background-color--light};
 	--table-striped-background-color: #{$table-striped-background-color--light};
@@ -47,7 +48,7 @@ $publisher-premier-highlight-background-color--dark: var( --clr-sun-10 );
 	--publisher-premier-highlight-background-color: #{$publisher-premier-highlight-background-color--light};
 }
 
-.theme--dark {
+.theme--dark body {
 	--table-background-color: #{$table-background-color--dark};
 	--table-variant-background-color: #{$table-variant-background-color--dark};
 	--table-striped-background-color: #{$table-striped-background-color--dark};
@@ -290,12 +291,10 @@ table.wikitable.wikitable-striped.infobox_matches_content {
 
 .panel-box .wikitable.wikitable-striped > tbody > tr:nth-of-type( 2n + 1 ),
 .panel .wikitable.wikitable-striped > tbody > tr:nth-of-type( 2n + 1 ),
-.wikitable.grouptable th,
-.teamcard .wikitable th {
+.wikitable.grouptable th {
 	background-color: unset;
 }
 
-.teamcard table,
 table.crosstable {
 	line-height: initial;
 }

@@ -93,7 +93,7 @@ function LegacyTeamCard.stashCard(frame)
 end
 
 ---@param dependency table<string, function>?
----@return Widget
+---@return VNode
 function LegacyTeamCard.run(dependency)
 	dependency = dependency or {}
 

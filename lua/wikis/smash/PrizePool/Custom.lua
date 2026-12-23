@@ -64,10 +64,12 @@ end
 ---@param opponent BasePlacementOpponent
 ---@return placement
 function CustomLpdbInjector:adjust(lpdbData, placement, opponent)
+	local isDuo = opponent.opponentData.type == Opponent.duo
 	lpdbData.weight = CustomPrizePool.calculateWeight(
 		lpdbData.prizemoney,
 		Variables.varDefault('tournament_liquipediatier'),
-		placement.placeStart
+		placement.placeStart,
+		isDuo and Variables.varDefault('doubles_entrants') or Variables.varDefault('tournament_entrants')
 	)
 
 	if opponent.opponentData.type == Opponent.solo then
@@ -77,7 +79,7 @@ function CustomLpdbInjector:adjust(lpdbData, placement, opponent)
 		end
 	end
 
-	if opponent.opponentData.type == Opponent.duo then
+	if isDuo then
 		lpdbData.mode = 'doubles'
 	end
 
@@ -94,11 +96,12 @@ end
 ---@param prizeMoney number
 ---@param tier string?
 ---@param place integer
+---@param entrants string|number?
 ---@return integer
-function CustomPrizePool.calculateWeight(prizeMoney, tier, place)
+function CustomPrizePool.calculateWeight(prizeMoney, tier, place, entrants)
 	local tierValue = TIER_VALUE[tier] or TIER_VALUE[tonumber(tier)] or 1
 
-	return (tierValue * Variables.varDefault('tournament_entrants', 0) + prizeMoney * 0.5) / (place * place)
+	return (tierValue * (tonumber(entrants) or 0) + prizeMoney * 0.5) / (place * place)
 end
 
 return CustomPrizePool

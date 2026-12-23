@@ -21,7 +21,8 @@ describe( 'Dropdown module', () => {
 	function createDropdownMarkup( label = 'Menu' ) {
 		return `
 			<div class="dropdown-widget dropdown-widget--form">
-				<div class="dropdown-widget__toggle" data-dropdown-toggle="true" role="button" tabindex="0" aria-expanded="false" aria-haspopup="menu">
+				<div class="dropdown-widget__toggle" data-dropdown-toggle="true" role="button" tabindex="0"
+					aria-expanded="false" aria-haspopup="menu">
 					<span class="dropdown-widget__prefix">Icon</span>
 					<span class="dropdown-widget__label">${ label }</span>
 					<span class="dropdown-widget__indicator"><i class="far fa-chevron-down fa-xs"></i></span>

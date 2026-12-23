@@ -104,7 +104,7 @@ function Show:_createLocation(country, city)
 end
 
 ---@param links table
----@return (string|Widget)[]?
+---@return (string|VNode)[]?
 function Show:_addSecondaryLinkDisplay(links)
 	local args = self.args
 	local secondaryLinks = WidgetUtil.collect(

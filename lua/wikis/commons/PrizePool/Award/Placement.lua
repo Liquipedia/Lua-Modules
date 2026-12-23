@@ -14,13 +14,12 @@ local Table = Lua.import('Module:Table')
 local TeamTemplate = Lua.import('Module:TeamTemplate')
 
 local BasePlacement = Lua.import('Module:PrizePool/Placement/Base')
+local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
+local PrizeType = PrizePoolTypes.PrizeType
 
 local Opponent = Lua.import('Module:Opponent/Custom')
 
 local _tbd_index = 0
-
-local PRIZE_TYPE_BASE_CURRENCY = 'BASE_CURRENCY'
-local PRIZE_TYPE_POINTS = 'POINTS'
 
 --- An AwardPlacement is a set of opponents who all share the same award in the tournament.
 --- Its input is generally a table created by `Template:Slot`.
@@ -77,9 +76,9 @@ function AwardPlacement:_getLpdbData(...)
 			participant = Opponent.toName(opponent.opponentData)
 		end
 
-		local prizeMoney = tonumber(self:getPrizeRewardForOpponent(opponent, PRIZE_TYPE_BASE_CURRENCY .. 1)) or 0
-		local pointsReward = self:getPrizeRewardForOpponent(opponent, PRIZE_TYPE_POINTS .. 1)
-		local pointsReward2 = self:getPrizeRewardForOpponent(opponent, PRIZE_TYPE_POINTS .. 2)
+		local prizeMoney = tonumber(self:getPrizeRewardForOpponent(opponent, PrizeType.BASE_CURRENCY .. 1)) or 0
+		local pointsReward = self:getPrizeRewardForOpponent(opponent, PrizeType.POINTS .. 1)
+		local pointsReward2 = self:getPrizeRewardForOpponent(opponent, PrizeType.POINTS .. 2)
 		local lpdbData = {
 			date = opponent.date,
 			prizemoney = prizeMoney,

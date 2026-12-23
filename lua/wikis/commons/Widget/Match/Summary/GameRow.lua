@@ -105,6 +105,13 @@ function MatchSummaryGameRow.mapDisplay(props, config)
 	return DisplayHelper.Map(game, config)
 end
 
+---@param props MatchSummaryGameRowProps
+---@param config {noLink: boolean?}?
+---@return string
+function MatchSummaryGameRow.mapAndModeDisplay(props, config)
+	return DisplayHelper.MapAndMode(props.game, config)
+end
+
 ---@param game MatchGroupUtilGame
 ---@param opponentIndex integer
 ---@return string
