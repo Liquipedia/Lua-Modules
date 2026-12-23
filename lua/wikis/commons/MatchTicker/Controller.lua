@@ -133,8 +133,6 @@ function MatchTickerController.parseConfig(args)
 		local filters = Array.map(Array.parseCommaSeparatedString(args.pagenameFilter), function(keyword)
 			local prefix = keyword:lower()
 				:gsub(' ', '_') -- spaces to underscores as pagenames have underscores
-				:gsub('^/+', '') -- remove leading slashes
-				:gsub('/+$', '') -- remove trailing slashes
 			return prefix
 		end)
 		filters = Array.filter(filters, Logic.isNotEmpty)

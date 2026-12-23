@@ -42,7 +42,7 @@ local defaultProps = {
 ---@field showFilterButtons boolean? renders a filter popover in the header controlling this ticker;
 ---requires a `filterGroupPrefix` that is not used by other filter buttons on the page
 ---@field showAllLink string? links to all matches at the end of the list
----@field pagenameFilter string?
+---@field pagenameFilter string? restricts the list to tournaments with a matching prefix
 
 ---@param props MatchTickerFilterableContainerProps
 ---@return VNode
