@@ -79,10 +79,6 @@ body:not( .skin-lakesideview ) ul.gallery {
 			line-height: 1.4;
 			overflow: hidden;
 			overflow-wrap: anywhere;
-
-			p {
-				margin: 0;
-			}
 		}
 	}
 
@@ -180,8 +176,7 @@ body:not( .skin-lakesideview ) ul.gallery {
 			}
 
 			li.gallerybox:hover,
-			li.gallerybox:focus-within,
-			li.gallerybox.mw-gallery-focused {
+			li.gallerybox:focus-within {
 				div.gallerytextwrapper {
 					visibility: visible;
 					opacity: 1;
