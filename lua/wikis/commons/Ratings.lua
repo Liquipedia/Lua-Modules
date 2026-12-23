@@ -206,7 +206,7 @@ end
 function Ratings._storeTransfer(from, to, date, mod)
 	local dateString = os.date('!%x', date) --[[@as string]]
 	mw.ext.LiquipediaDB.lpdb_datapoint(
-		'LPR_TRANSFER_' .. dateString .. '_' .. from .. '_' .. to,
+		'LPR_TRANSFER_' .. dateString .. '_' .. from .. '_' .. (to or ''),
 		{
 			date = dateString,
 			type = 'LPR_TRANSFER',
