@@ -80,23 +80,11 @@ function Import._enableImport(importInput)
 	)
 end
 
---- The group tables and brackets of the spec, grouped by tournament stage.
----@param spec MatchGroupsSpec
----@return table
-function Import._fetchStages(spec)
-	local standingsTables = Array.filter(FetchStages.standingsTables(spec), Table.isNotEmpty)
-	local groupTables = Array.map(standingsTables, function(standingsTable)
-		return Stages.groupTable(standingsTable, FetchStages.standingsEntries(standingsTable))
-	end)
-	local brackets = Stages.brackets(FetchStages.bracketMatches(spec))
-	return Stages.groupByStage(groupTables, brackets, spec)
-end
-
 -- fills in placements and opponents using data fetched from LPDB
 ---@param inputPlacements PrizePoolPlacement[]
 ---@return PrizePoolPlacement[]
 function Import:_importPlacements(inputPlacements)
-	local stages = Import._fetchStages(self.config.matchGroupsSpec)
+	local stages = FetchStages.fetch(self.config.matchGroupsSpec)
 
 	local placementEntries = Array.flatten(Array.map(Array.reverse(stages), function(stage, reverseStageIndex)
 		local stageIndex = #stages + 1 - reverseStageIndex
