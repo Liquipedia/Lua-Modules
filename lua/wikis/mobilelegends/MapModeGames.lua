@@ -22,11 +22,11 @@ local ColumnName = Condition.ColumnName
 local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local Opponent = Lua.import('Module:Opponent/Custom')
 local OpponentDisplay = Lua.import('Module:OpponentDisplay')
-local VodLink = Lua.import('Module:VodLink')
 
 local Html = Lua.import('Module:Widget/Html')
 local Link = Lua.import('Module:Widget/Basic/Link')
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
+local VodButton = Lua.import('Module:Widget/Match/VodButton')
 
 local MapMode = Lua.import('Module:MapMode')
 
@@ -219,7 +219,7 @@ function MapModeGames._vodDisplay(entry)
 	if not entry.vod then
 		return ''
 	end
-	return tostring(VodLink.display{vod = entry.vod, gamenum = entry.gameNumber})
+	return VodButton{vodLink = entry.vod, gameNumber = entry.gameNumber, variant = 'dropdown'}
 end
 
 ---@param entries MobileLegendsMapModeGamesEntry[]
