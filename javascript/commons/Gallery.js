@@ -69,13 +69,16 @@ liquipedia.gallery = {
 	 * @return {Object}
 	 */
 	readItem: function( box ) {
-		const media = box.querySelector( '.thumb img, .thumb video' );
+		// Separate light and dark mode images both get resized
+		const media = Array.from( box.querySelectorAll( '.thumb img, .thumb video' ) );
 		const thumb = box.querySelector( '.thumb' );
 		const data = box.dataset;
 		if ( !data.galleryBoxWidth ) {
 			data.galleryBoxWidth = String( parseFloat( box.style.width ) || box.offsetWidth );
-			data.galleryWidth = String( media && Number( media.getAttribute( 'width' ) ) || 0 );
-			data.galleryHeight = String( media && Number( media.getAttribute( 'height' ) ) || 0 );
+			media.forEach( ( element ) => {
+				element.dataset.galleryWidth = String( Number( element.getAttribute( 'width' ) ) || 0 );
+				element.dataset.galleryHeight = String( Number( element.getAttribute( 'height' ) ) || 0 );
+			} );
 			data.galleryThumbWidth = String( thumb && parseFloat( thumb.style.width ) || 0 );
 			const caption = box.querySelector( '.gallerytextwrapper' );
 			if ( caption && caption.style.width ) {
@@ -85,18 +88,20 @@ liquipedia.gallery = {
 
 		const style = window.getComputedStyle( box );
 		const margins = ( parseFloat( style.marginLeft ) || 0 ) + ( parseFloat( style.marginRight ) || 0 );
-		const boxWidth = Number( data.galleryBoxWidth );
-		let width = Number( data.galleryWidth );
-		// Without a sized image, or with one held at the minimum thumb width, the item keeps its width
-		if ( !Number( data.galleryHeight ) || Number( data.galleryThumbWidth ) > width ) {
-			width = 0;
-		}
+		const sized = media.filter( ( element ) => Number( element.dataset.galleryWidth ) &&
+			Number( element.dataset.galleryHeight ) );
+		// An item without a sized image keeps its width
+		const width = Math.max( 0, ...sized.map( ( element ) => Number( element.dataset.galleryWidth ) ) );
+		const thumbWidth = Number( data.galleryThumbWidth );
+		// MediaWiki widens the thumbs of narrow images to a minimum
+		const minWidth = width > 0 && thumbWidth > width ? thumbWidth : 0;
 		return {
 			box: box,
-			media: Number( data.galleryHeight ) ? media : null,
+			media: sized,
 			thumb: thumb,
 			width: width,
-			fixed: boxWidth - width + margins
+			minWidth: minWidth,
+			fixed: Number( data.galleryBoxWidth ) - ( minWidth || width ) + margins
 		};
 	},
 
@@ -112,13 +117,19 @@ liquipedia.gallery = {
 	splitRows: function( items, available ) {
 		const rows = [];
 		let row = [];
+		const widthAt = ( rowItems, scale ) => rowItems.reduce(
+			( sum, item ) => sum + item.fixed + Math.max( item.minWidth, item.width * scale ), 0 );
 		const fillScale = ( rowItems ) => {
-			const fixed = rowItems.reduce( ( sum, item ) => sum + item.fixed, 0 );
-			const scalable = rowItems.reduce( ( sum, item ) => sum + item.width, 0 );
+			// Items held at their minimum width only scale if the row still has room when they outgrow it
+			const scaling = rowItems.filter( ( item ) => item.width > 0 &&
+				widthAt( rowItems, item.minWidth / item.width ) <= available );
+			const scalable = scaling.reduce( ( sum, item ) => sum + item.width, 0 );
+			const fixed = rowItems.reduce( ( sum, item ) => sum + item.fixed +
+				( scaling.includes( item ) ? 0 : item.minWidth ), 0 );
 			if ( scalable === 0 ) {
 				return fixed <= available ? Infinity : 0;
 			}
-			return Math.max( 0, available - fixed ) / scalable;
+			return ( available - fixed ) / scalable;
 		};
 		const closeRow = ( rowItems, limit ) => {
 			const scale = Math.min( fillScale( rowItems ), limit );
@@ -153,20 +164,19 @@ liquipedia.gallery = {
 	 */
 	resizeItem: function( item, scale ) {
 		const data = item.box.dataset;
-		if ( !item.media || !item.thumb ) {
+		if ( item.media.length === 0 || !item.thumb ) {
 			return;
 		}
-		const originalWidth = Number( data.galleryWidth );
-		const width = Math.floor( originalWidth * scale );
-		const change = width - originalWidth;
-		item.media.setAttribute( 'width', String( width ) );
-		item.media.setAttribute( 'height', String( Math.round( Number( data.galleryHeight ) * scale ) ) );
+		item.media.forEach( ( element ) => {
+			const original = element.dataset;
+			element.setAttribute( 'width', String( Math.floor( Number( original.galleryWidth ) * scale ) ) );
+			element.setAttribute( 'height', String( Math.round( Number( original.galleryHeight ) * scale ) ) );
+		} );
+		const width = Math.floor( item.width * scale );
+		const change = width - item.width;
 
 		const originalThumbWidth = Number( data.galleryThumbWidth );
-		// Only thumbs MediaWiki widened to its minimum keep a width of their own
-		const thumbWidth = originalThumbWidth > originalWidth ?
-			Math.max( width, originalThumbWidth ) :
-			width + originalThumbWidth - originalWidth;
+		const thumbWidth = item.minWidth ? Math.max( width, item.minWidth ) : originalThumbWidth + change;
 		const boxWidth = Number( data.galleryBoxWidth ) + thumbWidth - originalThumbWidth + 'px';
 		item.thumb.style.width = thumbWidth + 'px';
 		item.box.style.width = boxWidth;

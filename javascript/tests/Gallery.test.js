@@ -20,7 +20,7 @@ describe( 'Gallery module', () => {
 		document.body.className = '';
 	} );
 
-	const item = ( width, fixed = 0 ) => ( { width: width, height: 100, fixed: fixed } );
+	const item = ( width, fixed = 0, minWidth = 0 ) => ( { width: width, fixed: fixed, minWidth: minWidth } );
 
 	function packedBox( width, height, caption ) {
 		const captionMarkup = caption ?
@@ -74,6 +74,19 @@ describe( 'Gallery module', () => {
 		expect( rows[ 0 ].scale ).toBeCloseTo( 150 / 200 );
 	} );
 
+	test( 'counts narrow images at their minimum width until they outgrow it', () => {
+		const narrow = () => item( 50, 4, 60 );
+		// At 1.25 the images are 62.67px wide: 3 * ( 4 + 62.67 ) = 200
+		const rows = liquipedia.gallery.splitRows( [ narrow(), narrow(), narrow(), narrow() ], 200 );
+		expect( rows.map( ( row ) => row.items.length ) ).toEqual( [ 3, 1 ] );
+		expect( rows[ 0 ].scale ).toBeCloseTo( 188 / 150 );
+
+		// The other image fills the row before the narrow one outgrows its minimum
+		const mixed = liquipedia.gallery.splitRows( [ item( 30, 0, 60 ), item( 100 ), item( 100 ) ], 170 );
+		expect( mixed[ 0 ].items ).toHaveLength( 2 );
+		expect( mixed[ 0 ].scale ).toBeCloseTo( 1.1 );
+	} );
+
 	test( 'does not stretch beyond the served image resolution', () => {
 		const rows = liquipedia.gallery.splitRows( [ item( 100 ), item( 400 ) ], 200 );
 		expect( rows[ 0 ].items ).toHaveLength( 1 );
@@ -117,11 +130,25 @@ describe( 'Gallery module', () => {
 				<img src="x.png" width="30" height="120"></div></div></li></ul>`;
 		const box = document.querySelector( 'li' );
 		const narrowItem = liquipedia.gallery.readItem( box );
-		expect( narrowItem.width ).toBe( 0 );
+		expect( narrowItem.minWidth ).toBe( 60 );
 		liquipedia.gallery.resizeItem( narrowItem, 1.5 );
 		expect( box.querySelector( 'img' ).getAttribute( 'width' ) ).toBe( '45' );
 		expect( box.querySelector( '.thumb' ).style.width ).toBe( '60px' );
 		expect( box.style.width ).toBe( '62px' );
+	} );
+
+	test( 'resizes separate light and dark mode images', () => {
+		document.body.innerHTML = `<ul class="gallery mw-gallery-packed"><li class="gallerybox" style="width: 104px">
+			<div style="width: 104px"><div class="thumb" style="width: 100px;"><div>
+				<span class="show-when-light-mode"><img src="x.png" width="100" height="50"></span>
+				<span class="show-when-dark-mode"><img src="y.png" width="100" height="60"></span>
+			</div></div></div></li></ul>`;
+		const box = document.querySelector( 'li' );
+		liquipedia.gallery.resizeItem( liquipedia.gallery.readItem( box ), 1.5 );
+		liquipedia.gallery.resizeItem( liquipedia.gallery.readItem( box ), 1.2 );
+		expect( Array.from( box.querySelectorAll( 'img' ) ).map( ( img ) => [ img.getAttribute( 'width' ),
+			img.getAttribute( 'height' ) ] ) ).toEqual( [ [ '120', '60' ], [ '120', '72' ] ] );
+		expect( box.querySelector( '.thumb' ).style.width ).toBe( '120px' );
 	} );
 
 	test( 'lets other thumbs shrink below the minimum with their image', () => {
