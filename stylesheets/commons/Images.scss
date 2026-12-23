@@ -57,7 +57,8 @@ div.thumbinner {
 		margin: 0;
 	}
 
-	.thumb img {
+	// Lighthouse galleries keep their own image sizes, see Gallery.scss
+	.thumb img:not( :where( body:not( .skin-lakesideview ) .gallery * ) ) {
 		width: 100%;
 		height: auto;
 	}

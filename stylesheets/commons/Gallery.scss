@@ -143,10 +143,11 @@ body:not( .skin-lakesideview ) ul.gallery {
 			left: 0;
 			box-sizing: content-box;
 			max-width: calc( 100% - 22px );
+			max-height: calc( 100% - 0.5rem );
 			height: auto;
 			margin: 0;
 			padding: 0.25rem 10px;
-			overflow: hidden;
+			overflow: hidden auto;
 			background-color: rgba( 0, 0, 0, 0.65 );
 			color: #ffffff;
 			font-weight: bold;
@@ -159,8 +160,14 @@ body:not( .skin-lakesideview ) ul.gallery {
 
 		li.gallerybox div.gallerytext {
 			padding: 0;
-			white-space: nowrap;
-			text-overflow: ellipsis;
+		}
+
+		// One line until hovered or focused; touch screens always show the whole caption
+		@media ( hover: hover ) {
+			li.gallerybox:not( :hover, :focus-within ) div.gallerytext {
+				white-space: nowrap;
+				text-overflow: ellipsis;
+			}
 		}
 	}
 
