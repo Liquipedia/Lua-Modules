@@ -22,6 +22,7 @@ local Ratings = {}
 
 -- Parameters related to LPDB
 local STATIC_CONDITIONS_MATCH = '[[mode::3v3]] AND [[finished::1]] AND [[liquipediatiertype::!School]]'
+	.. ' AND [[liquipediatiertype::!Showmatch]]'
 local STATIC_CONDITIONS_LPR_TRANSFER = '[[namespace::4]] AND [[type::LPR_TRANSFER]]'
 local STATIC_CONDITIONS_LPR_SNAPSHOT = '[[namespace::4]] AND [[type::LPR_SNAPSHOT]]'
 
@@ -179,7 +180,8 @@ end
 function Ratings._storeRatingTable(ratingTable, date, name)
 	local placementsToStore = {}
 	local ratingTableToStore = {}
-	for team, data in Table.iter.spairs(ratingTable, function(tbl, a, b) return tbl[a].rating > tbl[b].rating end) do
+	local teams = ratingTable --[[@as table<string, {rating: number, matches: integer}>]]
+	for team, data in Table.iter.spairs(teams, function(tbl, a, b) return tbl[a].rating > tbl[b].rating end) do
 		if data.matches >= MIN_MATCHES_TO_STORE then
 			table.insert(placementsToStore, team)
 			ratingTableToStore[team] = data
@@ -200,12 +202,13 @@ function Ratings._storeRatingTable(ratingTable, date, name)
 	)
 end
 
+---@param date integer
 function Ratings._storeTransfer(from, to, date, mod)
-	date = os.date('!%x', date)
+	local dateString = os.date('!%x', date) --[[@as string]]
 	mw.ext.LiquipediaDB.lpdb_datapoint(
-		'LPR_TRANSFER_' .. date .. '_' .. from .. '_' .. to,
+		'LPR_TRANSFER_' .. dateString .. '_' .. from .. '_' .. (to or ''),
 		{
-			date = date,
+			date = dateString,
 			type = 'LPR_TRANSFER',
 			extradata = Json.stringify({
 				from = from,
@@ -257,7 +260,7 @@ function Ratings._processMatch(ratingTable, match)
 	local extradata = match.extradata or {}
 
 	-- check match for validity
-	if not tonumber(match.liquipediatier) or not op1 or not op2 or op1.status ~= 'S' or op1.status ~= 'S' or
+	if not tonumber(match.liquipediatier) or not op1 or not op2 or op1.status ~= 'S' or op2.status ~= 'S' or
 			String.isEmpty(op1.name) or String.isEmpty(op2.name) or (op1.score == 0 and op2.score == 0)
 			or extradata.liquipediatiertype2 == 'School' then
 		return
