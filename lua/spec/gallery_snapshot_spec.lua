@@ -135,8 +135,16 @@ insulate('Gallery snapshots', function()
 		end)
 	end
 
+	-- The gallery styles and script only apply on Lighthouse
+	---@param name string
+	---@param html string
+	---@param viewportWidth integer?
+	local function snapshot(name, html, viewportWidth)
+		GoldenTest(name, html, nil, viewportWidth, true)
+	end
+
 	it('traditional', function()
-		GoldenTest('gallery_traditional', gallery(
+		snapshot('gallery_traditional', gallery(
 			'traditional',
 			boxedItems('traditional', {width = 120, height = 120}),
 			{caption = 'Traditional'}
@@ -144,7 +152,7 @@ insulate('Gallery snapshots', function()
 	end)
 
 	it('nolines', function()
-		GoldenTest('gallery_nolines', gallery(
+		snapshot('gallery_nolines', gallery(
 			'nolines',
 			boxedItems('nolines', {width = 120, height = 120}),
 			{caption = 'Nolines'}
@@ -152,7 +160,7 @@ insulate('Gallery snapshots', function()
 	end)
 
 	it('perrow with file names', function()
-		GoldenTest('gallery_perrow', gallery(
+		snapshot('gallery_perrow', gallery(
 			'traditional',
 			boxedItems('traditional', {width = 100, height = 80}, {showFilename = true}),
 			{caption = 'Three per row', style = 'max-width: ' .. 3 * (100 + 43) .. 'px;'}
@@ -160,22 +168,21 @@ insulate('Gallery snapshots', function()
 	end)
 
 	it('packed', function()
-		GoldenTest('gallery_packed', gallery('packed', packedItems(false), {caption = 'Packed'}))
+		snapshot('gallery_packed', gallery('packed', packedItems(false), {caption = 'Packed'}))
 	end)
 
 	it('packed overlay', function()
-		GoldenTest('gallery_packed_overlay', gallery('packed-overlay', packedItems(true), {caption = 'Packed overlay'}))
+		snapshot('gallery_packed_overlay', gallery('packed-overlay', packedItems(true), {caption = 'Packed overlay'}))
 	end)
 
 	it('packed hover', function()
-		GoldenTest('gallery_packed_hover', gallery('packed-hover', packedItems(true), {caption = 'Packed hover'}))
+		snapshot('gallery_packed_hover', gallery('packed-hover', packedItems(true), {caption = 'Packed hover'}))
 	end)
 
 	it('packed overlay on mobile', function()
-		GoldenTest(
+		snapshot(
 			'gallery_packed_overlay_mobile',
 			gallery('packed-overlay', packedItems(true), {caption = 'Packed overlay'}),
-			nil,
 			375
 		)
 	end)
@@ -184,11 +191,11 @@ insulate('Gallery snapshots', function()
 		local size = {width = 120, height = 120}
 		local items = boxedItems('traditional', size, {newDom = true})
 		table.insert(items, missingFileBox(size))
-		GoldenTest('gallery_traditional_new_media_dom', gallery('traditional', items, {caption = 'Traditional'}))
+		snapshot('gallery_traditional_new_media_dom', gallery('traditional', items, {caption = 'Traditional'}))
 	end)
 
 	it('packed overlay in the new media DOM', function()
-		GoldenTest(
+		snapshot(
 			'gallery_packed_overlay_new_media_dom',
 			gallery('packed-overlay', packedItems(true, true), {caption = 'Packed overlay'})
 		)
@@ -200,7 +207,7 @@ insulate('Gallery snapshots', function()
 			return height * 4 / 3
 		end)
 
-		GoldenTest('gallery_module', tostring(Gallery.run{
+		snapshot('gallery_module', tostring(Gallery.run{
 			{'Example landscape.png', caption = 'Caption'},
 			{'Example square.png', caption = 'With a link', link = 'Main Page'},
 			{'Example wide.png', caption = 'Caption', below = 'Below text instead of the caption'},

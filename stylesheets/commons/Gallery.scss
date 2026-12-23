@@ -4,20 +4,15 @@ Template(s): <gallery> tag and Module:Gallery
 // MediaWiki sets item, thumb and caption widths inline and budgets the space
 // around each item: 8px for traditional (perrow= max-width) and 4px for nolines,
 // so item margins must stay within it. Gallery.js reads packed item margins.
-// Selectors name their elements to win over the gallery rules LakesideView ships.
-ul.gallery {
+// LakesideView has its own gallery styles. Its CSS is also loaded in the snapshots, so
+// selectors name their elements to win over it there.
+body:not( .skin-lakesideview ) ul.gallery {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: flex-start;
 	margin: 0.5rem 0;
 	padding: 0;
 	list-style: none;
-
-	.mw-content-ltr &,
-	.mw-content-rtl & {
-		margin: 0.5rem 0;
-		padding: 0;
-	}
 
 	&.center,
 	&.mw-gallery-packed,
@@ -143,16 +138,16 @@ ul.gallery {
 		text-align: center;
 	}
 
-	// MediaWiki makes packed items 2px wider than their image. Sizing the caption from
-	// the item keeps it on the image when it shrinks; !important beats LakesideView's width.
+	// MediaWiki sets the caption's width to its image's minus the 20px of padding. Packed
+	// items are 2px wider than their image, so the limit keeps the caption on it when it shrinks.
 	&.mw-gallery-packed-hover,
 	&.mw-gallery-packed-overlay {
 		li.gallerybox div.gallerytextwrapper {
 			position: absolute;
 			bottom: 0;
 			left: 0;
-			box-sizing: border-box;
-			width: calc( 100% - 2px ) !important;
+			box-sizing: content-box;
+			max-width: calc( 100% - 22px );
 			height: auto;
 			margin: 0;
 			padding: 0.25rem 10px;

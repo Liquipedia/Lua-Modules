@@ -15,7 +15,8 @@ liquipedia.gallery = {
 	observer: null,
 
 	init: function() {
-		if ( liquipedia.gallery.isHandledByMediaWiki() ) {
+		// LakesideView has its own gallery styles and uses MediaWiki's gallery script
+		if ( document.body.classList.contains( 'skin-lakesideview' ) ) {
 			return;
 		}
 		document.querySelectorAll( liquipedia.gallery.SELECTOR ).forEach( ( gallery ) => {
@@ -39,19 +40,6 @@ liquipedia.gallery = {
 			} );
 		}
 		return liquipedia.gallery.observer;
-	},
-
-	/**
-	 * Core's gallery script already justifies packed galleries where it is loaded
-	 *
-	 * @return {boolean}
-	 */
-	isHandledByMediaWiki: function() {
-		if ( typeof mw === 'undefined' || !mw.loader || typeof mw.loader.getState !== 'function' ) {
-			return false;
-		}
-		const state = mw.loader.getState( 'mediawiki.page.gallery' );
-		return [ 'loading', 'loaded', 'executing', 'ready' ].includes( state );
 	},
 
 	/**

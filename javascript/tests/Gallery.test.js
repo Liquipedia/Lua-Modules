@@ -17,7 +17,7 @@ describe( 'Gallery module', () => {
 
 	beforeEach( () => {
 		document.body.innerHTML = '';
-		delete globalThis.mw;
+		document.body.className = '';
 	} );
 
 	const item = ( width, fixed = 0 ) => ( { width: width, height: 100, fixed: fixed } );
@@ -147,10 +147,12 @@ describe( 'Gallery module', () => {
 		expect( gallery.querySelector( 'img' ).getAttribute( 'width' ) ).toBe( '100' );
 	} );
 
-	test( 'steps aside where MediaWiki core handles galleries', () => {
-		globalThis.mw = { loader: { getState: () => 'ready' } };
-		expect( liquipedia.gallery.isHandledByMediaWiki() ).toBe( true );
-		globalThis.mw = { loader: { getState: () => null } };
-		expect( liquipedia.gallery.isHandledByMediaWiki() ).toBe( false );
+	test( 'leaves galleries on LakesideView alone', () => {
+		document.body.className = 'skin-lakesideview';
+		const gallery = renderGallery( 'packed', [ packedBox( 100, 50 ), packedBox( 100, 50 ),
+			packedBox( 100, 50 ) ], 240 );
+		liquipedia.gallery.init();
+		expect( gallery.dataset.galleryObserved ).toBeUndefined();
+		expect( gallery.querySelector( 'img' ).getAttribute( 'width' ) ).toBe( '100' );
 	} );
 } );
