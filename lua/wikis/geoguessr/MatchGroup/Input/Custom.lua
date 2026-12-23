@@ -30,15 +30,15 @@ local FfaMatchFunctions = {
 }
 local FfaMapFunctions = {}
 
-local ModeList = {
-	Moving = 'Moving',
-	Move = 'Moving',
-	M = 'Moving',
-	['No Move'] = 'No Move',
-	['No Moving'] = 'No Move',
-	NM = 'No Move',
-	NMPZ = 'NMPZ',
+local MODE_LIST = {
+	moving = 'Moving',
+	['no move'] = 'No Move',
+	nmpz = 'NMPZ',
 }
+MODE_LIST.move = MODE_LIST.moving
+MODE_LIST.m = MODE_LIST.moving
+MODE_LIST.nm = MODE_LIST['no move']
+MODE_LIST['no moving'] = MODE_LIST['no move']
 
 ---@param match table
 ---@param options table?
@@ -86,8 +86,8 @@ function MapFunctions.getMapMode(match, map, opponents)
 	if Logic.isEmpty(map.mode) then
 		return nil
 	end
-	local mode = ModeList[map.mode:lower()]
-	assert(mode, 'Unknown mode "' .. map.mode .. '", it is not in Module:ModeList')
+	local mode = MODE_LIST[map.mode:lower()]
+	assert(mode, 'Unknown mode "' .. map.mode)
 	return mode
 end
 
