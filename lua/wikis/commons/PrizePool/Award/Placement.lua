@@ -124,10 +124,6 @@ function AwardPlacement:_getLpdbData(...)
 			lpdbData.objectName = lpdbData.objectName .. _tbd_index
 		end
 
-		if self.parent._lpdbInjector then
-			lpdbData = self.parent._lpdbInjector:adjust(lpdbData, self, opponent)
-		end
-
 		local adjustLpdbData = self.parent.customConfig.adjustLpdbData
 		if adjustLpdbData then
 			adjustLpdbData(lpdbData, self:view(), self:opponentView(opponent), self.parent:view())
