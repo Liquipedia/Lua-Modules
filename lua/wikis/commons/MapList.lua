@@ -16,7 +16,7 @@ local ListWidgets = Lua.import('Module:Widget/List')
 local MapList = {}
 
 ---@return VNode
-function MapList.run(frame)
+function MapList.run()
 	local maps = Map.queryMaps{
 		order = 'date desc',
 		limit = 1000,
