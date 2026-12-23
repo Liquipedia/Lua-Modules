@@ -58,9 +58,7 @@ function MapModeGames.run(frame)
 	local args = Arguments.getArgs(frame)
 
 	local modeKey = MapMode.getKey(args.mode)
-	if not modeKey then
-		return Html.Span{children = 'Unknown map mode: ' .. (args.mode or '')}
-	end
+	assert(modeKey, 'Unknown map mode: ' .. (args.mode or ''))
 
 	return MapModeGames._display(
 		MapModeGames._fetchEntries(modeKey, tonumber(args.limit) or DEFAULT_LIMIT)
