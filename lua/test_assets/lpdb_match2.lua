@@ -1,8 +1,8 @@
 --- Triple Comment to Enable our LLS Plugin
 
 --[[
-Sample match2 records originally created for the match ticker card snapshot.
-Records only include fields that are relevant to the snapshot generation.
+Sample match2 records for the match ticker card snapshots and the prize pool import.
+Records only include fields that are relevant to those tests.
 ]]
 ---@diagnostic disable: missing-fields
 
@@ -139,6 +139,7 @@ local playerVsPlayer = matchRecord{
 	finished = '0',
 	mode = 'solo',
 	section = 'Playoffs',
+	stream = {twitch_en_1 = 'esl_sc2'},
 	extradata = {timestamp = FUTURE_TIMESTAMP},
 	match2opponents = {
 		playerOpponent({{name = 'Serral', flag = 'fi'}}),
@@ -159,6 +160,22 @@ local duoVsDuo = matchRecord{
 	match2opponents = {
 		playerOpponent({{name = 'Reynor', flag = 'it'}, {name = 'MaxPax', flag = 'dk'}}, {score = '0', status = 'S'}),
 		playerOpponent({{name = 'Cure', flag = 'kr'}, {name = 'Dark', flag = 'kr'}}, {score = '2', status = 'S'}),
+	},
+}
+
+-- Same day as playerVsPlayer, but without a stream
+local upcomingTeamVsTeam = matchRecord{
+	match2id = 'TICKERTEST_R01-M006',
+	bestof = '3',
+	date = FUTURE_DATE_NEXT_HOUR,
+	dateexact = '1',
+	finished = '0',
+	mode = 'team',
+	section = 'Playoffs',
+	extradata = {timestamp = FUTURE_TIMESTAMP_NEXT_HOUR},
+	match2opponents = {
+		teamOpponent('team liquid'),
+		teamOpponent('heroic'),
 	},
 }
 
@@ -234,12 +251,49 @@ local completedBattleRoyale = matchRecord{
 	},
 }
 
---- In display order.
----@type match2[]
+---@param matchId string
+---@param winner integer
+---@param names string[]
+---@param bracketData table?
+---@return match2
+local function soloBracketMatch(matchId, winner, names, bracketData)
+	local function opponent(index)
+		local won = winner == index
+		return playerOpponent({{name = names[index]}}, {
+			score = won and 2 or 0, status = 'S', placement = won and 1 or 2, extradata = {},
+		})
+	end
+	return matchRecord{
+		match2id = matchId,
+		date = '2024-01-05 12:00:00',
+		dateexact = '1',
+		finished = '1',
+		winner = tostring(winner),
+		bestof = '3',
+		mode = 'solo',
+		extradata = {},
+		match2bracketdata = bracketData or {type = 'bracket'},
+		match2opponents = {opponent(1), opponent(2)},
+	}
+end
+
+--- A four player single elimination bracket with a third place match.
+local importBracket = {
+	soloBracketMatch('IMPORTTEST_R01-M001', 1, {'Serral', 'Reynor'}),
+	soloBracketMatch('IMPORTTEST_R01-M002', 2, {'Clem', 'Maru'}),
+	soloBracketMatch('IMPORTTEST_R02-M001', 1, {'Serral', 'Maru'}, {
+		type = 'bracket',
+		header = 'Final',
+		thirdplace = 'IMPORTTEST_RxMTP',
+		lowerMatchIds = {'IMPORTTEST_R01-M001', 'IMPORTTEST_R01-M002'},
+	}),
+	soloBracketMatch('IMPORTTEST_RxMTP', 2, {'Reynor', 'Clem'}, {type = 'bracket', header = 'Third Place'}),
+}
+
+--- Ticker records are in display order.
+---@type table<string, match2[]>
 return {
-	teamVsTeam,
-	playerVsPlayer,
-	duoVsDuo,
-	upcomingBattleRoyale,
-	completedBattleRoyale,
+	matchTicker = {teamVsTeam, playerVsPlayer, duoVsDuo, upcomingTeamVsTeam},
+	matchTickerFfa = {upcomingBattleRoyale, completedBattleRoyale},
+	prizePoolImport = importBracket,
 }

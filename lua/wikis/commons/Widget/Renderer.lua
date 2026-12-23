@@ -184,9 +184,9 @@ function Renderer._renderInto(vNode, context, buffer)
 
 	local renderFn = vNode.renderFn
 
-	-- Backward Compatibility (with Widgets and mw.html)
+	-- Interop with mw.html
 	if not renderFn then
-		if vNode.__tostring or vNode._build then
+		if vNode._build then
 			table.insert(buffer, tostring(vNode))
 			return
 		end
@@ -194,7 +194,6 @@ function Renderer._renderInto(vNode, context, buffer)
 		error('Invalid Table passed as Renderable')
 	end
 
-	---@cast vNode -Widget
 	---@cast vNode -Html
 
 	-- Handle Context Providers

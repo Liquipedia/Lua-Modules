@@ -7,12 +7,10 @@
 
 local Lua = require('Module:Lua')
 
-local Abbreviation = Lua.import('Module:Abbreviation')
 local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
 local DateExt = Lua.import('Module:Date/Ext')
 local Json = Lua.import('Module:Json')
-local LeagueIcon = Lua.import('Module:LeagueIcon')
 local Logic = Lua.import('Module:Logic')
 local Lpdb = Lua.import('Module:Lpdb')
 local MathUtil = Lua.import('Module:MathUtil')
@@ -26,17 +24,17 @@ local Currency = Lua.import('Module:Currency')
 local LpdbInjector = Lua.import('Module:Lpdb/Injector')
 
 local Opponent = Lua.import('Module:Opponent/Custom')
-local OpponentDisplay = Lua.import('Module:OpponentDisplay/Custom')
 
-local Html = Lua.import('Module:Widget/Html')
-local TableWidgets = Lua.import('Module:Widget/Table2/All')
-local TableCell = TableWidgets.Cell
-local TableCellHeader = TableWidgets.CellHeader
-local TableRow = TableWidgets.Row
-local Div = Html.Div
-local Span = Html.Span
-local Hr = Html.Hr
-local SwitchPill = Lua.import('Module:Widget/ContentSwitch/Pill')
+local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
+local PrizeType = PrizePoolTypes.PrizeType
+
+local CurrencySwitch = Lua.import('Module:Features/PrizePool/Components/CurrencySwitch')
+local ExchangeInfo = Lua.import('Module:Features/PrizePool/Components/ExchangeInfo')
+local PrizeCells = Lua.import('Module:Features/PrizePool/Components/PrizeCells')
+local PrizePoolTable = Lua.import('Module:Features/PrizePool/Components/Table')
+local Summary = Lua.import('Module:Features/PrizePool/Components/Summary')
+local Wrapper = Lua.import('Module:Features/PrizePool/Components/Wrapper')
+
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local pageVars = PageVariableNamespace('PrizePool')
@@ -47,30 +45,7 @@ local pageVars = PageVariableNamespace('PrizePool')
 --- @field _lpdbInjector LpdbInjector?
 local BasePrizePool = Class.new(function(self, ...) self:init(...) end)
 
----@class BasePrizePoolPrize
----@field id string
----@field type string
----@field index integer
----@field data table
-
-local LANG = mw.language.getContentLanguage()
-local DASH = '&#045;'
-local NON_BREAKING_SPACE = '&nbsp;'
-local BASE_CURRENCY = 'USD'
-local EXCHANGE_SUMMARY_PRECISION = 5
-
-local PRIZE_TYPE_BASE_CURRENCY = 'BASE_CURRENCY'
-local PRIZE_TYPE_LOCAL_CURRENCY = 'LOCAL_CURRENCY'
-local PRIZE_TYPE_PLAYER_SHARE = 'PLAYER_SHARE'
-local PRIZE_TYPE_CLUB_SHARE = 'CLUB_SHARE'
-local PRIZE_TYPE_QUALIFIES = 'QUALIFIES'
-local PRIZE_TYPE_POINTS = 'POINTS'
-local PRIZE_TYPE_PERCENTAGE = 'PERCENT'
-local PRIZE_TYPE_FREETEXT = 'FREETEXT'
-
--- Alignment for the fixed (non-prize) columns; prize columns carry `align` on their prize type.
-local PLACE_COLUMN_ALIGN = 'center'
-local OPPONENT_COLUMN_ALIGN = 'left'
+local BASE_CURRENCY = PrizePoolTypes.BASE_CURRENCY
 
 BasePrizePool.config = {
 	showBaseCurrency = {
@@ -162,32 +137,29 @@ BasePrizePool.config = {
 			return Logic.readBoolOrNil(args.fillPlaceRange)
 		end
 	},
+	-- Prefix of the wiki variables holding the prize pool; `usd`/`local` is appended
+	prizePoolVariable = {
+		default = 'tournament_prizepool',
+		read = function(args)
+			return String.nilIfEmpty(args.prizepoolvar)
+		end
+	},
 }
 
 BasePrizePool.prizeTypes = {
-	[PRIZE_TYPE_BASE_CURRENCY] = {
+	[PrizeType.BASE_CURRENCY] = {
 		sortOrder = 10,
 		align = 'right',
 
-		headerDisplay = function (data)
-			local currencyText = Currency.display(BASE_CURRENCY)
-			return TableCellHeader{children = {currencyText}}
-		end,
+		headerDisplay = PrizeCells[PrizeType.BASE_CURRENCY].header,
 
 		row = BASE_CURRENCY:lower() .. 'prize',
 		rowParse = function (placement, input, context, index)
 			return BasePrizePool._parseInteger(input)
 		end,
-		rowDisplay = function (headerData, data)
-			if data > 0 then
-				return TableCell{children = {
-					Currency.display(BASE_CURRENCY, data,
-						{formatValue = true, formatPrecision = headerData.roundPrecision, displayCurrencyCode = false})
-				}}
-			end
-		end,
+		rowDisplay = PrizeCells[PrizeType.BASE_CURRENCY].content,
 	},
-	[PRIZE_TYPE_LOCAL_CURRENCY] = {
+	[PrizeType.LOCAL_CURRENCY] = {
 		sortOrder = 20,
 		align = 'right',
 
@@ -210,22 +182,13 @@ BasePrizePool.prizeTypes = {
 				roundPrecision = prizePool.options.currencyRoundPrecision,
 			}
 		end,
-		headerDisplay = function (data)
-			return TableCellHeader{children = {Currency.display(data.currency)}}
-		end,
+		headerDisplay = PrizeCells[PrizeType.LOCAL_CURRENCY].header,
 
 		row = 'localprize',
 		rowParse = function (placement, input, context, index)
 			return BasePrizePool._parseInteger(input)
 		end,
-		rowDisplay = function (headerData, data)
-			if data > 0 then
-				return TableCell{children = {
-					Currency.display(headerData.currency, data,
-					{formatValue = true, formatPrecision = headerData.roundPrecision, displayCurrencyCode = false})
-				}}
-			end
-		end,
+		rowDisplay = PrizeCells[PrizeType.LOCAL_CURRENCY].content,
 
 		convertToBaseCurrency = function (headerData, data, date, perOpponent)
 			local rate = headerData.rate
@@ -240,7 +203,7 @@ BasePrizePool.prizeTypes = {
 			return (tonumber(data) or 0) * rate
 		end,
 	},
-	[PRIZE_TYPE_PERCENTAGE] = {
+	[PrizeType.PERCENTAGE] = {
 		sortOrder = 30,
 		align = 'right',
 
@@ -249,9 +212,7 @@ BasePrizePool.prizeTypes = {
 			assert(index == 1, 'Percentage only supports index 1')
 			return {title = 'Percentage'}
 		end,
-		headerDisplay = function (data)
-			return TableCellHeader{children = {data.title}}
-		end,
+		headerDisplay = PrizeCells[PrizeType.PERCENTAGE].header,
 
 		row = 'percentage',
 		rowParse = function (placement, input, context, index)
@@ -262,13 +223,9 @@ BasePrizePool.prizeTypes = {
 
 			return value
 		end,
-		rowDisplay = function (headerData, data)
-			if String.isNotEmpty(data) then
-				return TableCell{children = {data .. '%'}}
-			end
-		end,
+		rowDisplay = PrizeCells[PrizeType.PERCENTAGE].content,
 	},
-	[PRIZE_TYPE_QUALIFIES] = {
+	[PrizeType.QUALIFIES] = {
 		sortOrder = 40,
 		align = 'left',
 
@@ -288,41 +245,17 @@ BasePrizePool.prizeTypes = {
 				iconDark = tournamentData.iconDark or context[prefix .. 'icondark']
 			}
 		end,
-		headerDisplay = function (data)
-			return TableCellHeader{children = {'Qualifies To'}}
-		end,
+		headerDisplay = PrizeCells[PrizeType.QUALIFIES].header,
 
 		row = 'qualified',
 		rowParse = function (placement, input, context, index)
 			return Logic.readBool(input)
 		end,
-		rowDisplay = function (headerData, data)
-			if not data then
-				return
-			end
-
-			local content = {}
-			if String.isNotEmpty(headerData.icon) then
-				local icon = LeagueIcon.display{
-					link = headerData.link, name = headerData.title,
-					iconDark = headerData.iconDark, icon = headerData.icon,
-				}
-				table.insert(content, icon)
-				table.insert(content, NON_BREAKING_SPACE)
-			end
-
-			if String.isNotEmpty(headerData.title) then
-				table.insert(content, '[[' .. headerData.link .. '|' .. headerData.title .. ']]')
-			else
-				table.insert(content, '[[' .. headerData.link .. ']]')
-			end
-
-			return TableCell{children = {Div{children = content}}}
-		end,
+		rowDisplay = PrizeCells[PrizeType.QUALIFIES].content,
 
 		mergeDisplayColumns = true,
 	},
-	[PRIZE_TYPE_POINTS] = {
+	[PrizeType.POINTS] = {
 		sortOrder = 50,
 		align = 'right',
 
@@ -337,52 +270,19 @@ BasePrizePool.prizeTypes = {
 
 			return pointsData
 		end,
-		headerDisplay = function (data)
-			local headerDisplay = {}
-
-			if String.isNotEmpty(data.icon) then
-				local icon = LeagueIcon.display{
-					link = data.link, icon = data.icon, iconDark = data.iconDark, name = data.title
-				}
-				table.insert(headerDisplay, icon)
-				table.insert(headerDisplay, NON_BREAKING_SPACE)
-			end
-
-			if String.isNotEmpty(data.title) then
-				local text
-				if String.isNotEmpty(data.titleLong) then
-					text = Abbreviation.make{text = data.title, title = data.titleLong}
-				elseif String.isNotEmpty(data.title) then
-					text = data.title
-				end
-
-				if String.isNotEmpty(data.link) then
-					text = '[[' .. data.link .. '|' .. text .. ']]'
-				end
-
-				table.insert(headerDisplay, text)
-			end
-
-			return TableCellHeader{children = headerDisplay}
-		end,
+		headerDisplay = PrizeCells[PrizeType.POINTS].header,
 
 		row = 'points',
 		rowParse = function (placement, input, context, index)
 			return BasePrizePool._parseInteger(input)
 		end,
-		rowDisplay = function (headerData, data)
-			if data > 0 then
-				return TableCell{children = {LANG:formatNum(data)}}
-			end
-		end,
+		rowDisplay = PrizeCells[PrizeType.POINTS].content,
 	},
-	[PRIZE_TYPE_PLAYER_SHARE] = {
+	[PrizeType.PLAYER_SHARE] = {
 		sortOrder = 22,
 		align = 'right',
 
-		headerDisplay = function (data)
-			return TableCellHeader{children = {data.title or 'Player Prize'}}
-		end,
+		headerDisplay = PrizeCells[PrizeType.PLAYER_SHARE].header,
 
 		--- The player share is a single pool-input-currency value; the per-currency
 		--- PLAYER_SHARE columns are derived from it later in _setSharesFromPlayerShare.
@@ -390,34 +290,16 @@ BasePrizePool.prizeTypes = {
 		rowParse = function (placement, input, context, index)
 			return BasePrizePool._parseInteger(input)
 		end,
-
-		rowDisplay = function (headerData, data)
-			if Logic.isNumeric(data) then
-				return TableCell{children = {
-					Currency.display(headerData.currency, data,
-						{formatValue = true, formatPrecision = headerData.roundPrecision, displayCurrencyCode = false})
-				}}
-			end
-		end,
+		rowDisplay = PrizeCells[PrizeType.PLAYER_SHARE].content,
 	},
-	[PRIZE_TYPE_CLUB_SHARE] = {
+	[PrizeType.CLUB_SHARE] = {
 		sortOrder = 24,
 		align = 'right',
 
-		headerDisplay = function (data)
-			return TableCellHeader{children = {data.title or 'Club Reward'}}
-		end,
-
-		rowDisplay = function (headerData, data)
-			if Logic.isNumeric(data) then
-				return TableCell{children = {
-					Currency.display(headerData.currency, data,
-						{formatValue = true, formatPrecision = headerData.roundPrecision, displayCurrencyCode = false})
-				}}
-			end
-		end,
+		headerDisplay = PrizeCells[PrizeType.CLUB_SHARE].header,
+		rowDisplay = PrizeCells[PrizeType.CLUB_SHARE].content,
 	},
-	[PRIZE_TYPE_FREETEXT] = {
+	[PrizeType.FREETEXT] = {
 		sortOrder = 60,
 		align = 'left',
 
@@ -425,19 +307,13 @@ BasePrizePool.prizeTypes = {
 		headerParse = function (prizePool, input, context, index)
 			return {title = input}
 		end,
-		headerDisplay = function (data)
-			return TableCellHeader{children = {data.title}}
-		end,
+		headerDisplay = PrizeCells[PrizeType.FREETEXT].header,
 
 		row = 'freetext',
 		rowParse = function (placement, input, context, index)
 			return input
 		end,
-		rowDisplay = function (headerData, data)
-			if String.isNotEmpty(data) then
-				return TableCell{children = {data}}
-			end
-		end,
+		rowDisplay = PrizeCells[PrizeType.FREETEXT].content,
 	}
 }
 
@@ -482,17 +358,17 @@ function BasePrizePool:create()
 
 	if self:_hasBaseCurrency() then
 		self:setConfig('showBaseCurrency', true)
-		self:addPrize(PRIZE_TYPE_BASE_CURRENCY, 1, {roundPrecision = self.options.currencyRoundPrecision})
+		self:addPrize(PrizeType.BASE_CURRENCY, 1, {roundPrecision = self.options.currencyRoundPrecision})
 
 		if self.options.autoExchange then
 			local canConvertCurrency = function(prize)
-				return prize.type == PRIZE_TYPE_LOCAL_CURRENCY
+				return prize.type == PrizeType.LOCAL_CURRENCY
 			end
 			local hasLocalCurrency1 = Array.any(self.prizes, function(prize)
 				return canConvertCurrency(prize) and prize.index == 1
 			end)
 			local hasPercentage1 = Array.any(self.prizes, function(prize)
-				return prize.type == PRIZE_TYPE_PERCENTAGE and prize.index == 1
+				return prize.type == PrizeType.PERCENTAGE and prize.index == 1
 			end)
 
 			for _, placement in ipairs(self.placements) do
@@ -520,13 +396,13 @@ function BasePrizePool:_buildShareColumns()
 	-- Currency order is built explicitly (USD-first) because self.prizes is not yet
 	-- sorted at this point in create(), so _getCurrencies() would not be USD-first.
 	local localPrizes = Array.filter(self.prizes, function(prize)
-		return prize.type == PRIZE_TYPE_LOCAL_CURRENCY
+		return prize.type == PrizeType.LOCAL_CURRENCY
 	end)
 	Array.sortInPlaceBy(localPrizes, function(prize) return prize.index end)
 	local inputPrize = localPrizes[1]
 
 	local currencyEntries = WidgetUtil.collect(
-		{code = BASE_CURRENCY, totalKey = PRIZE_TYPE_BASE_CURRENCY .. 1},
+		{code = BASE_CURRENCY, totalKey = PrizeType.BASE_CURRENCY .. 1},
 		inputPrize and {code = inputPrize.data.currency, totalKey = inputPrize.id} or nil
 	)
 
@@ -535,9 +411,9 @@ function BasePrizePool:_buildShareColumns()
 	local roundPrecision = self.options.currencyRoundPrecision
 
 	Array.forEach(currencyEntries, function(entry, shareIndex)
-		self:addPrize(PRIZE_TYPE_PLAYER_SHARE, shareIndex,
+		self:addPrize(PrizeType.PLAYER_SHARE, shareIndex,
 			{currency = entry.code, roundPrecision = roundPrecision})
-		self:addPrize(PRIZE_TYPE_CLUB_SHARE, shareIndex,
+		self:addPrize(PrizeType.CLUB_SHARE, shareIndex,
 			{currency = entry.code, roundPrecision = roundPrecision, title = Logic.emptyOr(self.args.clubshare)})
 	end)
 
@@ -656,7 +532,7 @@ function BasePrizePool:_shouldDisplayPrizeSummary()
 		return false
 	end
 
-	local baseMoney = tonumber(Variables.varDefault('tournament_prizepool' .. BASE_CURRENCY:lower()))
+	local baseMoney = tonumber(Variables.varDefault(self.options.prizePoolVariable .. BASE_CURRENCY:lower()))
 	-- if we have currency conversion (i.e. entered `localcurrency`) or entered usd values display it
 	-- if we have baseMoney being not 0 display it
 	-- if we have unset baseMoney display it (usually TBA/TBD case)
@@ -678,24 +554,22 @@ function BasePrizePool:build(isAward)
 		return prizePoolTable
 	end
 
-	return Div{classes = {'prizepool-section-wrapper'}, children = WidgetUtil.collect(
-		self:_shouldDisplayPrizeSummary() and Span{children = {self:_getPrizeSummaryText()}} or nil,
-		Div{
-			classes = {'prizepool-section-tables'},
-			children = WidgetUtil.collect(prizePoolTable, self.adjacentContent)
-		},
-		self.options.exchangeInfo and self:_currencyExchangeInfo() or nil
-	)}
+	return Wrapper{
+		summary = self:_shouldDisplayPrizeSummary() and self:_buildPrizeSummary() or nil,
+		table = prizePoolTable,
+		adjacentContent = self.adjacentContent,
+		exchangeInfo = self.options.exchangeInfo and self:_buildExchangeInfo() or nil,
+	}
 end
 
 ---@param prize BasePrizePoolPrize
 ---@return string?
 function BasePrizePool:_prizeCurrencyCode(prize)
-	if prize.type == PRIZE_TYPE_BASE_CURRENCY then
+	if prize.type == PrizeType.BASE_CURRENCY then
 		return BASE_CURRENCY
-	elseif prize.type == PRIZE_TYPE_LOCAL_CURRENCY
-		or prize.type == PRIZE_TYPE_PLAYER_SHARE
-		or prize.type == PRIZE_TYPE_CLUB_SHARE then
+	elseif prize.type == PrizeType.LOCAL_CURRENCY
+		or prize.type == PrizeType.PLAYER_SHARE
+		or prize.type == PrizeType.CLUB_SHARE then
 		return prize.data.currency
 	end
 	return nil
@@ -716,75 +590,81 @@ function BasePrizePool:_getCurrencies()
 	return currencies
 end
 
----@param cell VNode<Table2CellProps>
----@param prize BasePrizePoolPrize
-function BasePrizePool:_tagCurrencyColumn(cell, prize)
-	if not self.currencyToggleIndices then
-		return
-	end
-	local code = self:_prizeCurrencyCode(prize)
-	local index = code and self.currencyToggleIndices[code]
-	if not index then
-		return
-	end
-	cell.props.attributes = cell.props.attributes or {}
-	cell.props.attributes['data-toggle-area-content'] = index
-end
-
 ---@param isAward boolean?
 ---@return VNode
 function BasePrizePool:_buildTable(isAward)
 	local currencies = self:_getCurrencies()
-	self.currencyToggleIndices = nil
-	if #currencies >= 2 then
-		self.currencyToggleIndices = Table.map(currencies, function(index, code) return code, index end)
-	end
+	local currencyToggleIndices = #currencies >= 2
+		and Table.map(currencies, function(index, code) return code, index end)
+		or nil
 
 	local collapseText = self:_collapseText()
-	local collapseAfter = collapseText and self:_rowsBeforeCollapse() or nil
 
-	local prizePoolTable = TableWidgets.Table{
-		classes = {'prizepool-table-wrapper'},
-		tableClasses = {
-			'prizepooltable',
-			'prizepooltable-' .. (isAward and 'award' or 'placement'),
-		},
-		collapseAfter = collapseAfter,
-		expandText = collapseText and collapseText.opentext or nil,
-		collapseText = collapseText and collapseText.closetext or nil,
-		children = {
-			TableWidgets.TableHeader{children = {self:_buildHeader(isAward)}},
-			TableWidgets.TableBody{children = self:_buildRows()},
-		},
+	local prizePoolTable = PrizePoolTable{
+		isAward = isAward,
+		columns = self:_tableColumns(currencyToggleIndices),
+		placements = self:_tablePlacements(),
+		collapseAfter = collapseText and self:_rowsBeforeCollapse() or nil,
+		collapseText = collapseText,
 	}
 
 	if #currencies < 2 then
 		return prizePoolTable
 	end
 
-	-- Default to the first local (non-base) currency; fall back to 1 if somehow all are USD.
-	local defaultActive = math.max(Array.indexOf(currencies, function(code) return code ~= BASE_CURRENCY end), 1)
-
 	local switchGroupId = (tonumber(Variables.varDefault('prizePoolCurrencySwitchGroupId')) or 0) + 1
 	Variables.varDefine('prizePoolCurrencySwitchGroupId', switchGroupId)
 
-	return Div{
-		classes = {'prizepool-currency-switch', 'toggle-area', 'toggle-area-' .. defaultActive},
-		attributes = {['data-toggle-area'] = defaultActive},
-		children = {
-			SwitchPill{
-				switchGroup = 'prize-pool-currency-' .. switchGroupId,
-				storeValue = false,
-				defaultActive = defaultActive,
-				size = 'extrasmall',
-				variant = 'generic',
-				tabs = Array.map(currencies, function(code)
-					return {label = Currency.display(code), value = code:lower()}
-				end),
-			},
-			prizePoolTable,
-		},
+	return CurrencySwitch{
+		currencies = currencies,
+		switchGroupId = switchGroupId,
+		children = prizePoolTable,
 	}
+end
+
+---@private
+---@param currencyToggleIndices table<string, integer>?
+---@return PrizePoolTableColumn[]
+function BasePrizePool:_tableColumns(currencyToggleIndices)
+	return Array.map(self.prizes, function(prize)
+		local prizeTypeData = self.prizeTypes[prize.type]
+		local code = self:_prizeCurrencyCode(prize)
+		return {
+			prize = prize,
+			headerDisplay = prizeTypeData.headerDisplay,
+			rowDisplay = prizeTypeData.rowDisplay,
+			align = prizeTypeData.align,
+			mergeDisplayColumns = prizeTypeData.mergeDisplayColumns,
+			toggleIndex = currencyToggleIndices and code and currencyToggleIndices[code] or nil,
+		}
+	end)
+end
+
+--- The shown placements, with each opponent's reward per prize resolved.
+---@private
+---@return PrizePoolTablePlacement[]
+function BasePrizePool:_tablePlacements()
+	local placements = {}
+
+	for _, placement in ipairs(self.placements) do
+		if self:applyHideAfter(placement) then
+			break
+		end
+
+		table.insert(placements, {
+			placeCell = self:placeOrAwardCell(placement),
+			backgroundClass = placement:getBackground(),
+			opponents = Array.map(placement.opponents, function(opponent)
+				local rewards = {}
+				for _, prize in ipairs(self.prizes) do
+					rewards[prize.id] = opponent.prizeRewards[prize.id] or placement.prizeRewards[prize.id]
+				end
+				return {opponentData = opponent.opponentData, rewards = rewards}
+			end),
+		})
+	end
+
+	return placements
 end
 
 ---Number of rows shown above the collapse toggle, nil when no shown placement is cut.
@@ -801,134 +681,6 @@ function BasePrizePool:_rowsBeforeCollapse()
 		rows = rows + #placement.opponents
 	end
 	return nil
-end
-
----@param isAward boolean?
----@return Renderable
-function BasePrizePool:_buildHeader(isAward)
-	local children = {
-		TableCellHeader{children = {isAward and 'Award' or 'Place'}, align = PLACE_COLUMN_ALIGN},
-		TableCellHeader{children = {'Participant'}, classes = {'prizepooltable-col-team'}, align = OPPONENT_COLUMN_ALIGN},
-	}
-
-	local previousOfType = {}
-	for _, prize in ipairs(self.prizes) do
-		local prizeTypeData = self.prizeTypes[prize.type]
-		if not prizeTypeData.mergeDisplayColumns or not previousOfType[prize.type] then
-			local cell = prizeTypeData.headerDisplay(prize.data)
-			cell.props.align = cell.props.align or prizeTypeData.align
-			self:_tagCurrencyColumn(cell, prize)
-			table.insert(children, cell)
-			previousOfType[prize.type] = cell
-		end
-	end
-
-	return TableRow{classes = {'prizepooltable-header'}, children = children}
-end
-
----@return Renderable[]
-function BasePrizePool:_buildRows()
-	local rows = {}
-
-	for _, placement in ipairs(self.placements) do
-		if self:applyHideAfter(placement) then
-			break
-		end
-
-		local opponents = placement.opponents
-		local placeCell = self:placeOrAwardCell(placement)
-		local backgroundClass = placement:getBackground()
-
-		-- Build the prize-cell matrix: prizeMatrix[opponentIndex] = {cell, …} in display-column order.
-		local prizeMatrix = Array.map(opponents, function(opponent)
-			return self:_opponentPrizeCells(placement, opponent)
-		end)
-
-		-- Vertically merge consecutive-equal prize cells per column: the first cell of
-		-- each run spans the run, the rest are dropped (tracked by cell identity).
-		local numCols = prizeMatrix[1] and #prizeMatrix[1] or 0
-		local omittedCells = {}
-		for col = 1, numCols do
-			local columnCells = Array.map(prizeMatrix, function(row) return row[col] end)
-			local runs = Array.groupAdjacentBy(columnCells, function(cell)
-				return cell.props.children
-			end, Table.deepEquals)
-			Array.forEach(runs, function(run)
-				if #run <= 1 then
-					return
-				end
-				run[1].props.rowspan = #run
-				Array.forEach(Array.sub(run, 2), function(cell)
-					omittedCells[cell] = true
-				end)
-			end)
-		end
-
-		Array.forEach(opponents, function(opponent, opponentIndex)
-			local opponentCell = TableCell{
-				children = {OpponentDisplay.BlockOpponent{
-					opponent = opponent.opponentData,
-					showPlayerTeam = true,
-				}},
-				classes = {'prizepooltable-col-team'},
-				align = OPPONENT_COLUMN_ALIGN,
-				nowrap = false,
-			}
-			local prizeCells = Array.filter(prizeMatrix[opponentIndex], function(cell)
-				return not omittedCells[cell]
-			end)
-
-			table.insert(rows, TableRow{
-				children = WidgetUtil.collect(
-					opponentIndex == 1 and placeCell or nil,
-					opponentCell,
-					prizeCells
-				),
-				classes = {backgroundClass},
-			})
-		end)
-	end
-
-	return rows
-end
-
----@private
----@param placement BasePlacement
----@param opponent BasePlacementOpponent
----@return Renderable[]
-function BasePrizePool:_opponentPrizeCells(placement, opponent)
-	local previousOfPrizeType = {}
-	local prizeCells = Array.map(self.prizes, function(prize)
-		local prizeTypeData = self.prizeTypes[prize.type]
-		local reward = opponent.prizeRewards[prize.id] or placement.prizeRewards[prize.id]
-		local cell = reward and prizeTypeData.rowDisplay(prize.data, reward) or TableCell{}
-		cell.props.align = cell.props.align or prizeTypeData.align
-		self:_tagCurrencyColumn(cell, prize)
-
-		local lastCellOfType = previousOfPrizeType[prize.type]
-		if lastCellOfType and prizeTypeData.mergeDisplayColumns then
-			if Logic.isNotEmpty(lastCellOfType.props.children) and Logic.isNotEmpty(cell.props.children) then
-				table.insert(lastCellOfType.props.children, Hr{css = {width = '100%'}})
-			end
-			Array.extendWith(lastCellOfType.props.children, cell.props.children)
-			return nil
-		end
-
-		previousOfPrizeType[prize.type] = cell
-		return cell
-	end)
-
-	return Array.map(prizeCells, function(cell)
-		---@cast cell -nil
-		if Logic.isNotEmpty(cell.props.children) then
-			return cell
-		end
-		-- Preserve tagging attributes (e.g. the currency toggle index) so empty cells hide
-		-- alongside their column; a fresh empty cell would drop them and leak a phantom column.
-		local emptyCell = BasePrizePool._emptyCell(cell.props.align)
-		emptyCell.props.attributes = cell.props.attributes
-		return emptyCell
-	end)
 end
 
 ---@protected
@@ -960,69 +712,40 @@ function BasePrizePool:_collapseText()
 	return nil
 end
 
----@return string
-function BasePrizePool:_getPrizeSummaryText()
-	local tba = Abbreviation.make{text = 'TBA', title = 'To Be Announced'}
-	local tournamentCurrency = Variables.varDefault('tournament_currency')
-	local baseMoneyRaw = Variables.varDefault('tournament_prizepool' .. BASE_CURRENCY:lower(), tba)
-	local baseMoneyDisplay = Currency.display(BASE_CURRENCY, baseMoneyRaw, {formatValue = true})
-
-	local displayText = {baseMoneyDisplay}
-
-	if tournamentCurrency and tournamentCurrency:upper() ~= BASE_CURRENCY then
-		local localMoneyRaw = Variables.varDefault('tournament_prizepoollocal', tba)
-		local localMoneyDisplay = Currency.display(tournamentCurrency, localMoneyRaw, {formatValue = true})
-
-		table.insert(displayText, 1, localMoneyDisplay)
-		table.insert(displayText, 2,' (≃ ')
-		table.insert(displayText, ')')
-	end
-
-	table.insert(displayText, ' are spread among the participants as seen below:')
-	table.insert(displayText, '<br>')
-
-	return table.concat(displayText)
+---@private
+---@return VNode
+function BasePrizePool:_buildPrizeSummary()
+	return Summary{
+		baseMoney = Variables.varDefault(self.options.prizePoolVariable .. BASE_CURRENCY:lower()),
+		localMoney = Variables.varDefault(self.options.prizePoolVariable .. PrizePoolTypes.LOCAL_CURRENCY_VARIABLE_SUFFIX),
+		localCurrency = Variables.varDefault('tournament_currency'),
+	}
 end
 
----@return string?
-function BasePrizePool:_currencyExchangeInfo()
-	if self.usedAutoConvertedCurrency then
-		local currencyText = Currency.display(BASE_CURRENCY)
-		local exchangeProvider = Abbreviation.make{text = 'exchange rate',
-			title = Variables.varDefault('tournament_currency_text')}
-
-		if not exchangeProvider then
-			return
-		end
-
-		-- The exchange date display should not be in the future, as the extension uses current date for those.
-		local exchangeDateText = DateExt.formatTimestamp(
-			'M j, Y', math.min(DateExt.getCurrentTimestamp(), DateExt.readTimestamp(self.date))
-		)
-
-		local wrapper = mw.html.create('small')
-
-		wrapper:wikitext('<i>(')
-		wrapper:wikitext('Converted ' .. currencyText .. ' prizes are ')
-		wrapper:wikitext('based on the ' .. exchangeProvider ..' on ' .. exchangeDateText .. ': ')
-		wrapper:wikitext(table.concat(Array.map(Array.filter(self.prizes, function (prize)
-			return BasePrizePool.prizeTypes[prize.type].convertToBaseCurrency ~= nil
-		end), BasePrizePool._CurrencyConvertionText), ', '))
-		wrapper:wikitext(')</i>')
-
-		return tostring(wrapper)
+---@private
+---@return VNode?
+function BasePrizePool:_buildExchangeInfo()
+	if not self.usedAutoConvertedCurrency then
+		return
 	end
-end
 
----@param prize BasePrizePoolPrize
----@return string
-function BasePrizePool._CurrencyConvertionText(prize)
-	local exchangeRate = BasePrizePool.prizeTypes[PRIZE_TYPE_LOCAL_CURRENCY].convertToBaseCurrency(
-		prize.data, 1, DateExt.getContextualDateOrNow()
-	)
+	local rates = Array.map(Array.filter(self.prizes, function (prize)
+		return BasePrizePool.prizeTypes[prize.type].convertToBaseCurrency ~= nil
+	end), function (prize)
+		return {
+			currency = prize.data.currency,
+			rate = BasePrizePool.prizeTypes[PrizeType.LOCAL_CURRENCY].convertToBaseCurrency(
+				prize.data, 1, DateExt.getContextualDateOrNow()
+			),
+		}
+	end)
 
-	return Currency.display(prize.data.currency, 1) .. ' ≃ ' ..
-		Currency.display(BASE_CURRENCY, exchangeRate, {formatValue = true, formatPrecision = EXCHANGE_SUMMARY_PRECISION})
+	return ExchangeInfo{
+		providerTitle = Variables.varDefault('tournament_currency_text'),
+		-- The exchange date should not be in the future, as the extension uses the current date for those.
+		timestamp = math.min(DateExt.getCurrentTimestamp(), DateExt.readTimestamp(self.date)),
+		rates = rates,
+	}
 end
 
 --- Returns true if this PrizePool has a Base Currency money reward.
@@ -1033,15 +756,8 @@ function BasePrizePool:_hasBaseCurrency()
 	return (Array.any(self.placements, function (placement)
 		return placement.hasBaseCurrency or placement.hasPercentage
 	end)) or (self.options.autoExchange and Array.any(self.prizes, function (prize)
-		return prize.type == PRIZE_TYPE_LOCAL_CURRENCY
+		return prize.type == PrizeType.LOCAL_CURRENCY
 	end))
-end
-
---- Creates an empty table cell
----@param align ('left'|'right'|'center')?
----@return VNode<Table2CellProps>
-function BasePrizePool._emptyCell(align)
-	return TableCell{children = {DASH}, align = align}
 end
 
 --- Remove all non-numeric characters from an input and changes it to a number.

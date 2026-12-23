@@ -21,7 +21,7 @@ local SPECIAL_ROLES = Lua.import('Module:Infobox/Extension/TeamHistory/SpecialRo
 local TeamHistoryAuto = {}
 
 ---@param frame Frame|{player: string?, isFromWikiCode: boolean?}
----@return Widget?
+---@return VNode?
 function TeamHistoryAuto.run(frame)
 	local args = Arguments.getArgs(frame)
 	local player = Page.applyUnderScoresIfEnforced(args.player

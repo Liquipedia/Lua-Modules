@@ -26,7 +26,7 @@ Chronology.defaultProps = {
 
 ---@param props {links: {previous: {link:string, text: string}?, next: {link:string, text: string}?}[],
 ---title: string, showTitle: boolean}
----@return Widget[]?
+---@return VNode[]?
 function Chronology.render(props)
 	local links = props.links
 	if Logic.isEmpty(links) then
@@ -40,12 +40,12 @@ function Chronology.render(props)
 end
 
 ---@param links {previous: {link:string, text: string}?, next: {link:string, text: string}?}
----@return Widget?
+---@return VNode?
 function Chronology._createChronologyRow(links)
 	if Logic.isEmpty(links) then return end
 
 	---@param mode 'previous'|'next'
-	---@return Widget?
+	---@return VNode?
 	local makeCell = function(mode)
 		if not links[mode] then return end
 		return Div{

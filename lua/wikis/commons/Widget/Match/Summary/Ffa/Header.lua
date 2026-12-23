@@ -16,10 +16,14 @@ local IconWidget = Lua.import('Module:Widget/Image/Icon/Fontawesome')
 local CountdownIcon = Lua.import('Module:Widget/Match/Summary/Ffa/CountdownIcon')
 
 ---@param props {matchId: string, games: FFAMatchGroupUtilGame[]}
----@return VNode
+---@return VNode?
 local function MatchSummaryFfaHeader(props)
 	assert(props.matchId, 'No matchId provided')
 	assert(type(props.games) == 'table', 'No games provided')
+
+	if #props.games == 0 then
+		return nil
+	end
 
 	local function headerItem(title, icon, idx)
 		return Html.Li{

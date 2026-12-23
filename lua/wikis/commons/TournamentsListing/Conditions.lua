@@ -36,7 +36,14 @@ function TournamentsListingConditions.base(args)
 		:add{ConditionNode(ColumnName('startdate'), Comparator.neq, DateExt.defaultDate)}
 
 	if args.year then
-		conditions:add{ConditionNode(ColumnName('enddate_year'), Comparator.eq, args.year)}
+		local yearConditions = ConditionTree(BooleanOperator.any):add{
+			ConditionNode(ColumnName('enddate_year'), Comparator.eq, args.year),
+			ConditionTree(BooleanOperator.all):add{
+				ConditionNode(ColumnName('enddate_year'), Comparator.eq, DateExt.defaultYear),
+				ConditionNode(ColumnName('startdate_year'), Comparator.eq, args.year)
+			}
+		}
+		conditions:add{yearConditions}
 	else
 		if startDate then
 			conditions:add(ConditionNode(ColumnName('startdate'), Comparator.ge, startDate))
@@ -157,7 +164,7 @@ function TournamentsListingConditions.placeConditions(tournamentData, config)
 		:add{
 			-- Condition on tier/tiertype is here to exclude on-page showmatch prizepools used on some wikis
 			ConditionNode(ColumnName('liquipediatier'), Comparator.eq, tier),
-			-- Tiertype 'General' is the default (instead of empty) on R6. Unused on other wikis, so can just add it here.
+			-- R6 used to store tiertype 'General' instead of empty. Unused on other wikis, so can just add it here.
 			Condition.Util.anyOf(ColumnName('liquipediatiertype'), {tierType or '', 'General'}),
 			ConditionNode(ColumnName(config.useParent and 'parent' or 'pagename'), Comparator.eq, tournamentData.pageName),
 			ConditionNode(ColumnName('placement'), Comparator.neq, '')

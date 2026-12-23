@@ -923,7 +923,14 @@ Author(s): FO-nTTaX, salle
 	width: 35px;
 }
 
+// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 .draft:not( .no-hover ) > a > img:hover {
+	-ms-transform: scale( 2, 2 );
+	-webkit-transform: scale( 2, 2 );
+	transform: scale( 2, 2 );
+}
+
+.draft:not( .no-hover ) > span > a > img:hover {
 	-ms-transform: scale( 2, 2 );
 	-webkit-transform: scale( 2, 2 );
 	transform: scale( 2, 2 );
@@ -934,7 +941,7 @@ Template(s): Legacy match1 brackets, mobile support
 DEPRECATED: DO NOT USE ON NEW COMPONENTS
 Author(s): FO-nTTaX
 *******************************************************************************/
-@media ( max-width: 767px ) {
+@media ( width < $breakpoint-tablet ) {
 	/*
 * Icon: 46px
 * Each score: 22px

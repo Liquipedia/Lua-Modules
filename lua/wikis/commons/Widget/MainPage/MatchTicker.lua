@@ -10,31 +10,27 @@ local Lua = require('Module:Lua')
 local MatchTickerContainer = Lua.import('Module:Widget/Match/Ticker/FilterableContainer')
 
 local Component = Lua.import('Module:Widget/Component')
-local Html = Lua.import('Module:Widget/Html')
-local Link = Lua.import('Module:Widget/Basic/Link')
 
 local defaultProps = {
 	matchesPortal = 'Liquipedia:Matches',
 	showMatchesPortal = true,
+	filterGroupPrefix = 'matchticker',
 }
 
----@param props { matchesPortal: string?, displayGameIcons: boolean?, showMatchesPortal: boolean? }
----@return Renderable[]
+---@class MainPageMatchTickerProps
+---@field matchesPortal string?
+---@field displayGameIcons boolean?
+---@field showMatchesPortal boolean?
+---@field filterGroupPrefix string?
+
+---@param props MainPageMatchTickerProps
+---@return VNode
 local function MainPageMatchTicker(props)
-	return {
-		MatchTickerContainer{displayGameIcons = props.displayGameIcons},
-		props.showMatchesPortal and Html.Div{
-			css = {
-				['white-space'] = 'nowrap',
-				display = 'block',
-				margin = '0 10px',
-				['font-size'] = '15px',
-				['font-style'] = 'italic',
-				['text-align'] = 'center',
-				padding = '0.5rem 1rem',
-			},
-			children = { Link{ children = 'See more matches', link = props.matchesPortal} }
-		} or nil,
+	return MatchTickerContainer{
+		displayGameIcons = props.displayGameIcons,
+		filterGroupPrefix = props.filterGroupPrefix,
+		showFilterButtons = true,
+		showAllLink = props.showMatchesPortal and props.matchesPortal or nil,
 	}
 end
 

@@ -16,7 +16,7 @@ local TournamentsListing = Lua.import('Module:TournamentsListing/CardList')
 local CustomTournamentsListing = Class.new(TournamentsListing)
 
 ---@param frame Frame
----@return Html|Widget?
+---@return VNode?
 function CustomTournamentsListing.run(frame)
 	local args = Arguments.getArgs(frame)
 

@@ -13,7 +13,7 @@ local Table = Lua.import('Module:Table')
 local WidgetFactory = {}
 
 ---@param args {widget: string, children: Renderable|Renderable[], [any]:any}
----@return Widget
+---@return Renderable
 function WidgetFactory.fromTemplate(args)
 	local copiedArgs = Table.copy(args)
 	local widgetClass = Table.extract(copiedArgs, 'widget')

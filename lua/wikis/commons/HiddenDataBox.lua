@@ -34,7 +34,7 @@ local Opponent = Lua.import('Module:Opponent/Custom')
 
 ---Entry point
 ---@param args table?
----@return Widget
+---@return VNode
 function HiddenDataBox.run(args)
 	args = args or {}
 	local doQuery = not Logic.readBool(args.noQuery)
@@ -230,7 +230,6 @@ function HiddenDataBox._matchTicker(suppressMatchTicker)
 				upcoming = true,
 				ongoing = true,
 				hideTournament = true,
-				queryByParent = false,
 				entityStyle = true,
 			}
 		end,

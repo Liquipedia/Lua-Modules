@@ -53,6 +53,7 @@ function CustomLeague.run(frame)
 		{seriesIconLight, seriesIconDark},
 		{args.circuitIconLight, args.circuitIconDark}
 	)
+	---@cast icons -nil
 	args.icon, args.icondark = icons[1], icons[2]
 	args.display_series_icon_from_manual_input = MANUAL_SERIES_ICON
 
@@ -309,7 +310,7 @@ function CustomLeague._cleanPrizeValue(value)
 	return value
 end
 
----@param widgets Widget[]
+---@param widgets Renderable[]
 ---@param circuitIndex string|number?
 function CustomLeague:_createCircuitInformation(widgets, circuitIndex)
 	local args = self.args
@@ -343,7 +344,7 @@ function CustomLeague:_createCircuitLink(circuitIndex)
 		displayManualIcons = true,
 		series = args['circuit' .. circuitIndex],
 		abbreviation = args['circuit' .. circuitIndex .. 'abbr'],
-	}, self.data['circuitIconDisplay' .. circuitIndex])
+	}, self.data['circuitIconDisplay' .. circuitIndex] --[[@as string?]])
 end
 
 return CustomLeague

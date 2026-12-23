@@ -61,7 +61,7 @@ function GameTable:filterGame(game)
 end
 
 ---@param vod string?
----@return Widget?
+---@return VNode?
 function GameTable:_displayGameVod(vod)
 	if not self.config.showVod then
 		return
@@ -74,13 +74,13 @@ end
 
 ---@param result MatchTableMatchResult
 ---@param game MatchGroupUtilGame
----@return Widget[]
+---@return VNode[]
 function GameTable:_displayGameScore(result, game)
 	local scores = Array.map(game.opponents, Operator.property('score'))
 	local indexes = result.flipped and {2, 1} or {1, 2}
 
 	---@param opponentIndex integer
-	---@return Widget
+	---@return VNode
 	local toScore = function(opponentIndex)
 		local isWinner = opponentIndex == tonumber(game.winner)
 		local score = scores[opponentIndex] or (isWinner and 1) or 0
@@ -116,7 +116,7 @@ end
 
 ---@param match MatchTableMatch
 ---@param game MatchGroupUtilGame
----@return Widget|Widget[]?
+---@return VNode|VNode[]?
 function GameTable:displayGame(match, game)
 	if not self.config.showResult then
 		return
@@ -133,7 +133,7 @@ end
 
 ---@param match MatchTableMatch
 ---@param game MatchGroupUtilGame
----@return Widget
+---@return VNode
 function GameTable:gameRow(match, game)
 	return TableWidgets.Row{
 		highlighted = HighlightConditions.tournament(Tournament.partialTournamentFromMatch(match), self.args),
@@ -151,9 +151,9 @@ function GameTable:gameRow(match, game)
 	}
 end
 
----@return Widget[]
+---@return VNode[]
 function GameTable:buildRows()
-	---@type Widget[]
+	---@type VNode[]
 	local rows = {}
 
 	local currentYear = math.huge

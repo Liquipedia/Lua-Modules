@@ -17,6 +17,7 @@
 }
 
 /* thumbnails */
+// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 .thumbcaption {
 	border: 0 solid var( --clr-on-surface );
 	line-height: 1.4;
@@ -26,19 +27,28 @@
 	margin-top: 0.3125rem;
 }
 
+// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 div.thumbinner {
 	background-color: var( --clr-surface );
-	border-top: 0.125rem solid var( --clr-wiki-primary );
-	border-bottom: 0.125rem solid var( --clr-wiki-primary );
+	border-top: 0.125rem solid var( --clr-wiki-theme-40 );
+	border-bottom: 0.125rem solid var( --clr-wiki-theme-40 );
 	border-right: 0;
 	border-left: 0;
 	padding: 0.625rem 0;
 	margin: 0;
+
+	.theme--dark & {
+		border-color: var( --clr-wiki-theme-80 );
+	}
 }
 
-@media ( max-width: 575.98px ) {
+@media ( width < $breakpoint-large-phone ) {
+	// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 	div.tright,
-	div.floatright,
+	div.floatright {
+		float: none;
+	}
+
 	table.floatright {
 		float: none;
 	}
@@ -53,12 +63,153 @@ div.thumbinner {
 	}
 }
 
+// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 .thumbimage {
 	border: 0;
 }
 
+// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 .tright .thumbinner {
 	min-width: 6.25rem;
+}
+
+// New media DOM layout; Lighthouse loads none of MediaWiki's media styles
+
+// Inline files
+@each $align in baseline, middle, sub, super, top, text-top, bottom, text-bottom {
+	.mw-valign-#{ $align } .mw-file-element {
+		vertical-align: $align;
+	}
+}
+
+// Block files without a frame; centred until large phone, where left and right float
+figure[ typeof~="mw:File" ],
+figure[ typeof~="mw:File/Frameless" ] {
+	margin: 0 0 1rem;
+
+	> figcaption {
+		display: none;
+	}
+
+	&.mw-halign-left,
+	&.mw-halign-right,
+	&.mw-halign-center {
+		display: table;
+		margin: 0 auto 1rem;
+	}
+}
+
+/* thumbnails, new media DOM */
+// A table so the caption wraps to the image width
+figure[ typeof~="mw:File/Thumb" ],
+figure[ typeof~="mw:File/Frame" ] {
+	display: table;
+	border-collapse: collapse;
+	margin: 0 auto 1rem;
+	line-height: 0;
+	text-align: center;
+	background-color: var( --clr-surface );
+	border: 0;
+	border-top: 0.125rem solid var( --clr-wiki-theme-40 );
+
+	.theme--dark & {
+		border-top-color: var( --clr-wiki-theme-80 );
+	}
+
+	&.mw-halign-none {
+		margin: 0 0 1rem;
+	}
+
+	> :not( figcaption ) .mw-file-element {
+		border: 0;
+		margin: 0.625rem 0.25rem 0;
+	}
+
+	> figcaption {
+		display: table-caption;
+		caption-side: bottom;
+		text-align: start;
+		overflow-wrap: anywhere;
+		font-size: 88.4%;
+		background-color: var( --clr-surface );
+		border: 0;
+		border-bottom: 0.125rem solid var( --clr-wiki-theme-40 );
+		line-height: 1.4;
+		padding: 0.5rem 0.1875rem 0.625rem;
+
+		.theme--dark & {
+			border-bottom-color: var( --clr-wiki-theme-80 );
+		}
+	}
+
+	// Missing file
+	.mw-broken-media {
+		display: inline-block;
+		width: 11.25rem;
+		line-height: 1.6;
+		overflow-wrap: anywhere;
+	}
+}
+
+.mw-image-border .mw-file-element {
+	border: 1px solid var( --clr-secondary-90 );
+
+	.theme--dark & {
+		border-color: var( --clr-secondary-25 );
+	}
+}
+
+.mw-parser-output {
+	figure .mw-file-element {
+		max-width: 100%;
+		height: auto;
+	}
+
+	// Leave room for the side margins of a framed image
+	figure[ typeof~="mw:File/Thumb" ] .mw-file-element,
+	figure[ typeof~="mw:File/Frame" ] .mw-file-element {
+		max-width: calc( 100% - 0.5rem );
+	}
+
+	.noresize figure .mw-file-element,
+	figure.noresize .mw-file-element {
+		max-width: none;
+	}
+}
+
+@media ( width >= $breakpoint-large-phone ) {
+	figure[ typeof~="mw:File" ],
+	figure[ typeof~="mw:File/Frameless" ] {
+		&.mw-halign-right {
+			float: right;
+			clear: right;
+			margin: 0 0 0.5rem 1rem;
+		}
+
+		&.mw-halign-left {
+			float: left;
+			clear: left;
+			margin: 0 1rem 0.5rem 0;
+		}
+	}
+
+	// Thumbs without an alignment float to the end side
+	figure[ typeof~="mw:File/Thumb" ],
+	figure[ typeof~="mw:File/Frame" ] {
+		&:not( [ class*="mw-halign-" ] ),
+		&.mw-halign-right {
+			float: right;
+			clear: right;
+			margin: 0.5rem 0 1rem 1rem;
+		}
+
+		:where( .mw-content-rtl ) &:not( [ class*="mw-halign-" ] ),
+		&.mw-halign-left {
+			float: left;
+			clear: left;
+			margin: 0.5rem 1rem 1rem 0;
+		}
+	}
 }
 
 /*******************************************************************************

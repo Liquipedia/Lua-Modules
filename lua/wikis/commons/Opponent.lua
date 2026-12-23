@@ -130,10 +130,9 @@ function Opponent.blank(type)
 		local partySize = Opponent.partySize(type) --[[@as integer]]
 		return {
 			type = type,
-			players = Array.map(
-				Array.range(1, partySize),
-				function(_) return {displayName = ''} end
-			),
+			players = Array.mapRange(1, partySize, function(_)
+				return {displayName = ''}
+			end),
 			extradata = {},
 		}
 	else
@@ -151,10 +150,9 @@ function Opponent.tbd(type)
 		local partySize = Opponent.partySize(type) --[[@as integer]]
 		return {
 			type = type,
-			players = Array.map(
-				Array.range(1, partySize),
-				function(_) return {displayName = 'TBD'} end
-			),
+			players = Array.mapRange(1, partySize, function(_)
+				return {displayName = 'TBD'}
+			end),
 			extradata = {},
 		}
 	else

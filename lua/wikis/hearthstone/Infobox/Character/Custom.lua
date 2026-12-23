@@ -59,7 +59,7 @@ function CustomInjector:parse(id, widgets)
 end
 
 ---@param args table
----@return Widget?
+---@return Renderable?
 function CustomCharacter:nameDisplay(args)
 	return Logic.tryOrElseLog(
 		function() return AutoInlineIcon.display{category = 'H', lookup = args.name, link = false} end,

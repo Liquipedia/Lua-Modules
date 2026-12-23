@@ -59,7 +59,7 @@ function CustomInjector:parse(id, widgets)
 		local hasAttributes = Logic.isNotEmpty(args.cost) or Logic.isNotEmpty(args.attack) or Logic.isNotEmpty(args.hp)
 
 		---@param input string?
-		---@return Widget?
+		---@return VNode?
 		local makePatch = function(input)
 			if not input then return end
 			return Link{
@@ -71,7 +71,7 @@ function CustomInjector:parse(id, widgets)
 		---@param image string
 		---@param link string
 		---@param value string?
-		---@return Widget
+		---@return VNode
 		local makeAttribute = function(image, link, value)
 			-- returning Fragment is needed to have placeholders where necessary
 			if not value then return Html.Fragment{} end
@@ -82,7 +82,7 @@ function CustomInjector:parse(id, widgets)
 			}}
 		end
 
-		---@return Widget?
+		---@return VNode[]?
 		local makeCraftable = function()
 			if Logic.readBoolOrNil(args.craftable) == false or string.lower(args.set or '') ~= 'expert' then
 				return

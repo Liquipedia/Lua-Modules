@@ -116,7 +116,7 @@ function CustomInjector:parse(id, widgets)
 	return widgets
 end
 
----@return Widget
+---@return VNode
 function CustomCosmetic:_buyNow()
 	local name = self.name:gsub(' ', '_')
 	local link = 'http://steamcommunity.com/market/search/?appid=730&q=' .. name
