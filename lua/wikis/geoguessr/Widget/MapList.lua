@@ -17,7 +17,7 @@ local Link = Lua.import('Module:Widget/Basic/Link')
 local Ul = Html.Ul
 local Li = Html.Li
 
----@return Renderable
+---@return VNode
 local function MapList()
 	local maps = Map.queryMaps{
 		order = 'date desc',
