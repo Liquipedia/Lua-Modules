@@ -87,7 +87,7 @@ function MapFunctions.getMapMode(match, map, opponents)
 		return nil
 	end
 	local mode = MODE_LIST[map.mode:lower()]
-	assert(mode, 'Unknown mode "' .. map.mode)
+	assert(mode, 'Unknown mode: ' .. map.mode)
 	return mode
 end
 
