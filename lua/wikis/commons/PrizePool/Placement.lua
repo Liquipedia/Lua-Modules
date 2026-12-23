@@ -7,24 +7,18 @@
 
 local Lua = require('Module:Lua')
 
-local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
 local Logic = Lua.import('Module:Logic')
-local PlacementInfo = Lua.import('Module:Placement')
-local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
 local TeamTemplate = Lua.import('Module:TeamTemplate')
 
 local BasePlacement = Lua.import('Module:PrizePool/Placement/Base')
+local ParseInput = Lua.import('Module:Features/PrizePool/Lib/ParseInput')
+local Place = Lua.import('Module:Features/PrizePool/Lib/Place')
 local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
 local PrizeType = PrizePoolTypes.PrizeType
 
 local Opponent = Lua.import('Module:Opponent/Custom')
-
-local DASH = '&#045;'
-
--- Allowed none-numeric score values.
-local SPECIAL_SCORES = {'W', 'FF' , 'L', 'DQ', 'D'}
 
 local _tbd_index = 0
 
@@ -111,26 +105,7 @@ Placement.additionalData = {
 	LASTVSSCORE = {
 		field = 'lastvsscore',
 		parse = function (placement, input, context)
-			local forceValidScore = function(score)
-				if Table.includes(SPECIAL_SCORES, score:upper()) then
-					return score:upper()
-				end
-				return tonumber(score)
-			end
-
-			-- split the lastvsscore entry by '-', but allow negative scores
-			local rawScores = Array.map(mw.text.split(input, '-'), String.trim)
-			local scores = {}
-			for index, rawScore in ipairs(rawScores) do
-				if Logic.isEmpty(rawScore) and Logic.isNotEmpty(rawScores[index + 1]) then
-					rawScores[index + 1] = '-' .. rawScores[index + 1]
-				else
-					table.insert(scores, rawScore)
-				end
-			end
-
-			scores = Table.mapValues(scores, forceValidScore)
-			return {score = scores[1], vsscore = scores[2]}
+			return ParseInput.lastVsScore(input)
 		end
 	},
 	LASTVSMATCHID = {
@@ -159,29 +134,13 @@ function Placement:create(lastPlacement)
 	end
 
 	assert(#self.opponents <= self.count,
-		'Placement: Too many opponents in place ' .. self:_displayPlace():gsub('&#045;', '-'))
+		'Placement: Too many opponents in place ' .. self:_lpdbValue())
 
 	return self
 end
 
 function Placement:_parseArgs()
-	local args = self.args
-
-	self.count = tonumber(args.count)
-
-	-- Explicit place range has been given
-	if args.place then
-		local places = Table.mapValues(mw.text.split(args.place, '-'), tonumber)
-		self.placeStart = places[1]
-		self.placeEnd = places[2] or places[1]
-		assert(self.placeStart and self.placeEnd, 'Placement: Invalid |place= provided.')
-
-		local calculatedCount = self.placeEnd - self.placeStart + 1
-		self.count = self.count or calculatedCount
-
-		assert(self.count <= calculatedCount,
-			'Placement: Invalid count (' .. self.count .. ') and placement (' .. args.place .. ') combination')
-	end
+	self.count, self.placeStart, self.placeEnd = ParseInput.placeRange(self.args)
 end
 
 --- Parse and set additional data fields for opponents.
@@ -281,59 +240,17 @@ function Placement:_getLpdbData(...)
 	return entries
 end
 
+--- The active special status; read from the class at call time, as wikis may replace the status table.
+---@return string? statusName
+---@return PrizePoolSpecialStatus? status
+function Placement:getActiveStatus()
+	return Place.activeStatus(Placement.specialStatuses, self.args)
+end
+
 ---@return string|number
 function Placement:_lpdbValue()
-	for _, status in pairs(Placement.specialStatuses) do
-		if status.active(self.args) then
-			return status.lpdb
-		end
-	end
-
-	if self.placeEnd > self.placeStart then
-		return self.placeStart .. '-' .. self.placeEnd
-	end
-
-	return self.placeStart
-end
-
----@return string?
-function Placement:_displayPlace()
-	for _, status in pairs(Placement.specialStatuses) do
-		if status.active(self.args) then
-			return status.display()
-		end
-	end
-
-	if self.placeEnd > self.placeStart then
-		return self.placeStart .. DASH .. self.placeEnd
-	end
-
-	return tostring(self.placeStart)
-end
-
----@return string?
-function Placement:getBackground()
-	return PlacementInfo.getBgClass{placement = self:getSpecialStatus() or self.placeStart}
-end
-
----Returns the placement-badge color class for top-3 placements and supported special statuses, else nil.
----Colored by the top of the range (placeStart).
----@return string?
-function Placement:getBadgeClass()
-	local specialStatus = self:getSpecialStatus()
-	if (not specialStatus) and self.placeStart > 3 then
-		return nil
-	end
-	return PlacementInfo.raw(specialStatus or self.placeStart).backgroundClass
-end
-
----@return string?
-function Placement:getSpecialStatus()
-	for statusName, status in pairs(Placement.specialStatuses) do
-		if status.active(self.args) then
-			return statusName:lower()
-		end
-	end
+	local _, status = self:getActiveStatus()
+	return Place.lpdbValue(status, self.placeStart, self.placeEnd)
 end
 
 return Placement

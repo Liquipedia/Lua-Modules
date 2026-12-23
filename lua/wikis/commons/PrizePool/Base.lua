@@ -25,6 +25,8 @@ local LpdbInjector = Lua.import('Module:Lpdb/Injector')
 
 local Opponent = Lua.import('Module:Opponent/Custom')
 
+local ParseInput = Lua.import('Module:Features/PrizePool/Lib/ParseInput')
+local PrizeMoney = Lua.import('Module:Features/PrizePool/Lib/PrizeMoney')
 local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
 local PrizeType = PrizePoolTypes.PrizeType
 
@@ -34,8 +36,6 @@ local PrizeCells = Lua.import('Module:Features/PrizePool/Components/PrizeCells')
 local PrizePoolTable = Lua.import('Module:Features/PrizePool/Components/Table')
 local Summary = Lua.import('Module:Features/PrizePool/Components/Summary')
 local Wrapper = Lua.import('Module:Features/PrizePool/Components/Wrapper')
-
-local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local pageVars = PageVariableNamespace('PrizePool')
 
@@ -155,7 +155,7 @@ BasePrizePool.prizeTypes = {
 
 		row = BASE_CURRENCY:lower() .. 'prize',
 		rowParse = function (placement, input, context, index)
-			return BasePrizePool._parseInteger(input)
+			return ParseInput.readNumeric(input)
 		end,
 		rowDisplay = PrizeCells[PrizeType.BASE_CURRENCY].content,
 	},
@@ -186,7 +186,7 @@ BasePrizePool.prizeTypes = {
 
 		row = 'localprize',
 		rowParse = function (placement, input, context, index)
-			return BasePrizePool._parseInteger(input)
+			return ParseInput.readNumeric(input)
 		end,
 		rowDisplay = PrizeCells[PrizeType.LOCAL_CURRENCY].content,
 
@@ -216,7 +216,7 @@ BasePrizePool.prizeTypes = {
 
 		row = 'percentage',
 		rowParse = function (placement, input, context, index)
-			local value = BasePrizePool._parseInteger(input)
+			local value = ParseInput.readNumeric(input)
 			if value then
 				placement.hasPercentage = true
 			end
@@ -274,7 +274,7 @@ BasePrizePool.prizeTypes = {
 
 		row = 'points',
 		rowParse = function (placement, input, context, index)
-			return BasePrizePool._parseInteger(input)
+			return ParseInput.readNumeric(input)
 		end,
 		rowDisplay = PrizeCells[PrizeType.POINTS].content,
 	},
@@ -288,7 +288,7 @@ BasePrizePool.prizeTypes = {
 		--- PLAYER_SHARE columns are derived from it later in _setSharesFromPlayerShare.
 		row = 'playershare',
 		rowParse = function (placement, input, context, index)
-			return BasePrizePool._parseInteger(input)
+			return ParseInput.readNumeric(input)
 		end,
 		rowDisplay = PrizeCells[PrizeType.PLAYER_SHARE].content,
 	},
@@ -361,19 +361,17 @@ function BasePrizePool:create()
 		self:addPrize(PrizeType.BASE_CURRENCY, 1, {roundPrecision = self.options.currencyRoundPrecision})
 
 		if self.options.autoExchange then
-			local canConvertCurrency = function(prize)
+			local localPrizes = Array.filter(self.prizes, function(prize)
 				return prize.type == PrizeType.LOCAL_CURRENCY
-			end
-			local hasLocalCurrency1 = Array.any(self.prizes, function(prize)
-				return canConvertCurrency(prize) and prize.index == 1
 			end)
+			local hasLocalCurrency1 = Array.any(localPrizes, function(prize) return prize.index == 1 end)
 			local hasPercentage1 = Array.any(self.prizes, function(prize)
 				return prize.type == PrizeType.PERCENTAGE and prize.index == 1
 			end)
 
 			for _, placement in ipairs(self.placements) do
-				if hasPercentage1 then placement:_calculateFromPercentage(BasePrizePool.prizeTypes, hasLocalCurrency1) end
-				placement:_setBaseFromRewards(Array.filter(self.prizes, canConvertCurrency), BasePrizePool.prizeTypes)
+				if hasPercentage1 then placement:_calculateFromPercentage(hasLocalCurrency1) end
+				placement:_setBaseFromRewards(localPrizes)
 			end
 		end
 
@@ -387,42 +385,22 @@ function BasePrizePool:create()
 	return self
 end
 
---- Adds a PLAYER_SHARE and CLUB_SHARE prize for USD and the pool's input currency, and
---- derives each opponent's player/club amounts. Player share is a single-currency input, so
---- shares are only derived for that input currency (the first local currency) and USD; any
---- further local currencies are intentionally not split. Requires a player share input.
+--- Adds a PLAYER_SHARE and CLUB_SHARE prize for the base currency and the pool's input currency,
+--- and derives each opponent's player and club amounts. Requires a player share input.
 ---@protected
 function BasePrizePool:_buildShareColumns()
-	-- Currency order is built explicitly (USD-first) because self.prizes is not yet
-	-- sorted at this point in create(), so _getCurrencies() would not be USD-first.
-	local localPrizes = Array.filter(self.prizes, function(prize)
-		return prize.type == PrizeType.LOCAL_CURRENCY
-	end)
-	Array.sortInPlaceBy(localPrizes, function(prize) return prize.index end)
-	local inputPrize = localPrizes[1]
-
-	local currencyEntries = WidgetUtil.collect(
-		{code = BASE_CURRENCY, totalKey = PrizeType.BASE_CURRENCY .. 1},
-		inputPrize and {code = inputPrize.data.currency, totalKey = inputPrize.id} or nil
-	)
-
-	local inputCode = inputPrize and inputPrize.data.currency or BASE_CURRENCY
-	local localData = inputPrize and inputPrize.data or nil
+	local entries, inputCode, localData = PrizeMoney.sharePlan(self.prizes)
 	local roundPrecision = self.options.currencyRoundPrecision
 
-	Array.forEach(currencyEntries, function(entry, shareIndex)
-		self:addPrize(PrizeType.PLAYER_SHARE, shareIndex,
+	Array.forEach(entries, function(entry)
+		self:addPrize(PrizeType.PLAYER_SHARE, entry.shareIndex,
 			{currency = entry.code, roundPrecision = roundPrecision})
-		self:addPrize(PrizeType.CLUB_SHARE, shareIndex,
+		self:addPrize(PrizeType.CLUB_SHARE, entry.shareIndex,
 			{currency = entry.code, roundPrecision = roundPrecision, title = Logic.emptyOr(self.args.clubshare)})
 	end)
 
-	local plan = Array.map(currencyEntries, function(entry, shareIndex)
-		return {shareIndex = shareIndex, code = entry.code, totalKey = entry.totalKey}
-	end)
-
 	Array.forEach(self.placements, function(placement)
-		placement:_setSharesFromPlayerShare(plan, inputCode, localData)
+		placement:_setSharesFromPlayerShare(entries, inputCode, localData)
 	end)
 end
 
@@ -520,9 +498,7 @@ end
 ---@param y BasePrizePoolPrize
 ---@return boolean
 function BasePrizePool._comparePrizes(x, y)
-	local sortX = BasePrizePool.prizeTypes[x.type].sortOrder
-	local sortY = BasePrizePool.prizeTypes[y.type].sortOrder
-	return sortX == sortY and x.index < y.index or sortX < sortY
+	return PrizeMoney.comparePrizes(BasePrizePool.prizeTypes, x, y)
 end
 
 ---@return boolean?
@@ -565,29 +541,13 @@ end
 ---@param prize BasePrizePoolPrize
 ---@return string?
 function BasePrizePool:_prizeCurrencyCode(prize)
-	if prize.type == PrizeType.BASE_CURRENCY then
-		return BASE_CURRENCY
-	elseif prize.type == PrizeType.LOCAL_CURRENCY
-		or prize.type == PrizeType.PLAYER_SHARE
-		or prize.type == PrizeType.CLUB_SHARE then
-		return prize.data.currency
-	end
-	return nil
+	return PrizeMoney.currencyCode(prize)
 end
 
 ---Ordered, distinct currency codes used by the money columns (USD first).
 ---@return string[]
 function BasePrizePool:_getCurrencies()
-	local currencies = {}
-	local seen = {}
-	for _, prize in ipairs(self.prizes) do
-		local code = self:_prizeCurrencyCode(prize)
-		if code and not seen[code] then
-			seen[code] = true
-			table.insert(currencies, code)
-		end
-	end
-	return currencies
+	return PrizeMoney.currencies(self.prizes)
 end
 
 ---@param isAward boolean?
@@ -653,7 +613,8 @@ function BasePrizePool:_tablePlacements()
 
 		table.insert(placements, {
 			placeCell = self:placeOrAwardCell(placement),
-			backgroundClass = placement:getBackground(),
+			statusName = placement:getActiveStatus(),
+			placeStart = placement.placeStart,
 			opponents = Array.map(placement.opponents, function(opponent)
 				local rewards = {}
 				for _, prize in ipairs(self.prizes) do
@@ -753,23 +714,7 @@ end
 -- or if there is a money reward in another currency whilst currency conversion is active
 ---@return boolean
 function BasePrizePool:_hasBaseCurrency()
-	return (Array.any(self.placements, function (placement)
-		return placement.hasBaseCurrency or placement.hasPercentage
-	end)) or (self.options.autoExchange and Array.any(self.prizes, function (prize)
-		return prize.type == PrizeType.LOCAL_CURRENCY
-	end))
-end
-
---- Remove all non-numeric characters from an input and changes it to a number.
--- Most commonly used on money inputs, as they often contain , or .
----@param input number|string
----@return number?
-function BasePrizePool._parseInteger(input)
-	if type(input) == 'number' then
-		return input
-	elseif type(input) == 'string' then
-		return tonumber((input:gsub('[^%d.]', '')))
-	end
+	return PrizeMoney.hasBaseCurrency(self.placements, self.prizes, self.options.autoExchange)
 end
 
 --- Asserts that an Opponent Struct is valid and has a valid type
