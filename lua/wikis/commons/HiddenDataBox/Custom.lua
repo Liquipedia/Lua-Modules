@@ -22,7 +22,7 @@ function CustomHiddenDataBox.run(args)
 end
 
 ---@param args table
----@param queryResult table
+---@param queryResult tournament
 function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	--add your wiki specific vars here
 end

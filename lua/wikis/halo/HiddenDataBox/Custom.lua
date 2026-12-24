@@ -21,10 +21,8 @@ function CustomHiddenDataBox.run(args)
 end
 
 ---@param args table
----@param queryResult table
+---@param queryResult tournament
 function CustomHiddenDataBox.addCustomVariables(args, queryResult)
-	queryResult.extradata = queryResult.extradata or {}
-
 	-- Legacy Variables
 	Variables.varDefine('tournament_date', Variables.varDefault('tournament_enddate'))
 	Variables.varDefine('tournament_sdate', Variables.varDefault('tournament_startdate'))

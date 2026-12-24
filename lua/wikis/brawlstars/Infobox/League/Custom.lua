@@ -73,13 +73,13 @@ end
 ---@param args table
 ---@return string
 function CustomLeague:appendLiquipediatierDisplay(args)
-	return self.data.publishertier and ('&nbsp;' .. SUPERCELL_SPONSORED_ICON) or ''
+	return self.data.publisherTier and ('&nbsp;' .. SUPERCELL_SPONSORED_ICON) or ''
 end
 
 ---@param args table
 function CustomLeague:customParseArguments(args)
 	local publisherTier = (args.publishertier or ''):lower()
-	self.data.publishertier = Table.includes(VALID_PUBLISHERTIERS, publisherTier) and publisherTier
+	self.data.publisherTier = Table.includes(VALID_PUBLISHERTIERS, publisherTier) and publisherTier
 end
 
 ---@param args table

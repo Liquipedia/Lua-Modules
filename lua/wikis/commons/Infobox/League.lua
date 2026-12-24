@@ -50,8 +50,21 @@ local Organizers = Widgets.Organizers
 local Title = Widgets.Title
 local Venue = Widgets.Venue
 
+---@class InfoboxLeagueData: StandardTournamentPartial
+---@field status string?
+---@field startDate string?
+---@field startDateDisplay string
+---@field endDate string?
+---@field endDateDisplay string
+---@field patch string?
+---@field endPatch string?
+---@field prizepoolUsd number?
+---@field localCurrency string?
+---@field [string] any
+
 ---@class InfoboxLeague: BasicInfobox
 ---@operator call(Frame): InfoboxLeague
+---@field data InfoboxLeagueData
 local League = Class.new(BasicInfobox)
 
 ---@param frame Frame
@@ -178,7 +191,7 @@ function League:createInfobox()
 			args = args,
 			startDate = self.data.startDate,
 			endDate = self.data.endDate,
-			name = self.data.name,
+			name = self.data.fullName,
 		},
 	}
 
@@ -239,16 +252,23 @@ function League:_parseArgs()
 		args.venue = table.concat(splitVenue, ' ')
 	end
 
+	local fullName = TextSanitizer.stripHTML(args.name)
+	local tickerName = TextSanitizer.stripHTML(args.tickername)
+	-- If no parent is available, set pagename instead to ease querying
+	local pageName = (args.parent or mw.title.getCurrentTitle().prefixedText):gsub(' ', '_')
+
+	---@type InfoboxLeagueData
 	local data = {
-		name = TextSanitizer.stripHTML(args.name),
+		displayName = Logic.emptyOr(tickerName, fullName) or pageName:gsub('_', ' '),
+		fullName = fullName,
 		shortName = TextSanitizer.stripHTML(args.shortname or args.abbreviation),
-		tickerName = TextSanitizer.stripHTML(args.tickername),
+		tickerName = tickerName,
+		pageName = pageName,
 		series = mw.ext.TeamLiquidIntegration.resolve_redirect(args.series or ''),
 		--might be set before infobox
 		status = args.status or Variables.varDefault('tournament_status'),
 		game = Game.toIdentifier{game = args.game},
-		-- If no parent is available, set pagename instead to ease querying
-		parent = (args.parent or mw.title.getCurrentTitle().prefixedText):gsub(' ', '_'),
+		type = args.type,
 		startDate = ReferenceCleaner.cleanDateIfKnown{date = args.sdate}
 			or ReferenceCleaner.cleanDateIfKnown{date = args.date},
 		startDateDisplay = self:_standardiseRawDate(args.sdate or args.date),
@@ -258,10 +278,10 @@ function League:_parseArgs()
 		mode = args.mode,
 		patch = args.patch,
 		endPatch = args.endpatch or args.epatch or args.patch,
-		publishertier = Logic.readBool(args.highlighted),
+		publisherTier = Logic.readBool(args.highlighted),
 	}
 
-	data.liquipediatier, data.liquipediatiertype =
+	data.liquipediaTier, data.liquipediaTierType =
 		Tier.toValue(args.liquipediatier, args.liquipediatiertype)
 
 	self.data = data
@@ -468,20 +488,8 @@ end
 ---@private
 ---@param args table
 function League:_definePageVariables(args)
-	Variables.varDefine('tournament_name', self.data.name)
-	Variables.varDefine('tournament_shortname', self.data.shortName)
-	Variables.varDefine('tournament_tickername', self.data.tickerName)
-	Variables.varDefine('tournament_series', self.data.series)
+	TournamentService.setContextFromTournament(self.data)
 
-	Variables.varDefine('tournament_icon', self.data.icon)
-	Variables.varDefine('tournament_icondark', self.data.iconDark)
-
-	Variables.varDefine('tournament_liquipediatier', self.data.liquipediatier)
-	Variables.varDefine('tournament_liquipediatiertype', self.data.liquipediatiertype)
-	Variables.varDefine('tournament_publishertier', tostring(self.data.publishertier or ''))
-
-	Variables.varDefine('tournament_type', args.type)
-	Variables.varDefine('tournament_mode', self.data.mode)
 	Variables.varDefine('tournament_status', self.data.status)
 
 	Variables.varDefine('tournament_region', args.region)
@@ -490,9 +498,6 @@ function League:_definePageVariables(args)
 	Variables.varDefine('tournament_location2', args.location2 or args.city2)
 	Variables.varDefine('tournament_venue', args.venue)
 
-	Variables.varDefine('tournament_game', self.data.game)
-
-	Variables.varDefine('tournament_parent', self.data.parent)
 	Variables.varDefine('tournament_parentname', args.parentname)
 	Variables.varDefine('tournament_subpage', args.subpage)
 
@@ -548,9 +553,9 @@ function League:_setLpdbData(args, links)
 		venue = args.venue,
 		locations = Locale.formatLocations(args),
 		prizepool = self.data.prizepoolUsd,
-		liquipediatier = self.data.liquipediatier,
-		liquipediatiertype = self.data.liquipediatiertype,
-		publishertier = tostring(self.data.publishertier or ''),
+		liquipediatier = self.data.liquipediaTier,
+		liquipediatiertype = self.data.liquipediaTierType,
+		publishertier = tostring(self.data.publisherTier or ''),
 		participantsnumber = tonumber(args.participants_number)
 			or tonumber(args.team_number)
 			or tonumber(args.player_number)

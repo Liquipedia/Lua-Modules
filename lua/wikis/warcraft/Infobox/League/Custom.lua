@@ -104,7 +104,7 @@ end
 function CustomLeague:customParseArguments(args)
 	self.data.game = self:_determineGame(args.game)
 	self.data.status = self:_getStatus(args)
-	self.data.publishertier = ESL_TIERS[(args.publishertier or ''):lower()] and args.publishertier:lower() or nil
+	self.data.publisherTier = ESL_TIERS[(args.publishertier or ''):lower()] and args.publishertier:lower() or nil
 	self.data.raceBreakDown = RaceBreakdown.run(args, BREAKDOWN_RACES) or {}
 	self.data.maps = self:_getMaps('map', args)
 	self.data.number = tonumber(args.number)
@@ -138,7 +138,7 @@ end
 function CustomLeague:defineCustomPageVariables(args)
 	--Legacy vars
 	Variables.varDefine('tournament_ticker_name', args.tickername or self.name)
-	Variables.varDefine('tournament_tier', self.data.liquipediatier)
+	Variables.varDefine('tournament_tier', self.data.liquipediaTier)
 	Variables.varDefine('tournament_icon_filename', self.data.icon)
 	Variables.varDefine('tournament_icon_name', (args.abbreviation or ''):lower())
 
@@ -266,7 +266,7 @@ function CustomInjector:parse(id, widgets)
 	elseif id == 'liquipediatier' then
 		table.insert(widgets, Cell{
 			name = ESL_ICON .. 'Pro Tour Tier',
-			children = {ESL_TIERS[caller.data.publishertier]}
+			children = {ESL_TIERS[caller.data.publisherTier]}
 		})
 	elseif id == 'dates' then
 		if args.starttime then
@@ -440,7 +440,7 @@ function CustomLeague:getWikiCategories(args)
 		table.insert(categories, game .. ' Competitions')
 	end
 
-	if self.data.publishertier then
+	if self.data.publisherTier then
 		table.insert(categories, 'ESL Pro Tour Tournaments')
 	end
 

@@ -114,7 +114,7 @@ end
 ---@param args table
 function CustomLeague:customParseArguments(args)
 	self.data.rlcsPremier = args.series == SERIES_RLCS and 1 or 0
-	self.data.publishertier = args.series == SERIES_RLCS and tonumber(self.data.liquipediatier) == TIER_1
+	self.data.publisherTier = args.series == SERIES_RLCS and tonumber(self.data.liquipediaTier) == TIER_1
 end
 
 ---@param args table

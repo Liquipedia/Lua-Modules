@@ -60,7 +60,7 @@ end
 ---@param args table
 ---@return string
 function CustomLeague:appendLiquipediatierDisplay(args)
-	return self.data.publishertier and (' ' .. RIOT_ICON) or ''
+	return self.data.publisherTier and (' ' .. RIOT_ICON) or ''
 end
 
 ---@param lpdbData table

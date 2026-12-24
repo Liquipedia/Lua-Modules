@@ -95,7 +95,7 @@ end
 
 ---@param args table
 function CustomLeague:customParseArguments(args)
-	self.data.publishertier = (self.publisherTier or {}).name
+	self.data.publisherTier = (self.publisherTier or {}).name
 	self.data.headtohead = tostring(Logic.readBool(args.headtohead))
 end
 

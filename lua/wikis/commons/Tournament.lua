@@ -39,7 +39,7 @@ local TOURNAMENT_PHASE = {
 ---@field liquipediaTier string?
 ---@field liquipediaTierType string?
 ---@field game string?
----@field publisherTier string?
+---@field publisherTier string|boolean?
 ---@field type string?
 ---@field mode string?
 
@@ -133,6 +133,28 @@ Tournament.partialTournamentFromContext = FnUtil.memoize(function ()
 		mode = Variables.varDefault('tournament_mode'),
 	}
 end)
+
+---@param tournament StandardTournamentPartial
+function Tournament.setContextFromTournament(tournament)
+	Variables.varDefine('tournament_name', tournament.fullName)
+	Variables.varDefine('tournament_shortname', tournament.shortName)
+	Variables.varDefine('tournament_tickername', tournament.tickerName)
+	Variables.varDefine('tournament_series', tournament.series)
+
+	Variables.varDefine('tournament_icon', tournament.icon)
+	Variables.varDefine('tournament_icondark', tournament.iconDark)
+
+	Variables.varDefine('tournament_liquipediatier', tournament.liquipediaTier)
+	Variables.varDefine('tournament_liquipediatiertype', tournament.liquipediaTierType)
+	Variables.varDefine('tournament_publishertier', tostring(tournament.publisherTier or ''))
+
+	Variables.varDefine('tournament_type', tournament.type)
+	Variables.varDefine('tournament_mode', tournament.mode)
+
+	Variables.varDefine('tournament_game', tournament.game)
+
+	Variables.varDefine('tournament_parent', tournament.pageName)
+end
 
 ---@param match MatchGroupUtilMatch
 ---@return StandardTournamentPartial
