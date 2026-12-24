@@ -29,25 +29,6 @@ end
 function CustomHiddenDataBox.addCustomVariables(args, queryResult)
 	queryResult.extradata = queryResult.extradata or {}
 
-	--legacy variables
-	Variables.varDefine('tournament_ticker_name', Variables.varDefault('tournament_tickername', ''))
-	Variables.varDefine('tournament_tier', Variables.varDefault('tournament_liquipediatier', ''))
-
-	-- legacy date variables
-	Variables.varDefine('tournament_date', Variables.varDefault('tournament_enddate', ''))
-	Variables.varDefine('tournament_edate', Variables.varDefault('tournament_enddate', ''))
-	Variables.varDefine('tournament_sdate', Variables.varDefault('tournament_startdate', ''))
-	Variables.varDefine('sdate', Variables.varDefault('tournament_startdate'))
-	Variables.varDefine('edate', Variables.varDefault('tournament_enddate'))
-	Variables.varDefine('date', Variables.varDefault('tournament_enddate'))
-
-	BasicHiddenDataBox.checkAndAssign(
-		'tournament_icon_name',
-		args.abbreviation and args.abbreviation:lower() or nil,
-		queryResult.shortname
-	)
-	Variables.varDefine('tournament_icon_filename', Variables.varDefault('tournament_icon'))
-
 	if args.team_number then
 		Variables.varDefine('is_team_tournament', 1)
 		Variables.varDefine('participants_number', args.team_number)

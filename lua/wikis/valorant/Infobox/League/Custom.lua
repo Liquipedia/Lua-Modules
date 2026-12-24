@@ -153,19 +153,6 @@ function CustomLeague:defineCustomPageVariables(args)
 	Variables.varDefine('gamechangers', tostring(self.data.gameChangers))
 	Variables.varDefine('tournament_riot_premier', args.riotpremier and 'true' or '')
 	Variables.varDefine('patch', args.patch or '')
-
-	--Legacy vars
-	Variables.varDefine('tournament_ticker_name', self.data.tickerName)
-	Variables.varDefine('tournament_tier', self.data.liquipediatier)
-	Variables.varDefine('tournament_tiertype', self.data.liquipediatiertype)
-
-	--Legacy date vars
-	Variables.varDefine('tournament_sdate', self.data.startDate)
-	Variables.varDefine('tournament_edate', self.data.endDate)
-	Variables.varDefine('tournament_date', self.data.endDate)
-	Variables.varDefine('date', self.data.endDate)
-	Variables.varDefine('sdate', self.data.startDate)
-	Variables.varDefine('edate', self.data.endDate)
 end
 
 return CustomLeague

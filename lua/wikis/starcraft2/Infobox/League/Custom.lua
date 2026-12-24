@@ -364,7 +364,6 @@ function CustomLeague:defineCustomPageVariables(args)
 	Variables.varDefine('tournament_mod', self.data.mod)
 	Variables.varDefine('headtohead', args.headtohead or 'true')
 	Variables.varDefine('tournament_maps', Json.stringify(args.maps))
-	Variables.varDefine('tournament_series_number', self.data.number and string.format('%05i', self.data.number) or nil)
 	Variables.varDefine('match_date', self.data.startTime.storage)
 end
 

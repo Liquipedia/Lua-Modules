@@ -9,7 +9,6 @@ local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
-local Variables = Lua.import('Module:Variables')
 
 local Injector = Lua.import('Module:Widget/Injector')
 local League = Lua.import('Module:Infobox/League')
@@ -44,12 +43,6 @@ function CustomInjector:parse(id, widgets)
 	end
 
 	return widgets
-end
-
----@param args table
-function CustomLeague:defineCustomPageVariables(args)
-	--Legacy Vars:
-	Variables.varDefine('tournament_edate', self.data.endDate)
 end
 
 return CustomLeague

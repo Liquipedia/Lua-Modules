@@ -155,7 +155,6 @@ end
 
 ---@param args table
 function CustomLeague:defineCustomPageVariables(args)
-
 	--wiki specific vars
 	Variables.varDefine('tournament_maps', Json.stringify(args.maps))
 end

@@ -25,7 +25,6 @@ local HighlightConditions = Lua.import('Module:HighlightConditions')
 local InfoboxPrizePool = Lua.import('Module:Infobox/Extension/PrizePool')
 local Injector = Lua.import('Module:Widget/Injector')
 local League = Lua.import('Module:Infobox/League')
-local ReferenceCleaner = Lua.import('Module:ReferenceCleaner')
 local Tier = Lua.import('Module:Tier/Custom')
 
 local Widgets = Lua.import('Module:Widget/Infobox/All')
@@ -123,8 +122,6 @@ local RESTRICTIONS = {
 		data = 'national',
 	}
 }
-
-local DATE_TBA = 'tba'
 
 local MODE_1v1 = '1v1'
 local MODE_TEAM = 'team'
@@ -265,31 +262,6 @@ function CustomLeague:defineCustomPageVariables(args)
 	if self.valveTier then
 		Variables.varDefine('metadesc-valve', self.valveTier.meta)
 	end
-
-	-- Legacy vars
-	Variables.varDefine('tournament_short_name', args.shortname)
-	Variables.varDefine('tournament_ticker_name', args.tickername or args.name)
-	Variables.varDefine('tournament_icon_darkmode', self.data.iconDark)
-
-	if String.isNotEmpty(args.date) and args.date:lower() ~= DATE_TBA then
-		Variables.varDefine('date', ReferenceCleaner.clean{input = args.date})
-	end
-
-	if String.isNotEmpty(args.sdate) and args.sdate:lower() ~= DATE_TBA then
-		Variables.varDefine('sdate', ReferenceCleaner.clean{input = args.sdate})
-		Variables.varDefine('tournament_sdate', ReferenceCleaner.clean{input = args.sdate or args.date})
-	end
-
-	if String.isNotEmpty(args.edate) and args.edate:lower() ~= DATE_TBA then
-		local cleandDate = ReferenceCleaner.clean{input = args.edate or args.date}
-		Variables.varDefine('edate', ReferenceCleaner.clean{input = args.edate})
-		Variables.varDefine('tournament_date', cleandDate)
-		Variables.varDefine('tournament_edate', cleandDate)
-	end
-
-	-- Legacy tier vars
-	local tierName = Tier.toName(args.liquipediatier)
-	Variables.varDefine('tournament_tier', tierName) -- Stores as X-tier, not the integer
 
 	-- Wiki specific vars
 	local valveTier = (self.valveTier or {}).name
