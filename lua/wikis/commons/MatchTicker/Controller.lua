@@ -91,6 +91,7 @@ local NOW = os.date('%Y-%m-%d %H:%M', os.time(os.date('!*t') --[[@as osdateparam
 ---@field displayGameIcons boolean?
 ---@field header Renderable?
 ---@field showAllLink string?
+---@field pagenamePrefixes? string[]
 
 ---@class MatchTickerGameData
 ---@field gameIds number[]
@@ -122,6 +123,22 @@ end
 ---@return MatchTickerConfig
 function MatchTickerController.parseConfig(args)
 	local hasOpponent = Logic.isNotEmpty(args.player or args.team)
+
+	---@return string[]?
+	local function parsePagenamePrefixes()
+		if Logic.isEmpty(args.pagenamePrefixes) then
+			return nil
+		end
+
+		local prefixes = Array.map(Array.parseCommaSeparatedString(args.pagenamePrefixes), function(keyword)
+			local prefix = keyword:lower()
+				:gsub(' ', '_') -- spaces to underscores as pagenames have underscores
+			return prefix
+		end)
+		prefixes = Array.filter(prefixes, Logic.isNotEmpty)
+
+		return Logic.nilIfEmpty(prefixes)
+	end
 
 	local config = {
 		tournaments = Array.extractValues(
@@ -160,6 +177,7 @@ function MatchTickerController.parseConfig(args)
 			or 'vertical',
 		header = args.header,
 		showAllLink = Logic.nilIfEmpty(args.showAllLink),
+		pagenamePrefixes = parsePagenamePrefixes(),
 	}
 
 	--min 1 of them has to be set; recent can not be set while any of the others is set
@@ -206,6 +224,19 @@ function MatchTickerController.parseConfig(args)
 	return config
 end
 
+---@param record table
+---@param filters string[]
+---@return boolean
+local function matchesPagenamePrefix(record, filters)
+	local parentPage = (record.parent or ''):lower()
+	local pageName = (record.pagename or ''):lower()
+
+	return Array.any(filters, function(prefix)
+		return String.startsWith(pageName, prefix)
+			or String.startsWith(parentPage, prefix)
+	end)
+end
+
 ---queries the matches and filters them for unwanted ones
 ---@private
 ---@param config MatchTickerConfig
@@ -221,6 +252,10 @@ function MatchTickerController.fetchMatches(config)
 			limit = DEFAULT_LIMIT,
 		},
 		function(record)
+			if config.pagenamePrefixes and not matchesPagenamePrefix(record, config.pagenamePrefixes) then
+				return
+			end
+
 			local parsedMatch = MatchGroupUtil.matchFromRecord(record)
 			local tournamentData
 			if shouldFetchTournamentData then
