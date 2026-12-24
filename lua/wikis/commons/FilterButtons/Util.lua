@@ -10,10 +10,14 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local FnUtil = Lua.import('Module:FnUtil')
 local Logic = Lua.import('Module:Logic')
+local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
 local Tier = Lua.import('Module:Tier/Custom')
 
 local FilterButtonsUtil = {}
+
+-- Filter value for an empty tier type
+FilterButtonsUtil.GENERAL_TIER_TYPE = 'General'
 
 ---A filter category on tiers
 ---@param overrides table? fields replacing the defaults
@@ -34,7 +38,7 @@ function FilterButtonsUtil.tierCategory(overrides)
 	}, overrides)
 end
 
----A filter category on tier types
+---A filter category on tier types, led by `General`
 ---@param overrides table? fields replacing the defaults
 ---@return FilterButtonCategory
 function FilterButtonsUtil.tierTypeCategory(overrides)
@@ -43,12 +47,17 @@ function FilterButtonsUtil.tierTypeCategory(overrides)
 		property = 'liquipediaTierType',
 		expandable = true,
 		load = function(category)
-			category.items = {}
+			category.items = {FilterButtonsUtil.GENERAL_TIER_TYPE}
 			for _, tierType in Tier.iterate('tierTypes') do
 				table.insert(category.items, tierType.value)
 			end
 		end,
+		defaultItem = FilterButtonsUtil.GENERAL_TIER_TYPE,
+		itemIsValid = String.isNotEmpty,
 		transform = function(tierType)
+			if tierType == FilterButtonsUtil.GENERAL_TIER_TYPE then
+				return tierType
+			end
 			return select(2, Tier.toName(1, tierType))
 		end,
 	}, overrides)

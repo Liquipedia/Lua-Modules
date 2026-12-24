@@ -84,6 +84,7 @@ local NOW = os.date('%Y-%m-%d %H:%M', os.time(os.date('!*t') --[[@as osdateparam
 ---@field onlyHighlightOnValue string?
 ---@field tiers string[]?
 ---@field tierTypes string[]?
+---@field emptyTierType boolean? whether tier type filtering keeps matches without a tier type; nil keeps them
 ---@field regions string[]?
 ---@field games string[]?
 ---@field variant 'vertical' | 'horizontal' | 'carousel'
@@ -91,6 +92,7 @@ local NOW = os.date('%Y-%m-%d %H:%M', os.time(os.date('!*t') --[[@as osdateparam
 ---@field displayGameIcons boolean?
 ---@field header Renderable?
 ---@field showAllLink string?
+---@field noMatches boolean skips the query and shows the empty state
 
 ---@class MatchTickerGameData
 ---@field gameIds number[]
@@ -103,7 +105,7 @@ local MatchTickerController = {}
 ---@return Renderable?
 function MatchTickerController.makeMatchTicker(args)
 	local config = MatchTickerController.parseConfig(args or {})
-	local matches = MatchTickerController.fetchMatches(config)
+	local matches = config.noMatches and {} or MatchTickerController.fetchMatches(config)
 	return MatchTickerWrapper{
 		matches = matches,
 		header = config.header,
@@ -150,6 +152,7 @@ function MatchTickerController.parseConfig(args)
 				), function(tiertype)
 					return select(2, Tier.toValue(1, tiertype))
 				end) or nil,
+		emptyTierType = Logic.readBoolOrNil(args.emptyTierType),
 		games = args.games and Array.map(Array.parseCommaSeparatedString(args.games), function (game)
 					return Game.toIdentifier{game=game}
 				end) or nil,
@@ -160,6 +163,7 @@ function MatchTickerController.parseConfig(args)
 			or 'vertical',
 		header = args.header,
 		showAllLink = Logic.nilIfEmpty(args.showAllLink),
+		noMatches = Logic.readBool(args.noMatches),
 	}
 
 	--min 1 of them has to be set; recent can not be set while any of the others is set
@@ -300,16 +304,17 @@ function MatchTickerController.buildQueryConditions(config)
 		conditions:add(tierConditions)
 	end
 
-	if Table.isNotEmpty(config.tierTypes) then
+	if Table.isNotEmpty(config.tierTypes) or config.emptyTierType then
 		local tierTypeConditions = ConditionTree(BooleanOperator.any)
 
-		Array.forEach(config.tierTypes, function(tierType)
+		Array.forEach(config.tierTypes or {}, function(tierType)
 			tierTypeConditions:add { ConditionNode(ColumnName('liquipediatiertype'), Comparator.eq, tierType) }
 		end)
 
-		tierTypeConditions:add { ConditionNode(ColumnName('liquipediatiertype'), Comparator.eq, '') }
-		tierTypeConditions:add { ConditionNode(ColumnName('liquipediatiertype'), Comparator.eq, 'General') }
-
+		if config.emptyTierType ~= false then
+			tierTypeConditions:add { ConditionNode(ColumnName('liquipediatiertype'), Comparator.eq, '') }
+			tierTypeConditions:add { ConditionNode(ColumnName('liquipediatiertype'), Comparator.eq, 'General') }
+		end
 
 		conditions:add(tierTypeConditions)
 	end
