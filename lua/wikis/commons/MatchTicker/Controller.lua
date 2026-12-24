@@ -252,7 +252,7 @@ function MatchTickerController.fetchMatches(config)
 			limit = DEFAULT_LIMIT,
 		},
 		function(record)
-			if config.pagenameFilter and not matchesPagenamePrefix(record, config.pagenamePrefixes) then
+			if config.pagenamePrefixes and not matchesPagenamePrefix(record, config.pagenamePrefixes) then
 				return
 			end
 
