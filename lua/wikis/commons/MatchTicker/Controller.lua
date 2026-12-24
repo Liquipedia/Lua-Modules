@@ -135,7 +135,7 @@ function MatchTickerController.parseConfig(args)
 				:gsub(' ', '_') -- spaces to underscores as pagenames have underscores
 			return prefix
 		end)
-		filters = Array.filter(prefixes, Logic.isNotEmpty)
+		prefixes = Array.filter(prefixes, Logic.isNotEmpty)
 
 		return Logic.nilIfEmpty(prefixes)
 	end
