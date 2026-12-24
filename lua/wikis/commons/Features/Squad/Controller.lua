@@ -92,7 +92,7 @@ end
 ---@return VNode
 function SquadController.runAuto(players, squadStatus, squadType, customTitle, adjustLpdb)
 	-- Temporary until all wikis have enabled the new version of automated squads
-	if not Info.config.squads.standardizedAuto then
+	if Info.config.squads.useLegacySquadAuto then
 		players = Array.map(players, SquadParser.convertAutoParameters)
 	end
 	local squadData = SquadParser.createWrapperData(players, squadType, squadStatus, customTitle)

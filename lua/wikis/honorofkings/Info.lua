@@ -71,6 +71,7 @@ return {
 			hasPosition = true,
 			hasSpecialTeam = false,
 			allowManual = true,
+			useLegacySquadAuto = true,
 		},
 		match2 = {
 			status = 2,
