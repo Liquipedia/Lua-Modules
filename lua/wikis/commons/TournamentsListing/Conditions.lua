@@ -36,7 +36,14 @@ function TournamentsListingConditions.base(args)
 		:add{ConditionNode(ColumnName('startdate'), Comparator.neq, DateExt.defaultDate)}
 
 	if args.year then
-		conditions:add{ConditionNode(ColumnName('enddate_year'), Comparator.eq, args.year)}
+		local yearConditions = ConditionTree(BooleanOperator.any):add{
+			ConditionNode(ColumnName('enddate_year'), Comparator.eq, args.year),
+			ConditionTree(BooleanOperator.all):add{
+				ConditionNode(ColumnName('enddate_year'), Comparator.eq, DateExt.defaultYear),
+				ConditionNode(ColumnName('startdate_year'), Comparator.eq, args.year)
+			}
+		}
+		conditions:add{yearConditions}
 	else
 		if startDate then
 			conditions:add(ConditionNode(ColumnName('startdate'), Comparator.ge, startDate))

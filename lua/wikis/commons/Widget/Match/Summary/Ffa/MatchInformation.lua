@@ -45,7 +45,10 @@ end
 function MatchSummaryFfaMatchInformation._getCommentItem(comment)
 	if not comment then return end
 	return {
-		icon = IconWidget{iconName = 'comment'},
+		icon = IconWidget{
+			iconName = 'comment',
+			additionalClasses = {'fa-fw'},
+		},
 		content = Html.Span{children = comment},
 	}
 end
@@ -60,7 +63,11 @@ function MatchSummaryFfaMatchInformation._getCasterItem(rawCasters)
 
 	if #casters == 0 then return end
 	return {
-		icon = IconWidget{iconName = 'casters', size = '0.875rem', hover = 'Caster' .. (#casters > 1 and 's' or '')},
+		icon = IconWidget{
+			iconName = 'casters',
+			additionalClasses = {'fa-fw'},
+			hover = 'Caster' .. (#casters > 1 and 's' or ''),
+		},
 		content = Html.Span{children = Array.interleave(casters, ', ')}
 	}
 end
