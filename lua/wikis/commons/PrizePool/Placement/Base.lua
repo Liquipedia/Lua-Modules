@@ -16,13 +16,10 @@ local Variables = Lua.import('Module:Variables')
 
 local Opponent = Lua.import('Module:Opponent/Custom')
 
-local BASE_CURRENCY = 'USD'
-local LOCAL_CURRENCY_VARIABLE_POST_FIX = 'local'
-local PRIZE_TYPE_BASE_CURRENCY = 'BASE_CURRENCY'
-local PRIZE_TYPE_LOCAL_CURRENCY = 'LOCAL_CURRENCY'
-local PRIZE_TYPE_PLAYER_SHARE = 'PLAYER_SHARE'
-local PRIZE_TYPE_CLUB_SHARE = 'CLUB_SHARE'
-local PRIZE_TYPE_PERCENTAGE = 'PERCENT'
+local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
+local PrizeType = PrizePoolTypes.PrizeType
+
+local BASE_CURRENCY = PrizePoolTypes.BASE_CURRENCY
 local RAW_PLAYER_SHARE_KEY = 'playerShareInput'
 
 --- A BasePlacement is a set of opponents who all share the same final place/award in the tournament.
@@ -34,12 +31,6 @@ local RAW_PLAYER_SHARE_KEY = 'playerShareInput'
 --- @field count integer
 --- @field opponents BasePlacementOpponent[]
 local BasePlacement = Class.new(function(self, ...) self:init(...) end)
-
----@class BasePlacementOpponent
----@field opponentData standardOpponent
----@field prizeRewards table
----@field additionalData table?
----@field date osdate|osdateparam|string?
 
 --- @param args table Input information
 --- @param parent BasePrizePool The PrizePool this BasePlacement is part of
@@ -84,16 +75,16 @@ function BasePlacement:_readPrizeRewards(args)
 	end)
 
 	-- Special case for Base Currency, as it's not defined in the header.
-	local baseType = self.prizeTypes[PRIZE_TYPE_BASE_CURRENCY]
+	local baseType = self.prizeTypes[PrizeType.BASE_CURRENCY]
 	if baseType.row and args[baseType.row] then
 		self.hasBaseCurrency = true
-		rewards[PRIZE_TYPE_BASE_CURRENCY .. 1] = baseType.rowParse(self, args[baseType.row], args, 1)
+		rewards[PrizeType.BASE_CURRENCY .. 1] = baseType.rowParse(self, args[baseType.row], args, 1)
 	end
 
 	-- Raw player share is captured here (not as a prize) because the per-currency
 	-- PLAYER_SHARE / CLUB_SHARE prizes are added after placements are parsed. It is
 	-- entered in the pool's input currency and converted later in _setSharesFromPlayerShare.
-	local playerShareType = self.prizeTypes[PRIZE_TYPE_PLAYER_SHARE]
+	local playerShareType = self.prizeTypes[PrizeType.PLAYER_SHARE]
 	if self.parent.options.playerShare and args[playerShareType.row] then
 		rewards[RAW_PLAYER_SHARE_KEY] = playerShareType.rowParse(self, args[playerShareType.row], args, 1)
 	end
@@ -196,7 +187,7 @@ end
 ---@param prizeTypes table
 function BasePlacement:_setBaseFromRewards(prizesToUse, prizeTypes)
 	Array.forEach(self.opponents, function(opponent)
-		if opponent.prizeRewards[PRIZE_TYPE_BASE_CURRENCY .. 1] or self.prizeRewards[PRIZE_TYPE_BASE_CURRENCY .. 1] then
+		if opponent.prizeRewards[PrizeType.BASE_CURRENCY .. 1] or self.prizeRewards[PrizeType.BASE_CURRENCY .. 1] then
 			return
 		end
 
@@ -217,7 +208,7 @@ function BasePlacement:_setBaseFromRewards(prizesToUse, prizeTypes)
 			self.parent.usedAutoConvertedCurrency = true
 		end)
 
-		opponent.prizeRewards[PRIZE_TYPE_BASE_CURRENCY .. 1] = baseReward
+		opponent.prizeRewards[PrizeType.BASE_CURRENCY .. 1] = baseReward
 	end)
 end
 
@@ -244,15 +235,15 @@ function BasePlacement:_setSharesFromPlayerShare(plan, inputCode, localData)
 			if entry.code == inputCode then
 				player = raw
 			elseif entry.code == BASE_CURRENCY and localData then
-				player = self.prizeTypes[PRIZE_TYPE_LOCAL_CURRENCY].convertToBaseCurrency(
+				player = self.prizeTypes[PrizeType.LOCAL_CURRENCY].convertToBaseCurrency(
 					localData, raw, opponent.date, self.parent.options.currencyRatePerOpponent)
 			end
 			if not player then
 				return
 			end
 
-			opponent.prizeRewards[PRIZE_TYPE_PLAYER_SHARE .. entry.shareIndex] = player
-			opponent.prizeRewards[PRIZE_TYPE_CLUB_SHARE .. entry.shareIndex] = total - player
+			opponent.prizeRewards[PrizeType.PLAYER_SHARE .. entry.shareIndex] = player
+			opponent.prizeRewards[PrizeType.CLUB_SHARE .. entry.shareIndex] = total - player
 		end)
 	end)
 end
@@ -262,19 +253,19 @@ end
 function BasePlacement:_calculateFromPercentage(prizeTypes, hasLocalCurrency)
 	local prizePoolVariable = self.parent.options.prizePoolVariable
 	local baseMoney = tonumber(Variables.varDefault(prizePoolVariable ..
-		(hasLocalCurrency and LOCAL_CURRENCY_VARIABLE_POST_FIX or BASE_CURRENCY:lower())
+		(hasLocalCurrency and PrizePoolTypes.LOCAL_CURRENCY_VARIABLE_SUFFIX or BASE_CURRENCY:lower())
 	)) or 0
 
 	Array.forEach(self.opponents, function(opponent)
-		if opponent.prizeRewards[PRIZE_TYPE_BASE_CURRENCY .. 1] or self.prizeRewards[PRIZE_TYPE_BASE_CURRENCY .. 1]
-			or opponent.prizeRewards[PRIZE_TYPE_LOCAL_CURRENCY .. 1] or self.prizeRewards[PRIZE_TYPE_LOCAL_CURRENCY .. 1]
-			or (opponent.prizeRewards[PRIZE_TYPE_PERCENTAGE .. 1] or self.prizeRewards[PRIZE_TYPE_PERCENTAGE .. 1] or 0) == 0
+		if opponent.prizeRewards[PrizeType.BASE_CURRENCY .. 1] or self.prizeRewards[PrizeType.BASE_CURRENCY .. 1]
+			or opponent.prizeRewards[PrizeType.LOCAL_CURRENCY .. 1] or self.prizeRewards[PrizeType.LOCAL_CURRENCY .. 1]
+			or (opponent.prizeRewards[PrizeType.PERCENTAGE .. 1] or self.prizeRewards[PrizeType.PERCENTAGE .. 1] or 0) == 0
 		then
 			return
 		end
 
-		local percentage = opponent.prizeRewards[PRIZE_TYPE_PERCENTAGE .. 1] or self.prizeRewards[PRIZE_TYPE_PERCENTAGE .. 1]
-		opponent.prizeRewards[(hasLocalCurrency and PRIZE_TYPE_LOCAL_CURRENCY or PRIZE_TYPE_BASE_CURRENCY) .. 1]
+		local percentage = opponent.prizeRewards[PrizeType.PERCENTAGE .. 1] or self.prizeRewards[PrizeType.PERCENTAGE .. 1]
+		opponent.prizeRewards[(hasLocalCurrency and PrizeType.LOCAL_CURRENCY or PrizeType.BASE_CURRENCY) .. 1]
 			= baseMoney * percentage / 100
 	end)
 end

@@ -69,6 +69,16 @@ function MatchFunctions.getBestOf(bestofInput)
 	return bestOf or DEFAULT_BESTOF
 end
 
+---@param match table
+---@param games table
+---@param opponents MGIParsedOpponent[]
+---@return table
+function MatchFunctions.getExtraData(match, games, opponents)
+    return {
+        location = match.location,
+    }
+end
+
 --
 -- map related functions
 --

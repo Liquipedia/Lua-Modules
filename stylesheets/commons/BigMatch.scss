@@ -209,7 +209,12 @@ span.slash {
 		background-color: var( --clr-secondary-16 );
 	}
 
-	> img {
+	> span:has( > span ),
+	> span > span {
+		display: contents;
+	}
+
+	img {
 		margin-left: 0.75rem;
 		max-height: 2.5rem;
 		width: auto;
@@ -515,7 +520,6 @@ span.slash {
 		position: absolute;
 		inset: auto 0 0 auto;
 		border-radius: 0.25rem;
-		background-color: var( --on-background );
 		overflow: hidden;
 		display: flex;
 
@@ -543,7 +547,12 @@ span.slash {
 			}
 		}
 
-		> img {
+		> span:has( > span ),
+		> span > span {
+			display: contents;
+		}
+
+		img {
 			width: 100%;
 			height: auto;
 		}
@@ -636,9 +645,14 @@ span.slash {
 				height: 100%;
 				width: 100%;
 
+				// Legacy media DOM: remove once $wgParserEnableLegacyMediaDOM is off on all wikis
 				&[ title="Empty" ] {
 					opacity: 0;
 				}
+			}
+
+			span[ title="Empty" ] > img {
+				opacity: 0;
 			}
 		}
 
@@ -931,7 +945,12 @@ span.slash {
 			height: 1rem;
 		}
 
-		> img {
+		> span:has( > span ),
+		> span > span {
+			display: contents;
+		}
+
+		img {
 			max-width: 100%;
 			height: auto;
 		}

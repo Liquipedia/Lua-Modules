@@ -28,7 +28,8 @@ $button-error-color--dark: var( --clr-semantic-negative-80 );
 $button-new-primary-color--light: var( --clr-wiki-theme-40 );
 $button-new-primary-color--dark: var( --clr-wiki-theme-30 );
 
-:root {
+// On body: Lighthouse sets the wiki palette shades there
+body {
 	--button-background-color: #{$button-background-color--light};
 	--button-background-color-hover: #{$button-background-color-hover--light};
 	--button-background-color-focus: #{$button-background-color-focus--light};
@@ -42,7 +43,7 @@ $button-new-primary-color--dark: var( --clr-wiki-theme-30 );
 	--button-new-primary-color: #{$button-new-primary-color--light};
 }
 
-.theme--dark {
+.theme--dark body {
 	--button-background-color: #{$button-background-color--dark};
 	--button-background-color-hover: #{$button-background-color-hover--dark};
 	--button-background-color-focus: #{$button-background-color-focus--dark};

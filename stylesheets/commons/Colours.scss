@@ -144,7 +144,6 @@ $clr-on-silver--dark: #bfd5d9;
 	--clr-border: #{$clr-border--light};
 	--clr-on-gold: #{$clr-on-gold--light};
 	--clr-on-silver: #{$clr-on-silver--light};
-	--clr-wiki-primary-container: var( --clr-wiki-theme-90 );
 }
 
 .theme--dark {
@@ -179,7 +178,6 @@ $clr-on-silver--dark: #bfd5d9;
 	--clr-border: #{$clr-border--dark};
 	--clr-on-gold: #{$clr-on-gold--dark};
 	--clr-on-silver: #{$clr-on-silver--dark};
-	--clr-wiki-primary-container: lch( from var( --clr-wiki-theme-40 ) 30 c h );
 }
 
 /* GRAY */
@@ -825,9 +823,7 @@ ul.nav-tabs li.game-wiiu,
 }
 
 /* WIKI COLOURS */
-.wiki-color,
-.wiki-color-light,
-.wiki-color-dark {
+.wiki-color {
 	color: var( --clr-wiki-theme-10 );
 
 	.theme--dark & {
@@ -835,10 +831,12 @@ ul.nav-tabs li.game-wiiu,
 	}
 }
 
-.wiki-backgroundcolor,
-.wiki-backgroundcolor-light,
-.wiki-backgroundcolor-dark {
-	background-color: var( --clr-wiki-primary-container );
+.wiki-backgroundcolor {
+	background-color: var( --clr-wiki-primary-container, var( --clr-wiki-theme-90 ) );
+
+	.theme--dark & {
+		background-color: var( --clr-wiki-primary-container, lch( from var( --clr-wiki-theme-40 ) 30 c h ) );
+	}
 }
 
 /* BORDER COLOURS */

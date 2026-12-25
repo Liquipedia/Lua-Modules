@@ -22,12 +22,8 @@ MainPageLayoutUtil.BoxId = {
 	THIS_DAY = 1510,
 	HEADLINES = 1511,
 	SPECIAL_EVENTS = 1516,
+	RANKINGS = 1520,
 }
-
--- for a match ticker filtered independently of the tournaments ticker
-MainPageLayoutUtil.MATCH_TICKER_FILTER_GROUP_PREFIX = 'matchticker'
--- for a tournaments ticker with its own filter popover
-MainPageLayoutUtil.TOURNAMENTS_TICKER_FILTER_GROUP_PREFIX = 'tournamentsticker'
 
 ---@return string
 function MainPageLayoutUtil.getYearlyTransferPage()

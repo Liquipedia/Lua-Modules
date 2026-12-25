@@ -17,6 +17,7 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local defaultProps = {
 	heading = 'Tournaments',
+	filterGroupPrefix = 'tournamentsticker',
 }
 
 ---@class MainPageTournamentsTickerProps: TournamentsTickerWidgetProps
@@ -29,10 +30,7 @@ local function MainPageTournamentsTicker(props)
 		classes = {'tournaments-ticker-panel'},
 		boxId = MainPageLayoutUtil.BoxId.TOURNAMENTS_TICKER,
 		padding = false,
-		heading = WidgetUtil.collect(
-			props.heading,
-			props.filterGroupPrefix and FilterButtonsPopover{filterGroupPrefix = props.filterGroupPrefix} or nil
-		),
+		heading = WidgetUtil.collect(props.heading, FilterButtonsPopover{filterGroupPrefix = props.filterGroupPrefix}),
 		-- Clicks and key presses inside the popover must not collapse the panel
 		headingAttributes = {['data-collapsible-exclude'] = 'a, button, [data-filter-popover]'},
 		children = TournamentsTicker(props),

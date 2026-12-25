@@ -32,6 +32,10 @@ local GRAPH_VIEW_POINTS = 'points'
 local GRAPH_COLOR_RANK = '#EE6666'
 local GRAPH_COLOR_POINTS = '#2F80ED'
 
+local DEFAULT_DATA_PROVIDER_LOGOS = {
+	extension = 'SAP_logo.svg',
+}
+
 local defaultProps = {
 	teamLimit = 20,
 }
@@ -134,15 +138,17 @@ local function makeTeamChart(teamData, defaultMaxY, graphView, getAxisBounds)
 end
 
 ---@param props {teamLimit: integer?, showGraph: boolean?, isSmallerVersion: boolean?, storageType: string?,
----getRankings: RatingsDisplayGetRankings?}
+---dataPage: string?, getRankings: RatingsDisplayGetRankings?, dataProviderLogo: string?}
 ---@return VNode
 local function RatingsList(props)
 	local teamLimit = tonumber(props.teamLimit) or defaultProps.teamLimit
 	local showGraph = Logic.readBool(props.showGraph)
 	local isSmallerVersion = Logic.readBool(props.isSmallerVersion)
+	local dataProviderLogo = props.dataProviderLogo or DEFAULT_DATA_PROVIDER_LOGOS[props.storageType]
 
 	local getRankings = RatingsStorageFactory.createGetRankings {
 		storageType = props.storageType,
+		dataPage = props.dataPage,
 		getRankings = props.getRankings,
 	}
 	local teams = getRankings(teamLimit)
@@ -161,21 +167,21 @@ local function RatingsList(props)
 	}
 
 	local title = Html.Div {
-		children = {
+		children = WidgetUtil.collect(
 			Html.Div {
 				children = {
 					Html.Span { children = 'Last updated: ' .. formattedDate }
 				},
 				classes = { 'ranking-table__top-row-text' }
 			},
-			Html.Div {
+			dataProviderLogo and Html.Div {
 				children = {
 					Html.Span { children = 'Data provided by ' },
-					IconImage { imageLight = 'SAP_logo.svg', size = '90px' }
+					IconImage { imageLight = dataProviderLogo, size = '90px' }
 				},
 				classes = { 'ranking-table__top-row-logo-container' }
-			}
-		},
+			} or nil
+		),
 		classes = { 'ranking-table__top-row' },
 	}
 
