@@ -79,7 +79,7 @@ function MapStatisticsApi._getTournaments(args)
 			return
 		end
 		local tournaments = mw.ext.LiquipediaDB.lpdb('tournament', {
-			conditions = tostring(ConditionNode(ColumnName('seriespage'), Comparator.eq, Page.pagifyLink(series))),
+			conditions = tostring(ConditionNode(ColumnName('seriespage'), Comparator.eq, Page.pageifyLink(series))),
 			query = 'pagename',
 			limit = 5000
 		})

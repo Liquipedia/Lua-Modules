@@ -10,6 +10,7 @@ local Lua = require('Module:Lua')
 local Arguments = Lua.import('Module:Arguments')
 local Array = Lua.import('Module:Array')
 local DateExt = Lua.import('Module:Date/Ext')
+local Logic = Lua.import('Module:Logic')
 local Opponent = Lua.import('Module:Opponent/Custom')
 local OpponentDisplay = Lua.import('Module:OpponentDisplay/Custom')
 local Page = Lua.import('Module:Page')
@@ -85,8 +86,8 @@ function MainPageSeasonEvents._fetchTournamentData(args, pageName)
 	local tournament = Tournament.getTournament(pageName) or {}
 	-- fallbacks and overwrites
 	tournament.displayName = args.displayname or tournament.displayName
-	tournament.icon = tournament.icon or args.icon or DEFAULT_ICON
-	tournament.iconDark = tournament.iconDark or args.icondark
+	tournament.icon = Logic.emptyOr(tournament.icon, args.icon, DEFAULT_ICON)
+	tournament.iconDark = Logic.emptyOr(tournament.iconDark, args.icondark)
 
 	return tournament
 end
