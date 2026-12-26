@@ -150,7 +150,7 @@ end
 ---@field isAward boolean?
 ---@field columns PrizePoolTableColumn[]
 ---@field placements PrizePoolTablePlacement[]
----@field collapseAfter integer? number of rows shown above the collapse toggle
+---@field collapseAfter integer? number of row groups (placements) shown above the collapse toggle
 ---@field collapseText {opentext: string, closetext: string}?
 
 ---@param props PrizePoolTableProps

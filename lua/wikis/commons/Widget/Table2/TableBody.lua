@@ -25,8 +25,8 @@ local function Table2Body(props, context)
 		value = 'body',
 		children = {Context.Provider{
 			def = Table2Contexts.CollapseCounter,
-			-- Fresh per body and render, the rows count themselves as they render
-			value = collapseAfter and {collapseAfter = collapseAfter, rows = 0} or nil,
+			-- Fresh per body and render, the rows count their groups as they render
+			value = collapseAfter and {collapseAfter = collapseAfter, groups = 0, groupRowsLeft = 0} or nil,
 			children = props.children or {},
 		}},
 	}
