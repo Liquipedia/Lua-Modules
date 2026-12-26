@@ -108,6 +108,8 @@ local function row(matchUps, mapData)
 	end
 
 	return TableWidgets.Row{
+		-- sortbottom keeps the total below the sorted rows
+		classes = mapData.map == 'total' and {'sortbottom'} or nil,
 		children = WidgetUtil.collect(
 			TableWidgets.Cell{
 				children = makeMapCell()

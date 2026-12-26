@@ -1147,7 +1147,11 @@ function StatisticsPortal._earningsTableRow(args, placements, earnings, opponent
 			TableWidgets.Cell{children = placements['2'] or '0'},
 			TableWidgets.Cell{children = placements['3'] or '0'},
 			Logic.readBool(args.displayShowMatches) and TableWidgets.Cell{children = placements.showWins or 0} or nil,
-			TableWidgets.Cell{align = 'right', children = Currency.display(US_DOLLAR, earnings, CURRENCY_FORMAT_OPTIONS)}
+			TableWidgets.Cell{
+				align = 'right',
+				attributes = {['data-sort-value'] = earnings},
+				children = Currency.display(US_DOLLAR, earnings, CURRENCY_FORMAT_OPTIONS),
+			}
 		)
 	}
 end
