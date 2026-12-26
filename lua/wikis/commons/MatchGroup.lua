@@ -84,7 +84,7 @@ end
 --- Sets up a MatchPage, which is a single match displayed on a standalone page. Also known as Standalone and BigMatch.
 --- The match is saved to LPDB, but does not contain complete information. The tournament page is the primary source.
 ---@param args table
----@return Html
+---@return Renderable
 function MatchGroup.MatchPage(args)
 	local function getBracketIdFromPage()
 		local title = mw.title.getCurrentTitle().text
@@ -116,7 +116,7 @@ end
 
 -- Displays a matchlist or bracket specified by ID.
 ---@param args table
----@return Html
+---@return Renderable
 function MatchGroup.MatchGroupById(args)
 	local bracketId = args.id or args[1]
 	assert(bracketId, 'Missing bracket ID')
@@ -125,6 +125,7 @@ function MatchGroup.MatchGroupById(args)
 		bracketId = ShortenBracket.adjustMatchesAndBracketId{
 			bracketId = bracketId,
 			shortTemplate = args.shortTemplate,
+			hideMatches = args.hideMatches,
 		}
 	end
 
@@ -169,7 +170,7 @@ end
 
 -- Displays a singleMatch specified by a bracket ID and matchID.
 ---@param args table
----@return Html
+---@return Renderable
 function MatchGroup.MatchByMatchId(args)
 	local bracketId = args.id
 	local matchId = args.matchid
@@ -196,7 +197,7 @@ end
 
 -- Displays a single game specified by a bracket ID, match ID and game Index.
 ---@param args table
----@return Html
+---@return Renderable
 function MatchGroup.GameByMatchIdAndGameIndex(args)
 	local bracketId = args.id
 	local matchId = args.matchid
@@ -242,7 +243,7 @@ end
 
 -- Entry point of Template:MatchPage
 ---@param frame Frame
----@return Html
+---@return Renderable
 function MatchGroup.TemplateMatchPage(frame)
 	local args = Arguments.getArgs(frame)
 	return MatchGroup.MatchPage(args)
@@ -250,7 +251,7 @@ end
 
 -- Entry point of Template:ShowSingleMatch
 ---@param frame Frame
----@return Html
+---@return Renderable
 function MatchGroup.TemplateShowSingleMatch(frame)
 	local args = Arguments.getArgs(frame)
 	return MatchGroup.MatchByMatchId(args)
@@ -258,7 +259,7 @@ end
 
 -- Entry point of Template:ShowSingleGame
 ---@param frame Frame
----@return Html
+---@return Renderable
 function MatchGroup.TemplateShowSingleGame(frame)
 	local args = Arguments.getArgs(frame)
 	return MatchGroup.GameByMatchIdAndGameIndex(args)
@@ -266,7 +267,7 @@ end
 
 -- Entry point of Template:ShowBracket, Template:DisplayMatchGroup
 ---@param frame Frame
----@return Html
+---@return Renderable
 function MatchGroup.TemplateShowBracket(frame)
 	local args = Arguments.getArgs(frame)
 	return MatchGroup.MatchGroupById(args)
