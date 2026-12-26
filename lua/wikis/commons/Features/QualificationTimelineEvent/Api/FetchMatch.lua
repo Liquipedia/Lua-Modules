@@ -16,7 +16,7 @@ local FetchMatch = {}
 ---@return MatchGroupUtilMatch
 function FetchMatch.run(bracketId, matchId)
 	local fullMatchId = bracketId .. '_' .. MatchGroupUtil.matchIdFromKey(matchId)
-	local match = MatchGroupUtil.fetchMatchForBracketDisplay(bracketId, fullMatchId)
+	local match = MatchGroupUtil.fetchMatchWithBracketReset(bracketId, fullMatchId)
 	assert(match, 'Match bracketId=' .. bracketId .. ' matchId=' .. matchId .. ' not found')
 	return match
 end
