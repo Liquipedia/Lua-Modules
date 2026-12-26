@@ -16,6 +16,7 @@ local VodLink = Lua.import('Module:VodLink')
 local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 
 local Html = Lua.import('Module:Widget/Html')
+local MatchGroupUtil = Lua.import('Module:MatchGroup/Util/Custom')
 local MatchSummary = Lua.import('Module:MatchSummary/Base')
 local MatchSummaryWidgets = Lua.import('Module:Widget/Match/Summary/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
@@ -38,11 +39,7 @@ function CustomMatchSummary.getByMatchId(args)
 	return MatchSummary.defaultGetByMatchId(CustomMatchSummary, args)
 end
 
----@param game MatchGroupUtilGame
----@return boolean
-function CustomMatchSummary.gameFilter(game)
-	return Logic.isNotEmpty(game.map)
-end
+CustomMatchSummary.gameFilter = MatchGroupUtil.gameIsFilled
 
 ---@param match MatchGroupUtilMatch
 ---@return Renderable[]

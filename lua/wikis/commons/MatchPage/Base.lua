@@ -165,7 +165,7 @@ end
 ---Tests whether this match page is a Bo1
 ---@return boolean
 function BaseMatchPage:isBestOfOne()
-	return #self.matchData.games == 1
+	return #self.games == 1
 end
 
 ---@protected
