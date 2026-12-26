@@ -14,7 +14,8 @@ function allwikis(name, funcToRun, wikiArgs) error('SOMETHING WENT WRONG') end
 --- @param actual string
 --- @param extraHTML string?
 --- @param viewportWidth integer?
-function GoldenTest(testname, actual, extraHTML, viewportWidth) error('SOMETHING WENT WRONG') end
+--- @param lighthouseOnly boolean? # Render without the LakesideView body class, for styles limited to Lighthouse
+function GoldenTest(testname, actual, extraHTML, viewportWidth, lighthouseOnly) error('SOMETHING WENT WRONG') end
 
 return function(busted, helper, options)
 	-- Copy from commons/lua.lua
@@ -147,7 +148,7 @@ return function(busted, helper, options)
 		return text
 	end
 
-	local function GoldenTest(testName, actual, extraHTML, viewportWidth)
+	local function GoldenTest(testName, actual, extraHTML, viewportWidth, lighthouseOnly)
 		-- Currently we're only running snapshots tests while updating them too
 		if os.getenv('UPDATE_SNAPSHOTS') ~= 'true' then
 			return
@@ -158,6 +159,9 @@ return function(busted, helper, options)
 
 		local template = readFile('spec/helpers/template.html')
 		assert(template, 'Could not read template.html')
+		if lighthouseOnly then
+			template = template:gsub(' skin%-lakesideview', '')
+		end
 
 		local placeholder = '<!--CONTENT_HERE-->'
 		-- Using this over gsub. Reason is is that we need a plain replace, not pattern replace.

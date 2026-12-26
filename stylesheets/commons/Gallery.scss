@@ -1,0 +1,194 @@
+/*******************************************************************************
+Template(s): <gallery> tag and Module:Gallery
+*******************************************************************************/
+// MediaWiki sets item, thumb and caption widths inline and budgets the space
+// around each item: 8px for traditional (perrow= max-width) and 4px for nolines,
+// so item margins must stay within it. Gallery.js reads packed item margins.
+// LakesideView has its own gallery styles. Its CSS is also loaded in the snapshots, so
+// selectors name their elements to win over it there.
+body:not( .skin-lakesideview ) ul.gallery {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	margin: 0.5rem 0;
+	padding: 0;
+	list-style: none;
+
+	&.center,
+	&.mw-gallery-packed,
+	&.mw-gallery-packed-hover,
+	&.mw-gallery-packed-overlay {
+		justify-content: center;
+	}
+
+	li.gallerycaption {
+		flex-basis: 100%;
+		margin: 0;
+		padding-bottom: 0.25rem;
+		font-weight: bold;
+		text-align: center;
+		overflow-wrap: anywhere;
+	}
+
+	li.gallerybox {
+		box-sizing: border-box;
+		max-width: 100%;
+		margin: 0 4px 8px;
+		padding: 0;
+		border: 0;
+		background: none;
+		list-style: none;
+
+		> div {
+			max-width: 100%;
+		}
+
+		div.thumb {
+			box-sizing: border-box;
+			max-width: 100%;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			background: none;
+			text-align: center;
+
+			> * {
+				max-width: 100%;
+			}
+
+			img,
+			video {
+				display: block;
+				max-width: 100%;
+				height: auto;
+				margin: 0 auto;
+				padding: 0;
+				border: 0;
+			}
+
+			.embedvideo {
+				display: block;
+				margin-right: auto;
+				margin-left: auto;
+			}
+		}
+
+		div.gallerytext {
+			padding: 0.375rem 0.125rem;
+			font-size: 0.875rem;
+			line-height: 1.4;
+			overflow: hidden;
+			overflow-wrap: anywhere;
+		}
+	}
+
+	.galleryfilename {
+		display: block;
+	}
+
+	.galleryfilename-truncate {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	// Slideshow renders as traditional where its script does not run
+	&.mw-gallery-traditional,
+	&.mw-gallery-slideshow {
+		li.gallerybox div.thumb {
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			background-color: var( --clr-surface );
+			border-top: 0.125rem solid var( --clr-wiki-theme-40 );
+			border-bottom: 0.125rem solid var( --clr-wiki-theme-40 );
+
+			.theme--dark & {
+				border-color: var( --clr-wiki-theme-80 );
+			}
+		}
+	}
+
+	&.mw-gallery-nolines {
+		li.gallerybox {
+			margin: 0 2px 8px;
+		}
+
+		li.gallerybox div.gallerytext {
+			text-align: center;
+		}
+	}
+
+	&.mw-gallery-packed,
+	&.mw-gallery-packed-hover,
+	&.mw-gallery-packed-overlay {
+		li.gallerybox {
+			position: relative;
+			margin: 0 1px 4px;
+		}
+	}
+
+	&.mw-gallery-packed li.gallerybox div.gallerytext {
+		text-align: center;
+	}
+
+	// MediaWiki sets the caption's width to its image's minus the 20px of padding. Packed
+	// items are 2px wider than their image, so the limit keeps the caption on it when it shrinks.
+	&.mw-gallery-packed-hover,
+	&.mw-gallery-packed-overlay {
+		li.gallerybox div.gallerytextwrapper {
+			position: absolute;
+			bottom: 0;
+			left: 0;
+			box-sizing: content-box;
+			max-width: calc( 100% - 22px );
+			max-height: calc( 100% - 0.5rem );
+			height: auto;
+			margin: 0;
+			padding: 0.25rem 10px;
+			overflow: hidden auto;
+			background-color: rgba( 0, 0, 0, 0.65 );
+			color: #ffffff;
+			font-weight: bold;
+			opacity: 1;
+
+			a {
+				color: inherit;
+			}
+		}
+
+		li.gallerybox div.gallerytext {
+			padding: 0;
+		}
+
+		// One line until hovered or focused; touch screens always show the whole caption
+		@media ( hover: hover ) {
+			li.gallerybox:not( :hover, :focus-within ) div.gallerytext {
+				white-space: nowrap;
+				text-overflow: ellipsis;
+			}
+		}
+	}
+
+	&.mw-gallery-packed-hover {
+		@media ( hover: hover ) {
+			li.gallerybox div.gallerytextwrapper {
+				visibility: hidden;
+				opacity: 0;
+
+				@media ( prefers-reduced-motion: no-preference ) {
+					transition: opacity 0.15s ease-in-out, visibility 0.15s;
+				}
+			}
+
+			li.gallerybox:hover,
+			li.gallerybox:focus-within {
+				div.gallerytextwrapper {
+					visibility: visible;
+					opacity: 1;
+				}
+			}
+		}
+	}
+}
