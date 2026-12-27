@@ -10,11 +10,42 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local Logic = Lua.import('Module:Logic')
 local Opponent = Lua.import('Module:Opponent/Custom')
+local Set = Lua.import('Module:Set')
 
-local Record = Lua.import('Module:Features/MapVetoStats/Lib/Record')
 local Types = Lua.import('Module:Features/MapVetoStats/Types')
 
 local ParseVeto = {}
+
+---@return MapVetoStatsRecord
+local function newRecord()
+	return {wins = 0, draws = 0, losses = 0}
+end
+
+---@param record MapVetoStatsRecord
+---@return integer
+local function gamesPlayed(record)
+	return record.wins + record.draws + record.losses
+end
+
+---@param record MapVetoStatsRecord
+---@return number # between 0 and 1, 0 when no game was played
+local function winRate(record)
+	local games = gamesPlayed(record)
+	if games == 0 then
+		return 0
+	end
+	return record.wins / games
+end
+
+--- W-D-L when there are draws, W-L otherwise.
+---@param record MapVetoStatsRecord
+---@return string
+local function formatRecord(record)
+	if record.draws > 0 then
+		return record.wins .. '-' .. record.draws .. '-' .. record.losses
+	end
+	return record.wins .. '-' .. record.losses
+end
 
 --- Builds the map stats of every opponent from the matches that have a map veto.
 ---@param matches table[]
@@ -87,10 +118,10 @@ end
 local function getMap(entry, map)
 	if not entry.maps[map] then
 		entry.maps[map] = {
-			total = Record.new(),
-			ownPick = Record.new(),
-			opponentPick = Record.new(),
-			decider = Record.new(),
+			total = newRecord(),
+			ownPick = newRecord(),
+			opponentPick = newRecord(),
+			decider = newRecord(),
 		}
 	end
 	return entry.maps[map]
@@ -123,6 +154,81 @@ function ParseVeto._addGames(entry, games, opponentIndex, pickedBy)
 			mapStats[pickType][result] = mapStats[pickType][result] + 1
 		end
 	end)
+end
+
+--- Data for one cell, or nil when the opponent did not play the map.
+---@param mapStats MapVetoStatsMap?
+---@return MapVetoStatsCellData?
+local function buildCell(mapStats)
+	if not mapStats or gamesPlayed(mapStats.total) == 0 then
+		return nil
+	end
+	local total = mapStats.total
+	local splitTypes = Array.filter(Types.PICK_TYPES, function(pickType)
+		return gamesPlayed(mapStats[pickType.key]) > 0
+	end)
+	return {
+		record = formatRecord(total),
+		wins = total.wins,
+		losses = total.losses,
+		gamesPlayed = gamesPlayed(total),
+		winRate = winRate(total),
+		splits = Array.map(splitTypes, function(pickType)
+			return {
+				short = pickType.short,
+				long = pickType.long,
+				record = formatRecord(mapStats[pickType.key]),
+				isDecider = pickType.key == 'decider',
+			}
+		end),
+	}
+end
+
+--- Sorts the opponents (most wins, then fewest losses, then name)
+--- and lists every map at least one opponent played, in alphabetical order.
+---@param opponents MapVetoStatsOpponent[]
+---@return MapVetoStatsTableData
+function ParseVeto.buildTable(opponents)
+	local maps = Set()
+	local sortKeys = {}
+	Array.forEach(opponents, function(entry)
+		local total = newRecord()
+		for map, mapStats in pairs(entry.maps) do
+			total.wins = total.wins + mapStats.total.wins
+			total.draws = total.draws + mapStats.total.draws
+			total.losses = total.losses + mapStats.total.losses
+			if gamesPlayed(mapStats.total) > 0 then
+				maps:add(map)
+			end
+		end
+		sortKeys[entry] = {total = total, name = Opponent.toName(entry.opponent)}
+	end)
+
+	local entries = Array.copy(opponents)
+	table.sort(entries, function(a, b)
+		local keyA, keyB = sortKeys[a], sortKeys[b]
+		if keyA.total.wins ~= keyB.total.wins then
+			return keyA.total.wins > keyB.total.wins
+		end
+		if keyA.total.losses ~= keyB.total.losses then
+			return keyA.total.losses < keyB.total.losses
+		end
+		return keyA.name < keyB.name
+	end)
+
+	local sortedMaps = maps:toArray()
+	table.sort(sortedMaps)
+
+	return {
+		maps = sortedMaps,
+		rows = Array.map(entries, function(entry)
+			local cells = {}
+			for map, mapStats in pairs(entry.maps) do
+				cells[map] = buildCell(mapStats)
+			end
+			return {opponent = entry.opponent, cells = cells}
+		end),
+	}
 end
 
 return ParseVeto
