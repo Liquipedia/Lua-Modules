@@ -8,73 +8,79 @@
 local Lua = require('Module:Lua')
 
 local Array = Lua.import('Module:Array')
-local Opponent = Lua.import('Module:Opponent/Custom')
+local Logic = Lua.import('Module:Logic')
+local MathUtil = Lua.import('Module:MathUtil')
 local OpponentDisplay = Lua.import('Module:OpponentDisplay/Custom')
-local Set = Lua.import('Module:Set')
 
 local Component = Lua.import('Module:Widget/Component')
+local Html = Lua.import('Module:Widget/Html')
 local Link = Lua.import('Module:Widget/Basic/Link')
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
-local MapVetoStatsCell = Lua.import('Module:Features/MapVetoStats/Components/Cell')
-local Record = Lua.import('Module:Features/MapVetoStats/Lib/Record')
+local DASH = '–'
 
----@param entry MapVetoStatsOpponent
----@return MapVetoStatsRecord
-local function totalRecord(entry)
-	local total = Record.new()
-	for _, mapStats in pairs(entry.maps) do
-		total.wins = total.wins + mapStats.total.wins
-		total.draws = total.draws + mapStats.total.draws
-		total.losses = total.losses + mapStats.total.losses
+---@param parts string[]
+---@return Renderable?
+local function smallLine(parts)
+	if Logic.isEmpty(parts) then
+		return nil
 	end
-	return total
+	return Html.Div{
+		css = {['font-size'] = '75%', opacity = '0.85'},
+		children = table.concat(parts, ' · '),
+	}
 end
 
---- Every map at least one opponent played, in alphabetical order.
----@param opponents MapVetoStatsOpponent[]
----@return string[]
-local function playedMaps(opponents)
-	local maps = Set()
-	for _, entry in ipairs(opponents) do
-		for map, mapStats in pairs(entry.maps) do
-			if Record.gamesPlayed(mapStats.total) > 0 then
-				maps:add(map)
-			end
-		end
+--- One cell: wins-losses and win rate on a map, then the own / opponent / decider split.
+--- Returns the Table2 cell directly, so the row applies the column settings to it.
+---@param cell MapVetoStatsCellData?
+---@return Renderable
+local function mapCell(cell)
+	if not cell then
+		return TableWidgets.Cell{
+			attributes = {['data-sort-value'] = -1},
+			children = Html.Span{css = {opacity = '0.4'}, children = DASH},
+		}
 	end
-	local sortedMaps = maps:toArray()
-	table.sort(sortedMaps)
-	return sortedMaps
+
+	local percentage = MathUtil.formatPercentage(cell.winRate)
+
+	-- own / opp on one line, the decider on its own line below
+	local pickSplit, deciderSplit = {}, {}
+	Array.forEach(cell.splits, function(split)
+		table.insert(split.isDecider and deciderSplit or pickSplit, split.short .. ' ' .. split.record)
+	end)
+	local tooltip = Array.map(cell.splits, function(split)
+		return split.record .. ' ' .. split.long
+	end)
+
+	return TableWidgets.Cell{
+		classes = {cell.wins > cell.losses and 'bg-win' or cell.wins < cell.losses and 'bg-down' or 'bg-draw'},
+		attributes = {
+			['data-sort-value'] = cell.winRate * 1000 + cell.gamesPlayed,
+			title = cell.record .. ' (' .. percentage .. '): ' .. table.concat(tooltip, ', '),
+		},
+		children = WidgetUtil.collect(
+			Html.Div{children = {
+				Html.B{children = cell.record},
+				Html.Span{css = {['font-size'] = '85%', opacity = '0.8'}, children = ' (' .. percentage .. ')'},
+			}},
+			smallLine(pickSplit),
+			smallLine(deciderSplit)
+		),
+	}
 end
 
 --- One row per opponent, one column per map.
----@param props {opponents: MapVetoStatsOpponent[]}
+---@param props MapVetoStatsTableData
 ---@return Renderable
 local MapVetoStatsTable = function(props)
-	local sortKeys = {}
-	Array.forEach(props.opponents, function(entry)
-		sortKeys[entry] = {total = totalRecord(entry), name = Opponent.toName(entry.opponent)}
-	end)
-	local entries = Array.copy(props.opponents)
-	table.sort(entries, function(a, b)
-		local keyA, keyB = sortKeys[a], sortKeys[b]
-		if keyA.total.wins ~= keyB.total.wins then
-			return keyA.total.wins > keyB.total.wins
-		end
-		if keyA.total.losses ~= keyB.total.losses then
-			return keyA.total.losses < keyB.total.losses
-		end
-		return keyA.name < keyB.name
-	end)
-	local maps = playedMaps(props.opponents)
-
 	return TableWidgets.Table{
 		sortable = true,
 		columns = WidgetUtil.collect(
 			{align = 'left'},
-			Array.map(maps, function()
+			Array.map(props.maps, function()
 				return {align = 'center'}
 			end)
 		),
@@ -82,16 +88,16 @@ local MapVetoStatsTable = function(props)
 			TableWidgets.TableHeader{children = {
 				TableWidgets.Row{children = WidgetUtil.collect(
 					TableWidgets.CellHeader{children = 'Opponent'},
-					Array.map(maps, function(map)
+					Array.map(props.maps, function(map)
 						return TableWidgets.CellHeader{children = Link{link = map, children = map}}
 					end)
 				)},
 			}},
-			TableWidgets.TableBody{children = Array.map(entries, function(entry)
+			TableWidgets.TableBody{children = Array.map(props.rows, function(row)
 				return TableWidgets.Row{children = WidgetUtil.collect(
-					TableWidgets.Cell{children = OpponentDisplay.InlineOpponent{opponent = entry.opponent}},
-					Array.map(maps, function(map)
-						return MapVetoStatsCell(entry.maps[map])
+					TableWidgets.Cell{children = OpponentDisplay.InlineOpponent{opponent = row.opponent}},
+					Array.map(props.maps, function(map)
+						return mapCell(row.cells[map])
 					end)
 				)}
 			end)},
