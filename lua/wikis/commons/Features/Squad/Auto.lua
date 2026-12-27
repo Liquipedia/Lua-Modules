@@ -54,7 +54,7 @@ end)
 ---@param frame Frame|table
 ---@return Renderable?
 function SquadAuto.run(frame)
-	if not Info.config.squads.standardizedAuto then
+	if Info.config.squads.useLegacySquadAuto then
 		-- Legacy mode: Call old SquadAuto
 		local OldSquadAuto = Lua.import('Module:SquadAuto')
 		local args = Arguments.getArgs(frame)

@@ -732,6 +732,25 @@ insulate('Squad/Controller', function()
 		assert.is_nil(html:find('table2__row--body', 1, true))
 	end)
 
+	it('titles the table with the custom title given to runAuto', function()
+		local storeStub = stub(mw.ext.LiquipediaDB, 'lpdb_squadplayer')
+		local SquadController = require('Module:Features/Squad/Controller')
+		local SquadTypes = require('Module:Features/Squad/Types')
+
+		local html = tostring(SquadController.runAuto(
+			{},
+			SquadTypes.SquadStatus.FORMER,
+			SquadTypes.SquadType.PLAYER,
+			'Former Players'
+		))
+		assert.is_truthy(html:find('<div class="table2__title">Former Players</div>', 1, true))
+		storeStub:revert()
+	end)
+end)
+
+insulate('Squad on a wiki with legacy SquadAuto', function ()
+	setup(function() SetActiveWiki('leagueoflegends') end)
+	teardown(function() SetActiveWiki() end)
 	it('converts legacy auto rows when the wiki has not moved to the standardized auto squad', function()
 		local storeStub = stub(mw.ext.LiquipediaDB, 'lpdb_squadplayer')
 		local SquadController = require('Module:Features/Squad/Controller')
@@ -750,21 +769,6 @@ insulate('Squad/Controller', function()
 		}, SquadTypes.SquadStatus.FORMER, SquadTypes.SquadType.PLAYER, 'Former Players')
 
 		assert.stub(storeStub).was.called_with('Baz_2022-01-01_Sub_former', match.is_table())
-		storeStub:revert()
-	end)
-
-	it('titles the table with the custom title given to runAuto', function()
-		local storeStub = stub(mw.ext.LiquipediaDB, 'lpdb_squadplayer')
-		local SquadController = require('Module:Features/Squad/Controller')
-		local SquadTypes = require('Module:Features/Squad/Types')
-
-		local html = tostring(SquadController.runAuto(
-			{},
-			SquadTypes.SquadStatus.FORMER,
-			SquadTypes.SquadType.PLAYER,
-			'Former Players'
-		))
-		assert.is_truthy(html:find('<div class="table2__title">Former Players</div>', 1, true))
 		storeStub:revert()
 	end)
 end)

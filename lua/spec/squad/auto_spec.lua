@@ -600,7 +600,7 @@ insulate('Squad/Auto transfer history', function()
 end)
 
 insulate('Squad/Auto on a wiki without the standardized auto squad', function()
-	setup(function() SetActiveWiki('dota2') end)
+	setup(function() SetActiveWiki('leagueoflegends') end)
 	teardown(function() SetActiveWiki() end)
 
 	it('hands over to the legacy module', function()
