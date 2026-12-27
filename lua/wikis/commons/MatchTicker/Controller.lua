@@ -224,6 +224,10 @@ function MatchTickerController.fetchMatches(config)
 			local parsedMatch = MatchGroupUtil.matchFromRecord(record)
 			local tournamentData
 			if shouldFetchTournamentData then
+				if String.isEmpty(parsedMatch.parent) then
+					mw.logObject(parsedMatch, "No parent to fetch data")
+					return
+				end
 				tournamentData = MatchTickerController.fetchTournament(parsedMatch.parent)
 			end
 			if not MatchTickerController.keepMatch(parsedMatch, tournamentData, config) then
