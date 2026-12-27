@@ -9,6 +9,7 @@ local Lua = require('Module:Lua')
 
 local Arguments = Lua.import('Module:Arguments')
 local Logic = Lua.import('Module:Logic')
+local TournamentStructure = Lua.import('Module:TournamentStructure')
 
 local Html = Lua.import('Module:Widget/Html')
 
@@ -23,13 +24,14 @@ local Controller = {}
 ---@return Renderable
 function Controller.execute(frame)
 	local args = Arguments.getArgs(frame)
-	local opponents = ParseVeto.run(FetchMatches.run(args))
+	local spec = TournamentStructure.readMatchGroupsSpec(args) or TournamentStructure.currentPageSpec()
+	local opponents = ParseVeto.run(FetchMatches.run(spec))
 
 	if Logic.isEmpty(opponents) then
 		return Html.I{children = Types.NO_RESULTS_MESSAGE}
 	end
 
-	return MapVetoStatsTable{opponents = opponents}
+	return MapVetoStatsTable(ParseVeto.buildTable(opponents))
 end
 
 return Controller
