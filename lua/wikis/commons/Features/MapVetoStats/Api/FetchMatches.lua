@@ -12,20 +12,17 @@ local TournamentStructure = Lua.import('Module:TournamentStructure')
 
 local FetchMatches = {}
 
---- Returns the matches of the given tournament(s), oldest first.
+--- Calls onMatch on each match of the given tournament(s), oldest first.
 ---@param spec MatchGroupsSpec
----@return table[]
-function FetchMatches.run(spec)
-	local matches = {}
+---@param onMatch fun(match: table)
+function FetchMatches.run(spec, onMatch)
 	Lpdb.executeMassQuery('match2', {
 		conditions = tostring(TournamentStructure.getMatch2Filter(spec)),
 		query = 'extradata, match2opponents, match2games',
 		order = 'date asc',
 	}, function(match)
-		table.insert(matches, match)
+		onMatch(match)
 	end)
-
-	return matches
 end
 
 return FetchMatches
