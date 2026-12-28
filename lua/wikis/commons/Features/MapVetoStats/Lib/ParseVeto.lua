@@ -48,9 +48,10 @@ local function formatRecord(record)
 end
 
 --- Builds the map stats of every opponent from the matches that have a map veto.
----@param matches table[]
+--- The matches are read one at a time through fetchMatches, so they are never all kept in memory.
+---@param fetchMatches fun(onMatch: fun(match: table))
 ---@return MapVetoStatsOpponent[]
-function ParseVeto.run(matches)
+function ParseVeto.run(fetchMatches)
 	---@type MapVetoStatsOpponent[]
 	local opponents = {}
 
@@ -74,7 +75,7 @@ function ParseVeto.run(matches)
 		return entry
 	end
 
-	Array.forEach(matches, function(match)
+	fetchMatches(function(match)
 		local vetoes = (match.extradata or {}).mapveto
 		if type(vetoes) ~= 'table' or Logic.isEmpty(vetoes) then
 			return
