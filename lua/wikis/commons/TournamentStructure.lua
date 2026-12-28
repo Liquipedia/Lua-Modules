@@ -69,6 +69,21 @@ function TournamentStructure.readMatchGroupsSpec(args)
 		table.insert(listsOfPageNames, Json.parseIfTable(pageNamesInput) or {pageNamesInput})
 	end
 
+	if #matchGroupIds ~= 0 or #listsOfPageNames ~= 0 then
+		return {
+			matchGroupIds = matchGroupIds,
+			pageNames = TournamentStructure.resolvePageSpecs(listsOfPageNames),
+		}
+	else
+		return nil
+	end
+end
+
+---@param listsOfPageNames string[][]
+---@return string[][]
+function TournamentStructure.resolvePageSpecs(listsOfPageNames)
+	---@param rawPageName string
+	---@return string
 	local function resolve(rawPageName)
 		local namespaceName, basePageName, stageName = Page.splitPageName(rawPageName)
 
@@ -86,16 +101,9 @@ function TournamentStructure.readMatchGroupsSpec(args)
 		return redirectedPage.fullText
 	end
 
-	if #matchGroupIds ~= 0 or #listsOfPageNames ~= 0 then
-		return {
-			matchGroupIds = matchGroupIds,
-			pageNames = Array.map(listsOfPageNames, function(pageNames)
-				return Array.map(pageNames, resolve)
-			end),
-		}
-	else
-		return nil
-	end
+	return Array.map(listsOfPageNames, function(pageNames)
+		return Array.map(pageNames, resolve)
+	end)
 end
 
 ---@return MatchGroupsSpec
