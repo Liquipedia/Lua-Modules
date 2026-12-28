@@ -87,11 +87,6 @@ function TournamentStructure.resolvePageSpecs(listsOfPageNames)
 	local function resolve(rawPageName)
 		local namespaceName, basePageName, stageName = Page.splitPageName(rawPageName)
 
-		-- args.ns is deprecated
-		if not namespaceName and args.ns then
-			namespaceName = Namespace.nameFromId(args.ns)
-		end
-
 		local pageName = String.isNotEmpty(basePageName)
 			and Page.createPageName(namespaceName, basePageName)
 			or FULL_PAGENAME
