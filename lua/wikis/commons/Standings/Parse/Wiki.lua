@@ -103,7 +103,7 @@ function StandingsParseWiki.parseWikiRound(roundInput, roundIndex)
 	local endDate = DateExt.readTimestamp(roundData.edate) or DateExt.defaultTimestamp
 	local matchGroupsSpec = {
 		matchGroupIds = Array.parseCommaSeparatedString(roundData.matchgroups),
-		pageNames = {Array.parseCommaSeparatedString(roundData.stages)},
+		pageNames = TournamentStructure.resolvePageSpecs({Array.parseCommaSeparatedString(roundData.stages)}),
 	}
 	if Logic.isNotDeepEmpty(matchGroupsSpec) then
 		local conditions = ConditionTree(BooleanOperator.all):add(TournamentStructure.getMatch2Filter(matchGroupsSpec))
