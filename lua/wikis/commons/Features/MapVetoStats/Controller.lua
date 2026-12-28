@@ -25,7 +25,9 @@ local Controller = {}
 function Controller.execute(frame)
 	local args = Arguments.getArgs(frame)
 	local spec = TournamentStructure.readMatchGroupsSpec(args) or TournamentStructure.currentPageSpec()
-	local opponents = ParseVeto.run(FetchMatches.run(spec))
+	local opponents = ParseVeto.run(function(onMatch)
+		FetchMatches.run(spec, onMatch)
+	end)
 
 	if Logic.isEmpty(opponents) then
 		return Html.I{children = Types.NO_RESULTS_MESSAGE}
