@@ -13,7 +13,7 @@ local TournamentStructure = Lua.import('Module:TournamentStructure')
 local FetchMatches = {}
 
 --- Returns the matches of the given tournament(s), oldest first.
----@param spec table # from TournamentStructure.readMatchGroupsSpec or TournamentStructure.currentPageSpec
+---@param spec MatchGroupsSpec
 ---@return table[]
 function FetchMatches.run(spec)
 	local matches = {}
