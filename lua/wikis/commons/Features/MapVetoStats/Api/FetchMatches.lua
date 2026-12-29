@@ -20,9 +20,7 @@ function FetchMatches.run(spec, onMatch)
 		conditions = tostring(TournamentStructure.getMatch2Filter(spec)),
 		query = 'extradata, match2opponents, match2games',
 		order = 'date asc',
-	}, function(match)
-		onMatch(match)
-	end)
+	}, onMatch)
 end
 
 return FetchMatches
