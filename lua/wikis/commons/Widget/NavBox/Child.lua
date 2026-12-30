@@ -85,7 +85,11 @@ function NavBoxChild.render(props, context)
 		return NavBoxList{children = listElements, css = listCss, supressHtmlList = Logic.readBool(props.supressHtmlList)}
 	end
 
-	local children = Array.mapIndexes(function(rowIndex)
+	-- do not stop at the first missing child, so that the children after it are shown as well
+	local lastChildIndex = Array.max(Array.map(Array.extractKeys(props), function(key)
+		return tonumber(tostring(key):match('^child(%d+)$'))
+	end)) or 0
+	local children = Array.mapRange(1, lastChildIndex, function(rowIndex)
 		return NavBoxChild._getChild(props['child' .. rowIndex], context, hideEmpty)
 	end)
 	children = Array.filter(children, function(child) return child.child ~= nil end)
@@ -136,7 +140,7 @@ end
 ---@param hideEmpty boolean
 ---@return {name: string?, mobileName: string?, child: VNode?}?
 function NavBoxChild._getChild(childProps, context, hideEmpty)
-	if Logic.isEmpty(childProps) then return end
+	if Logic.isEmpty(childProps) then return nil end
 	if type(childProps) ~= 'table' then
 		childProps = Json.parseIfTable(childProps)
 	end
