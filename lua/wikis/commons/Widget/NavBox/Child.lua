@@ -38,6 +38,7 @@ local EMPTY_CHILD_ERROR = 'Empty child found'
 ---@field collapsed boolean? # from wiki input string?
 ---@field center boolean? # from wiki input string?
 ---@field allowEmpty boolean? # from wiki input string?
+---@field hideEmpty boolean? # from wiki input string?
 ---@field supressHtmlList boolean? # from wiki input string?
 ---@field image string?
 ---@field imageleft string?
@@ -69,7 +70,11 @@ local defaultPropsMT = {__index = NavBoxChild.defaultProps}
 ---@param context Context?
 ---@return VNode?
 function NavBoxChild.render(props, context)
-	assert(Logic.readBool(props.allowEmpty) or props[1] or props.child1, EMPTY_CHILD_ERROR)
+	local hideEmpty = Logic.readBool(props.hideEmpty)
+	if not (Logic.readBool(props.allowEmpty) or props[1] or props.child1) then
+		assert(hideEmpty, EMPTY_CHILD_ERROR)
+		return
+	end
 
 	local listElements = Array.mapIndexes(function(index)
 		return props[index]
@@ -81,8 +86,9 @@ function NavBoxChild.render(props, context)
 	end
 
 	local children = Array.mapIndexes(function(rowIndex)
-		return NavBoxChild._getChild(props['child' .. rowIndex], context)
+		return NavBoxChild._getChild(props['child' .. rowIndex], context, hideEmpty)
 	end)
+	children = Array.filter(children, function(child) return child.child ~= nil end)
 
 	if props[1] then
 		table.insert(children, {
@@ -91,6 +97,8 @@ function NavBoxChild.render(props, context)
 			child = NavBoxList{children = listElements, css = listCss}
 		})
 	end
+
+	if hideEmpty and #children == 0 then return end
 
 	local config = {
 		rowSpan = #children,
@@ -124,14 +132,16 @@ end
 
 ---@param childProps table|string?
 ---@param context Context?
----@return {name: string?, mobileName: string?, child: VNode}?
-function NavBoxChild._getChild(childProps, context)
+---@param hideEmpty boolean
+---@return {name: string?, mobileName: string?, child: VNode?}?
+function NavBoxChild._getChild(childProps, context, hideEmpty)
 	if Logic.isEmpty(childProps) then return end
 	if type(childProps) ~= 'table' then
 		childProps = Json.parseIfTable(childProps)
 	end
 	assert(Logic.isNotEmpty(childProps), EMPTY_CHILD_ERROR)
 	---@cast childProps -nil
+	childProps.hideEmpty = childProps.hideEmpty or hideEmpty
 
 	return {
 		name = childProps.name,
