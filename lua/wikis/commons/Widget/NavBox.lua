@@ -27,6 +27,7 @@ local NavBoxChild = Lua.import('Module:Widget/NavBox/Child')
 ---@field child1 string|NavBoxChildProps
 ---@field title string
 ---@field hideonmobile boolean? # from wiki input string?
+---@field hideEmpty boolean? # from wiki input string?
 ---@field template string?
 
 local NavBox = {}
@@ -34,6 +35,10 @@ local NavBox = {}
 ---@param props NavBoxProps
 ---@return VNode
 function NavBox.render(props)
+	if Logic.readBool(Table.extract(props, 'hideEmpty')) then
+		NavBox._removeEmptyChildren(props)
+	end
+
 	-- if the NavBox is used as a child in another NavBox return the props as Json
 	if Logic.readBool(props.isChild) then
 		return Json.stringify(props)
@@ -72,6 +77,26 @@ function NavBox.render(props)
 			}
 		}
 	}
+end
+
+---Removes the children without a list and without children of their own and renumbers the others.
+---@private
+---@param props NavBoxProps
+function NavBox._removeEmptyChildren(props)
+	local childKeys = Array.filter(Array.extractKeys(props), function(key)
+		return type(key) == 'string' and key:match('^child%d+$')
+	end)
+	Array.sortInPlaceBy(childKeys, function(key) return tonumber(key:sub(6)) end)
+
+	local children = Array.map(childKeys, function(key) return Table.extract(props, key) end)
+	local childrenWithContent = Array.filter(children, function(child)
+		local childProps = Json.parseIfTable(child) or {}
+		return childProps[1] ~= nil or childProps.child1 ~= nil
+	end)
+
+	Array.forEach(childrenWithContent, function(child, index)
+		props['child' .. index] = child
+	end)
 end
 
 ---@private
