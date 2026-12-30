@@ -89,6 +89,7 @@ function NavBoxChild.render(props, context)
 		return NavBoxChild._getChild(props['child' .. rowIndex], context, hideEmpty)
 	end)
 	children = Array.filter(children, function(child) return child.child ~= nil end)
+	---@cast children {name: string?, mobileName: string?, child: Renderable}[]
 
 	if props[1] then
 		table.insert(children, {
