@@ -35,7 +35,7 @@ local NavBox = {}
 ---@param props NavBoxProps
 ---@return VNode
 function NavBox.render(props)
-	if Logic.readBool(Table.extract(props, 'hideEmpty')) then
+	if Logic.readBool(props.hideEmpty) then
 		NavBox._removeEmptyChildren(props)
 	end
 
