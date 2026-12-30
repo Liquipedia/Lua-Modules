@@ -93,7 +93,7 @@ function MapStatisticsApi._getTournaments(args)
 	return Logic.emptyOr(
 		tournaments,
 		fromSeries(args.series),
-		args.mode == 'tournamentStats' and {mw.title.getCurrentTitle().text} or {}
+		args.mode == 'tournamentStats' and Logic.isEmpty(args.parent1) and {mw.title.getCurrentTitle().text} or {}
 	) --[[@as string[] ]]
 end
 
@@ -130,6 +130,5 @@ function MapStatisticsApi.fetch(props)
 		query = 'map, extradata, opponents, winner',
 	}, props.process)
 end
-
 
 return MapStatisticsApi
