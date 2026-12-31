@@ -50,10 +50,7 @@ end
 function ParseInput.getVisibleColumns(data)
 	return Array.map(Types.COLUMNS, function(column)
 		local value = data[column.key]
-		if Logic.isEmpty(value) then
-			return nil
-		end
-		---@cast value string
+		if not value then return end
 		return {
 			title = column.title,
 			value = value,
