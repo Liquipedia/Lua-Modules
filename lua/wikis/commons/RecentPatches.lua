@@ -9,10 +9,10 @@ local Lua = require('Module:Lua')
 
 local Arguments = Lua.import('Module:Arguments')
 local Array = Lua.import('Module:Array')
+local Patch = Lua.import('Module:Patch')
 
 local Link = Lua.import('Module:Widget/Basic/Link')
 local ListWidgets = Lua.import('Module:Widget/List')
-local Patch = Lua.import('Module:Patch')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local RecentPatches = {}
