@@ -89,12 +89,9 @@ local function makeFooterDisplay(props)
 end
 
 ---@param props TrackmaniaPlayerSetupTableProps
----@return VNode?
+---@return VNode
 local function PlayerSetupTable(props)
 	local columns = props.columns
-	if Logic.isEmpty(columns) then
-		return nil
-	end
 
 	local setupTable = TableWidgets.Table{
 		striped = false,
