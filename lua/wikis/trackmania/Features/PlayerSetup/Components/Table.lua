@@ -67,7 +67,7 @@ local function makeWarningDisplay(warning)
 	}
 end
 
----@param props PlayerSetupTableProps
+---@param props TrackmaniaPlayerSetupTableProps
 ---@return VNode
 local function makeFooterDisplay(props)
 	local dateText = props.formattedDate and Html.I{
@@ -98,7 +98,7 @@ local function makeFooterDisplay(props)
 	}
 end
 
----@param props PlayerSetupTableProps
+---@param props TrackmaniaPlayerSetupTableProps
 ---@return VNode?
 local function PlayerSetupTable(props)
 	local columns = props.columns

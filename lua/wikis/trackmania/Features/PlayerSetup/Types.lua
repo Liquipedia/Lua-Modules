@@ -5,7 +5,7 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
----@class PlayerSetupData
+---@class TrackmaniaPlayerSetupData
 ---@field input string?
 ---@field camera string?
 ---@field aspectRatio string?
@@ -15,16 +15,16 @@
 ---@field lastUpdated string?
 ---@field formattedDate string?
 
----@class PlayerSetupColumnDefinition
+---@class TrackmaniaPlayerSetupColumnDefinition
 ---@field key 'input'|'camera'|'aspectRatio'
 ---@field title string
 
----@class PlayerSetupColumnValue
+---@class TrackmaniaPlayerSetupColumnValue
 ---@field title string
 ---@field value string
 
----@class PlayerSetupTableProps
----@field columns PlayerSetupColumnValue[]
+---@class TrackmaniaPlayerSetupTableProps
+---@field columns TrackmaniaPlayerSetupColumnValue[]
 ---@field ref string?
 ---@field isInsideSource boolean
 ---@field formattedDate string?
@@ -63,7 +63,7 @@ PlayerSetupTypes.ASPECT_RATIOS = {
 	['32:9'] = '32:9',
 }
 
----@type PlayerSetupColumnDefinition[]
+---@type TrackmaniaPlayerSetupColumnDefinition[]
 PlayerSetupTypes.COLUMNS = {
 	{key = 'input', title = 'Input Device'},
 	{key = 'camera', title = 'Main Camera'},

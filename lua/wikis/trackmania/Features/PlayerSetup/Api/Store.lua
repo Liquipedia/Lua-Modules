@@ -14,7 +14,7 @@ local Types = Lua.import('Module:Features/PlayerSetup/Types')
 
 local Store = {}
 
----@param data PlayerSetupData
+---@param data TrackmaniaPlayerSetupData
 function Store.save(data)
 	if not Namespace.isMain() or Lpdb.isStorageDisabled() then
 		return

@@ -34,7 +34,7 @@ local function isInsideSource(ref)
 end
 
 ---@param args table
----@return PlayerSetupData
+---@return TrackmaniaPlayerSetupData
 function ParseInput.parse(args)
 	local ref = Logic.nilIfEmpty(args.ref)
 	local date = Logic.nilIfEmpty(args.date)
@@ -52,8 +52,8 @@ function ParseInput.parse(args)
 	}
 end
 
----@param data PlayerSetupData
----@return PlayerSetupColumnValue[]
+---@param data TrackmaniaPlayerSetupData
+---@return TrackmaniaPlayerSetupColumnValue[]
 function ParseInput.getVisibleColumns(data)
 	return Array.map(Types.COLUMNS, function(column)
 		local value = data[column.key]
@@ -68,7 +68,7 @@ function ParseInput.getVisibleColumns(data)
 	end)
 end
 
----@param data PlayerSetupData
+---@param data TrackmaniaPlayerSetupData
 ---@return string?
 function ParseInput.getWarning(data)
 	if Logic.isEmpty(data.ref) then
