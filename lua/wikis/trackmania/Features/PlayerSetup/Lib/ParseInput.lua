@@ -10,7 +10,6 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local DateExt = Lua.import('Module:Date/Ext')
 local Logic = Lua.import('Module:Logic')
-local String = Lua.import('Module:StringUtils')
 
 local Types = Lua.import('Module:Features/PlayerSetup/Types')
 
@@ -20,11 +19,7 @@ local ParseInput = {}
 ---@param validValues table<string, string>
 ---@return string?
 local function parseOption(value, validValues)
-	if String.isEmpty(value) then
-		return nil
-	end
-	---@cast value string
-	return validValues[value:lower()]
+	return value and validValues[value:lower()] or nil
 end
 
 ---@param ref string?
