@@ -20,7 +20,7 @@ local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local Types = Lua.import('Module:Features/PlayerSetup/Types')
 
----@param ref string?
+---@param ref string
 ---@param isInsideSource boolean
 ---@return Renderable
 local function makeReferenceSource(ref, isInsideSource)
@@ -30,10 +30,10 @@ local function makeReferenceSource(ref, isInsideSource)
 			title = Types.INSIDE_SOURCE_TOOLTIP,
 		}
 	end
-	return ref or '?'
+	return ref
 end
 
----@param ref string?
+---@param ref string
 ---@param isInsideSource boolean
 ---@param formattedDate string?
 ---@return VNode
@@ -68,7 +68,7 @@ local function makeFooterDisplay(props)
 		children = 'Last updated on ' .. props.formattedDate,
 	} or nil
 
-	local referenceDialog = Logic.isNotEmpty(props.ref)
+	local referenceDialog = props.ref and props.ref ~= ''
 		and makeReferenceDisplay(props.ref, props.isInsideSource, props.formattedDate)
 		or nil
 
