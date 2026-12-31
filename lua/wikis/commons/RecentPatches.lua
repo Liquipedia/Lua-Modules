@@ -31,7 +31,7 @@ function RecentPatches.run(frame)
 			return WidgetUtil.collect(
 				Link{
 					link = patch.pageName,
-					children = {patch.displayName},
+					children = patch.displayName,
 				},
 				patchIndex == 1 and ' (latest)' or nil
 			)
