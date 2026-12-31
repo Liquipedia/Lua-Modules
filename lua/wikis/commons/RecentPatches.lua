@@ -13,7 +13,6 @@ local Patch = Lua.import('Module:Patch')
 
 local Link = Lua.import('Module:Widget/Basic/Link')
 local ListWidgets = Lua.import('Module:Widget/List')
-local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local RecentPatches = {}
 
@@ -28,13 +27,13 @@ function RecentPatches.run(frame)
 
 	return ListWidgets.Unordered{
 		children = Array.map(patches, function(patch, patchIndex)
-			return WidgetUtil.collect(
+			return {
 				Link{
 					link = patch.pageName,
-					children = patch.displayName,
+					children = {patch.displayName},
 				},
 				patchIndex == 1 and ' (latest)' or nil
-			)
+			}
 		end)
 	}
 end
