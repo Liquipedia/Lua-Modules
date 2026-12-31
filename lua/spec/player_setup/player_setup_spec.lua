@@ -111,7 +111,16 @@ insulate('Trackmania PlayerSetup', function()
 			assert.is_truthy(html:find('table2__footer', 1, true))
 			assert.is_truthy(html:find('https://example.com/setup', 1, true))
 			assert.is_truthy(html:find('Last updated on April 1, 2026', 1, true))
-			assert.is_falsy(html:find('cinnabar-text', 1, true))
+			assert.is_falsy(html:find('ambox-wrapper', 1, true))
+		end)
+
+		it('shows a warning box above the setup when the reference is missing', function()
+			local html = tostring(PlayerSetup.run{input = 'gamepad'})
+
+			assert.is_truthy(html:find('ambox-wrapper', 1, true))
+			assert.is_truthy(html:find(Types.WARNING_NO_REF, 1, true))
+			assert.is_truthy(html:find('Gamepad', 1, true))
+			assert.is_falsy(html:find('table2__footer', 1, true))
 		end)
 
 		it('saves the setup to LPDB', function()

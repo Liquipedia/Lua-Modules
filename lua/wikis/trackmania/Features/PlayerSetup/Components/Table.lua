@@ -15,6 +15,7 @@ local Dialog = Lua.import('Module:Widget/Basic/Dialog')
 local Html = Lua.import('Module:Widget/Html')
 local IconFa = Lua.import('Module:Widget/Image/Icon/Fontawesome')
 local TableWidgets = Lua.import('Module:Widget/Table2/All')
+local WarningBox = Lua.import('Module:Widget/WarningBox')
 local WidgetUtil = Lua.import('Module:Widget/Util')
 
 local Types = Lua.import('Module:Features/PlayerSetup/Types')
@@ -55,27 +56,17 @@ local function makeReferenceDisplay(ref, isInsideSource, formattedDate)
 	}
 end
 
----@param warning string?
+---@param props TrackmaniaPlayerSetupTableProps
 ---@return VNode?
-local function makeWarningDisplay(warning)
-	if Logic.isEmpty(warning) then
+local function makeFooterDisplay(props)
+	if not props.formattedDate and Logic.isEmpty(props.ref) then
 		return nil
 	end
-	return Html.Span{
-		classes = {'cinnabar-text'},
-		children = Html.I{children = warning},
-	}
-end
 
----@param props TrackmaniaPlayerSetupTableProps
----@return VNode
-local function makeFooterDisplay(props)
 	local dateText = props.formattedDate and Html.I{
 		css = {opacity = '0.75'},
 		children = 'Last updated on ' .. props.formattedDate,
 	} or nil
-
-	local warningDisplay = makeWarningDisplay(props.warning)
 
 	local referenceDialog = Logic.isNotEmpty(props.ref)
 		and makeReferenceDisplay(props.ref, props.isInsideSource, props.formattedDate)
@@ -92,7 +83,6 @@ local function makeFooterDisplay(props)
 		},
 		children = WidgetUtil.collect(
 			dateText,
-			warningDisplay,
 			referenceDialog
 		),
 	}
@@ -106,7 +96,7 @@ local function PlayerSetupTable(props)
 		return nil
 	end
 
-	return TableWidgets.Table{
+	local setupTable = TableWidgets.Table{
 		striped = false,
 		title = Types.TITLE,
 		columns = Array.map(columns, function()
@@ -130,6 +120,11 @@ local function PlayerSetupTable(props)
 		},
 		footer = makeFooterDisplay(props),
 	}
+
+	return Html.Fragment{children = {
+		WarningBox{text = props.warning},
+		setupTable,
+	}}
 end
 
 return Component.component(PlayerSetupTable)
