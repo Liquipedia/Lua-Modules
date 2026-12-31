@@ -299,6 +299,11 @@ local PREFIXES = {
 	steamtv = {'https://steam.tv/'},
 	strikr = {'https://strikr.pro/pilot/'},
 	privsteam = {'https://steamcommunity.com/groups/'},
+	pubgesports = {
+		'https://pubgesports.com/en/tournament/',
+		player = 'https://pubgesports.com/en/players/',
+		team = 'https://pubgesports.com/en/teams/',
+	},
 	pubsteam = {'https://steamcommunity.com/groups/'},
 	smiteesports = {match = 'https://www.smiteesports.com/matches/'},
 	spotify = {'https://open.spotify.com/'},
