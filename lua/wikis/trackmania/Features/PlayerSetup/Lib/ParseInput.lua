@@ -36,17 +36,15 @@ end
 ---@param args table
 ---@return TrackmaniaPlayerSetupData
 function ParseInput.parse(args)
-	local ref = Logic.nilIfEmpty(args.ref)
-	local date = Logic.nilIfEmpty(args.date)
-	local timestamp = DateExt.readTimestampOrNil(date)
+	local timestamp = DateExt.readTimestampOrNil(args.date)
 
 	return {
 		input = parseOption(args.input, Types.INPUTS),
 		camera = parseOption(args.camera, Types.CAMERAS),
 		aspectRatio = parseOption(args.aspect_ratio, Types.ASPECT_RATIOS),
-		ref = ref,
-		isInsideSource = isInsideSource(ref),
-		date = date,
+		ref = args.ref,
+		isInsideSource = isInsideSource(args.ref),
+		date = args.date,
 		lastUpdated = timestamp and DateExt.toYmdInUtc(timestamp) or nil,
 		formattedDate = timestamp and DateExt.formatTimestamp('F j, Y', timestamp) or nil,
 	}
