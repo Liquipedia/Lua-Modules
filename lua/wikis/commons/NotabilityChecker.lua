@@ -68,6 +68,12 @@ local SECONDS_IN_YEAR = DateExt.daysToSeconds(365.2425)
 local MAX_NUMBER_OF_PARTICIPANTS = Info.config.defaultMaxPlayersPerPlacement or 10
 local FORFEIT_PLACEMENTS = {w = 1, l = 2}
 
+local VERDICT_COLORS = {
+	NOTABLE = 'bg-success',
+	['OPEN FOR DISCUSSION'] = 'bg-warning',
+	['NOT NOTABLE'] = 'bg-danger',
+}
+
 local NotabilityChecker = {}
 
 ---@param args table
@@ -88,6 +94,7 @@ function NotabilityChecker.run(args)
 		weight = weight + MathUtil.sum(Array.map(personResults, Operator.property('weight'))) / #personResults
 	end
 
+	local verdict = NotabilityChecker._verdict(weight)
 	return Html.Fragment{children = WidgetUtil.collect(
 		teamResult and Html.H3{children = 'Team Results'} or nil,
 		teamResult and teamResult.display or nil,
@@ -95,11 +102,12 @@ function NotabilityChecker.run(args)
 		Array.map(personResults, Operator.property('display')),
 		Html.H3{children = 'Summary'},
 		Html.P{children = {Html.B{children = 'Final weight:'}, ' ', Currency.formatMoney(weight, 2)}},
+		NotabilityChecker._progressBar(weight, verdict),
 		Html.P{children = {
 			'This means this ',
 			team and 'team' or 'person',
 			' is ',
-			Html.B{children = NotabilityChecker._verdict(weight)},
+			Html.B{children = verdict},
 		}}
 	)}
 end
@@ -114,6 +122,40 @@ function NotabilityChecker._verdict(weight)
 		return 'OPEN FOR DISCUSSION'
 	end
 	return 'NOT NOTABLE'
+end
+
+---@private
+---@param weight number
+---@param verdict string
+---@return VNode
+function NotabilityChecker._progressBar(weight, verdict)
+	local threshold = Config.thresholds.notable
+	local percent = math.max(0, math.min(100, math.floor(weight * 100 / threshold)))
+	local label = percent .. '%'
+	return Html.Div{
+		css = {
+			display = 'flex',
+			['align-items'] = 'center',
+			gap = '0.5rem',
+			['max-width'] = '30rem',
+		},
+		children = {
+			Html.Div{
+				classes = {'progress'},
+				css = {flex = '1', ['min-width'] = '0'},
+				children = Html.Div{
+					classes = {'progress-bar', 'progress-bar-striped', 'progress-bar-animated', VERDICT_COLORS[verdict]},
+					attributes = {
+						role = 'progressbar',
+						['aria-label'] = 'Progress toward notability',
+						['aria-valuenow'] = tostring(percent),
+					},
+					css = {width = label},
+				},
+			},
+			Html.Span{children = label},
+		},
+	}
 end
 
 ---@private
