@@ -14,6 +14,7 @@ local DisplayHelper = Lua.import('Module:MatchGroup/Display/Helper')
 
 local Component = Lua.import('Module:Widget/Component')
 local ContentItemContainer = Lua.import('Module:Widget/Match/Summary/Ffa/ContentItemContainer')
+local CustomMatchInformation = Lua.import('Module:Widget/Match/Summary/Ffa/MatchInformation/Custom')
 local Html = Lua.import('Module:Widget/Html')
 local IconWidget = Lua.import('Module:Widget/Image/Icon/Fontawesome')
 local MatchSummaryFfaMvp = Lua.import('Module:Widget/Match/Summary/Ffa/Mvp')
@@ -31,6 +32,7 @@ function MatchSummaryFfaMatchInformation.render(props)
 			contentClass = 'panel-content__game-schedule',
 			title = 'Match Information',
 			items = WidgetUtil.collect(
+				CustomMatchInformation.getExtraItems(props),
 				MatchSummaryFfaMatchInformation._getCasterItem(props.extradata.casters),
 				MatchSummaryFfaMatchInformation._getCommentItem(props.comment)
 			)
