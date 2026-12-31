@@ -16,13 +16,21 @@ local Trophy = Lua.import('Module:Widget/Match/Summary/Ffa/Trophy')
 local RankRange = Lua.import('Module:Widget/Match/Summary/Ffa/RankRange')
 
 ---@param props {scores: {rangeStart: integer?, rangeEnd: integer?, placementScore: number, killScore: number?}[]}
----@return Renderable
+---@return VNode?
 local function MatchSummaryFfaPointsDistribution(props)
 	assert(props.scores, 'No scores provided')
 
 	local hasKillPoints = Array.any(props.scores, function(slot)
 		return slot.killScore ~= nil
 	end)
+
+	local hasPlacementScore = Array.any(props.scores, function(slot)
+		return slot.placementScore ~= 0
+	end)
+
+	if not hasKillPoints and not hasPlacementScore then
+		return nil
+	end
 
 	local function createItem(icon, title, placementPoints, killPoints)
 		local function suffixPoints(score)
