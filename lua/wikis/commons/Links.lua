@@ -183,6 +183,7 @@ local PREFIXES = {
 	interview = {'', match = ''},
 	jcg = {match = 'https://web.archive.org/web/ow.j-cg.com/compe/view/match/'},
 	kick = {'https://www.kick.com/'},
+	kofi = {'https://ko-fi.com/'},
 	kuaishou = {'https://live.kuaishou.com/u/'},
 	['letsplaylive-old'] = {
 		'https://old.letsplay.live/event/',
