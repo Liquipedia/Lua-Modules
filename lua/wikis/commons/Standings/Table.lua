@@ -111,6 +111,7 @@ function StandingsTable.parse(args, tableType)
 				exclusive = exclusiveOpponents,
 				dqHandling = StandingsParseWiki.parseDqHandling(args, tableType),
 				importOpponents = importOpponentFromMatches,
+				individual = Logic.readBool(args.individual),
 				overtime = overtime,
 				includeGames = StandingsParser.needsGames(tableType, tiebreakers),
 				regulationRounds = StandingsParseWiki.parseRegulationRounds(args),

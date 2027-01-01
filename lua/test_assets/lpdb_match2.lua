@@ -1,7 +1,7 @@
 --- Triple Comment to Enable our LLS Plugin
 
 --[[
-Sample match2 records for the match ticker card snapshots and the prize pool import.
+Sample match2 records for the match ticker card snapshots, the prize pool import and the individual standings.
 Records only include fields that are relevant to those tests.
 ]]
 ---@diagnostic disable: missing-fields
@@ -290,10 +290,50 @@ local importBracket = {
 	soloBracketMatch('IMPORTTEST_RxMTP', 2, {'Reynor', 'Clem'}, {type = 'bracket', header = 'Third Place'}),
 }
 
+---@param matchId string
+---@param players1 string[]
+---@param players2 string[]
+---@param score1 integer
+---@param score2 integer
+---@return match2
+local function duoMatch(matchId, players1, players2, score1, score2)
+	local function opponent(names, score, isWinner)
+		local players = {}
+		for _, name in ipairs(names) do
+			table.insert(players, {name = name})
+		end
+		return playerOpponent(players, {score = tostring(score), status = 'S', placement = isWinner and 1 or 2})
+	end
+	return matchRecord{
+		match2id = matchId,
+		bestof = '5',
+		date = PAST_DATE,
+		dateexact = '1',
+		finished = '1',
+		winner = score1 > score2 and '1' or '2',
+		mode = 'duo',
+		extradata = {timestamp = PAST_TIMESTAMP},
+		match2opponents = {opponent(players1, score1, score1 > score2), opponent(players2, score2, score2 > score1)},
+	}
+end
+
+--- Five players in rotating duos, one match per round, the fifth player sits out.
+local individualStandings = {
+	duoMatch('STANDINGSTEST_R01-M001', {'Bravo', 'Echo'}, {'Charlie', 'Delta'}, 3, 1),
+	duoMatch('STANDINGSTEST_R01-M002', {'Charlie', 'Alpha'}, {'Delta', 'Echo'}, 3, 2),
+	duoMatch('STANDINGSTEST_R01-M003', {'Delta', 'Bravo'}, {'Echo', 'Alpha'}, 0, 3),
+	duoMatch('STANDINGSTEST_R01-M004', {'Echo', 'Charlie'}, {'Alpha', 'Bravo'}, 1, 3),
+	duoMatch('STANDINGSTEST_R01-M005', {'Alpha', 'Delta'}, {'Bravo', 'Charlie'}, 3, 0),
+}
+
 --- Ticker records are in display order.
 ---@type table<string, match2[]>
 return {
 	matchTicker = {teamVsTeam, playerVsPlayer, duoVsDuo, upcomingTeamVsTeam},
 	matchTickerFfa = {upcomingBattleRoyale, completedBattleRoyale},
 	prizePoolImport = importBracket,
+	individualStandings = individualStandings,
+	individualStandingsTbdPartner = {
+		duoMatch('STANDINGSTEST_R02-M001', {'Alpha', 'TBD'}, {'Bravo', 'Charlie'}, 3, 0),
+	},
 }

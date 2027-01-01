@@ -43,6 +43,7 @@ local NO_WINNER = -1
 ---@field overtime boolean? # If set, results of overtime matches are tracked separately from regulation results
 ---@field includeGames boolean? # If set, the games of the matches are imported as well (always with overtime)
 ---@field regulationRounds integer? # Overrides the regulation rounds of the wiki config for every match
+---@field individual boolean? # If set, results of party opponents (duo, trio, ...) count for each of their players
 ---@field dqHandling StandingsDqHandling? # How matches of disqualified opponents count from their dq round on
 
 ---@alias StandingsDqHandling 'exclude'|'forfeit'
@@ -93,6 +94,8 @@ function StandingsParseLpdb.importFromMatches(rounds, scoreMapper, manualOpponen
 	local maxBestOf
 	local lookupOpponent = StandingsParseLpdb.makeOpponentLookup(manualOpponents, options and options.importOpponents)
 	local includeGames = options and (options.includeGames or options.overtime)
+	local parseMatch = options and options.individual
+		and StandingsParseLpdb.parseMatchIndividually or StandingsParseLpdb.parseMatch
 	Lpdb.executeMassQuery(
 		'match2',
 		{
@@ -108,7 +111,7 @@ function StandingsParseLpdb.importFromMatches(rounds, scoreMapper, manualOpponen
 			local match2 = MatchGroupUtil.matchFromRecord(record) --[[@as StandingsMatch]]
 			match2.regulationRounds = StandingsOvertime.regulationRounds(options and options.regulationRounds)
 			matchById[record.match2id] = match2
-			local mayBeRelevant = StandingsParseLpdb.parseMatch(
+			local mayBeRelevant = parseMatch(
 				matchIdToRound[record.match2id], match2, opponents, scoreMapper, #rounds, lookupOpponent, options
 			)
 			if mayBeRelevant then
@@ -401,45 +404,130 @@ function StandingsParseLpdb.parseMatch(roundNumbers, match2, opponents, scoreMap
 
 	local lookups = Array.map(match2.opponents, lookupOpponent)
 
-	--- In exclusive mode every opponent of the match has to be part of the standings,
-	--- otherwise the match is not counted at all. In non-exclusive mode a single one is enough.
-	local opponentCheck = options.exclusive and Array.all or Array.any
-	local isRelevantMatch = opponentCheck(lookups, function(lookup)
-		return lookup.isPartOfStandings
-	end)
+	local isRelevantMatch, mayBeRelevant = StandingsParseLpdb.checkRelevance(lookups, options.exclusive)
 	if not isRelevantMatch then
-		-- A tbd opponent may still turn out to be part of the standings
-		return opponentCheck(lookups, function(lookup)
-			return lookup.isPartOfStandings or lookup.isTbd
-		end)
+		return mayBeRelevant
 	end
 
 	if options.overtime then
-		-- A bestof of 0 means it was not set on the match
-		assert(match2.bestof <= 1, 'Overtime standings only support Bo1 matches, but ' .. match2.matchId
-			.. ' is a Bo' .. tostring(match2.bestof))
+		StandingsParseLpdb.assertSupportsOvertime(match2)
 	end
 
 	Array.forEach(match2.opponents, function(opponent, opponentIndex)
-		local lookup = lookups[opponentIndex]
-		lookup.opponentData = lookup.opponentData or Array.find(opponents, function(opponentData)
-			return Opponent.same(opponentData.opponent, opponent)
-		end)
-		if not lookup.opponentData then
-			lookup.opponentData = StandingsParseLpdb.newOpponent(opponent, maxRounds)
-			table.insert(opponents, lookup.opponentData)
-		end
-
-		lookup.opponentData.matchPoints[match2.matchId] = scoreMapper(opponent, match2)
-		Array.forEach(roundNumbers, function(roundNumber)
-			-- The scoreboard of the round is tallied from these in importFromMatches
-			local opponentRoundData = assert(lookup.opponentData.rounds[roundNumber], 'Round number out of bounds')
-			opponentRoundData.specialstatus = ''
-			opponentRoundData.matches = opponentRoundData.matches or {}
-			table.insert(opponentRoundData.matches, match2)
-		end)
+		StandingsParseLpdb.addMatch(
+			roundNumbers, match2, opponent, lookups[opponentIndex], opponents, scoreMapper, maxRounds
+		)
 	end)
 	return true
+end
+
+---Counts the match for each player of its opponents instead of for the opponents themselves.
+---Every player gets their own copy of the match, in which they replace their opponent (at the same index),
+---so everything that reads the match from the point of view of the player works as in a solo match.
+---Opponents that are not a party (team, literal) are skipped.
+---Head-to-head and opponent-based tiebreakers (h2h, mini-league, Buchholz) are not supported by design:
+---teammates rotate between matches, so the opposing side of a copy stays a party, never a row of the table.
+---@param roundNumbers integer[]
+---@param match2 MatchGroupUtilMatch
+---@param opponents StandingTableOpponentData[]
+---@param scoreMapper fun(opponent: standardOpponent, match: MatchGroupUtilMatch): number?
+---@param maxRounds integer
+---@param lookupOpponent fun(opponent: standardOpponent): StandingsImportOpponentLookup
+---@param options StandingsImportOptions?
+---@return boolean mayBeRelevant # Whether the match counts, or may once its tbd players are known
+function StandingsParseLpdb.parseMatchIndividually(
+	roundNumbers, match2, opponents, scoreMapper, maxRounds, lookupOpponent, options
+)
+	options = options or {}
+
+	local entries = Array.flatMap(match2.opponents, function(opponent, opponentIndex)
+		if not Opponent.typeIsParty(opponent.type) then
+			return {}
+		end
+		return Array.map(opponent.players, function(player)
+			local soloOpponent = Table.merge(opponent, {type = Opponent.solo, players = {player}})
+			soloOpponent.name = Opponent.toName(soloOpponent)
+			local matchOpponents = Array.copy(match2.opponents)
+			matchOpponents[opponentIndex] = soloOpponent
+			return {
+				opponent = soloOpponent,
+				match = Table.merge(match2, {opponents = matchOpponents}),
+				lookup = lookupOpponent(soloOpponent),
+			}
+		end)
+	end)
+
+	local isRelevantMatch, mayBeRelevant = StandingsParseLpdb.checkRelevance(
+		Array.map(entries, function(entry) return entry.lookup end), options.exclusive
+	)
+	if not isRelevantMatch then
+		return mayBeRelevant
+	end
+
+	if options.overtime then
+		StandingsParseLpdb.assertSupportsOvertime(match2)
+	end
+
+	Array.forEach(entries, function(entry)
+		StandingsParseLpdb.addMatch(
+			roundNumbers, entry.match, entry.opponent, entry.lookup, opponents, scoreMapper, maxRounds
+		)
+	end)
+	return true
+end
+
+---In exclusive mode every opponent of the match has to be part of the standings,
+---otherwise the match is not counted at all. In non-exclusive mode a single one is enough.
+---A match without opponents to count (e.g. no party opponent in individual mode) never counts.
+---@param lookups StandingsImportOpponentLookup[]
+---@param exclusive boolean?
+---@return boolean isRelevant # Whether the match counts
+---@return boolean mayBeRelevant # Whether the match counts, or may once its tbd opponents are known
+function StandingsParseLpdb.checkRelevance(lookups, exclusive)
+	if #lookups == 0 then
+		return false, false
+	end
+	local opponentCheck = exclusive and Array.all or Array.any
+	return opponentCheck(lookups, function(lookup)
+		return lookup.isPartOfStandings
+	end), opponentCheck(lookups, function(lookup)
+		-- A tbd opponent may still turn out to be part of the standings
+		return lookup.isPartOfStandings or lookup.isTbd
+	end)
+end
+
+---@param match2 MatchGroupUtilMatch
+function StandingsParseLpdb.assertSupportsOvertime(match2)
+	-- A bestof of 0 means it was not set on the match
+	assert(match2.bestof <= 1, 'Overtime standings only support Bo1 matches, but ' .. match2.matchId
+		.. ' is a Bo' .. tostring(match2.bestof))
+end
+
+---Adds the match to the results of one opponent.
+---@param roundNumbers integer[]
+---@param match2 MatchGroupUtilMatch
+---@param opponent standardOpponent
+---@param lookup StandingsImportOpponentLookup
+---@param opponents StandingTableOpponentData[]
+---@param scoreMapper fun(opponent: standardOpponent, match: MatchGroupUtilMatch): number?
+---@param maxRounds integer
+function StandingsParseLpdb.addMatch(roundNumbers, match2, opponent, lookup, opponents, scoreMapper, maxRounds)
+	lookup.opponentData = lookup.opponentData or Array.find(opponents, function(opponentData)
+		return Opponent.same(opponentData.opponent, opponent)
+	end)
+	if not lookup.opponentData then
+		lookup.opponentData = StandingsParseLpdb.newOpponent(opponent, maxRounds)
+		table.insert(opponents, lookup.opponentData)
+	end
+
+	lookup.opponentData.matchPoints[match2.matchId] = scoreMapper(opponent, match2)
+	Array.forEach(roundNumbers, function(roundNumber)
+		-- The scoreboard of the round is tallied from these in importFromMatches
+		local opponentRoundData = assert(lookup.opponentData.rounds[roundNumber], 'Round number out of bounds')
+		opponentRoundData.specialstatus = ''
+		opponentRoundData.matches = opponentRoundData.matches or {}
+		table.insert(opponentRoundData.matches, match2)
+	end)
 end
 
 return StandingsParseLpdb
