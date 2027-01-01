@@ -56,6 +56,7 @@ return {
 		'matcherinolink',
 		'nwc3l',
 		'osu',
+		'pubgesports',
 		'rgl',
 		'royaleapi',
 		'siege-gg',
