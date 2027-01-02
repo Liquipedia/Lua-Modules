@@ -40,7 +40,9 @@ local Wrapper = Lua.import('Module:Features/PrizePool/Components/Wrapper')
 --- @class BasePrizePool
 --- @operator call(...): BasePrizePool
 --- @field options table
+--- @field customConfig PrizePoolCustomConfig
 --- @field _lpdbInjector LpdbInjector?
+--- @field _view PrizePoolView?
 local BasePrizePool = Class.new(function(self, ...) self:init(...) end)
 
 local BASE_CURRENCY = PrizePoolTypes.BASE_CURRENCY
@@ -316,8 +318,14 @@ BasePrizePool.prizeTypes = {
 }
 
 ---@param args table
+---@param customConfig PrizePoolCustomConfig?
 ---@return self
-function BasePrizePool:init(args)
+function BasePrizePool:init(args, customConfig)
+	self.customConfig = customConfig or {}
+	if self.customConfig.adjustArgs then
+		self.customConfig.adjustArgs(args)
+	end
+
 	self.args = self:_parseArgs(args)
 
 	self.pagename = mw.title.getCurrentTitle().text
@@ -380,6 +388,10 @@ function BasePrizePool:create()
 
 	table.sort(self.prizes, BasePrizePool._comparePrizes)
 
+	if self.customConfig.adjustConfig then
+		self.customConfig.adjustConfig(self.options)
+	end
+
 	return self
 end
 
@@ -411,8 +423,13 @@ end
 ---@param args table
 ---@return table
 function BasePrizePool:_readConfig(args)
+	local customDefaults = self.customConfig.configDefaults or {}
+	for name in pairs(customDefaults) do
+		assert(self.config[name], 'Invalid default config override: ' .. name)
+	end
+
 	for name, configData in pairs(self.config) do
-		local value = configData.default
+		local value = Logic.nilOr(customDefaults[name], configData.default)
 		if configData.read then
 			value = Logic.nilOr(configData.read(args), value)
 		end
@@ -524,16 +541,21 @@ function BasePrizePool:build(isAward)
 		self:storeData()
 	end
 
-	if not (self.options.exchangeInfo or self.adjacentContent or self:_shouldDisplayPrizeSummary()) then
-		return prizePoolTable
+	local output = prizePoolTable
+	if self.options.exchangeInfo or self.adjacentContent or self:_shouldDisplayPrizeSummary() then
+		output = Wrapper{
+			summary = self:_shouldDisplayPrizeSummary() and self:_buildPrizeSummary() or nil,
+			table = prizePoolTable,
+			adjacentContent = self.adjacentContent,
+			exchangeInfo = self.options.exchangeInfo and self:_buildExchangeInfo() or nil,
+		}
 	end
 
-	return Wrapper{
-		summary = self:_shouldDisplayPrizeSummary() and self:_buildPrizeSummary() or nil,
-		table = prizePoolTable,
-		adjacentContent = self.adjacentContent,
-		exchangeInfo = self.options.exchangeInfo and self:_buildExchangeInfo() or nil,
-	}
+	if self.customConfig.afterBuild then
+		self.customConfig.afterBuild(self:view())
+	end
+
+	return output
 end
 
 ---@param prize BasePrizePoolPrize
@@ -740,6 +762,21 @@ function BasePrizePool:storeData()
 	Store.save(records, prizePoolIndex, self.options.storeLpdb)
 
 	return self
+end
+
+--- A read-only view of the prize pool, for the wiki's customization.
+---@return PrizePoolView
+function BasePrizePool:view()
+	if not self._view then
+		self._view = {
+			args = self.args,
+			options = self.options,
+			prizes = self.prizes,
+			opponentType = self.opponentType,
+			slots = Array.map(self.placements, function(placement) return placement:view() end),
+		}
+	end
+	return self._view
 end
 
 --- Set the LpdbInjector.

@@ -234,6 +234,11 @@ function Placement:_getLpdbData(...)
 			lpdbData = self.parent._lpdbInjector:adjust(lpdbData, self, opponent)
 		end
 
+		local adjustLpdbData = self.parent.customConfig.adjustLpdbData
+		if adjustLpdbData then
+			adjustLpdbData(lpdbData, self:view(), self:opponentView(opponent), self.parent:view())
+		end
+
 		table.insert(entries, lpdbData)
 	end
 
@@ -244,7 +249,9 @@ end
 ---@return string? statusName
 ---@return PrizePoolSpecialStatus? status
 function Placement:getActiveStatus()
-	return Place.activeStatus(Placement.specialStatuses, self.args)
+	local customStatuses = self.parent.customConfig.specialStatuses
+	local statuses = customStatuses and Table.merge(Placement.specialStatuses, customStatuses) or Placement.specialStatuses
+	return Place.activeStatus(statuses, self.args)
 end
 
 ---@return string|number

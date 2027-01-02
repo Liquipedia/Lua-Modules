@@ -5,26 +5,14 @@
 -- Please see https://github.com/Liquipedia/Lua-Modules to contribute
 --
 
+--[[
+DEPRECATED
+
+USE `Module:Features/PrizePool/Custom` INSTEAD
+]]
+
 local Lua = require('Module:Lua')
 
-local Arguments = Lua.import('Module:Arguments')
+local Custom = Lua.import('Module:Features/PrizePool/Custom')
 
-local AwardPrizePool = Lua.import('Module:PrizePool/Award')
-
-local CustomAwardPrizePool = {}
-
-local IS_AWARD = true
-
--- Template entry point
----@param frame Frame
----@return VNode
-function CustomAwardPrizePool.run(frame)
-	local awardsPrizePool = AwardPrizePool(Arguments.getArgs(frame))
-
-	awardsPrizePool:setConfigDefault('prizeSummary', false)
-	awardsPrizePool:setConfigDefault('syncPlayers', true)
-
-	return awardsPrizePool:create():build(IS_AWARD)
-end
-
-return CustomAwardPrizePool
+return {run = Custom.runAward}
