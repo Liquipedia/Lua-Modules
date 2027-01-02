@@ -115,7 +115,8 @@ function MatchesTable:create()
 			self.config.showMatchPage and {
 				unsortable = true,
 				align = 'center'
-			} or nil
+			} or nil,
+			self:additionalColumns()
 		),
 		children = {
 			TableWidgets.TableHeader{children = self:header()},
@@ -124,6 +125,11 @@ function MatchesTable:create()
 			}
 		}
 	}
+end
+
+---@return VNode?
+function MatchesTable:additionalColumns()
+    return {}
 end
 
 ---@return ConditionTree
@@ -165,7 +171,8 @@ function MatchesTable:header()
 			TableWidgets.CellHeader{
 				children = 'vs. Opponent'
 			},
-			self.config.showMatchPage and TableWidgets.CellHeader{} or nil
+			self.config.showMatchPage and TableWidgets.CellHeader{} or nil,
+			self:additionalHeaders()
 		)
 	}
 end
@@ -207,6 +214,11 @@ function MatchesTable:dateDisplay(match)
 	return createDateCell{children = DateExt.formatTimestamp('F j, Y', match.timestamp)}
 end
 
+---@return VNode?
+function MatchesTable:additionalHeaders()
+    return {}
+end
+
 ---@param record match2
 ---@return VNode
 function MatchesTable:row(record)
@@ -223,7 +235,8 @@ function MatchesTable:row(record)
 			MatchesTable._buildOpponent(match.opponents[1], DO_FLIP),
 			MatchesTable.score(match),
 			MatchesTable._buildOpponent(match.opponents[2], NO_FLIP),
-			self.config.showMatchPage and MatchesTable.matchPageLinkDisplay(match) or nil
+			self.config.showMatchPage and MatchesTable.matchPageLinkDisplay(match) or nil,
+			self:additionalRowCells(record, match)
 		)
 	}
 end
@@ -261,6 +274,13 @@ function MatchesTable:determineMatchHeader(match)
 	end
 
 	return headerArray[1]
+end
+
+---@param record match2
+---@param match MatchGroupUtilMatch
+---@return VNode?
+function MatchesTable:additionalRowCells(record, match)
+    return {}
 end
 
 ---@param matchHeader string
