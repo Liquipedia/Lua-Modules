@@ -49,9 +49,12 @@ end
 ---@param placement PrizePoolPlacement
 ---@return VNode
 function PrizePool:placeOrAwardCell(placement)
+	local statusName, status = placement:getActiveStatus()
 	return PlaceCell{
-		placeDisplay = placement:_displayPlace(),
-		badgeClass = placement:getBadgeClass(),
+		statusName = statusName,
+		status = status,
+		placeStart = placement.placeStart,
+		placeEnd = placement.placeEnd,
 		rowspan = #placement.opponents,
 	}
 end

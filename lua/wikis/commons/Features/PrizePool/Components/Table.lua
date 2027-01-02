@@ -12,6 +12,7 @@ local Logic = Lua.import('Module:Logic')
 local Table = Lua.import('Module:Table')
 
 local OpponentDisplay = Lua.import('Module:OpponentDisplay/Custom')
+local PlacementInfo = Lua.import('Module:Placement')
 
 local Component = Lua.import('Module:Widget/Component')
 local Html = Lua.import('Module:Widget/Html')
@@ -99,10 +100,23 @@ local function prizeCellContent(displayColumn, rewards)
 	return Logic.isNotEmpty(content) and content or {DASH}
 end
 
+--- The row background of a placement's place or special status; award tables have none.
+---@param isAward boolean?
+---@param placement PrizePoolTablePlacement
+---@return string?
+local function backgroundClass(isAward, placement)
+	if isAward then
+		return nil
+	end
+	local statusName = placement.statusName
+	return PlacementInfo.getBgClass{placement = statusName and statusName:lower() or placement.placeStart}
+end
+
+---@param isAward boolean?
 ---@param prizeColumns PrizePoolDisplayColumn[]
 ---@param placement PrizePoolTablePlacement
 ---@return VNode[]
-local function placementRows(prizeColumns, placement)
+local function placementRows(isAward, prizeColumns, placement)
 	local opponents = placement.opponents
 
 	-- Cells of each table column, one per opponent; consecutive equal cells merge into the first,
@@ -141,7 +155,7 @@ local function placementRows(prizeColumns, placement)
 				},
 				Array.map(cellsByColumn, function(cells) return cells[opponentIndex] end)
 			),
-			classes = {placement.backgroundClass},
+			classes = {backgroundClass(isAward, placement)},
 		}
 	end)
 end
@@ -171,7 +185,7 @@ local function PrizePoolTable(props)
 		children = {
 			TableWidgets.TableHeader{children = {headerRow(props.isAward, prizeColumns)}},
 			TableWidgets.TableBody{children = Array.flatMap(props.placements, function(placement)
-				return placementRows(prizeColumns, placement)
+				return placementRows(props.isAward, prizeColumns, placement)
 			end)},
 		},
 	}

@@ -10,12 +10,14 @@ local Lua = require('Module:Lua')
 local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
 local Json = Lua.import('Module:Json')
-local String = Lua.import('Module:StringUtils')
 local Table = Lua.import('Module:Table')
 local Variables = Lua.import('Module:Variables')
 
 local Opponent = Lua.import('Module:Opponent/Custom')
 
+local ParseInput = Lua.import('Module:Features/PrizePool/Lib/ParseInput')
+local Place = Lua.import('Module:Features/PrizePool/Lib/Place')
+local PrizeMoney = Lua.import('Module:Features/PrizePool/Lib/PrizeMoney')
 local PrizePoolTypes = Lua.import('Module:Features/PrizePool/Types')
 local PrizeType = PrizePoolTypes.PrizeType
 
@@ -99,14 +101,14 @@ function BasePlacement:parseOpponents(args)
 		local opponentInput = Json.parseIfString(args[opponentIndex])
 		local opponent = {opponentData = {}, prizeRewards = {}, additionalData = {}}
 		if not opponentInput then
-			if self:_shouldAddTbdOpponent(opponentIndex) then
+			if Place.shouldAddTbdOpponent(opponentIndex, self.count, self.parent.options.fillPlaceRange) then
 				opponent.opponentData = Opponent.tbd(self.parent.opponentType)
 			else
 				return
 			end
 		else
 			-- Set the date
-			if not BasePlacement._isValidDateFormat(opponentInput.date) then
+			if not ParseInput.isValidDate(opponentInput.date) then
 				opponentInput.date = self.date
 			end
 
@@ -126,25 +128,6 @@ function BasePlacement:parseOpponents(args)
 		end
 		return opponent
 	end)
-end
-
----@param opponentIndex integer
----@param place any
----@return boolean
-function BasePlacement:_shouldAddTbdOpponent(opponentIndex, place)
-	-- We want at least 1 opponent present for all placements
-	if opponentIndex == 1 then
-		return true
-	end
-	-- If the fillPlaceRange option is disabled or we do not have a give placeRange do not fill up further
-	if not self.parent.options.fillPlaceRange or not self.count then
-		return false
-	end
-	-- Only fill up further with TBD's if there is free space in the placeRange/slot
-	if opponentIndex <= self.count then
-		return true
-	end
-	return false
 end
 
 ---@protected
@@ -176,108 +159,80 @@ function BasePlacement:parseOpponentArgs(input, date)
 	return Opponent.resolve(opponentData, date, {syncPlayer = self.parent.options.syncPlayers, overwritePageVars = true})
 end
 
+--- The active special status (DQ, DNF, …) of the slot; slots without special statuses have none.
+---@return string? statusName
+---@return PrizePoolSpecialStatus? status
+function BasePlacement:getActiveStatus()
+	return nil
+end
+
 ---@param opponent BasePlacementOpponent
 ---@param prize string
 ---@return string|number|boolean?
 function BasePlacement:getPrizeRewardForOpponent(opponent, prize)
-	return opponent.prizeRewards[prize] or self.prizeRewards[prize]
+	return PrizeMoney.reward(opponent.prizeRewards, self.prizeRewards, prize)
 end
 
----@param prizesToUse BasePrizePoolPrize[]
----@param prizeTypes table
-function BasePlacement:_setBaseFromRewards(prizesToUse, prizeTypes)
+--- Sets each opponent's base currency reward from its local currency rewards, unless entered.
+---@param localPrizes BasePrizePoolPrize[]
+function BasePlacement:_setBaseFromRewards(localPrizes)
 	Array.forEach(self.opponents, function(opponent)
-		if opponent.prizeRewards[PrizeType.BASE_CURRENCY .. 1] or self.prizeRewards[PrizeType.BASE_CURRENCY .. 1] then
-			return
-		end
-
-		local baseReward = 0
-		Array.forEach(prizesToUse, function(prize)
-			local localMoney = opponent.prizeRewards[prize.id] or self.prizeRewards[prize.id]
-
-			if not localMoney or localMoney <= 0 then
-				return
+		local baseReward, converted = PrizeMoney.baseFromLocal(
+			opponent.prizeRewards, self.prizeRewards, localPrizes,
+			function(prize, amount)
+				return self.prizeTypes[prize.type].convertToBaseCurrency(
+					prize.data, amount, opponent.date, self.parent.options.currencyRatePerOpponent
+				)
 			end
-
-			baseReward = baseReward + prizeTypes[prize.type].convertToBaseCurrency(
-				prize.data,
-				localMoney,
-				opponent.date,
-				self.parent.options.currencyRatePerOpponent
-			)
+		)
+		if converted then
 			self.parent.usedAutoConvertedCurrency = true
-		end)
-
-		opponent.prizeRewards[PrizeType.BASE_CURRENCY .. 1] = baseReward
+		end
+		if baseReward then
+			opponent.prizeRewards[PrizeType.BASE_CURRENCY .. 1] = baseReward
+		end
 	end)
 end
 
---- Derives per-currency player and club share rewards from the raw player share input.
---- Player is the raw input in the input currency, or exchanged from the local input into
---- the base currency; club is total − player. Skipped for currencies without a positive total.
----@param plan {shareIndex: integer, code: string, totalKey: string}[]
+--- Sets each opponent's player and club share rewards per currency from the raw player share input.
+---@param entries PrizePoolShareEntry[]
 ---@param inputCode string
 ---@param localData table?
-function BasePlacement:_setSharesFromPlayerShare(plan, inputCode, localData)
+function BasePlacement:_setSharesFromPlayerShare(entries, inputCode, localData)
 	Array.forEach(self.opponents, function(opponent)
-		local raw = opponent.prizeRewards[RAW_PLAYER_SHARE_KEY] or self.prizeRewards[RAW_PLAYER_SHARE_KEY]
-		if not raw then
+		local playerShare = PrizeMoney.reward(opponent.prizeRewards, self.prizeRewards, RAW_PLAYER_SHARE_KEY)
+		if not playerShare then
 			return
 		end
 
-		Array.forEach(plan, function(entry)
-			local total = tonumber(opponent.prizeRewards[entry.totalKey] or self.prizeRewards[entry.totalKey])
-			if not total or total <= 0 then
-				return
-			end
+		local convertToBase = localData and function(amount)
+			return self.prizeTypes[PrizeType.LOCAL_CURRENCY].convertToBaseCurrency(
+				localData, amount, opponent.date, self.parent.options.currencyRatePerOpponent)
+		end or nil
 
-			local player
-			if entry.code == inputCode then
-				player = raw
-			elseif entry.code == BASE_CURRENCY and localData then
-				player = self.prizeTypes[PrizeType.LOCAL_CURRENCY].convertToBaseCurrency(
-					localData, raw, opponent.date, self.parent.options.currencyRatePerOpponent)
-			end
-			if not player then
-				return
-			end
-
-			opponent.prizeRewards[PrizeType.PLAYER_SHARE .. entry.shareIndex] = player
-			opponent.prizeRewards[PrizeType.CLUB_SHARE .. entry.shareIndex] = total - player
-		end)
+		local shares = PrizeMoney.shares(
+			opponent.prizeRewards, self.prizeRewards, playerShare, entries, inputCode, convertToBase
+		)
+		for prizeId, value in pairs(shares) do
+			opponent.prizeRewards[prizeId] = value
+		end
 	end)
 end
 
----@param prizeTypes table
+--- Sets each opponent's money reward from its percentage of the prize pool, unless money is entered.
 ---@param hasLocalCurrency boolean
-function BasePlacement:_calculateFromPercentage(prizeTypes, hasLocalCurrency)
+function BasePlacement:_calculateFromPercentage(hasLocalCurrency)
 	local prizePoolVariable = self.parent.options.prizePoolVariable
-	local baseMoney = tonumber(Variables.varDefault(prizePoolVariable ..
+	local prizePoolMoney = tonumber(Variables.varDefault(prizePoolVariable ..
 		(hasLocalCurrency and PrizePoolTypes.LOCAL_CURRENCY_VARIABLE_SUFFIX or BASE_CURRENCY:lower())
 	)) or 0
 
 	Array.forEach(self.opponents, function(opponent)
-		if opponent.prizeRewards[PrizeType.BASE_CURRENCY .. 1] or self.prizeRewards[PrizeType.BASE_CURRENCY .. 1]
-			or opponent.prizeRewards[PrizeType.LOCAL_CURRENCY .. 1] or self.prizeRewards[PrizeType.LOCAL_CURRENCY .. 1]
-			or (opponent.prizeRewards[PrizeType.PERCENTAGE .. 1] or self.prizeRewards[PrizeType.PERCENTAGE .. 1] or 0) == 0
-		then
-			return
+		local money = PrizeMoney.fromPercentage(opponent.prizeRewards, self.prizeRewards, prizePoolMoney)
+		if money then
+			opponent.prizeRewards[(hasLocalCurrency and PrizeType.LOCAL_CURRENCY or PrizeType.BASE_CURRENCY) .. 1] = money
 		end
-
-		local percentage = opponent.prizeRewards[PrizeType.PERCENTAGE .. 1] or self.prizeRewards[PrizeType.PERCENTAGE .. 1]
-		opponent.prizeRewards[(hasLocalCurrency and PrizeType.LOCAL_CURRENCY or PrizeType.BASE_CURRENCY) .. 1]
-			= baseMoney * percentage / 100
 	end)
-end
-
---- Returns true if the input matches the format of a date
----@param date string|osdate
----@return boolean
-function BasePlacement._isValidDateFormat(date)
-	if type(date) ~= 'string' or String.isEmpty(date) then
-		return false
-	end
-	return date:match('%d%d%d%d%-%d%d%-%d%d') and true or false
 end
 
 return BasePlacement
