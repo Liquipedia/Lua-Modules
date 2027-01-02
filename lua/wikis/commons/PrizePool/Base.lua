@@ -19,7 +19,6 @@ local Table = Lua.import('Module:Table')
 local Tournament = Lua.import('Module:Tournament')
 
 local Currency = Lua.import('Module:Currency')
-local LpdbInjector = Lua.import('Module:Lpdb/Injector')
 
 local Opponent = Lua.import('Module:Opponent/Custom')
 
@@ -41,7 +40,6 @@ local Wrapper = Lua.import('Module:Features/PrizePool/Components/Wrapper')
 --- @operator call(...): BasePrizePool
 --- @field options table
 --- @field customConfig PrizePoolCustomConfig
---- @field _lpdbInjector LpdbInjector?
 --- @field _view PrizePoolView?
 local BasePrizePool = Class.new(function(self, ...) self:init(...) end)
 
@@ -447,30 +445,6 @@ function BasePrizePool:setConfig(option, value)
 	return self
 end
 
----@param option string
----@param value string|number|boolean
----@return self
-function BasePrizePool:setConfigDefault(option, value)
-	if self.config[option] then
-		self.config[option].default = value
-	else
-		error('Invalid default config override!')
-	end
-	return self
-end
-
----@param name string
----@param default string|number|boolean
----@param func function?
----@return self
-function BasePrizePool:addCustomConfig(name, default, func)
-	self.config[name] = {
-		default = default,
-		read = func
-	}
-	return self
-end
-
 --- Parse the input for available prize types overall.
 ---@param args table
 ---@return BasePrizePoolPrize[]
@@ -749,7 +723,7 @@ end
 
 ---@return self
 function BasePrizePool:storeData()
-	-- the index is set before building the records, as LpdbInjectors may read it
+	-- the index is set before building the records, as adjustLpdbData may read it
 	local prizePoolIndex = Store.nextPrizePoolIndex()
 	local tournamentFields = Store.tournamentFields(prizePoolIndex)
 
@@ -777,15 +751,6 @@ function BasePrizePool:view()
 		}
 	end
 	return self._view
-end
-
---- Set the LpdbInjector.
----@param lpdbInjector LpdbInjector An instance of a class that implements the LpdbInjector interface
----@return self
-function BasePrizePool:setLpdbInjector(lpdbInjector)
-	assert(Class.instanceOf(lpdbInjector, LpdbInjector), 'setLpdbInjector: Not an LPDB Injector')
-	self._lpdbInjector = lpdbInjector
-	return self
 end
 
 return BasePrizePool
