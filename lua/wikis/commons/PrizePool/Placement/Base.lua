@@ -11,10 +11,10 @@ local Array = Lua.import('Module:Array')
 local Class = Lua.import('Module:Class')
 local Json = Lua.import('Module:Json')
 local Table = Lua.import('Module:Table')
-local Variables = Lua.import('Module:Variables')
 
 local Opponent = Lua.import('Module:Opponent/Custom')
 
+local PageContext = Lua.import('Module:Features/PrizePool/Api/PageContext')
 local ParseInput = Lua.import('Module:Features/PrizePool/Lib/ParseInput')
 local Place = Lua.import('Module:Features/PrizePool/Lib/Place')
 local PrizeMoney = Lua.import('Module:Features/PrizePool/Lib/PrizeMoney')
@@ -223,8 +223,9 @@ end
 ---@param hasLocalCurrency boolean
 function BasePlacement:_calculateFromPercentage(hasLocalCurrency)
 	local prizePoolVariable = self.parent.options.prizePoolVariable
-	local prizePoolMoney = tonumber(Variables.varDefault(prizePoolVariable ..
-		(hasLocalCurrency and PrizePoolTypes.LOCAL_CURRENCY_VARIABLE_SUFFIX or BASE_CURRENCY:lower())
+	local prizePoolMoney = tonumber(PageContext.prizePoolAmount(
+		prizePoolVariable,
+		hasLocalCurrency and PrizePoolTypes.LOCAL_CURRENCY_VARIABLE_SUFFIX or BASE_CURRENCY:lower()
 	)) or 0
 
 	Array.forEach(self.opponents, function(opponent)
